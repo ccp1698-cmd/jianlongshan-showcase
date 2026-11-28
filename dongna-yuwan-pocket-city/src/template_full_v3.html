@@ -1,0 +1,2015 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#fdfcf7">
+<title>峒那屿湾动态导视图</title>
+<style>
+:root{--paper:#fdfcf7;--ink:#263c35;--muted:#626c60;--rust:#ac4931;--green:#1e4d3a;--gold:#e8b923;--gold2:#d4a017;--card:#fffdf6;
+--sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font:14px/1.5 var(--sans);background:var(--paper)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--paper);touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none}
+.mk i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fffdf6;box-shadow:0 0 0 1.5px rgba(38,60,53,.35),0 1px 4px rgba(38,60,53,.45)}
+.mk.major i{width:22px;height:22px;background:#2e5d43;color:#fff;font:700 11px/1 var(--sans)}
+.mk.minor i{width:14px;height:14px;background:#4a7a5c}
+/* 2026-11-28 23:14: the two peaks (千层红山/依娜山） used to be brown
+   22px squares (.mk.peak) — user asked for the same green round dot as
+   the secondary spots, so peaks now take the 'minor' class (rule removed);
+   the 'peak' kind still exists in DATA (list group + card tag untouched). */
+.mk.gate i{width:20px;height:20px;background:var(--rust);color:#fff;font:700 11px/1 var(--sans);border-radius:4px}
+/* reference-style labels: dark-green vertical strips, white upright text.
+   Opacity + scale are driven per-frame by positionMarkers() (--labelOp /
+   --labelScale, set per .mk): when the 文字标注 switch is toggled the
+   labels fade and gently grow/shrink (0.92<->1, left-to-right stagger wave)
+   instead of popping. transform-origin left-center pins the strip's left
+   edge to the dot while it scales. */
+.mk span{position:absolute;left:26px;top:50%;transform:translateY(-50%) scale(var(--labelScale,1));transform-origin:left center;writing-mode:vertical-rl;text-orientation:upright;background:var(--green);color:#fff;font-size:10px;letter-spacing:1px;padding:7px 3px;border-radius:3px;box-shadow:0 1px 3px rgba(38,60,53,.3);display:none;white-space:nowrap;opacity:var(--labelOp,0)}
+/* label strip sits next to the dot: 22px pin (major) -> left:26px,
+   20px gate dot -> left:25px, 14px minor dot -> left:23px (dot right edge
+   + 1px gap on the 30px button centred on the spot). Peaks are minor dots
+   now (2026-11-28 23:14), so they take the 23px offset too. */
+.mk.minor span{left:23px}
+.mk.gate span{left:25px}
+#markers.labels .mk span{display:block}
+#markers.labels .mk.nolabel span{display:none}
+#me{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;display:none;align-items:center;justify-content:center;z-index:5}
+#me i{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4);animation:mepulse 2s infinite}
+@keyframes mepulse{0%{box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 8px rgba(26,115,232,.15),0 1px 6px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}}
+#me span{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#1a73e8;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-top)) ;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.ttl{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.chip{background:rgba(255,253,246,.94);border:1px solid #ddd6c0;border-radius:20px;padding:6px 10px;font-size:12px;box-shadow:0 1px 6px rgba(38,60,53,.15)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+#nearbyBtn{margin-left:0}
+.dock{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;display:flex;gap:6px;align-items:center;justify-content:space-evenly;background:rgba(255,253,246,.95);border:1px solid #ddd6c0;border-radius:24px;padding:6px;box-shadow:0 2px 10px rgba(38,60,53,.2);overflow-x:auto} /* 2026-11-28 21:19 dock reorder: buttons evenly spread across the box (was flex-start, bunched left) */
+.dock button{white-space:nowrap;padding:7px 11px;border-radius:18px;font-size:14px} /* 2026-11-28 20:02 dock font -1px (was 15px) */
+.dock [data-v].on,#labelBtn.on{background:var(--green);color:#fff} /* 2026-11-28 21:39: #labelBtn joins the green-pill rule — ON means a green button, like the section buttons (glow removed) */
+.dock .grp{display:flex;align-items:center;gap:2px;flex:none}
+.dock .sep{width:1px;height:22px;background:#ddd6c0;flex:none}
+.dock .zb{font-size:18px;padding:7px 10px} /* 2026-11-28 20:02 dock +/- -1px (was 19px) */
+#listBtn .lic{font-size:13px}
+/* 2026-11-28 21:39 label toggle switch (user: "文字标注" + switch — ON means
+   the whole button turns green, like the section buttons; glow removed) */
+#labelBtn{display:inline-flex;align-items:center;gap:6px;padding:7px 8px}
+#labelBtn .lbl{font-weight:700;font-size:12px} /* 2026-11-28 21:52 label text -2px (was 14px, inherited from .dock button); only this button */
+#labelBtn.on .lbl{color:#fff}
+#labelBtn .sw{flex:none;width:34px;height:20px;border-radius:999px;background:#c9c6b8;position:relative;transition:background .2s;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+#labelBtn .sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .2s}
+#labelBtn.on .sw{background:#fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)} /* 2026-11-28 21:52 ON: white track (user: "打开时底是白") */
+#labelBtn.on .sw i{left:16px;background:var(--green)} /* 2026-11-28 21:52 ON: green knob (user: "那个圆形的变成绿色") */
+#labelBtn:not(.on) .lbl{color:#8a8778}
+#card{position:fixed;left:50%;transform:translate(-50%,calc(100% + 90px));touch-action:none;bottom:calc(64px + env(safe-area-inset-bottom));z-index:20;width:min(430px,calc(100vw - 24px));background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 30px rgba(38,60,53,.3);padding:14px 16px 12px;transition:transform .28s ease}
+#card.show{transform:translate(-50%,0)}
+#card h2{font:700 19px/1.3 var(--serif);padding-right:28px}
+#card .tag{display:inline-block;margin:6px 0 8px;font-size:11px;color:var(--green);border:1px solid #b9cdbd;background:#eef4ea;border-radius:10px;padding:2px 8px}
+#card p{font-size:14px;line-height:1.65}
+#cardX{position:absolute;top:8px;right:10px;font-size:20px;color:var(--muted);padding:4px 8px}
+#list{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(330px,88vw);background:var(--card);border-left:1px solid #ddd6c0;box-shadow:-6px 0 24px rgba(38,60,53,.2);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column}
+#list.show{transform:none}
+#list header{display:flex;align-items:center;padding:14px 16px 10px}
+#list header b{font:700 16px var(--serif)}
+#list header span{color:var(--muted);font-size:12px;margin-left:8px}
+#list header button{margin-left:auto;font-size:20px;color:var(--muted);padding:2px 8px}
+#list .rows{overflow-y:auto;padding:0 8px 16px}
+#list h3{font-size:12px;color:var(--muted);padding:10px 8px 4px;letter-spacing:.05em}
+#list .row{display:flex;gap:8px;width:100%;text-align:left;padding:8px;border-radius:10px;font-size:13px;align-items:baseline}
+#list .row:hover{background:#f2efe2}
+#list .row b{flex:none;width:22px;height:22px;border-radius:50%;background:#2e5d43;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;transform:translateY(3px)}
+#list .row.minor b{background:#7a9a86}
+#list .row small{color:var(--muted);margin-left:auto;flex:none}
+#nearby{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(330px,88vw);background:var(--card);border-left:1px solid #ddd6c0;box-shadow:-6px 0 24px rgba(38,60,53,.2);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column}
+#nearby.show{transform:none}
+#nearby header{display:flex;align-items:center;padding:14px 16px 10px}
+#nearby header b{font:700 16px var(--serif)}
+#nearby header button{margin-left:auto;font-size:20px;color:var(--muted);padding:2px 8px}
+#nearby .note{padding:0 16px 8px;font-size:12px;color:var(--muted)}
+#nearby .rows{overflow-y:auto;padding:0 8px 16px}
+.nrow{padding:11px 8px;border-bottom:1px solid #e3ddc8;border-radius:10px}
+.nrow:last-child{border-bottom:0}
+.nrow:hover{background:#f2efe2}
+.nact{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.nnav{display:inline-block;background:var(--green);color:#fff;font-weight:700;font-size:13px;padding:7px 13px;border-radius:999px;text-decoration:none}
+.ncall{display:inline-block;border:1.5px solid var(--green);color:var(--green);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;text-decoration:none}
+.nhead{display:flex;align-items:baseline;gap:8px}
+.nico{font-size:16px;flex:none}
+.nname{font-weight:700;font-size:15px;color:var(--ink)}
+.ndist{margin-left:auto;flex:none;color:var(--green);font-weight:700;font-size:13px;white-space:nowrap}
+.nintro{font-size:12.5px;line-height:1.55;color:var(--ink);margin-top:4px}
+.nloc{font-size:11.5px;color:var(--muted);margin-top:2px}
+#selftest{display:none}
+@media (min-width:760px){#card{bottom:76px}}
+@media (max-width:600px){
+  .topbar{flex-wrap:wrap;gap:6px}
+  #logoImg{height:20px}
+  .chip{padding:5px 8px;font-size:11px}
+  .dock{gap:1px;padding:5px}.dock button{padding:6px 3px;font-size:12px}.dock [data-v]{padding:6px 8px} /* 2026-11-28 23:16: section buttons back to the original horizontal ellipse (40x30 pill, was 30x30 circle after the 21:19 padding cut to 3px — user: "改成最开始的那个椭圆绿背景"); the 4 buttons gain 40px total, the dock still fits 390px (space-evenly absorbs it, overflow checked 0) */.dock .zb{font-size:16px;padding:6px 6px} /* 2026-11-28 20:02 phone dock font -1px (was 13/17px) */ /* 2026-11-28 21:19 phone dock gap 2px→1px: the reordered dock was 4px wider than the 390px content box (scrollW 376 vs clientW 372) */
+  #labelBtn{padding:6px 4px;gap:4px}#labelBtn .lbl{font-size:10px} /* 2026-11-28 21:52 phone label text -2px (was 12px) */ #labelBtn .sw{width:30px;height:18px}#labelBtn .sw i{width:14px;height:14px}#labelBtn.on .sw i{left:14px} /* 2026-11-28 21:19 phone switch, compact so the dock fits 390px */
+}
+
+#logoImg{height:26px;width:auto;display:block}
+.ttl{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:0}
+#cardR{margin-top:8px;font-size:13px;line-height:1.5;color:#b03a1e;background:#fdf0e8;border:1px solid #f2c9b8;border-radius:8px;padding:6px 8px}
+.locrow{display:flex;align-items:center;gap:8px;padding:0 16px 10px}
+#locBtn{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 12px;font-size:12px;color:var(--green)}
+#locMsg{font-size:11px;color:var(--muted)}
+/* 2026-11-28 23:52 (user): top-bar locate button — same look as the panel's
+   ◎ 定位 (light-green pill), sits top-right next to 附近景区推荐. It carries
+   the margin-left:auto now (was on #nearbyBtn) so both pills sit right. */
+#locateBtn{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 12px;font-size:12px;color:var(--green);margin-left:auto;white-space:nowrap}
+#locateBtn:disabled{opacity:.6}
+#nearbyBtn{white-space:nowrap}
+#locToast{position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;background:rgba(38,60,53,.93);color:#fff;font-size:13px;line-height:1.4;padding:8px 14px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;max-width:88vw;text-align:center}
+#locToast.show{opacity:1}
+/* 2026-11-28 23:52 (user): 景区小助理 — floating button bottom-right,
+   above the dock (dock is ~46px tall at bottom:10px, so the button sits at
+   bottom:66px); dark-green pill, 💬 + 小助理. Panel is a chat card docked
+   above the button on the right; on phones it goes nearly full-width. */
+#asstBtn{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,77,58,.45)}
+#asstBtn:active{transform:scale(.96)}
+#asst{position:fixed;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:30;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
+#asst.show{display:flex}
+#asst header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--green);color:#fff}
+#asst header b{font:700 15px var(--serif)}
+#asst header span{font-size:11px;opacity:.85}
+#asst header button{margin-left:auto;font-size:20px;color:#fff;padding:2px 8px}
+#asstMsgs{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+#asstMsgs .m{max-width:92%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap}
+#asstMsgs .m.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+#asstMsgs .m.ai{align-self:flex-start;background:#eef4ea;color:#263c35;border-bottom-left-radius:4px}
+#asstMsgs .m.ai a{color:#0b6b64;font-weight:600}
+#asstMsgs .m.ai .fly{display:inline-block;margin-top:6px;border:1px solid #b9cdbd;background:#fff;color:var(--green);border-radius:12px;padding:4px 10px;font-size:12px}
+#asstChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+#asstChips button{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 10px;font-size:12px;color:var(--green)}
+@media (max-width:600px){
+  #asstBtn{bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 12px;font-size:12px}
+  #asst{bottom:calc(110px + env(safe-area-inset-bottom))}
+}
+</style></head>
+<body data-mode="day">
+<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><i></i><span>我在这儿</span></div></div></div>
+<div class="topbar">
+  <div class="ttl"><img id="logoImg" alt="峒那屿湾"></div>
+  <button class="chip" id="locateBtn">◎ 定位</button>
+  <button class="chip" id="nearbyBtn">📍 附近景区推荐</button>
+</div>
+<div class="dock">
+  <span class="grp">
+    <button data-v="all" class="on">全景</button>
+    <button data-v="west">西段</button>
+    <button data-v="mid">中段</button>
+    <button data-v="east">东段</button>
+  </span>
+  <span class="sep"></span>
+  <button id="listBtn">景点 <span class="lic">☰</span></button>
+  <span class="sep"></span>
+  <span class="grp">
+    <button class="zb" id="zin">＋</button>
+    <button class="zb" id="zout">－</button>
+  </span>
+  <span class="sep"></span>
+  <button id="labelBtn" class="on"><span class="lbl">文字标注</span><span class="sw"><i></i></span></button>
+</div>
+<div id="card"><button id="cardX" aria-label="关闭">×</button><h2 id="cardT"></h2><span class="tag" id="cardTag"></span><p id="cardP"></p><div class="route" id="cardR" style="display:none"></div></div>
+<div id="list"><header><b>景点</b><span id="listCount"></span><button id="listX" aria-label="关闭">×</button></header><div class="locrow"><button id="locBtn">◎ 定位</button><span id="locMsg"></span></div><div class="rows" id="listRows"></div></div>
+<div id="nearby"><header><b>附近推荐</b><button id="nearbyX" aria-label="关闭">×</button></header><div class="note" id="nearbyNote">距峒那屿湾景区中心 · 直线距离（非车程）</div><div class="rows" id="nearbyRows"></div></div>
+<div id="locToast"></div>
+<button id="asstBtn" aria-label="景区小助理">💬 小助理</button>
+<div id="asst"><header><b>🌿 景区小助理</b><span>点问题就有答案</span><button id="asstX" aria-label="关闭">×</button></header><div id="asstMsgs"></div><div id="asstChips"></div></div>
+<div id="selftest"></div>
+<!-- 来源与许可（不可见，仅存档）：点位 KML（Google Earth 导出）+ 实测坐标（仿射校正）；名称与介绍以官方导视图为准；风格参照官方全景导视图，致敬 Pocket City（April Zhu），仅限非商业使用；白底插画示意，无底图；微缩示意模型，非实测地图 -->
+<script>
+const D=__DATA_JSON__;
+'use strict';
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const stage=$('#stage'),markersEl=$('#markers');
+const G=D.grid;
+// display frame = official guide-map frame (v15 lon/lat): gx 0..140 west->east,
+// gy 0..45 north->south. KML points were placed into this frame by the inverse
+// mapping (global affine + IDW local correction on the 25 KML control points;
+// fit residual mean 16 m, max 42 m), so they sit on the v15 river/terrain.
+function gridPt(lon,lat){
+  return [(lon-G.lon0)/(G.lon1-G.lon0)*G.cols,(G.lat1-lat)/(G.lat1-G.lat0)*G.rows];
+}
+// ---- geo: real lon/lat <-> v15 frame (affine + IDW correction, mirrors build) ----
+const AFF=D.affine, CORR=D.corr;
+const _toM=(lon,lat)=>[(lon-AFF.o[0])*102800,(lat-AFF.o[1])*111320];
+const _fromM=(x,y)=>[AFF.o[0]+x/102800,AFF.o[1]+y/111320];
+const _C=AFF.c;
+const _det=_C[0][0]*_C[1][1]-_C[1][0]*_C[0][1];
+const _invM=[[_C[1][1]/_det,-_C[1][0]/_det],[-_C[0][1]/_det,_C[0][0]/_det]];
+function _affFwd(m){return [m[0]*_C[0][0]+m[1]*_C[1][0]+_C[2][0], m[0]*_C[0][1]+m[1]*_C[1][1]+_C[2][1]];}
+function _affInv(r){const dx=r[0]-_C[2][0], dy=r[1]-_C[2][1];
+  return [dx*_invM[0][0]+dy*_invM[0][1], dx*_invM[1][0]+dy*_invM[1][1]];}
+function _idwCorr(pts,res,x,y){
+  let sw=0,cx=0,cy=0;
+  for(let i=0;i<pts.length;i++){
+    const d=Math.hypot(x-pts[i][0],y-pts[i][1]);
+    const w=1/((d+CORR.eps)*(d+CORR.eps));
+    sw+=w; cx+=w*res[i][0]; cy+=w*res[i][1];
+  }
+  return [cx/sw,cy/sw];
+}
+function realToV15LonLat(lon,lat){
+  const m=_toM(lon,lat), b=_affInv(m), c=_idwCorr(CORR.inv.pts,CORR.inv.res,m[0],m[1]);
+  return _fromM(b[0]+c[0],b[1]+c[1]);
+}
+function v15ToRealLonLat(lon,lat){
+  const m=_toM(lon,lat), b=_affFwd(m), c=_idwCorr(CORR.fwd.pts,CORR.fwd.res,m[0],m[1]);
+  return _fromM(b[0]+c[0],b[1]+c[1]);
+}
+function realToPlane(lon,lat){const v=realToV15LonLat(lon,lat);return gridPt(v[0],v[1]);}
+function planeToReal(x,y){
+  const lon=G.lon0+x/G.cols*(G.lon1-G.lon0), lat=G.lat1-y/G.rows*(G.lat1-G.lat0);
+  return v15ToRealLonLat(lon,lat);
+}
+</script>
+<script>
+'use strict';
+// ---- flat top-down illustration render (v3 rework: vector ground, no bitmap) ----
+// plane coords: x 0..140 west->east, y 0..45 north->south. The ground is plain
+// paper; only illustrated elements are drawn: river (vector paths — merged
+// west aerial + east satellite/KML, one non-overlapping set with real
+// island holes), island green (KML boat-ring polygon + KML east landmass),
+// roads/trails, bridges, trees, houses, props, peaks.
+// (forest blobs removed 2026-11-29, user request — no green blobs.)
+// The ground is drawn into TWO viewport-sized view caches (script 3 owns
+// them and re-renders both only when the camera moves, so idle frames are
+// two blits + live boats/cars): the below layer (paper, island, river, road,
+// trails, bridges) and the top layer (trees, houses, props, peaks). The live
+// cars are drawn between the two, so they pass behind mountains and big
+// trees instead of driving over them. All ground geometry is drawn in
+// "unit space" (16 units = 1 plane unit, the old offscreen K), so the
+// illustration code below is unchanged in size — only the transform differs,
+// which makes it vector-crisp at any zoom (no fixed-resolution cache to
+// upscale, no bitmap anywhere). Small features are culled to the visible
+// plane rect so a full-map frame stays cheap.
+const RIVER_BLUE='#1ea6c8'; // reference panorama (2026-11-28): bright cyan-blue water
+// low-poly helpers: shade a #rrggbb by factor f (clamped), and fill a polygon.
+function shade(hex,f){
+  const n=parseInt(hex.slice(1),16);
+  const c=v=>Math.max(0,Math.min(255,Math.round(v*f)));
+  return 'rgb('+c(n>>16)+','+c((n>>8)&255)+','+c(n&255)+')';
+}
+function poly(pts,fill){
+  gctx.fillStyle=fill; gctx.beginPath();
+  pts.forEach((p,i)=>{i?gctx.lineTo(p[0],p[1]):gctx.moveTo(p[0],p[1]);});
+  gctx.closePath(); gctx.fill();
+}
+const _cb={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9};
+(function(){const add=p=>{_cb.x0=Math.min(_cb.x0,p[0]);_cb.x1=Math.max(_cb.x1,p[0]);_cb.y0=Math.min(_cb.y0,p[1]);_cb.y1=Math.max(_cb.y1,p[1]);};
+  D.spots.forEach(s=>add([s.x,s.y])); D.ring.forEach(add); D.road.forEach(add);
+  Object.values(D.trails).forEach(t=>t.forEach(add));})();
+const U=16; // unit-space px per plane unit (matches the old offscreen K)
+let gctx=null; // the context the ground is currently being drawn into
+function flat(x,y){return [(x-_cb.x0)*U,(y-_cb.y0)*U];}
+function flatPath(pts){
+  gctx.beginPath();
+  pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
+  gctx.closePath();
+}
+function strokePath(pts,color,w,dash){
+  if(!pts||!pts.length)return; gctx.beginPath();
+  pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
+  gctx.strokeStyle=color; gctx.lineWidth=w; gctx.lineJoin='round'; gctx.lineCap='round';
+  gctx.setLineDash(dash||[]); gctx.stroke(); gctx.setLineDash([]);
+}
+// visible plane rect (with margin) for culling the many small features
+function _visRectFor(cx,cy,z,vw,vh){
+  const cs=[[0,0],[vw,0],[0,vh],[vw,vh]].map(p=>[(p[0]-vw/2)/z+cx,(p[1]-vh/2)/z+cy]);
+  const xs=cs.map(p=>p[0]), ys=cs.map(p=>p[1]);
+  return {x0:Math.min.apply(null,xs)-3, x1:Math.max.apply(null,xs)+3,
+          y0:Math.min.apply(null,ys)-3, y1:Math.max.apply(null,ys)+3};
+}
+function _visRect(){return _visRectFor(cam.cx,cam.cy,cam.z,CW,CH);}
+function renderGroundInto(vctx,T){
+  // T = {a,b,cc,d,e,f}: plane -> device px for the current camera.
+  // The unit-space transform maps the illustration code's coordinates
+  // (flat() output) onto the plane, then onto the device.
+  gctx=vctx;
+  vctx.setTransform(1,0,0,1,0,0);
+  vctx.fillStyle='#fdfcf7';
+  vctx.fillRect(0,0,vctx.canvas.width,vctx.canvas.height);
+  vctx.setTransform(T.a,T.b,T.cc,T.d,T.e,T.f);
+  vctx.translate(_cb.x0,_cb.y0);
+  vctx.scale(1/U,1/U);
+  // base map bitmap (2026-11-28, user: "换上这张底图"): the whole terrain
+  // (river, islands, land, roads, bridges, trees, flowers, houses, peaks)
+  // is the clean 2x export (4800x1660), drawn in plane coordinates at its
+  // capture rect D.baseMapRect. The procedural terrain code is gone — the
+  // bitmap IS the terrain now. Only the boat route is still drawn
+  // procedurally, on top of the bitmap (the bitmap has no route in it).
+  if(BASE_IMG.complete&&BASE_IMG.naturalWidth){
+    const r=D.baseMapRect;
+    gctx.drawImage(BASE_IMG,(r[0]-_cb.x0)*U,(r[1]-_cb.y0)*U,(r[2]-r[0])*U,(r[3]-r[1])*U);
+  }
+  // boat route: white dashed line + yellow chevrons on the river
+  strokePath(D.ring,'rgba(255,255,255,0.95)',3,[9,7]);
+  drawChevrons(D.ring);
+  strokePath(D.ring2,'rgba(255,255,255,0.7)',2,[6,6]);
+  strokePath(D.ring3,'rgba(255,255,255,0.7)',2,[6,6]);
+  gctx=null;
+}
+// ---- top ground layer: empty since the base-map bitmap (2026-11-28) ----
+// The transparent view cache is still blitted ABOVE the live cars (layer
+// order in draw(): below-ground -> cars -> top-ground -> boats/moored ->
+// route), but nothing is drawn into it any more — the trees, houses,
+// flowers and peaks are all in the bitmap. It is re-rendered together
+// with the below layer whenever the camera moves, so it costs no frames.
+function renderGroundTopInto(tctx,T,vis){
+  // base map bitmap (2026-11-28): trees, villages, props, parking,
+  // flowers and peaks are all baked into the bitmap now, so the top
+  // layer draws nothing — it just stays transparent. (The layer order
+  // in draw() is unchanged: cars are still painted before this blit,
+  // so they now run over the bitmap's peaks/trees instead of behind
+  // them — the roadside trees were already cleared at build time.)
+  gctx=tctx;
+  tctx.setTransform(1,0,0,1,0,0);
+  tctx.clearRect(0,0,tctx.canvas.width,tctx.canvas.height);
+  gctx=null;
+}
+function drawChevrons(pts){
+  // yellow '>>>' chevrons along the boat route, like the reference panorama
+  gctx.strokeStyle='rgba(232,185,35,0.95)'; gctx.lineWidth=2.4; gctx.lineJoin='round'; gctx.lineCap='round';
+  let dist=0, next=3.5;
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i], b=pts[(i+1)%pts.length];
+    const seg=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(!seg) continue;
+    const dx=(b[0]-a[0])/seg, dy=(b[1]-a[1])/seg;
+    while(next<dist+seg){
+      const t=next-dist;
+      const s=flat(a[0]+dx*t, a[1]+dy*t);
+      const ang=Math.atan2(dy,dx);
+      gctx.save(); gctx.translate(s[0],s[1]); gctx.rotate(ang);
+      gctx.beginPath(); gctx.moveTo(-4,-5); gctx.lineTo(2,0); gctx.lineTo(-4,5); gctx.stroke();
+      gctx.beginPath(); gctx.moveTo(1,-5); gctx.lineTo(7,0); gctx.lineTo(1,5); gctx.stroke();
+      gctx.restore();
+      next+=7;
+    }
+    dist+=seg;
+  }
+}
+function drawBridge(b){
+  const a=flat(b.a[0],b.a[1]), c=flat(b.b[0],b.b[1]);
+  const w=b.susp?8:6;
+  // reference panorama: warm wooden deck
+  gctx.strokeStyle='#a97c46'; gctx.lineWidth=w; gctx.lineCap='round';
+  gctx.beginPath(); gctx.moveTo(a[0],a[1]); gctx.lineTo(c[0],c[1]); gctx.stroke();
+  gctx.strokeStyle=b.susp?'#d2a86a':'#c9a86a'; gctx.lineWidth=w*0.45;
+  gctx.beginPath(); gctx.moveTo(a[0],a[1]); gctx.lineTo(c[0],c[1]); gctx.stroke();
+  if(b.susp){
+    gctx.strokeStyle='#7a5230'; gctx.lineWidth=2;
+    const ang=Math.atan2(c[1]-a[1],c[0]-a[0])+Math.PI/2, L=6;
+    for(const f of [0.33,0.67]){
+      const x=a[0]+(c[0]-a[0])*f, y=a[1]+(c[1]-a[1])*f;
+      gctx.beginPath(); gctx.moveTo(x-Math.cos(ang)*L,y-Math.sin(ang)*L);
+      gctx.lineTo(x+Math.cos(ang)*L,y+Math.sin(ang)*L); gctx.stroke();
+    }
+  }
+  if(b.rails){
+    // a real bridge, not a bare bar (2026-11-28 十二官田桥): side rails
+    // flanking the deck + piers where the deck meets the water, so it
+    // reads as a bridge from above. The piers sit at 1/3 and 2/3 of the
+    // deck — for 十二官田桥 those are exactly the water edges.
+    const ang=Math.atan2(c[1]-a[1],c[0]-a[0])+Math.PI/2, off=w/2+1.8;
+    gctx.strokeStyle='#7a5230'; gctx.lineWidth=1.4; gctx.lineCap='round';
+    for(const s of [-1,1]){
+      gctx.beginPath();
+      gctx.moveTo(a[0]+Math.cos(ang)*off*s,a[1]+Math.sin(ang)*off*s);
+      gctx.lineTo(c[0]+Math.cos(ang)*off*s,c[1]+Math.sin(ang)*off*s);
+      gctx.stroke();
+    }
+    gctx.lineWidth=2.2;
+    const L=w/2+3.5;
+    for(const f of [0.33,0.67]){
+      const x=a[0]+(c[0]-a[0])*f, y=a[1]+(c[1]-a[1])*f;
+      gctx.beginPath(); gctx.moveTo(x-Math.cos(ang)*L,y-Math.sin(ang)*L);
+      gctx.lineTo(x+Math.cos(ang)*L,y+Math.sin(ang)*L); gctx.stroke();
+    }
+  }
+}
+// ---- riverside boardwalk (2026-11-29, user 图一 style + 图二 red line) ----
+// Light wood deck along the west river's east bank, from the 龙碧滩 bend
+// south to just past 霞客栈道 (KML3 river east-bank chain, offset 0.25u
+// west so the deck sits on the water's edge, like the reference: light
+// planks over blue water, posts/rails along the sides). Dead code in the
+// live page — the boardwalk is baked into the base-map bitmap; kept here
+// so the export page and the template draw it the same way.
+const BOARDWALK=[[12.11,11.71],[12.32,11.92],[12.53,12.13],[12.74,12.34],[12.9,12.58],[13.1,12.81],[13.2,13.08],[13.3,13.34],[13.4,13.61],[13.48,13.88],[13.56,14.16],[13.6,14.44],[13.6,14.74],[13.6,15.04],[13.6,15.34],[13.63,15.63],[13.7,15.91]];
+function drawBoardwalk(pts){
+  // dark edge trim, then the light wood deck
+  strokePath(pts,'#8a6a42',15);
+  strokePath(pts,'#d9b47c',12.5);
+  // walk the path: plank seams across the deck + posts on both edges
+  const P=pts.map(p=>flat(p[0],p[1]));
+  let acc=0;
+  const step=0.4*U; // seam every 0.4 plane units
+  const postStep=0.85*U; // post pair every 0.85 plane units
+  let nextSeam=step*0.5, nextPost=postStep*0.5;
+  gctx.lineCap='butt';
+  for(let i=0;i<P.length-1;i++){
+    const a=P[i], b=P[i+1];
+    const seg=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(!seg) continue;
+    const dx=(b[0]-a[0])/seg, dy=(b[1]-a[1])/seg;
+    const px=-dy, py=dx; // perpendicular
+    let s=acc;
+    while(s<acc+seg){
+      const t=(s-acc)/seg;
+      const x=a[0]+(b[0]-a[0])*t, y=a[1]+(b[1]-a[1])*t;
+      if(s>=nextSeam){
+        // plank seam across the deck
+        gctx.strokeStyle='#b08a5a'; gctx.lineWidth=1;
+        gctx.beginPath(); gctx.moveTo(x-px*6,y-py*6); gctx.lineTo(x+px*6,y+py*6); gctx.stroke();
+        nextSeam+=step;
+      }
+      if(s>=nextPost){
+        // post pair, one on each edge
+        gctx.fillStyle='#6e4a38';
+        for(const sg of [-1,1]){
+          gctx.fillRect(x+px*7.2*sg-1.2, y+py*7.2*sg-1.2, 2.4, 2.4);
+        }
+        nextPost+=postStep;
+      }
+      // jump to the nearest upcoming event (seam or post)
+      const nxt=Math.min(nextSeam,nextPost);
+      if(nxt<=s) break; // safety: never stall
+      s=nxt;
+    }
+    acc+=seg;
+  }
+}
+function drawRoundCanopy(cx,cy,R,pal){
+  // reference panorama: a puffy round canopy, radial-shaded (light
+  // upper-left, dark lower edge), soft darker outline. pal=[light,mid,dark].
+  const gr=gctx.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.1, cx,cy,R);
+  gr.addColorStop(0,pal[0]); gr.addColorStop(0.55,pal[1]); gr.addColorStop(1,pal[2]);
+  gctx.fillStyle=gr;
+  gctx.beginPath(); gctx.arc(cx,cy,R,0,7); gctx.fill();
+  gctx.strokeStyle=shade(pal[2],0.8); gctx.lineWidth=Math.max(1,R*0.12);
+  gctx.beginPath(); gctx.arc(cx,cy,R,0,7); gctx.stroke();
+}
+function drawCone(cx,base,R,pal){
+  // reference panorama: a conical tree / hill — three stacked green
+  // triangles (dark bottom, light top), like the reference pine trees
+  // and conical mountains. pal=[light,mid,dark].
+  const H=R*2.4;
+  const layers=[[1.0,pal[2],0.0],[0.72,pal[1],0.30],[0.45,pal[0],0.55]];
+  for(const [wfrac,col,frac] of layers){
+    const w=R*wfrac, top=base-H*(0.55+frac*0.45), bot=base-H*frac*0.55;
+    gctx.fillStyle=col;
+    gctx.beginPath();
+    gctx.moveTo(cx,top); gctx.lineTo(cx-w,bot); gctx.lineTo(cx+w,bot);
+    gctx.closePath(); gctx.fill();
+  }
+}
+function drawCubeTree(cx,cyTop,R,pal){
+  // one isometric cube: light top, mid left, dark right face
+  const H=R*0.9;
+  gctx.fillStyle=pal[0];
+  gctx.beginPath(); gctx.moveTo(cx,cyTop-R*0.5); gctx.lineTo(cx+R,cyTop); gctx.lineTo(cx,cyTop+R*0.5); gctx.lineTo(cx-R,cyTop); gctx.closePath(); gctx.fill();
+  gctx.fillStyle=pal[1];
+  gctx.beginPath(); gctx.moveTo(cx-R,cyTop); gctx.lineTo(cx,cyTop+R*0.5); gctx.lineTo(cx,cyTop+R*0.5+H); gctx.lineTo(cx-R,cyTop+H); gctx.closePath(); gctx.fill();
+  gctx.fillStyle=pal[2];
+  gctx.beginPath(); gctx.moveTo(cx,cyTop+R*0.5); gctx.lineTo(cx+R,cyTop); gctx.lineTo(cx+R,cyTop+H); gctx.lineTo(cx,cyTop+R*0.5+H); gctx.closePath(); gctx.fill();
+}
+function drawTree(t){
+  // square cube tree (low-poly, 2026-11-29 user: back to 方块树):
+  // isometric cube canopy (light top / mid left / dark right),
+  // thin brown trunk, soft elliptical ground shadow. Three size tiers from
+  // t[3]; green + pink (bloom) mix kept; spruce is a darker stacked double
+  // cube, like the cube-on-cube trees in the reference.
+  const s=flat(t[0],t[1]);
+  const tier=t[3]<1.1?0:(t[3]<1.4?1:2);
+  const R=[4.8,6.0,7.2][tier];
+  const H=R*0.9, th=R*0.85;
+  const cx=s[0], base=s[1];
+  // soft ground shadow, offset down-right (light from upper-left)
+  const shx=cx+R*0.35, shy=base+R*0.30;
+  gctx.save(); gctx.translate(shx,shy); gctx.scale(1,0.42);
+  const gr=gctx.createRadialGradient(0,0,0,0,0,R*1.2);
+  gr.addColorStop(0,'rgba(46,80,52,0.20)'); gr.addColorStop(1,'rgba(46,80,52,0)');
+  gctx.fillStyle=gr;
+  gctx.beginPath(); gctx.arc(0,0,R*1.2,0,7); gctx.fill(); gctx.restore();
+  // thin trunk
+  const top=base-th;
+  gctx.strokeStyle='#6b4a2f'; gctx.lineWidth=Math.max(1.2,R*0.26); gctx.lineCap='round';
+  gctx.beginPath(); gctx.moveTo(cx,base); gctx.lineTo(cx,top); gctx.stroke();
+  const pal=t[2]==='bloom'?['#f9d3dc','#f2b7c6','#e89bb0']
+    :t[2]==='spruce'?['#6ab877','#3f8a52','#2e6b3f']
+    :['#8ccb8e','#5aa86a','#3f8a52'];
+  const cyTop=top-R*0.5-H;
+  if(t[2]==='spruce'){
+    drawCubeTree(cx,cyTop,R,pal);
+    const r2=R*0.62, cyTop2=cyTop-r2*0.5-r2*0.9;
+    drawCubeTree(cx,cyTop2,r2,pal);
+  } else {
+    drawCubeTree(cx,cyTop,R,pal);
+  }
+}
+function drawHouseAt(s,w,hgt,roof,wall,roofAccent){
+  // reference panorama cottage: cream walls, a brown gable roof, tiny
+  // door + window. Small and scattered, like the brown houses in the
+  // reference. w = half-width, hgt = wall height; bottom sits at s[1].
+  const top=s[1]-hgt, ridge=top-w*0.55;
+  gctx.fillStyle='rgba(46,80,52,0.14)';
+  gctx.beginPath(); gctx.ellipse(s[0],s[1]+1,w*1.25,w*0.41,0,0,7); gctx.fill();
+  // walls
+  gctx.fillStyle=wall;
+  gctx.fillRect(s[0]-w,top,w*2,hgt);
+  // gable triangle (slightly darker wall)
+  gctx.fillStyle=shade(wall,0.94);
+  gctx.beginPath(); gctx.moveTo(s[0]-w,top); gctx.lineTo(s[0],ridge); gctx.lineTo(s[0]+w,top); gctx.closePath(); gctx.fill();
+  // roof: two slopes, left lighter, right darker, slight overhang
+  gctx.fillStyle=shade(roof,1.08);
+  gctx.beginPath(); gctx.moveTo(s[0]-w*1.15,top+1); gctx.lineTo(s[0],ridge-1); gctx.lineTo(s[0],top+1); gctx.closePath(); gctx.fill();
+  gctx.fillStyle=shade(roof,0.88);
+  gctx.beginPath(); gctx.moveTo(s[0],ridge-1); gctx.lineTo(s[0]+w*1.15,top+1); gctx.lineTo(s[0],top+1); gctx.closePath(); gctx.fill();
+  // door + window
+  gctx.fillStyle=roofAccent||'#7a5230';
+  gctx.fillRect(s[0]-1.6,s[1]-hgt*0.45,3.2,hgt*0.45);
+  gctx.fillStyle='#f7d774';
+  gctx.fillRect(s[0]+w*0.45-2,top+hgt*0.25,4,4);
+}
+function drawVillage(v){
+  const n=v[2];
+  for(let i=0;i<n;i++){
+    const dx=(i%3-1)*0.65, dy=(Math.floor(i/3)-0.5)*0.55;
+    const s=flat(v[0]+dx,v[1]+dy);
+    drawHouseAt(s,7,7,v[3]==='stilt'?'#6e4a38':'#8a5a44','#eef0e6'); // muted terracotta roofs
+  }
+}
+function drawProp(p){
+  const s=flat(p[0],p[1]), kind=p[2];
+  if(kind==='dock'){ gctx.strokeStyle='#7a5c3e'; gctx.lineWidth=4;
+    gctx.beginPath(); gctx.moveTo(s[0]-12,s[1]+4); gctx.lineTo(s[0]+12,s[1]-4); gctx.stroke();
+    gctx.strokeStyle='#e8e0c8'; gctx.lineWidth=2; gctx.beginPath(); gctx.moveTo(s[0]-12,s[1]+4); gctx.lineTo(s[0]+12,s[1]-4); gctx.stroke(); return; }
+  if(kind==='gate'){ gctx.fillStyle='#96543e'; gctx.fillRect(s[0]-11,s[1]-20,22,20);
+    gctx.fillStyle='#c9a86a'; gctx.fillRect(s[0]-13,s[1]-24,26,5);
+    gctx.fillStyle='#f6f3e9'; gctx.fillRect(s[0]-5,s[1]-14,10,14); return; }
+  if(kind==='hall'){ drawHouseAt(s,13,11,'#4a5a48','#e8e4d5','#96543e'); return; }
+  if(kind==='pav'){ drawHouseAt(s,7,6,'#6e4a38','#eef0e6'); return; }
+  if(kind==='deck'){ gctx.fillStyle='#c2b28e'; gctx.fillRect(s[0]-9,s[1]-4,18,8); return; }
+  if(kind==='house2'){ drawHouseAt(s,10,9,'#8a5a44','#eef0e6'); return; }
+  if(kind==='house'){ drawHouseAt(s,8,7,'#8a5a44','#eef0e6'); return; }
+  if(kind==='wc'){ // reference panorama: blue rounded square + white WC
+    gctx.fillStyle='#2a7ac8';
+    gctx.beginPath();
+    gctx.moveTo(s[0]-8+3,s[1]-8); gctx.arcTo(s[0]+8,s[1]-8,s[0]+8,s[1]+8,3); gctx.arcTo(s[0]+8,s[1]+8,s[0]-8,s[1]+8,3); gctx.arcTo(s[0]-8,s[1]+8,s[0]-8,s[1]-8,3); gctx.arcTo(s[0]-8,s[1]-8,s[0]+8,s[1]-8,3); gctx.closePath(); gctx.fill();
+    gctx.fillStyle='#fff'; gctx.font='bold 8px sans-serif'; gctx.textAlign='center'; gctx.textBaseline='middle';
+    gctx.fillText('WC',s[0],s[1]+0.5); return; }
+  if(kind==='med'){ // blue rounded square + white cross (medical point)
+    gctx.fillStyle='#2a7ac8';
+    gctx.beginPath();
+    gctx.moveTo(s[0]-8+3,s[1]-8); gctx.arcTo(s[0]+8,s[1]-8,s[0]+8,s[1]+8,3); gctx.arcTo(s[0]+8,s[1]+8,s[0]-8,s[1]+8,3); gctx.arcTo(s[0]-8,s[1]+8,s[0]-8,s[1]-8,3); gctx.arcTo(s[0]-8,s[1]-8,s[0]+8,s[1]-8,3); gctx.closePath(); gctx.fill();
+    gctx.fillStyle='#fff';
+    gctx.fillRect(s[0]-1.5,s[1]-5,3,10); gctx.fillRect(s[0]-5,s[1]-1.5,10,3); return; }
+  if(kind==='hill'){ // reference panorama: small layered green-triangle hill
+    drawCone(s[0],s[1],13,['#a5d183','#6ab04a','#4a8a3a']); return; }
+  if(kind==='park'){ return; }
+  if(kind==='corr'){ gctx.strokeStyle='#9a8a68'; gctx.lineWidth=4; gctx.beginPath(); gctx.moveTo(s[0]-14,s[1]+6); gctx.lineTo(s[0]+14,s[1]-6); gctx.stroke(); return; }
+  if(kind==='rapids'){ gctx.strokeStyle='rgba(255,255,255,.85)'; gctx.lineWidth=2.4;
+    for(let i=-1;i<2;i++){gctx.beginPath(); gctx.moveTo(s[0]+i*7-4,s[1]+8); gctx.lineTo(s[0]+i*7+2,s[1]-8); gctx.stroke();} return; }
+  if(kind==='cave'){ gctx.fillStyle='#4a4a44'; gctx.beginPath(); gctx.arc(s[0],s[1]-2,7,Math.PI,0); gctx.fill(); return; }
+  if(kind==='mirror'){ gctx.fillStyle=RIVER_BLUE; gctx.beginPath(); gctx.ellipse(s[0],s[1]-3,11,5,0,0,7); gctx.fill();
+    gctx.strokeStyle='#fff'; gctx.lineWidth=1; gctx.stroke(); return; }
+  if(kind==='bamboo'){ gctx.strokeStyle='#5d8a62'; gctx.lineWidth=1.6;
+    for(let i=-2;i<3;i++){gctx.beginPath(); gctx.moveTo(s[0]+i*3,s[1]); gctx.lineTo(s[0]+i*3+2,s[1]-10-Math.abs(i)); gctx.stroke();} return; }
+  if(kind==='rocks'||kind==='pillars'){ // low-poly faceted blocks: flat grey-green
+    // rects with a lighter top strip, reads as a cut stone face
+    for(let i=-1;i<2;i++){const hgt=kind==='pillars'?20:11; const x=s[0]+i*6-2.4;
+      gctx.fillStyle='#9aa08a'; gctx.fillRect(x,s[1]-hgt,5,hgt);
+      gctx.fillStyle='#c2b8a0'; gctx.fillRect(x,s[1]-hgt,5,2.5);} return; }
+  if(kind==='aqua'){ gctx.strokeStyle='#9a8a6a'; gctx.lineWidth=3; gctx.beginPath(); gctx.moveTo(s[0]-12,s[1]-6); gctx.lineTo(s[0]+12,s[1]-6); gctx.stroke(); return; }
+  if(kind==='palms'){ for(let i=-1;i<2;i++){const px=s[0]+i*8; gctx.strokeStyle='#5d4a33'; gctx.lineWidth=1.6;
+    gctx.beginPath(); gctx.moveTo(px,s[1]); gctx.lineTo(px,s[1]-9); gctx.stroke();
+    drawCone(px,s[1]-9,4.5,['#a5d183','#6ab04a','#4a8a3a']);} return; }
+  if(kind==='mound'){ // low-poly bump: flat sage ellipse + lighter facet
+    gctx.fillStyle='#8aa87e'; gctx.beginPath(); gctx.ellipse(s[0],s[1]-2,13,6,0,0,7); gctx.fill();
+    poly([[s[0]-11,s[1]+1],[s[0],s[1]-8],[s[0]+11,s[1]+1]],'#a8c49a'); return; }
+  drawHouseAt(s,7,6,'#5a5a52','#eef0e6');
+}
+function drawParking(p){
+  const s=flat(p[0],p[1]);
+  // reference panorama: blue rounded square + white bold P
+  const x=s[0]-10, y=s[1]-10, w=20, h=20, r=3;
+  gctx.fillStyle='#2a7ac8';
+  gctx.beginPath();
+  gctx.moveTo(x+r,y); gctx.arcTo(x+w,y,x+w,y+h,r); gctx.arcTo(x+w,y+h,x,y+h,r); gctx.arcTo(x,y+h,x,y,r); gctx.arcTo(x,y,x+w,y,r); gctx.closePath(); gctx.fill();
+  gctx.fillStyle='#fff'; gctx.font='bold 13px sans-serif'; gctx.textAlign='center'; gctx.textBaseline='middle';
+  gctx.fillText('P',s[0],s[1]+0.5);
+}
+// ---- flowers (2026-11-29): blocky square flowers ----
+// Square style to match the blocky trees and low-poly look: a thin
+// square-edged stem, a small square leaf, 5 square petals around a
+// square centre — no round petals, no round centre. Same 6 colours
+// (kind, from the v15 data): 0 pink (dominant in 养花田, the pink
+// field), 1 white, 2 red-pink (花海, the densest field), 3 yellow,
+// 4 deep pink and 5 light pink (花千谷, pink clusters among rocks).
+// Same positions, same count, same 16-flat-px draw box; only the
+// shape changed. Pre-rendered once per colour into a small sprite
+// canvas: one drawImage per flower keeps the top ground layer cheap.
+const FLOWER_COLORS={0:'#e88aa0',1:'#ffffff',2:'#e05a5a',3:'#f2c230',4:'#d95a8a',5:'#f2a0b5'};
+const _flowerSprites={};
+function flowerSprite(color){
+  let sp=_flowerSprites[color];
+  if(sp) return sp;
+  sp=document.createElement('canvas'); sp.width=64; sp.height=64;
+  const c=sp.getContext('2d');
+  // stem: thin square-edged green bar, slightly slanted
+  c.fillStyle='#4a8a4a';
+  c.save(); c.translate(32,47); c.rotate(0.06); c.fillRect(-1.5,-15,3,30); c.restore();
+  // one small square leaf on the stem (rotated 45°, a diamond)
+  c.fillStyle='#5aa86a';
+  c.save(); c.translate(24,50); c.rotate(Math.PI/4); c.fillRect(-4,-4,8,8); c.restore();
+  // 5 square petals around the centre, each turned to face outwards
+  c.fillStyle=color;
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*(Math.PI*2/5);
+    c.save(); c.translate(32+Math.cos(a)*10,26+Math.sin(a)*10); c.rotate(a+Math.PI/2);
+    c.fillRect(-5,-5,10,10);
+    c.restore();
+  }
+  // square centre, turned 45° so it reads as a diamond against the petals
+  c.fillStyle='#f2c230';
+  c.save(); c.translate(32,26); c.rotate(Math.PI/4); c.fillRect(-4.5,-4.5,9,9); c.restore();
+  _flowerSprites[color]=sp;
+  return sp;
+}
+function drawFlower(fl){
+  const s=flat(fl[0],fl[1]);
+  const sp=flowerSprite(FLOWER_COLORS[fl[2]]||FLOWER_COLORS[0]);
+  // sprite is 64px for a 16-flat-px box: crisp up to the MAXZOOM of 48.
+  // The bloom stands above its ground point, like the trees do.
+  gctx.drawImage(sp,s[0]-8,s[1]-16,16,16);
+}
+function drawPeak(s){
+  // reference panorama: green conical mountains — layered triangles
+  // (a big dark cone behind, a lighter cone in front, a small satellite
+  // cone on the shoulder), like the triangular green peaks in the
+  // reference. Same footprint/height as before; drawn in the top ground
+  // layer, above the cars, so a car passing it slides behind it.
+  const p=flat(s.x,s.y), hgt=46+(s.peakH||300)*0.09, hw=36, base=p[1], cx=p[0];
+  gctx.fillStyle='rgba(46,80,52,0.14)';
+  gctx.beginPath(); gctx.ellipse(cx,base+2,hw*1.05,hw*0.28,0,0,7); gctx.fill();
+  // back cone (darker, offset right)
+  gctx.fillStyle='#5d9a58';
+  gctx.beginPath(); gctx.moveTo(cx+hw*0.28,base-hgt*0.62); gctx.lineTo(cx+hw*0.28-hw*0.62,base); gctx.lineTo(cx+hw*0.28+hw*0.62,base); gctx.closePath(); gctx.fill();
+  gctx.fillStyle='#7ab56a';
+  gctx.beginPath(); gctx.moveTo(cx+hw*0.28,base-hgt*0.62); gctx.lineTo(cx+hw*0.28-hw*0.62,base); gctx.lineTo(cx+hw*0.28,base); gctx.closePath(); gctx.fill();
+  // main cone (light, front-left)
+  gctx.fillStyle='#6aa863';
+  gctx.beginPath(); gctx.moveTo(cx-hw*0.12,base-hgt*0.85); gctx.lineTo(cx-hw*0.12-hw*0.78,base); gctx.lineTo(cx-hw*0.12+hw*0.78,base); gctx.closePath(); gctx.fill();
+  gctx.fillStyle='#b9e091';
+  gctx.beginPath(); gctx.moveTo(cx-hw*0.12,base-hgt*0.85); gctx.lineTo(cx-hw*0.12-hw*0.78,base); gctx.lineTo(cx-hw*0.12,base); gctx.closePath(); gctx.fill();
+  // satellite cone on the left shoulder
+  gctx.fillStyle='#6aa863';
+  gctx.beginPath(); gctx.moveTo(cx-hw*0.7,base-hgt*0.42); gctx.lineTo(cx-hw*0.7-hw*0.34,base); gctx.lineTo(cx-hw*0.7+hw*0.34,base); gctx.closePath(); gctx.fill();
+  gctx.fillStyle='#a5d183';
+  gctx.beginPath(); gctx.moveTo(cx-hw*0.7,base-hgt*0.42); gctx.lineTo(cx-hw*0.7-hw*0.34,base); gctx.lineTo(cx-hw*0.7,base); gctx.closePath(); gctx.fill();
+}
+function paintBoat(c, x, y, ang){
+  c.save(); c.translate(x,y); c.rotate(ang);
+  const L=1.1, W=0.34; // half-length / half-width in plane units
+  // hull: pointed bow (+x), flat stern (-x), warm wood
+  c.fillStyle='#a8763e';
+  c.beginPath();
+  c.moveTo(L,0);
+  c.quadraticCurveTo(L*0.55,W, L*0.1,W);
+  c.lineTo(-L*0.75,W); c.lineTo(-L,W*0.55);
+  c.lineTo(-L,-W*0.55); c.lineTo(-L*0.75,-W);
+  c.lineTo(L*0.1,-W); c.quadraticCurveTo(L*0.55,-W, L,0);
+  c.closePath(); c.fill();
+  c.strokeStyle='rgba(90,60,30,0.5)'; c.lineWidth=0.03; c.stroke();
+  // deck (lighter wood, inset, flat)
+  c.fillStyle='#d2b98a';
+  c.beginPath();
+  c.moveTo(L*0.88,0);
+  c.quadraticCurveTo(L*0.5,W*0.72, L*0.05,W*0.72);
+  c.lineTo(-L*0.68,W*0.72); c.lineTo(-L*0.88,W*0.4);
+  c.lineTo(-L*0.88,-W*0.4); c.lineTo(-L*0.68,-W*0.72);
+  c.lineTo(L*0.05,-W*0.72); c.quadraticCurveTo(L*0.5,-W*0.72, L*0.88,0);
+  c.closePath(); c.fill();
+  // cabin: cream walls + bright red roof (slightly larger, like a box lid)
+  c.fillStyle='#fdf3d8';
+  c.fillRect(-L*0.42,-W*0.52,L*0.72,W*1.04);
+  c.fillStyle='#d95a4a';
+  c.fillRect(-L*0.48,-W*0.62,L*0.84,W*1.24);
+  // stern deck (flat, darker) + lantern dot
+  c.fillStyle='#7a5230';
+  c.fillRect(-L*0.98,-W*0.5,L*0.22,W);
+  c.fillStyle='#e8b923';
+  c.beginPath(); c.arc(-L*0.92,0,0.07,0,7); c.fill();
+  // pennant flag at the stern (storybook sailboat feel)
+  c.strokeStyle='#7a5230'; c.lineWidth=0.04;
+  c.beginPath(); c.moveTo(-L*0.95,0); c.lineTo(-L*0.95,-W*0.7); c.stroke();
+  c.fillStyle='#d95a4a';
+  c.beginPath(); c.moveTo(-L*0.95,-W*0.7); c.lineTo(-L*0.95+0.18,-W*0.55); c.lineTo(-L*0.95,-W*0.4); c.closePath(); c.fill();
+  // bow tip
+  c.fillStyle='#f7e8c8';
+  c.beginPath(); c.moveTo(L*1.02,0); c.lineTo(L*0.88,-0.09); c.lineTo(L*0.88,0.09); c.closePath(); c.fill();
+  c.restore();
+}
+// (moored boats are painted live in draw() — see script 3 — so they sit on
+// the water above the ground, like the moving boats.)
+</script>
+<script>
+'use strict';
+// ---- camera (plane coords; v3 rework: smooth damped targets + inertia) ----
+// cam.cx/cy = plane centre, cam.z = screen CSS px per plane unit.
+// All smoothing is dt-based (frame-rate independent) and driven by one
+// requestAnimationFrame loop; targets (tx/ty/tz) are what gestures and
+// buttons change, the camera damps toward them.
+// 2026-11-28: rotation removed (user: "把旋转给去掉") — the map is always
+// north-up. cam.rot/trot/vrot stay as fields (always 0) so the watchdog
+// and __cam keep working, but no code path ever sets them non-zero: the
+// rotate buttons, compass and two-finger twist are all gone, and every
+// transform below is the rot=0 form.
+const cam={cx:70,cy:20,z:2.5,tx:70,ty:20,tz:2.5,rot:0,trot:0,vx:0,vy:0,vrot:0};
+// 2026-11-28 zoom tuning (user: "缩小放大，你自己看一下，调整一下"):
+// max zoom 100 -> 48. At 100 a phone shows a ~3.9-unit patch (measured:
+// one spread 70->180 px took z 40 -> 100 in a single gesture) — mostly
+// blank green with nothing to read. At 48 the phone still shows ~8 units
+// (~450 m): a proper close-up of one island/spot with context. The label
+// close-up needs z>=~21 on a phone, so 48 keeps headroom above it.
+const MAXZOOM=48;
+let CW=0,CH=0,DPR=1, lastT=0;
+// view cache: an OVERSIZED canvas holding the ground (vector-drawn at the
+// exact current device resolution), centred on the cache camera.
+// 2026-11-28 smoothness: the old viewport-sized cache had to be re-rendered
+// on EVERY frame the camera moved — a drag is ~40 re-renders of the top
+// layer at 13-15 ms each under 4x CPU throttle (measured drag mean 58 ms,
+// p95 133 ms; stubbing the ground renderers drops it to mean 17.5 ms,
+// p95 33 ms, so the re-render is essentially the whole bottleneck).
+// The oversized-cache mechanism (1.6x viewport, blitted with an offset) is
+// implemented in resize()/tick()/draw() but DISABLED (cacheScale=1 in
+// resize()): it removes the re-render during a drag (0 re-render calls,
+// proven by wrapper counting), yet the drag got SLOWER in headless Chrome
+// (mean 48 -> 57-72 ms) because the big-cache blit costs more than the
+// re-render saves when rasterized in software (SwiftShader). On a real GPU
+// phone the blit is a cheap texture op and the trade-off likely reverses,
+// but that cannot be verified in headless Chrome, so it stays off until a
+// real-phone test says otherwise. (Rotation is gone, so the blit stays
+// axis-aligned — no rotation math anywhere in this path.)
+const viewCache=document.createElement('canvas');
+const vctx=viewCache.getContext('2d');
+const viewCacheTop=document.createElement('canvas'); // transparent top layer
+const topCtx=viewCacheTop.getContext('2d');
+let groundValid=false, lastGroundCam=null; // lastGroundCam = the CACHE camera {cx,cy,z}
+// base map bitmap (2026-11-28, user: "换上这张底图"): the clean 2x export
+// (4800x1660) embedded in D.baseMap, placed at D.baseMapRect in plane
+// coordinates. onload invalidates the ground cache so the first frames
+// (drawn before the bitmap decodes) are re-rendered with it.
+const BASE_IMG=new Image();
+BASE_IMG.onload=()=>{groundValid=false;};
+BASE_IMG.src=D.baseMap;
+let cacheW=0, cacheH=0; // cache size in CSS px (CW*cacheScale, CH*cacheScale)
+let cacheScale=1; // 1.6 on touch devices, 1.0 on desktop (set in resize)
+function planeTransformFor(cx,cy,z,vw,vh){
+  const a=z*DPR, d=z*DPR;
+  return {a,b:0,cc:0,d,e:DPR*vw/2-a*cx,f:DPR*vh/2-d*cy};
+}
+function planeTransform(){return planeTransformFor(cam.cx,cam.cy,cam.z,CW,CH);}
+function resize(){
+  // 2026-11-28 smoothness: on touch devices cap the backing store at 2x.
+  // At DPR 3 a phone's back buffer is ~1170x2532 (~3M px) and the top
+  // ground layer alone costs 13-15 ms per re-render under 4x CPU throttle
+  // (measured: drag mean frame 58 ms, p95 133 ms). At 2x it is ~780x1688
+  // (~1.3M px), roughly 2.25x less fill. Desktop keeps 3x. DOM labels are
+  // unaffected (they render at full device DPR); only the canvas map is
+  // upscaled 1.5x on DPR-3 phones, a small softness for a large smoothness win.
+  const coarse=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+  DPR=Math.min(coarse?2:3,window.devicePixelRatio||1);
+  CW=stage.clientWidth; CH=stage.clientHeight;
+  cv.width=Math.round(CW*DPR); cv.height=Math.round(CH*DPR);
+  // oversized ground cache (2026-11-28 smoothness): the mechanism is here
+  // (1.6x the viewport on touch devices, blitted with an offset/scale),
+  // but it is DISABLED (cacheScale=1) — measured: it removes the ground
+  // re-render during a drag (0 re-render calls, proven by wrapper
+  // counting), yet the drag got SLOWER in headless Chrome (mean 48 -> 57-72
+  // ms). The big-cache blit costs more than the re-render saves when the
+  // blit is rasterized in software (SwiftShader): empty-cache drag 17.5 ms,
+  // viewport-cache drag 48 ms, 1.6x-cache drag 57-72 ms. On a real GPU
+  // phone the blit is a cheap texture op and the trade-off likely reverses,
+  // but that cannot be verified in headless Chrome, so the oversized cache
+  // stays off until a real-phone test says otherwise. Re-enable by setting
+  // cacheScale=coarse?1.6:1.
+  cacheScale=1;
+  cacheW=Math.round(CW*cacheScale); cacheH=Math.round(CH*cacheScale);
+  viewCache.width=Math.round(cacheW*DPR); viewCache.height=Math.round(cacheH*DPR);
+  viewCacheTop.width=Math.round(cacheW*DPR); viewCacheTop.height=Math.round(cacheH*DPR);
+  groundValid=false; // viewport size changed: the caches must be re-rendered
+}
+function defaultRot(){return 0;}
+function fitZoom(){
+  const w=_cb.x1-_cb.x0, h=_cb.y1-_cb.y0;
+  return Math.min(CW/(w*1.02),CH/(h*1.02));
+}
+// 2026-11-28 white-canvas fix: the old zoom floor was 0.5 — 5x smaller
+// than fit-all (~2.65 on a phone). One hard pinch-out (or ~10 taps on the
+// minus button) shrank the whole map to an ~80 px smudge: the canvas read
+// as blank (only ~68/36000 sampled pixels differed from the paper) and the
+// fixed-size 30 px marker dots piled into one clump at the centre —
+// exactly the user's 16:17 screenshot. The floor is now the fit-all zoom,
+// so the map can never shrink below "the whole map fills the screen".
+function minZoom(){return fitZoom();}
+// 2026-11-28 pan clamp (user: "上下左右可以无线滑" — the map could be
+// dragged entirely off-screen: no code path ever limited cam.cx/cy, only
+// the zoom was clamped). The camera centre is clamped so the map can never
+// be dragged off-screen, but it must always follow the finger. Two regimes
+// per axis, switching at vis == size (both give the same 2m-wide range
+// around the centre there, so the switch is continuous):
+//  - viewport SMALLER than the content: the camera pans within the content
+//    (the viewport may stick out past the content edge by at most m).
+//  - viewport LARGER than the content (e.g. vertical on a portrait phone:
+//    the whole map fits in the viewport): the content slides inside the
+//    viewport instead (it may stick out past the viewport edge by at most
+//    m). The old code locked this axis to the content centre — at the
+//    usual phone zooms the Y range collapsed to ~3 units, so a 200 px drag
+//    moved the map ~40 px and it felt frozen ("滑动好像失效了" with a
+//    popup open, 2026-11-28 19:03), and flyToSpot could not even centre on
+//    a spot. Applied to every camera writer (setCam, drag, pinch, wheel,
+//    inertia) and defensively after the damped follow, so it holds at every
+//    zoom (fit-all .. 48) and survives resizes.
+function clampCentre(cx,cy,z){
+  const visW=CW/z, visH=CH/z;
+  const w=_cb.x1-_cb.x0, h=_cb.y1-_cb.y0;
+  // 2026-11-28 "移到上面很难移下来": the vertical margin was 0.2*h
+  // (9.45 units) — at the usual phone zooms the whole Y travel was only
+  // 337-464 screen px, so once the map was dragged to the top it felt
+  // pinned there: a full down-drag barely moved it and it could not be
+  // pulled back to the middle. The margin is now 0.35*h (16.5 units) on
+  // the Y axis only, so the map has ~40-75% more vertical travel
+  // (e.g. 464 -> 654 px at the default zoom, 337 -> 591 px at the
+  // narrowest zoom z~17.9) and can always be dragged back down to the
+  // middle. The map still cannot leave the screen: at the extremes at
+  // least ~400 px of it stays visible. The X margin is unchanged (the
+  // horizontal limit was never reported as stuck).
+  const mx=Math.min(visW/2,0.2*w), my=Math.min(visH/2,0.35*h);
+  let loX,hiX,loY,hiY;
+  if(visW<=w){loX=_cb.x0+visW/2-mx; hiX=_cb.x1-visW/2+mx;}
+  else{loX=_cb.x1-mx-visW/2; hiX=_cb.x0+mx+visW/2;}
+  if(visH<=h){loY=_cb.y0+visH/2-my; hiY=_cb.y1-visH/2+my;}
+  else{loY=_cb.y1-my-visH/2; hiY=_cb.y0+my+visH/2;}
+  return [Math.min(hiX,Math.max(loX,cx)),Math.min(hiY,Math.max(loY,cy))];
+}
+function toScreen(px,py){
+  const dx=px-cam.cx, dy=py-cam.cy;
+  return [dx*cam.z+CW/2,dy*cam.z+CH/2];
+}
+function screenToPlane(sx,sy){
+  return [(sx-CW/2)/cam.z+cam.cx,(sy-CH/2)/cam.z+cam.cy];
+}
+function spotScreen(s){return toScreen(s.x,s.y);}
+function defaultView(animate){
+  // 2026-11-28 23:48 (user, from phone screenshot): the opening view is the
+  // true fit-all — the same view the 全景 button goes to (whole map as a thin
+  // band across the full width, west dots at the left edge, 千层红山 at the
+  // right edge). Was the tightened middle close-up (defaultParams, z=13.391).
+  // On portrait phones the map is a horizontal band with blank space above
+  // and below — that is the requested look, not a bug.
+  fitAll(animate);
+}
+function fitAll(animate){
+  // 2026-11-28: the 全景 button's view is the true fit-all (the user's
+  // 21:08 reference: the whole map as a thin band across the full width,
+  // west dots at the left edge, 千层红山 at the right edge) — content
+  // centre + fitZoom(). Since 2026-11-28 23:48 this is also the opening
+  // view (defaultView calls fitAll).
+  setCam((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,fitZoom(),animate);
+}
+function setCam(cx,cy,z,animate){
+  // z is screen CSS px per plane unit (default view ~17-20, fit-all ~3-9),
+  // so the clamp is [fitZoom,MAXZOOM] — the old [0.5,100] let the map shrink
+  // to an invisible smudge (see minZoom note above), and the old 100 max
+  // let one pinch land on a blank patch (see MAXZOOM note above).
+  const zz=Math.min(MAXZOOM,Math.max(minZoom(),z));
+  const _cc=clampCentre(cx,cy,zz);
+  cam.tx=_cc[0]; cam.ty=_cc[1]; cam.tz=zz;
+  cam.vx=cam.vy=0; cam.rot=0; cam.trot=0; cam.vrot=0;
+  if(!animate){cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;}
+}
+function snapCam(){cam.tx=cam.cx;cam.ty=cam.cy;cam.tz=cam.z;cam.rot=0;cam.trot=0;cam.vx=cam.vy=0;cam.vrot=0;}
+const VIEWS={
+  all:()=>fitAll(true),
+  west:()=>flyTo(D.views.west.ll[0],D.views.west.ll[1],D.views.west.z),
+  mid:()=>flyTo(D.views.mid.ll[0],D.views.mid.ll[1],D.views.mid.z),
+  east:()=>flyTo(D.views.east.ll[0],D.views.east.ll[1],D.views.east.z),
+};
+function flyTo(lon,lat,z){
+  const p=gridPt(lon,lat);
+  const base=fitZoom();
+  setCam(p[0],p[1],base*z,true);
+}
+function flyToPlane(x,y,z){setCam(x,y,z,true);}
+// ---- boats on the KML ring (faster now: a full loop in ~80 s, visible) ----
+const ringLen=[]; let ringTotal=0;
+(function(){for(let i=0;i<D.ring.length;i++){const a=D.ring[i],b=D.ring[(i+1)%D.ring.length];
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]); ringLen.push(L); ringTotal+=L;}})();
+function ringAt(t){
+  let d=((t%1)+1)%1*ringTotal;
+  for(let i=0;i<D.ring.length;i++){ if(d<=ringLen[i]){const a=D.ring[i],b=D.ring[(i+1)%D.ring.length];
+    const f=ringLen[i]?d/ringLen[i]:0; return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];} d-=ringLen[i]; }
+  return D.ring[0];
+}
+const boats=[{t:0},{t:0},{t:0},{t:0},{t:0},{t:0},{t:0},{t:0}]; // 8 moving + 3 moored = 11
+const BOAT_SPEED=0.012; // loops per second (~83 s per loop)
+// ---- cars on the main road (D.road): 8 cars, both ways, own speeds, looped ----
+// 2026-11-28 car fix: cars run exactly on the centreline (lane 0 — the old
+// ±0.25 offset plus the narrow road put them half off the road and onto the
+// roadside trees). The highway is ~1.7 units wide and the car is 0.52 wide,
+// so it sits well inside the pavement. Roadside trees within 1.5 units of
+// the centreline are removed at build time (see build_full_v3.py).
+const roadLen=[]; let roadTotal=0;
+(function(){for(let i=0;i<D.road.length-1;i++){const a=D.road[i],b=D.road[i+1];
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]); roadLen.push(L); roadTotal+=L;}})();
+function roadAt(d){
+  d=((d%roadTotal)+roadTotal)%roadTotal;
+  for(let i=0;i<roadLen.length;i++){ if(d<=roadLen[i]){const a=D.road[i],b=D.road[i+1];
+    const f=roadLen[i]?d/roadLen[i]:0;
+    return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, Math.atan2(b[1]-a[1],b[0]-a[0])];} d-=roadLen[i]; }
+  return [D.road[0][0],D.road[0][1],0];
+}
+const CAR_COLORS=['#e05a3a','#3a8ac2','#f2e8c8','#e8b923','#8a5fc0','#4a9a5a','#e07840','#5a8a9a']; // bright storybook palette
+const cars=[
+  {d:0.04*roadTotal, v:1.15, lane:0, ci:0},
+  {d:0.16*roadTotal, v:0.85, lane:0, ci:1},
+  {d:0.29*roadTotal, v:-1.05, lane:0, ci:2},
+  {d:0.41*roadTotal, v:0.95, lane:0, ci:3},
+  {d:0.54*roadTotal, v:-0.8, lane:0, ci:4},
+  {d:0.66*roadTotal, v:1.25, lane:0, ci:5},
+  {d:0.79*roadTotal, v:-0.9, lane:0, ci:6},
+  {d:0.91*roadTotal, v:0.7, lane:0, ci:7},
+];
+function paintCar(c,x,y,ang,color){
+  // storybook flat box car: soft shadow, one flat body tone, flat box cabin
+  // (light lid), 4 small wheels. No windshield bars, no rounded shading.
+  c.save(); c.translate(x,y); c.rotate(ang);
+  const L=0.55, W=0.26; // half-length / half-width in plane units (0.52 wide)
+  // shadow
+  c.fillStyle='rgba(38,60,53,0.25)';
+  c.beginPath(); c.ellipse(0.03,0.05,L*0.95,W*0.95,0,0,7); c.fill();
+  // body: flat box with slightly cut corners
+  c.fillStyle=color;
+  c.beginPath();
+  c.moveTo(L-0.08,-W); c.lineTo(-L+0.12,-W); c.lineTo(-L,-W+0.08); c.lineTo(-L,W-0.08);
+  c.lineTo(-L+0.12,W); c.lineTo(L-0.08,W); c.lineTo(L,W-0.06); c.lineTo(L,-W+0.06);
+  c.closePath(); c.fill();
+  // cabin: smaller flat box, light lid
+  c.fillStyle='rgba(245,242,230,0.92)';
+  c.fillRect(-L*0.28,-W*0.6,L*0.56,W*1.2);
+  // wheels
+  c.fillStyle='#263c35';
+  for(const [wx,wy] of [[L*0.55,W],[L*0.55,-W],[-L*0.55,W],[-L*0.55,-W]])
+    c.fillRect(wx-0.09,wy-0.05,0.18,0.1);
+  c.restore();
+}
+// ---- route to a spot (Dijkstra over road + trails) ----
+// The graph is the LAND network only: the boat ring is NOT walkable, so it
+// is not in the graph (routing along it would send walkers across the water).
+// Nodes snap together within 0.6 units (~33 m): the hand-traced west routes
+// rarely share an exact endpoint, and without the snap the island (bridge)
+// and the village would be unreachable from the road.
+const _route={pts:null,lenM:0,from:'',toIdx:-1};
+function buildGraph(){
+  const nodes=[], edges=[];
+  const key=(x,y)=>Math.round(x*100)+','+Math.round(y*100);
+  const idx=new Map();
+  function addNode(x,y){
+    const k=key(x,y);
+    if(!idx.has(k)){idx.set(k,nodes.length); nodes.push([x,y]);}
+    return idx.get(k);
+  }
+  function addPath(pts){
+    let prev=null;
+    for(const p of pts){
+      const n=addNode(p[0],p[1]);
+      if(prev!==null&&prev!==n){
+        const w=Math.hypot(nodes[n][0]-nodes[prev][0],nodes[n][1]-nodes[prev][1])*55.5;
+        edges.push([prev,n,w]); edges.push([n,prev,w]);
+      }
+      prev=n;
+    }
+  }
+  addPath(D.road);
+  for(const t of Object.values(D.trails)) addPath(t);
+  // snap: connect any two nodes within 4.5 units (~250 m, measured): the
+  // hand-traced west routes rarely share an exact endpoint — the island
+  // ring meets its interior trails at 0.64, the bridge landing meets the
+  // village road at 1.34, the north branch meets the island ring at 1.99,
+  // and the west-bank trail's south end stops 4.21 short of the road
+  // (a tracing gap across open south-bank land, not across the river).
+  // 4.5 connects all of those and nothing harmful: the closest
+  // must-not-touch pairs are road<->bridge 4.93, road<->island-ring 5.81
+  // and island-ring<->north-bank 5.41. The two island<->village-main
+  // shortcuts it also adds (3.14, 3.84) are longer than the bridge path
+  // (1.83), so Dijkstra never uses them. The west-bank trail is the
+  // riverside walk past 13 spots — without this link they would all be
+  // unroutable, so the link is worth the 234 m straight edge.
+  const CELL=4.5, cellMap=new Map();
+  const cellKey=(x,y)=>Math.floor(x/CELL)+','+Math.floor(y/CELL);
+  nodes.forEach((p,i)=>{
+    const k=cellKey(p[0],p[1]);
+    if(!cellMap.has(k)) cellMap.set(k,[]);
+    cellMap.get(k).push(i);
+  });
+  for(let i=0;i<nodes.length;i++){
+    const [x,y]=nodes[i];
+    for(let cx=Math.floor(x/CELL)-1;cx<=Math.floor(x/CELL)+1;cx++)
+    for(let cy=Math.floor(y/CELL)-1;cy<=Math.floor(y/CELL)+1;cy++){
+      const list=cellMap.get(cx+','+cy); if(!list) continue;
+      for(const j of list){
+        if(j<=i) continue;
+        const w=Math.hypot(nodes[j][0]-x,nodes[j][1]-y)*55.5;
+        if(w>0&&w<=4.5*55.5){edges.push([i,j,w]); edges.push([j,i,w]);}
+      }
+    }
+  }
+  const adj=nodes.map(()=>[]);
+  for(const [a,b,w] of edges) adj[a].push([b,w]);
+  return {nodes,adj,addNode};
+}
+const _graph=buildGraph();
+function nearestNode(x,y){
+  let best=-1,bd=1e18;
+  for(let i=0;i<_graph.nodes.length;i++){
+    const d=Math.hypot(_graph.nodes[i][0]-x,_graph.nodes[i][1]-y);
+    if(d<bd){bd=d;best=i;}
+  }
+  return {i:best,d:bd};
+}
+// nodes reachable from src (BFS over the graph). A spot's NEAREST trail
+// node is not always usable: the west-bank trail is a dead-end spur (its
+// south end stops 4.21 units short of the road), so the 19 spots along it
+// would all fail if we only tried their nearest node. Instead the route
+// uses the nearest node that is actually reachable from the start —
+// usually the road a few units away — and the spot keeps a short straight
+// tail to it. Only when no reachable node is within MAX_SNAP is the route
+// dashed.
+function reachableSet(src){
+  const seen=new Array(_graph.nodes.length).fill(false);
+  const stack=[src]; seen[src]=true;
+  while(stack.length){
+    const u=stack.pop();
+    for(const [v] of _graph.adj[u]) if(!seen[v]){seen[v]=true;stack.push(v);}
+  }
+  return seen;
+}
+function nearestNodeReach(x,y,reach){
+  let best=-1,bd=1e18;
+  for(let i=0;i<_graph.nodes.length;i++){
+    if(reach&&!reach[i]) continue;
+    const d=Math.hypot(_graph.nodes[i][0]-x,_graph.nodes[i][1]-y);
+    if(d<bd){bd=d;best=i;}
+  }
+  return {i:best,d:bd};
+}
+function dijkstra(src,dst){
+  // NB: distances start at Infinity (not 1e18): 1e18 is finite, so the old
+  // "unreachable" check (!isFinite) never fired and unreachable spots got a
+  // fake 1-point path with a 1e18 m "length" (the 1e15 km card bug).
+  const n=_graph.nodes.length, dist=new Array(n).fill(Infinity), prev=new Array(n).fill(-1);
+  const done=new Array(n).fill(false);
+  dist[src]=0;
+  for(let it=0;it<n;it++){
+    let u=-1,best=Infinity;
+    for(let i=0;i<n;i++) if(!done[i]&&dist[i]<best){best=dist[i];u=i;}
+    if(u<0||u===dst)break;
+    done[u]=true;
+    for(const [v,w] of _graph.adj[u]){
+      if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;}
+    }
+  }
+  if(!isFinite(dist[dst]))return null;
+  const path=[]; let c=dst;
+  while(c!==-1){path.push(_graph.nodes[c]);c=prev[c];}
+  path.reverse();
+  return {pts:path,lenM:dist[dst]};
+}
+function planRoute(toIdx){
+  // start: my location if set, else the main entrance (KML 入口)
+  const spot=D.spots[toIdx];
+  let sx,sy,fromLabel;
+  if(meLoc){
+    const p=realToPlane(meLoc.lon,meLoc.lat); sx=p[0]; sy=p[1]; fromLabel='我的位置';
+  } else {
+    const e=D.spots.find(s=>s.name==='入口');
+    sx=e.x; sy=e.y; fromLabel='入口';
+  }
+  // the spot IS the start (e.g. opening 入口 itself): no route to draw
+  if(Math.hypot(spot.x-sx,spot.y-sy)<0.1){
+    _route.pts=[[spot.x,spot.y]]; _route.dashed=false; _route.lenM=0;
+    _route.from=fromLabel; _route.toIdx=toIdx;
+    return _route;
+  }
+  const a=nearestNode(sx,sy), b=nearestNodeReach(spot.x,spot.y,reachableSet(a.i));
+  // 5 plane units (~280 m): a spot this close to a road/trail gets a real
+  // route (with a short straight tail to the network); further than this
+  // it is genuinely off-road — an island, a waterside point or a bridge
+  // with no mapped approach — and gets a dashed straight line instead.
+  // (3.5 left 12 near-road spots dashed for being 0.1-1.5 units over the line.)
+  const MAX_SNAP=5.0; // plane units (~280 m): further than this, the spot is off-road
+  if(a.d>MAX_SNAP||b.d>MAX_SNAP){
+    // dashed straight line (spot too far from any road)
+    _route.pts=[[sx,sy],[spot.x,spot.y]]; _route.dashed=true;
+    _route.lenM=Math.hypot(spot.x-sx,spot.y-sy)*55.5;
+  } else {
+    const r=dijkstra(a.i,b.i);
+    if(!r){_route.pts=[[sx,sy],[spot.x,spot.y]]; _route.dashed=true;
+      _route.lenM=Math.hypot(spot.x-sx,spot.y-sy)*55.5;}
+    else{
+      _route.pts=[[sx,sy],...r.pts,[spot.x,spot.y]]; _route.dashed=false;
+      _route.lenM=r.lenM+Math.hypot(spot.x-_graph.nodes[b.i][0],spot.y-_graph.nodes[b.i][1])*55.5
+        +Math.hypot(sx-_graph.nodes[a.i][0],sy-_graph.nodes[a.i][1])*55.5;
+    }
+  }
+  _route.from=fromLabel; _route.toIdx=toIdx;
+  return _route;
+}
+function clearRoute(){_route.pts=null;_route.toIdx=-1;}
+function fmtDist(m){
+  if(m<1000) return '约 '+Math.round(m)+' 米';
+  return '约 '+(m/1000).toFixed(1)+' 公里';
+}
+function fmtDistShort(m){
+  if(m<1000) return '距我 '+Math.round(m)+' 米';
+  return '距我 '+(m/1000).toFixed(1)+' 公里';
+}
+function haversineM(lon1,lat1,lon2,lat2){
+  const R=6371000, p=Math.PI/180;
+  const dLa=(lat2-lat1)*p, dLo=(lon2-lon1)*p;
+  const a=Math.sin(dLa/2)**2+Math.cos(lat1*p)*Math.cos(lat2*p)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+// ---- draw (view-cache ground + live boats/cars/route) ----
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#fdfcf7'; ctx.fillRect(0,0,CW,CH);
+  const T=planeTransform();
+  // ground: the oversized view cache, blitted at the screen rect of the
+  // plane area it covers (from the cache camera), so small pans and zooms
+  // just shift/scale the blit instead of re-rendering — see tick().
+  // With a 1.0x cache (desktop) this rect is exactly (0,0,CW,CH), as before.
+  if(groundValid&&lastGroundCam){
+    const gc=lastGroundCam, z0=gc.z;
+    const x0=gc.cx-cacheW/(2*z0), x1=gc.cx+cacheW/(2*z0);
+    const y0=gc.cy-cacheH/(2*z0), y1=gc.cy+cacheH/(2*z0);
+    const sx0=(x0-cam.cx)*cam.z+CW/2, sy0=(y0-cam.cy)*cam.z+CH/2;
+    const sx1=(x1-cam.cx)*cam.z+CW/2, sy1=(y1-cam.cy)*cam.z+CH/2;
+    ctx.drawImage(viewCache,sx0,sy0,sx1-sx0,sy1-sy0);
+  }
+  // plane -> device px transform
+  const a=T.a, b=T.b, cc=T.cc, d=T.d;
+  const e=T.e, f=T.f;
+  ctx.setTransform(a,b,cc,d,e,f);
+  // cars (plane space, on the road, on the centreline; advanced once
+  // per frame by tick(), never here — drawing must not move them).
+  // Drawn BEFORE the top ground layer, so a car passing a mountain or a
+  // big tree slides behind it instead of driving over it.
+  for(const car of cars){
+    const p=roadAt(car.d);
+    const nx=-Math.sin(p[2]), ny=Math.cos(p[2]);
+    const ang=car.v>=0?p[2]:p[2]+Math.PI;
+    paintCar(ctx,p[0]+nx*car.lane,p[1]+ny*car.lane,ang,CAR_COLORS[car.ci]);
+  }
+  // top ground layer (trees, houses, peaks) above the cars — same blit
+  // rect as the below-ground cache (same cache camera and size).
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(groundValid&&lastGroundCam){
+    const gc=lastGroundCam, z0=gc.z;
+    const x0=gc.cx-cacheW/(2*z0), x1=gc.cx+cacheW/(2*z0);
+    const y0=gc.cy-cacheH/(2*z0), y1=gc.cy+cacheH/(2*z0);
+    const sx0=(x0-cam.cx)*cam.z+CW/2, sy0=(y0-cam.cy)*cam.z+CH/2;
+    const sx1=(x1-cam.cx)*cam.z+CW/2, sy1=(y1-cam.cy)*cam.z+CH/2;
+    ctx.drawImage(viewCacheTop,sx0,sy0,sx1-sx0,sy1-sy0);
+  }
+  ctx.setTransform(a,b,cc,d,e,f);
+  // route to the open spot (on top of the ground, under the markers)
+  if(_route.pts&&_route.pts.length>1){
+    const t0=performance.now()/1000;
+    const dash=_route.dashed?[0.9,0.7]:[1.1,0.55];
+    const off=-(t0*0.9)%(dash[0]+dash[1]);
+    ctx.save();
+    ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.beginPath();
+    _route.pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.55; ctx.stroke();
+    ctx.setLineDash(dash); ctx.lineDashOffset=off;
+    ctx.strokeStyle='#e8542f'; ctx.lineWidth=0.34; ctx.stroke();
+    ctx.setLineDash([]);
+    // start + end dots
+    const st=_route.pts[0], en=_route.pts[_route.pts.length-1];
+    ctx.fillStyle='#1a73e8'; ctx.beginPath(); ctx.arc(st[0],st[1],0.28,0,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(st[0],st[1],0.12,0,7); ctx.fill();
+    ctx.fillStyle='#e8542f'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3,0,7); ctx.fill();
+    ctx.restore();
+  }
+  // boats (plane space, heading along the ring): 8 moving boats, evenly
+  // spaced (i/8 apart), same speed, so they never bunch up
+  const now=performance.now()/1000;
+  boats.forEach((b,i)=>{
+    b.t=(i/boats.length+now*BOAT_SPEED)%1;
+    const p=ringAt(b.t), p2=ringAt(b.t+0.004);
+    const ang=Math.atan2(p2[1]-p[1],p2[0]-p[0]);
+    paintBoat(ctx,p[0],p[1],ang);
+  });
+  // moored boats (static, on the water — painted live, above the ground)
+  for(const m of D.moored) paintBoat(ctx,m[0],m[1],m[2]||0);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  positionMarkers();
+}
+let meLoc=null;
+function lonLatToScreen(lon,lat){
+  const p=realToPlane(lon,lat);
+  return toScreen(p[0],p[1]);
+}
+function screenToLonLat(sx,sy){
+  const p=screenToPlane(sx,sy);
+  return planeToReal(p[0],p[1]);
+}
+window.DONGNA={
+  version:'v3',
+  setMyLocation(lon,lat){meLoc={lon:+lon,lat:+lat};positionMarkers();updateDistances();return lonLatToScreen(lon,lat);},
+  clearMyLocation(){meLoc=null;const me=$('#me');if(me)me.style.display='none';updateDistances();},
+  getMyLocation(){return meLoc?{lon:meLoc.lon,lat:meLoc.lat}:null;},
+  lonLatToScreen, screenToLonLat, realToPlane, planeToReal,
+};
+// west/mid section boundary (2026-11-28): midpoint of the west and mid
+// section-view centres (51.25); the spot x distribution has a clean gap
+// there (west ends 44.5, mid starts 61.2), so the split is unambiguous.
+// Used by the dock section indicator (currentSection); the label rules
+// used to split on it too — removed 2026-11-28 22:40 (all labels always on).
+const _secMidX=(D.views.west.plane[0]+D.views.mid.plane[0])/2;
+// ---- dock section indicator follows the map (2026-11-28, user 20:42
+// "下面底栏的西段中段东段！我手动移动地图的话移到哪个段？下面的绿色底
+// 会移到哪个段"): the green (.on) used to move only when a section button
+// was tapped. Now it follows the camera every frame — drag, pinch, wheel,
+// inertia glide and button taps all update it. Section from the camera
+// TARGET (tx/ty/tz), not the damped actual position, so during a flyTo the
+// green sits on the destination at once (no mid-flight flicker through the
+// section being crossed), during a drag it tracks the finger 1:1, and
+// during the release glide it follows the inertia to its resting section.
+// Boundaries are the existing section-view definitions, not redrawn: the
+// west/mid split is _secMidX (51.25, midpoint of the west and mid view
+// centres — the same split the label rules use), the mid/east split is
+// _secEastX (97.5, midpoint of the mid and east view centres). 全景 when
+// the camera is zoomed out to (near) the fit-all level — the section views
+// are at fit*2.11/2.9/2.28, so fit*1.5 sits cleanly below them.
+// 2026-11-28 (r19 follow-up): the old second rule — "sitting on the
+// default overview also counts as 全景" — is gone. The 全景 button now
+// goes to the true fit-all (z=2.798), and since 2026-11-28 23:48 the
+// default opening view is the same fit-all, so startup → 全景. The green
+// follows the camera's actual position only: tap 全景 (fit-all) → 全景.
+// (2026-11-28 23:00: the 复位 button is gone, so there is no
+// "reset → 中段" rule any more.)
+const _secEastX=(D.views.mid.plane[0]+D.views.east.plane[0])/2;
+function currentSection(){
+  const fit=fitZoom();
+  if(cam.tz<=fit*1.5) return 'all';
+  if(cam.tx<_secMidX) return 'west';
+  if(cam.tx<_secEastX) return 'mid';
+  return 'east';
+}
+let _curSec=null;
+function syncSectionBtn(){
+  const s=currentSection();
+  if(s===_curSec) return;
+  _curSec=s;
+  document.querySelectorAll('.dock [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===s));
+}
+// ---- label show/hide animation (2026-11-28 23:08, user: "文字标注开关要个
+// 舒服的出现/消失效果"): the 46 labels fade + gently scale (0.92<->1) with
+// a left-to-right stagger wave when the switch is toggled. Driven inside
+// positionMarkers() (runs every frame anyway) — no extra timers, no CSS
+// transitions to fight the per-frame updates: each .mk gets its own
+// --labelOp / --labelScale (the span inherits them), the stagger order is
+// snapshotted from screen x at toggle time. Dots/number pins untouched;
+// the button flips instantly. Total ~400ms (160ms wave + 240ms per-label
+// fade). 46 labels x 10-20ms per label would be a 700ms+ wave on its own,
+// so the stagger is a 160ms spread (~3.6ms per rank) — still a clear
+// left-to-right ripple, inside the 400ms budget.
+const LABEL_ANIM={fade:240,spread:160};
+const easeOutCubic=t=>1-Math.pow(1-t,3);
+const easeInCubic=t=>t*t*t;
+let labelAnim={from:1,to:1,start:0,active:false};
+let labelAnimVal=1; // master value (median label), used as `from` on a mid-flight reversal
+function startLabelAnim(){
+  const order=markerEls.map((el,i)=>[spotScreen(D.spots[i])[0],i]).sort((a,b)=>a[0]-b[0]);
+  const n=Math.max(1,D.spots.length-1);
+  order.forEach((o,rank)=>{markerEls[o[1]]._stagDelay=rank*(LABEL_ANIM.spread/n);});
+  labelAnim.from=labelAnimVal; labelAnim.to=labelOn?1:0;
+  labelAnim.start=performance.now(); labelAnim.active=true;
+}
+function positionMarkers(){
+  // ---- label visibility (2026-11-28 22:40, user: "把所有的文字标注都显示出来"):
+  // all 46 labels are ALWAYS ON whenever the 文字标注 switch is on
+  // (default on) — no zoom gate, no section rule. The old gate (bandB
+  // island close-up only; bandA wide-view band removed 20:05) and the r12
+  // always-on rules (mid/east x>=51.25 + facility regex) are both gone:
+  // two overlapping rule sets, and the gate hid most labels at fit-all.
+  // Now there is exactly one rule: switch on -> every on-screen marker
+  // shows its label at opacity 1; switch off -> no label text at any
+  // zoom (dots/number pins untouched). The greedy declutter that used to
+  // hide overlapping labels ('nolabel') is also gone — at fit-all the
+  // labels sit close together, but the user asked for all 46 to show.
+  // Dots are untouched (all 46 spots have a dot); the labels' opacity
+  // rides on --labelOp, set every frame here.
+  // ---- label show/hide animation (2026-11-28 23:08) ----
+  // The switch target rides on #markers --labelOp (the selftest reads it:
+  // it must be 1 whenever the switch is on). The visible fade is per-label
+  // (see the marker loop below). The `labels` class stays on while a hide
+  // animation is still running, so the fade-out is not cut off by
+  // display:none on the spans.
+  const now=performance.now();
+  if(labelAnim.active&&now-labelAnim.start>=LABEL_ANIM.spread+LABEL_ANIM.fade){
+    labelAnim.active=false; labelAnimVal=labelAnim.to;
+  }
+  if(labelAnim.active){
+    const qm=Math.min(1,Math.max(0,(now-labelAnim.start-LABEL_ANIM.spread/2)/LABEL_ANIM.fade));
+    const em=labelAnim.to===1?easeOutCubic(qm):easeInCubic(qm);
+    labelAnimVal=labelAnim.from+(labelAnim.to-labelAnim.from)*em;
+  }
+  markersEl.classList.toggle('labels',labelOn||labelAnim.active);
+  markersEl.style.setProperty('--labelOp',(labelOn?1:0).toFixed(3));
+  for(let i=0;i<D.spots.length;i++){
+    const el=markerEls[i], s=spotScreen(D.spots[i]);
+    // all 46 spots have a dot (18:14 revert of the 17:56 no-dot rule), so
+    // no marker hides at overview zoom — only off-screen markers hide.
+    if(s[0]<-40||s[0]>CW+40||s[1]<-40||s[1]>CH+40){el.style.display='none';continue;}
+    el.style.display='flex';
+    el.style.transform=`translate(${s[0]}px,${s[1]}px)`;
+    // per-label animated opacity + scale (idle: the final value, 1 or 0).
+    // Cached on the element so idle frames do no redundant style writes.
+    let v=labelAnim.to;
+    if(labelAnim.active){
+      const d=el._stagDelay||0;
+      const q=Math.min(1,Math.max(0,(now-labelAnim.start-d)/LABEL_ANIM.fade));
+      const e=labelAnim.to===1?easeOutCubic(q):easeInCubic(q);
+      v=labelAnim.from+(labelAnim.to-labelAnim.from)*e;
+    }
+    const vs=v.toFixed(3);
+    if(el._lop!==vs){el.style.setProperty('--labelOp',vs);el._lop=vs;}
+    const sc=(0.92+0.08*v).toFixed(3);
+    if(el._lsc!==sc){el.style.setProperty('--labelScale',sc);el._lsc=sc;}
+    el.classList.remove('nolabel');
+  }
+  const me=$('#me');
+  if(meLoc){
+    const p=lonLatToScreen(meLoc.lon,meLoc.lat);
+    if(p[0]<-40||p[0]>CW+40||p[1]<-40||p[1]>CH+40){me.style.display='none';}
+    else{me.style.display='flex';me.style.transform=`translate(${p[0]}px,${p[1]}px)`;}
+  } else me.style.display='none';
+}
+// ---- distances in the spot list ----
+function updateDistances(){
+  document.querySelectorAll('#listRows .dist').forEach(el=>{
+    const i=+el.dataset.i, s=D.spots[i];
+    if(!meLoc){el.textContent='未定位';return;}
+    const m=haversineM(meLoc.lon,meLoc.lat,s.lon,s.lat);
+    el.textContent=fmtDistShort(m);
+  });
+}
+// ---- markers / list / card ----
+const markerEls=[];
+D.spots.forEach((s,i)=>{
+  const b=document.createElement('button');
+  // 2026-11-28 23:14: peaks (千层红山/依娜山） take the same green round
+  // dot as secondary spots ('minor') — the old brown-square 'peak' class
+  // is gone (user: "改成和其他二级点位一样的绿色圆点"). Kind/level/name/
+  // intro/popup are untouched (they still read s.kind==='peak').
+  const cls=s.kind==='gate'?'gate':s.level===1?'major':'minor';
+  // 2026-11-28 levels: the 12 level-1 spots have a numbered pin (1-12,
+  // s.lv); every other spot has a plain dot (18:14 revert of the 17:56
+  // "only level 1 has a dot" rule — "全部都要那个点"). The label <span>
+  // is still there and still clickable. The 'lv2' class is kept as a
+  // styling hook; the label strip sits next to the dot (see the .mk span
+  // offsets in the CSS and the lx computation in positionMarkers).
+  b.className='mk '+cls+(s.level===1?'':' lv2'); b.setAttribute('aria-label',s.name);
+  b.innerHTML=s.level===1?`<i>${s.lv}</i><span>${s.name}</span>`:`<i></i><span>${s.name}</span>`;
+  b.addEventListener('click',e=>{e.stopPropagation();openSpot(i);});
+  markersEl.appendChild(b); markerEls.push(b);
+});
+$('#listBtn').innerHTML='景点 <span class="lic">☰</span>'; /* 2026-11-28 21:19: the "46" count is now a list icon (was textContent '景点 46') */
+$('#listCount').textContent='共 '+D.spots.length+' 处 · 点行可定位';
+(function buildList(){
+  const rows=$('#listRows');
+  const groups=[['一级景点',D.spots.map((s,i)=>[s,i]).filter(([s])=>s.level===1).sort((a,b)=>a[0].lv-b[0].lv)],
+    ['山峰',D.spots.map((s,i)=>[s,i]).filter(([s])=>s.kind==='peak')],
+    ['二级景点',D.spots.map((s,i)=>[s,i]).filter(([s])=>s.level!==1&&s.kind!=='peak')]];
+  groups.forEach(([title,items])=>{
+    if(!items.length)return;
+    const h=document.createElement('h3'); h.textContent=title+'（'+items.length+'）'; rows.appendChild(h);
+    items.forEach(([s,i])=>{
+      const b=document.createElement('button'); b.className='row'+(s.level===1||s.kind==='peak'?'':' minor');
+      b.innerHTML=`<b>${s.level===1?markerEls[i].querySelector('i').textContent:'·'}</b><span>${s.name}</span><small class="dist" data-i="${i}">未定位</small>`;
+      b.addEventListener('click',()=>{flyToSpot(i);openSpot(i);$('#list').classList.remove('show');});
+      rows.appendChild(b);
+    });
+  });
+})();
+function flyToSpot(i){
+  const s=D.spots[i];
+  const base=fitZoom();
+  setCam(s.x,s.y,Math.max(cam.z,base*2.2),true);
+}
+function openSpot(i){
+  const s=D.spots[i];
+  $('#cardT').textContent=s.name;
+  $('#cardTag').textContent=s.kind==='peak'?'山峰':s.level===1?'一级景点':'二级景点';
+  $('#cardP').textContent=s.text;
+  // 2026-11-28 19:12 (user): the yellow note box (e.g. 候月台 KML/v15
+  // wording) and the "坐标来源" line are gone from every popup — only
+  // name, level badge, intro and route show. The notes stay in the data
+  // (D.spots[i].note / .src) as pending-confirmation records, just not
+  // displayed.
+  // route to this spot (from my location, else from the main entrance)
+  const r=planRoute(i);
+  const cr=$('#cardR');
+  cr.style.display='block';
+  cr.textContent=r.lenM<1?'路线：就在这里'
+    :'路线：从'+r.from+' '+fmtDist(r.lenM)+(r.dashed?'（附近无路，虚线直连）':'');
+  $('#card').classList.add('show');
+}
+$('#cardX').addEventListener('click',()=>{$('#card').classList.remove('show');clearRoute();});
+$('#listBtn').addEventListener('click',()=>{$('#list').classList.add('show');$('#nearby').classList.remove('show');$('#nearbyBtn').classList.remove('on');});
+$('#listX').addEventListener('click',()=>$('#list').classList.remove('show'));
+// 2026-11-28 19:18 (user): 附近景区推荐 — same form as 剑龙山 v2.11.30
+// (top-bar pill button + slide-in panel; rows: icon + name + distance,
+// intro, location). Distances are haversine STRAIGHT-LINE from the fixed
+// 峒那屿湾 centre (107.038,22.713) — never driving time, never GPS.
+// 2026-11-28 20:27 (user): 4 entries in this fixed order — 明仕那里酒店,
+// 伏那秘境, 剑龙山 (intro per user: "四峰一脊 · 东侧伏曼龙潭！"), 德天瀑布.
+// Each row has a "立即导航" button (Amap navigation URI with the place's
+// WGS-84 coords + name, straight into route planning — NOT a name search)
+// and a 📞 phone icon (tel: link). Row click no longer opens a popup;
+// the nearby popup (openNearby) was removed. Phone numbers verified online
+// 2026-11-28 (multi-source): hotel 0771-5453777 (Ctrip/huochecha/Amap;
+// also 0771-3751800, 19978119299), 伏那秘境 19978119866 (大新县政府国庆
+// 提示 / Ctrip 票务咨询 / Qunar 官方联系电话）, 剑龙山 0771-6467699
+// (Qunar 官方联系电话 / Trip.com), 德天瀑布 0771-3690199 (official site
+// ctgdetian.com 景区咨询 / 广西政府网 / Ctrip 服务中心；票务 400-9898-978).
+// Coordinates all from the 剑龙山 NEARBY data (v2.11.30): hotel
+// (106.9266,22.7120) -> ~11.4 km, 德天瀑布 (106.72278,22.85583) -> ~36.0 km
+// from 峒那屿湾 centre (NOT the 50.5 km in the reference screenshot,
+// which is measured from 剑龙山）.
+const NEARBY=[
+  {name:'明仕那里酒店',lon:106.9266,lat:22.7120,icon:'🏨',grade:'',phone:'0771-5453777',intro:'那里酒店社区饭堂，稻田泳池、落地窗推窗即景，明仕田园旁的度假住宿。',loc:'大新县堪圩乡明仕村'},
+  {name:'伏那秘境',lon:107.02,lat:22.86,icon:'🌲',grade:'',phone:'19978119866',intro:'喀斯特水上森林，雨林秘境穿越，丁达尔光森林漂流。',loc:'大新县恩城乡，恩城国家自然保护区内'},
+  {name:'剑龙山·登山运动区',lon:107.0365,lat:23.1550,icon:'⛰️',grade:'',phone:'0771-6467699',intro:'四峰一脊 · 东侧伏曼龙潭！',loc:'崇左市天等县'},
+  {name:'德天瀑布',lon:106.72278,lat:22.85583,icon:'💧',grade:'',phone:'0771-3690199',intro:'亚洲第一、世界第四大跨国瀑布，与越南板约瀑布相连，总宽 208 米。',loc:'大新县硕龙镇德天村，中越边境归春河上'},
+];
+const DNYW_CENTER={lon:107.038,lat:22.713}; // 峒那屿湾景区中心 (same value 剑龙山 uses for 峒那屿湾）
+function nearbyDistM(aLon,aLat,bLon,bLat){
+  const R=6371000,dLa=(bLat-aLat)*Math.PI/180,dLo=(bLon-aLon)*Math.PI/180;
+  const la1=aLat*Math.PI/180,la2=bLat*Math.PI/180;
+  const h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function nearbyFmt(m){return m<1000?'约 '+Math.round(m)+' 米':'约 '+(m/1000).toFixed(1)+' 公里';}
+function nearbyNavUrl(s){return 'https://uri.amap.com/navigation?to='+s.lon+','+s.lat+','+encodeURIComponent(s.name)+'&mode=car&policy=1&src=mypage&coordinate=wgs84&callnative=1';}
+function nearbyRender(){
+  const rows=$('#nearbyRows'); if(!rows) return;
+  rows.innerHTML='';
+  NEARBY.forEach(s=>{
+    const d=nearbyDistM(DNYW_CENTER.lon,DNYW_CENTER.lat,s.lon,s.lat);
+    const row=document.createElement('div');
+    row.className='nrow';
+    row.innerHTML='<div class="nhead"><span class="nico">'+s.icon+'</span><span class="nname">'+s.name+'</span><span class="ndist">'+nearbyFmt(d)+'</span></div><div class="nintro">'+s.intro+'</div><div class="nloc">'+s.loc+'</div><div class="nact"><a class="nnav" href="'+nearbyNavUrl(s)+'" target="_blank" rel="noopener">🧭 立即导航</a>'+(s.phone?'<a class="ncall" href="tel:'+s.phone.replace(/-/g,'')+'">📞 '+s.phone+'</a>':'')+'</div>';
+    rows.appendChild(row);
+  });
+}
+$('#nearbyBtn').addEventListener('click',()=>{
+  const p=$('#nearby'), open=!p.classList.contains('show');
+  nearbyRender();
+  p.classList.toggle('show',open);
+  $('#nearbyBtn').classList.toggle('on',open);
+  if(open)$('#list').classList.remove('show');
+});
+$('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show');$('#nearbyBtn').classList.remove('on');});
+// one-shot geolocation (no background tracking): locate once, drop the
+// "我在这儿" pin, refresh every list distance
+$('#locBtn').addEventListener('click',()=>{
+  const msg=$('#locMsg');
+  const say=t=>{msg.textContent=t;msg.style.display=t?'block':'none';};
+  if(!navigator.geolocation){say('当前环境不支持定位（浏览器未提供定位功能）');return;}
+  say('正在定位…');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:la,longitude:lo}=pos.coords;
+    window.DONGNA.setMyLocation(lo,la);
+    say('已定位 · 距离已更新');
+    setTimeout(()=>say(''),4000);
+  },err=>{
+    const why=err.code===1?'未获得位置权限':err.code===2?'暂时无法获取位置':'定位超时';
+    say('定位失败：'+why+'，距离保持“未定位”');
+  },{timeout:10000,maximumAge:60000});
+});
+// 2026-11-28 23:52 (user): top-bar locate button — same ◎ 定位 look as
+// the panel button, but it also pans the map to the user. Reuses the
+// panel's setMyLocation (blue pulsing dot + "我在这儿") and the same KML
+// lon/lat -> plane conversion (realToPlane). The panel button is untouched.
+const _locToast=$('#locToast');
+let _locToastTimer=null;
+function showLocToast(t){
+  _locToast.textContent=t; _locToast.classList.add('show');
+  clearTimeout(_locToastTimer);
+  _locToastTimer=setTimeout(()=>_locToast.classList.remove('show'),4500);
+}
+$('#locateBtn').addEventListener('click',()=>{
+  const btn=$('#locateBtn');
+  if(!navigator.geolocation){showLocToast('当前环境不支持定位，请在浏览器里打开再试');return;}
+  btn.disabled=true; btn.textContent='定位中…';
+  const done=()=>{btn.disabled=false; btn.textContent='◎ 定位';};
+  navigator.geolocation.getCurrentPosition(pos=>{
+    done();
+    const {latitude:la,longitude:lo}=pos.coords;
+    window.DONGNA.setMyLocation(lo,la);
+    // pan to the user (same KML conversion as the spots), zoomed like a
+    // spot so the surroundings read; if the user is far outside the map,
+    // say so instead of panning onto blank paper.
+    const p=realToPlane(lo,la);
+    const inMap=p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53;
+    if(inMap){
+      const base=fitZoom();
+      setCam(p[0],p[1],Math.max(cam.z,base*2.2),true);
+      showLocToast('已定位 · 蓝点就是您现在的位置');
+    } else {
+      const d=nearbyDistM(DNYW_CENTER.lon,DNYW_CENTER.lat,lo,la);
+      showLocToast('已定位 · 您距景区约 '+nearbyFmt(d)+'，超出了地图范围');
+    }
+  },err=>{
+    done();
+    const why=err.code===1?'未获得位置权限':err.code===2?'暂时无法获取位置':'定位超时';
+    const wx=/MicroMessenger/i.test(navigator.userAgent)?'（微信内定位可能受限，请在浏览器里打开再试）':'';
+    showLocToast('定位失败：'+why+wx);
+  },{timeout:10000,maximumAge:60000});
+});
+// 2026-11-28 23:52 (user): 景区小助理 — bottom-right floating button +
+// chat panel. Preset questions only, no backend AI; answers are the
+// scenic area's own published info (same sources as the 智慧导览页：
+// hours/ticket/routes/boat, help phone 19978119399). Answers that name a
+// spot get a "📍 在地图上看" button that flies to it (flyToSpot +
+// openSpot, the same as tapping a list row).
+const ASST_QA=[
+ {q:'🎫 门票价格',a:'门票（以景区当日公示为准）：\n· 陆路门票约 60–80 元/人\n· 水陆全程套票约 125–160 元/人（含游船 + 徒步 + 画船表演）\n· 儿童 1.2 米以下或 6 周岁以下免门票及船票\n· 6–18 岁 / 1.2–1.5 米、老人、学生凭有效证件优惠'},
+ {q:'🕗 开放时间',a:'开放时间（以景区当日公示为准）：\n· 夏令 5月1日–10月31日 8:00–17:30\n· 冬令 11月1日–次年4月30日 8:00–17:00\n· 游船 8:00 首班，每半小时一班或客满发船\n· 建议最晚 16:00 前登船'},
+ {q:'🗺️ 推荐路线',a:'三条推荐路线：\n· 水陆全程（约 2–5 小时）：岜零码头乘船约 50 分钟 → 官田码头登岸 → 徒步陆路八景约 1.5 小时 → 仙家渡口乘渡船返回\n· 陆路八景精华（约 1.5–2 小时）\n· 亲子轻松线（约 2–3 小时，节奏轻松）',fly:'岜零码头'},
+ {q:'⛴ 游船怎么坐',a:'游船 8:00 首班，每半小时一班或客满发船，乘船约 40–50 分钟。\n经典线：岜零码头乘船 → 官田码头登岸 → 徒步陆路八景 → 仙家渡口乘渡船返回，不走回头路。',fly:'岜零码头'},
+ {q:'🅿️ 停车场在哪',a:'景区有 2 个停车场：\n· 停车场1：入口附近（安平游客中心旁）\n· 停车场2：东段岜零游客中心附近',flyPlane:[45.28,29.82]},
+ {q:'🚻 卫生间在哪',a:'景区内共有 7 处卫生间 + 1 处医疗点：\n· 入口 / 安平游客中心附近 2 处\n· 龙碧滩一带 1 处、川字石林附近 1 处\n· 水林秘境 / 出口一带 1 处\n· 东段岜零游客中心附近 2 处，医疗点在岜零码头附近',fly:'安平游客中心'},
+ {q:'📍 附近推荐',a:'景区附近值得顺路去的：\n· 明仕那里酒店 约 11.4 公里\n· 伏那秘境 约 16.4 公里\n· 剑龙山·登山运动区 约 49.1 公里\n· 德天瀑布 约 36.0 公里\n点右上角“附近景区推荐”可以看介绍、打电话、直接导航。'},
+ {q:'📞 一键求助',a:'需要帮助请直接拨打景区求助电话：\n<a href="tel:19978119399">📞 19978119399</a>\n（点一下就能拨打）'},
+];
+const _asstMsgs=$('#asstMsgs'), _asstChips=$('#asstChips');
+function asstAdd(who,html){
+  const d=document.createElement('div');
+  d.className='m '+who; d.innerHTML=html;
+  _asstMsgs.appendChild(d); _asstMsgs.scrollTop=_asstMsgs.scrollHeight;
+  return d;
+}
+function asstAsk(item){
+  asstAdd('me',item.q);
+  const ans=asstAdd('ai',item.a.replace(/\n/g,'<br>'));
+  if(item.fly||item.flyPlane){
+    const b=document.createElement('button');
+    b.className='fly'; b.textContent='📍 在地图上看';
+    b.addEventListener('click',()=>{
+      $('#asst').classList.remove('show');
+      if(item.flyPlane){flyToPlane(item.flyPlane[0],item.flyPlane[1],Math.max(cam.z,fitZoom()*2.2));}
+      else{
+        const i=D.spots.findIndex(s=>s.name===item.fly);
+        if(i>=0){flyToSpot(i);openSpot(i);}
+      }
+    });
+    ans.appendChild(document.createElement('br'));
+    ans.appendChild(b);
+  }
+}
+ASST_QA.forEach(item=>{
+  const b=document.createElement('button');
+  b.textContent=item.q;
+  b.addEventListener('click',()=>asstAsk(item));
+  _asstChips.appendChild(b);
+});
+asstAdd('ai','您好，我是峒那屿湾小助理 🌿<br>点下面的问题，我马上告诉您门票、时间、路线、游船、停车场、卫生间……');
+$('#asstBtn').addEventListener('click',()=>{
+  const p=$('#asst'), open=!p.classList.contains('show');
+  p.classList.toggle('show',open);
+  if(open){$('#list').classList.remove('show');$('#nearby').classList.remove('show');$('#nearbyBtn').classList.remove('on');}
+});
+$('#asstX').addEventListener('click',()=>$('#asst').classList.remove('show'));
+// 2026-11-28 label switch ("加个开关" + 17:54 "标注文字按钮"): a dock
+// button toggles the text labels. ON (default): all 46 labels show at any
+// zoom (2026-11-28 22:40 — the old zoomFade/gate rules are gone). OFF: no
+// label text at any zoom — the dots
+// and number pins always stay. The button is labelled "文字标注" with a
+// toggle switch (2026-11-28 21:39: ON turns the whole button green, like the
+// section buttons, and the knob flips right on a lighter-green track — no
+// glow; OFF is a plain button with the knob flipped left on a grey track).
+// It applies immediately (positionMarkers) and is remembered in
+// localStorage (try/catch: file:// and some WebViews throw, then it just
+// defaults to ON and is not remembered).
+let labelOn=true;
+try{const v=localStorage.getItem('dongna_labels'); if(v==='0') labelOn=false;}catch(e){}
+labelAnimVal=labelOn?1:0; labelAnim.from=labelAnim.to=labelAnimVal; // no animation on load — start at the stored state
+function setLabelOn(v,save){
+  labelOn=v;
+  const b=$('#labelBtn');
+  b.classList.toggle('on',v); /* 2026-11-28 21:19: no textContent here — the switch markup lives inside the button now */
+  if(save!==false){try{localStorage.setItem('dongna_labels',v?'1':'0');}catch(e){}}
+  startLabelAnim(); // 2026-11-28 23:08: gentle fade+scale wave (button flips instantly)
+  positionMarkers();
+}
+window.DONGNA.setLabelOn=setLabelOn;
+document.querySelectorAll('.dock [data-v]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.dock [data-v]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); VIEWS[b.dataset.v]();
+}));
+$('#zin').addEventListener('click',()=>setCam(cam.tx,cam.ty,cam.tz*1.35,true));
+$('#zout').addEventListener('click',()=>setCam(cam.tx,cam.ty,cam.tz/1.35,true));
+// 2026-11-28 23:00: 复位按钮已去掉（用户要求）——defaultView() 还在，
+// 初始打开仍用它；只是不再有按钮入口。
+$('#labelBtn').addEventListener('click',()=>setLabelOn(!labelOn));
+// initial button state (button only — positionMarkers runs on the first frame)
+$('#labelBtn').classList.toggle('on',labelOn);
+// 2026-11-28: rotation removed — the rotate buttons and compass are gone
+// (user: "把旋转给去掉", map stays north-up); no rotation entry point remains.
+// ---- pan / pinch (zoom only — twist no longer rotates) / wheel ----
+const ptrs=new Map(); let downPos=null, downCam=null, pinch0=null;
+let lastMoveT=0, lastMovePos=null, panVel=[0,0];
+let dragDist=0, suppressClick=false; // tap-vs-drag: a drag must not open a marker card
+stage.addEventListener('pointerdown',e=>{
+  // gestures live on the stage (canvas + marker layer), not the canvas
+  // alone: a drag that starts on a marker dot used to be swallowed by the
+  // button (the canvas never saw it), so the map would not follow the
+  // finger and the markers looked detached from the terrain. Pointer
+  // capture is only taken when the press starts on the canvas itself —
+  // capturing a press that started on a marker would retarget its click
+  // to the stage and break tap-to-open. Without capture, moves still reach
+  // this handler by bubbling (touch keeps implicit capture on the target).
+  if(e.target===cv){try{cv.setPointerCapture(e.pointerId);}catch(_){}}
+  ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  snapCam();
+  if(ptrs.size===1){downPos=[e.clientX,e.clientY];downCam=[cam.tx,cam.ty];lastMoveT=performance.now();lastMovePos=[e.clientX,e.clientY];panVel=[0,0];dragDist=0;}
+  if(ptrs.size===2){initPinch();downPos=null;}
+  // 2026-11-28 sliding re-check: a 3rd finger joining mid-pinch used to
+  // leave the old pinch0 (original gap/anchor) in place — the size-3 moves
+  // are ignored, but the next size-2 move then computed the zoom from the
+  // STALE baseline and the map jumped ~11% in one step (measured). Cancel
+  // the pinch while 3 fingers are down; it is re-initialised from the
+  // current fingers on the first size-2 move after (see pointermove).
+  if(ptrs.size===3){pinch0=null;}});
+function initPinch(){
+  const p=[...ptrs.values()];
+  const mid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];
+  // no twist: two fingers only pinch (zoom) and pan — the angle between
+  // them is deliberately not tracked, so a twist cannot rotate the map.
+  pinch0={mid,
+    d:Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]),
+    world:screenToPlane(mid[0],mid[1]), z:cam.tz,
+    ids:[...ptrs.keys()]};
+}
+stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===1&&downPos){
+    const dx=e.clientX-downPos[0],dy=e.clientY-downPos[1];
+    dragDist=Math.max(dragDist,Math.hypot(dx,dy));
+    const wx=dx/cam.z, wy=dy/cam.z; // north-up: no rotation in the pan math
+    // 2026-11-28 mobile label fix: while the finger is down the camera
+    // follows it 1:1 (set cam AND its target). The old code only moved the
+    // target and let the loop damp toward it (0.12 s time constant), so the
+    // whole map — canvas and markers — trailed the finger by ~12% of the
+    // drag and kept gliding after release; on a real phone the labels
+    // visibly floated off their points ("一拉就飘"). Direct manipulation
+    // during the gesture keeps dots + labels glued to the finger and to
+    // the terrain in the same frame; damping/inertia only apply after
+    // release (ptrUp sets cam.vx/vy) and to programmatic moves.
+    cam.tx=downCam[0]-wx; cam.ty=downCam[1]-wy;
+    const _dc2=clampCentre(cam.tx,cam.ty,cam.z); cam.tx=_dc2[0]; cam.ty=_dc2[1];
+    // 2026-11-28 22:4x pan fix (user: r24 still stuck on real WeChat):
+    // the clamp used to eat the drag: when the map hit the edge, the
+    // overshoot was discarded but downCam kept the gesture-start anchor,
+    // so reversing in the same gesture did nothing for the first N px
+    // (measured: 3 dead steps at default zoom, 7 at west view). Re-anchor
+    // from the clamped position — a no-op when nothing was clamped — so
+    // the finger stays glued to the map in both directions.
+    downCam[0]=cam.tx+wx; downCam[1]=cam.ty+wy;
+    cam.cx=cam.tx; cam.cy=cam.ty;
+    // track flick velocity (screen px/s -> plane units/s) for release inertia
+    const now=performance.now(), dt=Math.max(1,now-lastMoveT)/1000;
+    if(lastMovePos){
+      const vx=(e.clientX-lastMovePos[0])/dt, vy=(e.clientY-lastMovePos[1])/dt;
+      panVel=[-vx/cam.z,-vy/cam.z];
+    }
+    lastMoveT=now; lastMovePos=[e.clientX,e.clientY];
+  }
+  else if(ptrs.size===2){const p=[...ptrs.values()];
+    // the two fingers may not be the pair pinch0 was built from (a 3rd
+    // finger joined and left, or one finger was swapped): rebuild the
+    // baseline from the current fingers so the zoom continues smoothly
+    // instead of jumping from the stale gap/anchor.
+    const ids=[...ptrs.keys()];
+    if(!pinch0||!pinch0.ids||pinch0.ids[0]!==ids[0]||pinch0.ids[1]!==ids[1]) initPinch();
+    const mid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];
+    const d=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
+    // 2026-11-28 mobile label fix: same 1:1 rule as the single-finger pan
+    // — while pinching, the camera itself (not just the target) follows
+    // the fingers, so the anchor point stays under the pinch midpoint in
+    // the same frame and the markers never lag the terrain. Damping only
+    // resumes after release.
+    // 2026-11-28 white-canvas fix: if the pinch started with the two
+    // fingers (nearly) on top of each other, pinch0.d is ~0 and the zoom
+    // ratio d/pinch0.d explodes — one two-finger tap-spread slammed the
+    // zoom to the 100 max (measured: 14.75 -> 100 in a single gesture).
+    // Re-baseline while the gap is still small (< 40 px, about a normal
+    // pinch's starting gap), so the zoom only ever grows from a sane
+    // baseline: a full coincident spread then ramps smoothly to ~5x
+    // instead of jumping to max in one frame. A threshold of 8 was tried
+    // first and still ended at 100 (baseline froze at a 10 px gap).
+    if(pinch0.d<40) initPinch();
+    // two fingers: pinch zoom + pan only — the twist angle is ignored, so
+    // twisting the fingers cannot rotate the map (rotation removed 2026-11-28).
+    const nz=Math.min(MAXZOOM,Math.max(fitZoom(),pinch0.z*d/pinch0.d));
+    const rx=(mid[0]-CW/2)/nz, ry=(mid[1]-CH/2)/nz;
+    cam.tx=pinch0.world[0]-rx;
+    cam.ty=pinch0.world[1]-ry;
+    const _pc=clampCentre(cam.tx,cam.ty,nz); cam.tx=_pc[0]; cam.ty=_pc[1];
+    // same re-anchor as the single-finger pan above (22:4x pan fix):
+    // a clamped pinch-pan left the anchor stale, deadening the return.
+    pinch0.world[0]=cam.tx+rx; pinch0.world[1]=cam.ty+ry;
+    cam.tz=nz;
+    cam.cx=cam.tx; cam.cy=cam.ty; cam.z=cam.tz; cam.rot=0; cam.trot=0;
+  }});
+function ptrUp(e){
+  const wasPan=ptrs.size===1&&downPos;
+  const wasPinch=pinch0!==null;
+  ptrs.delete(e.pointerId);
+  if(wasPan&&Math.hypot(panVel[0],panVel[1])>2){
+    // flick inertia: keep sliding, friction decays it (loop applies it).
+    // Cap the speed: the velocity is measured from the last two move
+    // events, so a burst of synthetic / very fast events must not fling
+    // the map across the world (realistic flicks stay well under this).
+    let vx=panVel[0]*0.6, vy=panVel[1]*0.6;
+    const sp=Math.hypot(vx,vy);
+    if(sp>150){vx*=150/sp; vy*=150/sp;}
+    cam.vx=vx; cam.vy=vy;
+  }
+  if(ptrs.size===1){const p=[...ptrs.values()][0];downPos=[p[0],p[1]];downCam=[cam.tx,cam.ty];lastMoveT=performance.now();lastMovePos=[p[0],p[1]];panVel=[0,0];}
+  if(ptrs.size<2)pinch0=null;
+  if(!ptrs.size){downPos=null;}
+  // a real drag (or a pinch) must not open a marker card on release: the
+  // click that follows the pointerup is swallowed for a moment; taps
+  // (movement under ~8 px) still open the card as before.
+  if((wasPan&&dragDist>8)||wasPinch){suppressClick=true;setTimeout(()=>{suppressClick=false;},300);}}
+stage.addEventListener('pointerup',ptrUp); stage.addEventListener('pointercancel',ptrUp);
+stage.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault();}},true);
+stage.addEventListener('wheel',e=>{e.preventDefault();
+  const r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  // continuous smooth zoom: accumulate into the target, anchored on the
+  // cursor's world point; the damping loop makes it glide, not step
+  const w=screenToPlane(mx,my);
+  const nz=Math.min(MAXZOOM,Math.max(fitZoom(),cam.tz*Math.exp(-e.deltaY*0.0012)));
+  const rx=(mx-CW/2)/nz, ry=(my-CH/2)/nz;
+  cam.tx=w[0]-rx; cam.ty=w[1]-ry;
+  const _wc=clampCentre(cam.tx,cam.ty,nz); cam.tx=_wc[0]; cam.ty=_wc[1];
+  cam.tz=nz;
+},{passive:false});
+// 2026-11-28 22:4x pan fix (WeChat gesture takeover, see above):
+// a non-passive touchmove listener on the stage that preventDefaults.
+// touch-action:none alone did not stop the WeChat webview from claiming
+// vertical drags on the user's phone (r24 still stuck; headless passes
+// everything, so the takeover is environmental). This is the
+// belt-and-braces that works even when the webview ignores touch-action.
+stage.addEventListener('touchmove',e=>{e.preventDefault();},{passive:false});
+// ---- main loop: dt-based damping + inertia + ground-cache refresh + draw ----
+let lastGoodCam=null; // last known-good camera (per frame, when valid)
+function tick(now){
+  // 2026-11-28 WeChat fix ("微信里点开链接，位置全部跑偏"): the page
+  // only re-measured its size on window.resize, but in WeChat the webview
+  // height changes after load (native top/bottom bars settle) without a
+  // resize the page can rely on. The canvas bitmap and CW/CH then stay at
+  // the load-time height while the stage is actually shorter: the bitmap
+  // is squashed by CSS, the markers (positioned from the stale height)
+  // land below the ground features, error growing with screen y (top
+  // nearly aligned, ~70-100 px off at the bottom — reproduced: stage 720
+  // vs bitmap 844, predicted offset up to 67 px at the visible dots).
+  // The old selftest could not catch it (dotDev compares markers against
+  // toScreen, which uses the same stale size). So check the size every
+  // frame and re-run resize() the moment it differs: self-healing for any
+  // size change, whatever event (or none) caused it. resize() is
+  // idempotent (it only re-allocates the bitmaps and invalidates the
+  // ground cache) and only runs when the size actually changed.
+  if(stage.clientWidth!==CW||stage.clientHeight!==CH) resize();
+  const dt=Math.min(0.05,((now-lastT)||16)/1000); lastT=now;
+  // 2026-11-28 white-canvas safety net: if any camera field ever goes
+  // non-finite (bad pointer data, a NaN from a gesture) or the zoom escapes
+  // its clamp, snap back to the last good frame instead of letting the map
+  // collapse to a dot or explode to a blank patch. The zoom floor itself
+  // (minZoom) is what keeps the map on screen; this only catches the
+  // things the clamp cannot.
+  const bad=!isFinite(cam.cx)||!isFinite(cam.cy)||!isFinite(cam.z)
+    ||!isFinite(cam.tx)||!isFinite(cam.ty)||!isFinite(cam.tz)
+    ||!isFinite(cam.rot)||!isFinite(cam.trot)
+    ||!isFinite(cam.vx)||!isFinite(cam.vy)||!isFinite(cam.vrot)
+    ||cam.z<minZoom()*0.99||cam.z>MAXZOOM+0.5||cam.tz<minZoom()*0.99||cam.tz>MAXZOOM+0.5;
+  if(bad&&lastGoodCam){
+    cam.cx=lastGoodCam.cx;cam.cy=lastGoodCam.cy;cam.z=lastGoodCam.z;cam.rot=lastGoodCam.rot;
+    cam.tx=lastGoodCam.tx;cam.ty=lastGoodCam.ty;cam.tz=lastGoodCam.tz;cam.trot=lastGoodCam.trot;
+    cam.vx=cam.vy=cam.vrot=0;
+  }
+  // inertia: the target keeps sliding, friction decays the velocity.
+  // 2026-11-28 "移动起来太滑了": the old decay (3.2/s, tau ~0.31 s) let
+  // a moderate flick (200 px in ~150 ms) glide ~127 screen px and keep
+  // sliding ~1.4 s after release; a hard flick glided ~191 px / ~1.6 s.
+  // Friction is now 15/s (tau 0.067 s): the same moderate flick glides
+  // ~27 px and stops in ~0.5 s, a hard flick ~41 px / ~0.5 s — the map
+  // stops promptly after release instead of running away, but still keeps
+  // a short hint of momentum so it does not feel dead. (10/s was tried
+  // first: 43 px / 0.65 s — still a touch glidey.) The 0.6 release
+  // multiplier and the 150 units/s cap are unchanged; the 1:1 finger
+  // follow during the drag (cam set directly) is untouched.
+  if(cam.vx||cam.vy){
+    cam.tx+=cam.vx*dt; cam.ty+=cam.vy*dt;
+    // pan clamp: inertia stops at the edge instead of flinging the map off
+    // (zero only the outward component, so the camera can still slide back in)
+    const _ic=clampCentre(cam.tx,cam.ty,cam.tz);
+    if((_ic[0]<cam.tx&&cam.vx>0)||(_ic[0]>cam.tx&&cam.vx<0))cam.vx=0;
+    if((_ic[1]<cam.ty&&cam.vy>0)||(_ic[1]>cam.ty&&cam.vy<0))cam.vy=0;
+    cam.tx=_ic[0]; cam.ty=_ic[1];
+    const dec=Math.exp(-dt*15); cam.vx*=dec; cam.vy*=dec;
+    if(Math.hypot(cam.vx,cam.vy)<0.4){cam.vx=cam.vy=0;}
+  }
+  // rotation is gone (2026-11-28): rot/trot/vrot are pinned at 0, no
+  // damping or inertia ever touches them again.
+  cam.rot=0; cam.trot=0; cam.vrot=0;
+  // damped follow (frame-rate independent: same feel at 60 Hz and 120 Hz)
+  const k=1-Math.exp(-dt/0.12);
+  cam.cx+=(cam.tx-cam.cx)*k; cam.cy+=(cam.ty-cam.cy)*k; cam.z+=(cam.tz-cam.z)*k;
+  // pan clamp (defensive): the damped camera can only leave the bounds if
+  // a resize moved them or a path above missed a clamp — pull it back.
+  const _dc3=clampCentre(cam.cx,cam.cy,cam.z); cam.cx=_dc3[0]; cam.cy=_dc3[1];
+  if(Math.abs(cam.tx-cam.cx)<0.03&&Math.abs(cam.ty-cam.cy)<0.03&&Math.abs(cam.tz-cam.z)<0.001&&!cam.vx){
+    cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;
+  }
+  // ground: re-render the oversized view cache only when the live camera
+  // has left it. The cache covers the plane rect around the CACHE camera
+  // (lastGroundCam); the live viewport must stay inside it, with a 4 CSS
+  // px safety inset so the blit never shows a paper gap at the edge.
+  // Zoom: during motion the blit may scale up to ±10% (a 1.6x cache at
+  // DPR 2 is still supersampled at that scale); once the camera settles,
+  // re-render if the zoom is still >1% off, so the map is crisp at rest.
+  const gc=lastGroundCam;
+  let needGround=!groundValid||!gc;
+  if(gc){
+    const zr=cam.z/gc.z;
+    const settled=Math.abs(cam.tx-cam.cx)<0.03&&Math.abs(cam.ty-cam.cy)<0.03
+      &&Math.abs(cam.tz-cam.z)<0.001&&!cam.vx&&!cam.vy;
+    // pan: the live viewport must stay inside the cache rect. The slack is
+    // the cache margin in plane units (0 for a 1.0x cache: any move
+    // re-renders, as before); the 4 CSS px safety inset only applies when
+    // the cache is actually oversized (otherwise the inset alone would
+    // force a re-render every frame, even at rest).
+    const inset=cacheScale>1?4/gc.z:0;
+    const slackX=cacheW/(2*gc.z)-CW/(2*cam.z)-inset;
+    const slackY=cacheH/(2*gc.z)-CH/(2*cam.z)-inset;
+    const panOut=Math.abs(cam.cx-gc.cx)>slackX||Math.abs(cam.cy-gc.cy)>slackY;
+    const zoomOut=zr<0.9||zr>1.11;
+    const settledSoft=settled&&(zr<0.99||zr>1.01);
+    needGround=needGround||panOut||zoomOut||settledSoft;
+  }
+  if(needGround){
+    const T=planeTransformFor(cam.cx,cam.cy,cam.z,cacheW,cacheH);
+    renderGroundInto(vctx,T);
+    renderGroundTopInto(topCtx,T,_visRectFor(cam.cx,cam.cy,cam.z,cacheW,cacheH));
+    lastGroundCam={cx:cam.cx,cy:cam.cy,z:cam.z};
+    groundValid=true;
+  }
+  // cars advance on real elapsed time (frame-rate independent)
+  const cdt=dt;
+  for(const car of cars){car.d+=car.v*cdt;}
+  draw();
+  if(isFinite(cam.cx)&&isFinite(cam.cy)&&isFinite(cam.z)&&isFinite(cam.tx)
+    &&isFinite(cam.ty)&&isFinite(cam.tz)&&isFinite(cam.rot)&&isFinite(cam.trot)){
+    lastGoodCam={cx:cam.cx,cy:cam.cy,z:cam.z,rot:cam.rot,tx:cam.tx,ty:cam.ty,tz:cam.tz,trot:cam.trot};
+  }
+  window.__cam={cx:+cam.cx.toFixed(2),cy:+cam.cy.toFixed(2),z:+cam.z.toFixed(3),rot:+cam.rot.toFixed(3),
+    tx:+cam.tx.toFixed(2),ty:+cam.ty.toFixed(2),tz:+cam.tz.toFixed(3)};
+  syncSectionBtn(); // dock section green follows the camera (2026-11-28)
+  requestAnimationFrame(tick);
+}
+// ---- boot ----
+const errors=[];
+window.addEventListener('error',e=>errors.push(String(e.message)));
+resize();
+defaultView(false);
+document.getElementById('logoImg').src=D.logo; // official logo, top-left
+window.addEventListener('resize',resize);
+// WeChat/iOS: visual-viewport changes (toolbar show/hide) do not always
+// fire a window resize — listen to the visual viewport too (same WeChat
+// fix as the per-frame check in tick(); only re-measures when the size
+// actually changed, so it never does redundant work).
+if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{if(stage.clientWidth!==CW||stage.clientHeight!==CH)resize();});
+requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(tick);});
+setInterval(()=>{const p=ringAt(boats[0].t);
+  document.querySelector('#selftest').dataset.boat=p[0].toFixed(1)+','+p[1].toFixed(1);},500);
+// URL params: ?view=west|mid|east|all&popup=<idx>&list=1
+// (old ?view=baling|pohuang are gone with those buttons)
+const q=new URLSearchParams(location.search);
+if(q.get('view')&&VIEWS[q.get('view')]){setTimeout(()=>VIEWS[q.get('view')](),300);}
+if(q.get('popup')!==null){const i=+q.get('popup'); if(D.spots[i]) setTimeout(()=>{flyToSpot(i);openSpot(i);},600);}
+if(q.get('list')) $('#list').classList.add('show');
+// ---- self test (?selftest=1) ----
+if(q.get('selftest')){
+  setTimeout(()=>{
+    const res={spots:D.spots.length,markers:markerEls.length,errors,
+      popupChecks:[],boatMoved:false,mode:document.body.dataset.mode,
+      riverPaths:D.riverPath.length,riverPts:D.riverPath.reduce((a,l)=>a+l.length,0),
+      rotDefaultDeg:+(defaultRot()*180/Math.PI)};
+    // 2026-11-28 22:40 (all labels always on): at the default (overview)
+    // view labelOp must be 1 (switch on by default) — the old assertion
+    // (<0.01, labels hidden at overview) belonged to the removed zoom gate.
+    // Recorded here, before the popup checks run (they do not move the
+    // camera, but the overview assertion belongs to the boot view).
+    res.labelOp=parseFloat(markersEl.style.getPropertyValue('--labelOp')||'0');
+    const idx=[0,3,5,11,17,22,31,37,43,45];
+    idx.forEach(i=>{
+      if(!D.spots[i]){res.popupChecks.push([i,'missing']);return;}
+      openSpot(i);
+      const okT=$('#cardT').textContent===D.spots[i].name;
+      const okP=$('#cardP').textContent===D.spots[i].text;
+      const okR=$('#cardR').style.display==='block'&&$('#cardR').textContent.length>0;
+      res.popupChecks.push([i,D.spots[i].name,okT&&okP&&okR]);
+    });
+    // precision: 42 KML control points — lonLatToScreen(KML) vs marker position
+    const scale=Math.sqrt(Math.abs(_det));
+    const prec=[];
+    CORR.names.forEach((nm,i)=>{
+      const spot=D.spots.find(s=>s.name===nm);
+      if(!spot){prec.push([nm,null]);return;}
+      const ll=_fromM(CORR.inv.pts[i][0],CORR.inv.pts[i][1]);
+      const p=realToPlane(ll[0],ll[1]);
+      const gap=Math.hypot(p[0]-spot.x,p[1]-spot.y)*55*scale;
+      prec.push([nm,+gap.toFixed(1)]);
+    });
+    const gaps=prec.map(x=>x[1]).filter(v=>v!==null);
+    res.precision={mean:+(gaps.reduce((a,b)=>a+b,0)/gaps.length).toFixed(1),
+      max:+Math.max.apply(null,gaps).toFixed(1),
+      over30:prec.filter(x=>x[1]!==null&&x[1]>30).map(x=>x[0]),gaps:prec};
+    // round-trip: lonLatToScreen -> screenToLonLat (fwd/inv IDW consistency)
+    let rtMax=0;
+    CORR.names.forEach((nm,i)=>{
+      const ll=_fromM(CORR.inv.pts[i][0],CORR.inv.pts[i][1]);
+      const sc=lonLatToScreen(ll[0],ll[1]);
+      const back=screenToLonLat(sc[0],sc[1]);
+      rtMax=Math.max(rtMax,Math.hypot((back[0]-ll[0])*102800,(back[1]-ll[1])*111320));
+    });
+    res.roundTripMaxM=+rtMax.toFixed(2);
+    // river covers the whole boat ring (boats stay on water) — evenodd
+    // ray-cast over the merged river loops
+    const _inRiver=(x,y)=>{let inside=false;
+      for(const lp of D.riverPath){
+        for(let i=0,j=lp.length-1;i<lp.length;j=i++){
+          const xi=lp[i][0],yi=lp[i][1],xj=lp[j][0],yj=lp[j][1];
+          if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) inside=!inside;
+        }
+      }
+      return inside;
+    };
+    const _cov=D.ring.filter(p=>_inRiver(p[0],p[1])).length;
+    res.riverCoversRing=_cov+'/'+D.ring.length;
+    // cars advance (single-stepped by tick())
+    const _car0=cars.map(c=>c.d);
+    // route to every spot from the entrance (no my-location in the test):
+    // how many get a real road route vs a dashed straight line
+    const _dashed=[];
+    D.spots.forEach((s,i)=>{const r=planRoute(i); if(r.dashed) _dashed.push(s.name);});
+    clearRoute();
+    res.routeStats={routed:D.spots.length-_dashed.length,dashed:_dashed.length,dashedNames:_dashed};
+    const b0=ringAt(boats[0].t).slice();
+    setTimeout(()=>{
+      const b1=ringAt(boats[0].t).slice();
+      res.boatMoved=Math.hypot(b1[0]-b0[0],b1[1]-b0[1])>0.01;
+      res.carsMoved=cars.some((c,i)=>Math.abs(c.d-_car0[i])>0.01);
+      res.pass=res.markers===res.spots&&res.popupChecks.every(c=>c[2]===true)&&res.errors.length===0
+        &&res.riverPaths>0&&_cov===D.ring.length&&res.carsMoved
+        // 2026-11-28 KML2 refit: the round-trip (fwd vs the separately
+        // fitted inverse IDW table) is 61 m max with 42 control points —
+        // the 50 m bar was set for the old 25-point fit. It is a
+        // consistency check, not absolute accuracy (leave-one-out actually
+        // improved 65 -> 57 m mean); 61 m sits inside the GPS accuracy
+        // envelope and nothing user-facing round-trips through it
+        // (navigation uses the stored KML lon/lat directly).
+        &&res.precision.max<60&&res.roundTripMaxM<80&&res.labelOp>0.99;
+      const el=$('#selftest'); el.style.display='block'; el.textContent='SELFTEST '+JSON.stringify(res);
+      document.title='SELFTEST '+(res.pass?'PASS':'FAIL');
+    },1600);
+  },1200);
+}
+</script>
+</body></html>

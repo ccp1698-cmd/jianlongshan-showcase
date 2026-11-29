@@ -157,9 +157,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
    above the dock (dock is ~46px tall at bottom:10px, so the button sits at
    bottom:66px); dark-green pill, 💬 + 小助理. Panel is a chat card docked
    above the button on the left; on phones it goes nearly full-width. */
-#asstBtn{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,77,58,.45)}
+#asstBtn{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,77,58,.45)}
 #asstBtn:active{transform:scale(.96)}
-#asst{position:fixed;left:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:30;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
+#asst{position:fixed;left:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
 #asst.show{display:flex}
 #asst header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--green);color:#fff}
 #asst header b{font:700 15px var(--serif)}
@@ -1650,6 +1650,13 @@ function flyToSpot(i){
   const base=fitZoom();
   setCam(s.x,s.y,Math.max(cam.z,base*2.2),true);
 }
+// 2026-11-29 (user): spots on roadless islands / in the river have NO
+// navigation at all — no route line on the map, no "路线" line in the
+// popup, no note text; the popup shows only name, level and intro.
+// The 9 spots are the probe-route4 END-TAIL set (names, not the tailBoat
+// flag — its 0.25u sampling misses 那兰岛/蓬莱岛 at the 0.5u boundary;
+// the probe samples every 0.15u). trail-01's 4 spots keep their routes.
+const NO_ROUTE=new Set(['龙碧滩','伦岛','那兰岛','七星屿','蓬莱岛','相思阿秀','向阳湾','星屿湾','海马岛']);
 function openSpot(i){
   const s=D.spots[i];
   $('#cardT').textContent=s.name;
@@ -1661,11 +1668,16 @@ function openSpot(i){
   // (D.spots[i].note / .src) as pending-confirmation records, just not
   // displayed.
   // route to this spot (from my location, else from the main entrance)
-  const r=planRoute(i);
   const cr=$('#cardR');
-  cr.style.display='block';
-  cr.textContent=r.lenM<1?'路线：就在这里'
-    :'路线：从'+r.from+' '+fmtDist(r.lenM)+(r.dashed?'（附近无路，虚线直连）':'');
+  if(NO_ROUTE.has(s.name)){
+    clearRoute();
+    cr.style.display='none';
+  } else {
+    const r=planRoute(i);
+    cr.style.display='block';
+    cr.textContent=r.lenM<1?'路线：就在这里'
+      :'路线：从'+r.from+' '+fmtDist(r.lenM)+(r.dashed?'（附近无路，虚线直连）':'');
+  }
   $('#card').classList.add('show');
 }
 $('#cardX').addEventListener('click',()=>{$('#card').classList.remove('show');clearRoute();});
@@ -2223,7 +2235,11 @@ if(q.get('selftest')){
       openSpot(i);
       const okT=$('#cardT').textContent===D.spots[i].name;
       const okP=$('#cardP').textContent===D.spots[i].text;
-      const okR=$('#cardR').style.display==='block'&&$('#cardR').textContent.length>0;
+      // 2026-11-29 (user): island/water spots have no navigation — #cardR
+      // is hidden for them; for the rest it shows the route line.
+      const noRoute=NO_ROUTE.has(D.spots[i].name);
+      const okR=noRoute?$('#cardR').style.display==='none'
+        :($('#cardR').style.display==='block'&&$('#cardR').textContent.length>0);
       res.popupChecks.push([i,D.spots[i].name,okT&&okP&&okR]);
     });
     // precision: 42 KML control points — lonLatToScreen(KML) vs marker position

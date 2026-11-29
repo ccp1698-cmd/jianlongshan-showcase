@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#fdfcf7">
-<title>峒那屿湾动态导视图</title>
+<title>峒那屿湾·动态导视图</title>
 <style>
 :root{--paper:#fdfcf7;--ink:#263c35;--muted:#626c60;--rust:#ac4931;--green:#1e4d3a;--gold:#e8b923;--gold2:#d4a017;--card:#fffdf6;
 --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
@@ -13,6 +13,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stage{position:fixed;inset:0;overflow:hidden;background:var(--paper);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* 2026-11-29 white-screen hardening: shown until the base map bitmap has actually been drawn (see baseDrawn/updateLoading); lives in the early static HTML so it renders even while the 4.8 MB file is still downloading. */
+#mapLoading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;background:var(--paper);color:var(--green);font:600 15px/1.5 var(--sans);padding:10px 18px;border:1px solid #ddd6c0;border-radius:24px;box-shadow:0 2px 10px rgba(38,60,53,.12);white-space:nowrap}
+#mapLoading.hide{display:none}
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none}
 .mk i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fffdf6;box-shadow:0 0 0 1.5px rgba(38,60,53,.35),0 1px 4px rgba(38,60,53,.45)}
@@ -43,7 +46,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #me i{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4);animation:mepulse 2s infinite}
 @keyframes mepulse{0%{box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 8px rgba(26,115,232,.15),0 1px 6px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}}
 #me span{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#1a73e8;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-top)) ;pointer-events:none}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-top)) ;pointer-events:none}
+/* 2026-11-29 (user): hint line under the topbar button row, right-aligned (red line in the user's 13:09 screenshot) — small, muted, never blocks the map (pointer-events:none). It is a full-width wrapped row inside .topbar, so it sits just below the buttons on desktop and phone alike. */
+#hintLine{flex-basis:100%;text-align:right;font-size:12px;color:var(--muted);padding:2px 2px 0;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar>*{pointer-events:auto}
 .ttl{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .chip{background:rgba(255,253,246,.94);border:1px solid #ddd6c0;border-radius:20px;padding:6px 10px;font-size:12px;box-shadow:0 1px 6px rgba(38,60,53,.15)}
@@ -201,12 +206,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 }
 </style></head>
 <body data-mode="day">
-<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><i></i><span>我在这儿</span></div></div></div>
+<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><i></i><span>我在这儿</span></div></div><div id="mapLoading">地图加载中…</div></div>
 <div class="topbar">
   <div class="ttl"><img id="logoImg" alt="峒那屿湾"></div>
   <button class="chip" id="guideBtn">📖 旅游攻略</button>
   <button class="chip" id="locateBtn">◎ 定位</button>
   <button class="chip" id="nearbyBtn">📍 附近景区推荐</button>
+  <div id="hintLine">双指放大•点圆点查看实景照</div>
 </div>
 <div class="dock">
   <span class="grp">
@@ -360,6 +366,7 @@ function renderGroundInto(vctx,T){
   if(BASE_IMG.complete&&BASE_IMG.naturalWidth){
     const r=D.baseMapRect;
     gctx.drawImage(BASE_IMG,(r[0]-_cb.x0)*U,(r[1]-_cb.y0)*U,(r[2]-r[0])*U,(r[3]-r[1])*U);
+    baseDrawn=true;
   }
   // boat route: white dashed line + yellow chevrons on the river
   strokePath(D.ring,'rgba(255,255,255,0.95)',3,[9,7]);
@@ -819,8 +826,11 @@ let groundValid=false, lastGroundCam=null; // lastGroundCam = the CACHE camera {
 // (4800x1660) embedded in D.baseMap, placed at D.baseMapRect in plane
 // coordinates. onload invalidates the ground cache so the first frames
 // (drawn before the bitmap decodes) are re-rendered with it.
+let baseDrawn=false; // set in renderGroundInto() once the base map bitmap is actually painted
+function updateLoading(){const el=document.getElementById('mapLoading'); if(el) el.classList.toggle('hide',baseDrawn);}
 const BASE_IMG=new Image();
 BASE_IMG.onload=()=>{groundValid=false;};
+BASE_IMG.onerror=()=>{console.error('[baseMap] failed to decode base map image');};
 BASE_IMG.src=D.baseMap;
 let cacheW=0, cacheH=0; // cache size in CSS px (CW*cacheScale, CH*cacheScale)
 let cacheScale=1; // 1.6 on touch devices, 1.0 on desktop (set in resize)
@@ -2216,6 +2226,7 @@ stage.addEventListener('touchmove',e=>{e.preventDefault();},{passive:false});
 // ---- main loop: dt-based damping + inertia + ground-cache refresh + draw ----
 let lastGoodCam=null; // last known-good camera (per frame, when valid)
 function tick(now){
+  try{
   // 2026-11-28 WeChat fix ("微信里点开链接，位置全部跑偏"): the page
   // only re-measured its size on window.resize, but in WeChat the webview
   // height changes after load (native top/bottom bars settle) without a
@@ -2327,7 +2338,12 @@ function tick(now){
   window.__cam={cx:+cam.cx.toFixed(2),cy:+cam.cy.toFixed(2),z:+cam.z.toFixed(3),rot:+cam.rot.toFixed(3),
     tx:+cam.tx.toFixed(2),ty:+cam.ty.toFixed(2),tz:+cam.tz.toFixed(3)};
   syncSectionBtn(); // dock section green follows the camera (2026-11-28)
-  requestAnimationFrame(tick);
+  updateLoading();
+  }catch(err){ // 2026-11-29 white-screen hardening: a first-frame (or any-frame) throw must never kill the loop — log it and keep animating so the canvas can recover on the next frame
+    console.error('[tick]',err); errors.push(String((err&&err.message)||err));
+  }finally{
+    requestAnimationFrame(tick);
+  }
 }
 // ---- boot ----
 const errors=[];
@@ -2353,7 +2369,7 @@ if(q.get('list')) $('#list').classList.add('show');
 // ---- self test (?selftest=1) ----
 if(q.get('selftest')){
   setTimeout(()=>{
-    const res={spots:D.spots.length,markers:markerEls.length,errors,
+    const res={spots:D.spots.length,markers:markerEls.length,errors,baseDrawn,loadingHidden:!!(document.getElementById('mapLoading')||{}).classList&&document.getElementById('mapLoading').classList.contains('hide'),
       popupChecks:[],boatMoved:false,mode:document.body.dataset.mode,
       riverPaths:D.riverPath.length,riverPts:D.riverPath.reduce((a,l)=>a+l.length,0),
       rotDefaultDeg:+(defaultRot()*180/Math.PI)};

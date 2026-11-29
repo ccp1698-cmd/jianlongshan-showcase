@@ -177,6 +177,8 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .climbwidget-title .cw-big{font-size:26px;font-weight:900;letter-spacing:3px}
 .climbbtn{display:flex;align-items:center;gap:6px;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.30);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}
 .climbbtn[hidden]{display:none}
+#climbBtn{animation:climbBtnPulse 2s ease-in-out infinite} /* v2.11.35: widget 开始登山 button flashes gently (user 2026-11-29 23:03) — same soft gold-ring feel as titlePulse; text/size/position unchanged; panel 开始 button (.climbgo) and timer chip untouched */
+@keyframes climbBtnPulse{0%,100%{box-shadow:0 2px 10px rgba(0,0,0,.25),0 0 0 0 rgba(232,185,35,.45)}50%{box-shadow:0 2px 10px rgba(0,0,0,.25),0 0 0 6px rgba(232,185,35,0)}}
 .climbchip{border-color:var(--gold);color:var(--gold);font-variant-numeric:tabular-nums;padding:5px 7px}
 .climbchip .cdot{width:8px;height:8px;border-radius:50%;background:#e5484d;animation:climbblink 1.4s ease-in-out infinite}
 @keyframes climbblink{0%,100%{opacity:1}50%{opacity:.35}}
@@ -283,7 +285,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.34
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.35
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -1758,7 +1760,7 @@ const VIEWS={
   guiyuan:{lon:107.035994,lat:23.152981,size:15.7,az:-2.24,el:0.45,label:'5号峰 归元峰'},  // v2.11.0 REFIT (7 rounds, pill-centre RMS 19.2 vs the v2.10.15 guiyuan render): 归元峰 moved 62.6 m SE in the new KML, so the old centre + peak vector first guess (107.036211,23.152709, RMS 39.8) left 观景台 off-frame and 3号峰 cut at the left edge. Jacobian probes (lon/lat pure translation; size spreads west labels right; az -0.1 moves west labels right) + least squares + one +0.0001 lon nudge. Residual 19.2 is the honest floor — the peak moved 62 m SE while its neighbours moved 0-42 m, so the old relative layout cannot be restored by any camera (v2.10.10 fit was RMS 1.6 on unchanged geometry). Was v2.10.10 {107.035944,23.153216,size:15,az:-2.2,el:0.45}.
   entrance:{lon:107.041,lat:23.1581,size:15,az:2.3,el:0.8,label:'入口'},  // v2.11.0: centre moved 0.0002 S with ENTRANCE_PORT/LAND (see above); was v2.10.10 {107.041,23.1583}
   parkexit:{lon:107.040969,lat:23.156357,size:12,az:1.88,el:0.62,label:'出口'}, // v2.11.0: centre moved to the new KML 园区出口 (was v2.9.8 {107.041103,23.156366}); size/az/el unchanged
-  lake:{lon:107.04537,lat:23.15256,size:12,az:0,el:0.62,label:'水库'}
+  lake:{lon:107.04537,lat:23.15256,size:12,az:0,el:0.62,label:'伏曼龙潭'}
 };
 const viewBox=document.getElementById('viewBtns');
 Object.entries(VIEWS).forEach(([id,v])=>{
@@ -3001,7 +3003,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.34: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.35: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

@@ -122,6 +122,12 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .foot{font-size:11px;color:#9fb098;line-height:1.7;border-top:1px dashed rgba(255,255,255,.25);margin-top:14px;padding-top:10px}
 /* marker detail card */
 .detail{position:fixed;right:12px;bottom:64px;width:260px;background:rgba(20,26,20,.90);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.24);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.45);padding:12px 14px;z-index:7;color:#f2ede0}
+/* v2.11.52: every popup opens with sample #4 翻转 (flip) — rotateX -25deg->0 + fade, 350ms ease-out, perspective 800px — on .detail, every .sheet and .chatpanel. The perspective lives inside the transform (perspective(800px)) so no parent needs a perspective property; the sample put perspective:800px on the overlay parent, which would break position:fixed here. The sheet variant keeps translateX(-50%) in its keyframes so the centred sheet never jumps sideways mid-animation. */
+.detail{animation:popupFlip 350ms ease-out both}
+.sheet{animation:sheetFlip 350ms ease-out both}
+.chatpanel{animation:popupFlip 350ms ease-out both}
+@keyframes popupFlip{from{opacity:0;transform:perspective(800px) rotateX(-25deg)}to{opacity:1;transform:perspective(800px) rotateX(0)}}
+@keyframes sheetFlip{from{opacity:0;transform:translateX(-50%) perspective(800px) rotateX(-25deg)}to{opacity:1;transform:translateX(-50%) perspective(800px) rotateX(0)}}
 .detail[hidden]{display:none}
 .detail .photo{margin:-12px -14px 10px;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:16/9;background:#22301f}
 .detail .photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -207,22 +213,22 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .climbend{display:block;width:100%;background:#c0392b;color:#fff;border-radius:999px;padding:11px 10px;font-size:15px;font-weight:700;text-align:center;margin-top:4px}
 .climbend:active{opacity:.85}
 .climbcancel{display:block;width:100%;background:transparent;border:1px solid rgba(255,255,255,.25);color:#d8e2cc;border-radius:999px;padding:9px 10px;font-size:13px;font-weight:700;text-align:center;margin-top:8px}
-.heropanel{background:#fffdf6;color:#263c35}
-.heropanel .hero-x{position:absolute;top:8px;right:10px;font-size:20px;color:#263c35;padding:4px 10px;border-radius:8px} /* v2.11.48: X back to v2.11.46 absolute (user 2026-11-30 14:42: the v2.11.47 .hero-xrow left the top empty) */
-.heropanel .hero-sec{border-top:1px solid rgba(38,60,53,.15);padding:10px 2px 2px;margin-top:10px}
+.heropanel{background:#000;color:#f2ede0}
+.heropanel .hero-x{position:absolute;top:8px;right:10px;font-size:20px;color:#f2ede0;padding:4px 10px;border-radius:8px} /* v2.11.48: X back to v2.11.46 absolute (user 2026-11-30 14:42: the v2.11.47 .hero-xrow left the top empty) */
+.heropanel .hero-sec{border-top:1px solid rgba(255,255,255,.18);padding:10px 2px 2px;margin-top:10px}
 .heropanel .hero-sec-t{font-size:14px;font-weight:700;margin-bottom:8px}
-.heropanel .hero-count{color:#2e7d32}
-.heropanel .climbname{border-color:rgba(38,60,53,.35);background:#fff;color:#263c35;margin:0 0 10px}
-.heropanel .hero-name-hint{font-size:11px;line-height:1.5;color:#8a7a4a;margin:-6px 0 8px}
-.heropanel .climbname::placeholder{color:#8a9a8e}
+.heropanel .hero-count{color:#81c784}
+.heropanel .climbname{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#f2ede0;margin:0 0 10px}
+.heropanel .hero-name-hint{font-size:11px;line-height:1.5;color:#d8c98a;margin:-6px 0 8px}
+.heropanel .climbname::placeholder{color:#a8b5a8}
 .heropanel .hero-timer{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;padding:6px 0}
 .heropanel .hero-peaks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px} /* v2.11.38: progress is a 2x2 grid (user 2026-11-30 00:25) — two peaks per row (row 1: 初脊峰 + 剑板峰; row 2: 天柱峰 + 归元峰); header stays above; each cell keeps its checkmark, name and height */
 .heropanel .hero-peaks li{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 2px}
-.heropanel .hero-peaks .mk{width:20px;height:20px;border-radius:50%;border:1.5px solid #9aa89d;color:#9aa89d;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
-.heropanel .hero-peaks li.done .mk{background:#2e7d32;border-color:#2e7d32;color:#fff}
-.heropanel .hero-peaks .h{margin-left:auto;color:#6d7d72;font-size:12.5px}
-.heropanel .hero-rules{font-size:13px;line-height:1.7;color:#43544a}
-.heropanel .hero-rule2{color:#e60012} /* v47: rule 2 in red */
+.heropanel .hero-peaks .mk{width:20px;height:20px;border-radius:50%;border:1.5px solid #b0bdb2;color:#b0bdb2;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.heropanel .hero-peaks li.done .mk{background:#43a047;border-color:#43a047;color:#fff}
+.heropanel .hero-peaks .h{margin-left:auto;color:#a8b5aa;font-size:12.5px}
+.heropanel .hero-rules{font-size:13px;line-height:1.7;color:#c8d4cc}
+.heropanel .hero-rule2{color:#ff3344} /* v47: rule 2 in red */
 .heropanel .hero-reward{margin-top:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#fff7d6,#ffe9a8);border:1px solid #e8b923;color:#7a5b00;font-size:13px;font-weight:700;line-height:1.6;text-align:center} /* v2.11.39: reward font 14px -> 13px (user 2026-11-30 07:25) */
 .heropanel .hero-viewcard{margin-top:10px}
 .climbgo[hidden]{display:none} /* .climbgo sets display:block, which overrides the UA [hidden] rule — without this, 查看我的登顶卡 showed before 4/4 even with hidden set */
@@ -278,15 +284,12 @@ a{color:#9fc6a8;text-underline-offset:2px}
 <div class="sheet" id="sheet-legend" hidden>
   <h2>图例 <button class="x" data-close aria-label="关闭">✕</button></h2>
   <div class="legend">
-    <i style="background:#8ab673"></i>山体 · 卫星取样着色<br>
-    <i style="background:#9fc3dd;border:1px dashed #2e5a87"></i>水库环线：水库北岸—归元峰（登山/下山/应急通道）<br>
+    <i style="background:#8ab673"></i>山体<br>
     <i style="background:#b8aeb2"></i>三级公路 · 进山公路<br>
     <i style="background:#d8c9a8"></i>村间小路<br>
-    <i style="background:#b5c47a"></i>稻田（卫星图上的谷底田块）<br>
-    <i style="background:#f2ead8;border:1px solid #b56a4a"></i>村庄（卫星图上的屋顶群）<br>
-    <i style="background:#2f7f8f"></i>伏曼龙潭 · 水面约 497 m · 东侧<br>
-    <svg width="12" height="12" viewBox="0 0 12 12" style="vertical-align:-2px;margin-right:6px"><rect width="12" height="12" rx="2.5" fill="#c0392b"/><path d="M6 2.5v7M2.5 6h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>医疗点（入口/归元峰）<br>
-    🚻 卫生间（入口旁）<br>
+    <i style="background:#2f7f8f"></i>伏曼龙潭<br>
+    <svg width="12" height="12" viewBox="0 0 12 12" style="vertical-align:-2px;margin-right:6px"><rect width="12" height="12" rx="2.5" fill="#c0392b"/><path d="M6 2.5v7M2.5 6h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>医疗点<br>
+    🚻 卫生间<br>
     🅿 停车场（3 处）<br>
     <i style="background:#5f9e7f;border-radius:50%;width:8px;height:8px"></i>树 · 登山者<br>
   </div>
@@ -299,7 +302,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.50
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.52
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -322,7 +325,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <a class="navbtn" id="detailNav" hidden target="_blank" rel="noopener">🧭 导航</a>
 </div>
 <div class="dock" id="dock">
-  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="false"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-label">景点标注</span></button>
+  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="false"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-label">标注模式</span></button>
   <button data-sheet="occ"><svg viewBox="0 0 16 16"><rect x="10" y="1" width="4" height="4" fill="#e2ad59"/><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/></svg>场景</button>
   <button data-sheet="views"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ac4931"/><rect x="5" y="5" width="6" height="6" fill="#fffcf3"/><rect x="7" y="7" width="2" height="2" fill="#ac4931"/></svg>视角</button>
   <button data-sheet="legend"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" fill="#fffcf3"/><rect x="9" y="3" width="5" height="10" fill="#e6dcc4"/><rect x="7" y="3" width="2" height="10" fill="#ac4931"/><rect x="3" y="5" width="3" height="1" fill="#263c35"/><rect x="3" y="8" width="3" height="1" fill="#263c35"/><rect x="10" y="5" width="3" height="1" fill="#263c35"/><rect x="10" y="8" width="3" height="1" fill="#263c35"/></svg>图例</button>
@@ -2229,7 +2232,7 @@ document.getElementById('locateBtn').addEventListener('click',()=>{if(geoWatch!=
    correction: the first build wrongly made 伏那秘境
    coordinate-navigated). */
 const NEARBY = [
-  {name:'明仕那里酒店', lon:106.9266, lat:22.7120, icon:'🏨', grade:'', intro:'与自然共生，感受一隅方寸间的在地人文体验，开启年轻力生活方式度假！', loc:'大新县堪圩乡明仕村'},
+  {name:'明仕那里酒店', lon:106.9266, lat:22.7120, icon:'<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHMAAAA7BAMAAAC6ZqjUAAAAGFBMVEWVxjKVxDKVxiyVxCyWvzuWwDKWuj//AP8TVHmfAAAACHRSTlP/////////AN6DvVkAAAORSURBVHjazZe7f6M4EIAlgbdGJPG1PJyeR3y1jHm02DG4DRsM7RWy+PcPM8LGG6O9XHG/c2Mh8WlmNDOaAXX/9vcX+m/Ruvku2sh/Eb19ExWbFAZnpKvROi6yu4nKsWHi8zeoOBBneTezp6gF1Dwo0crBdHEn1sR0QDkjmQrlOXEDu51OfZAf0lS3VaIBckbbxqkCdsrJQuVXsQ2J41h3Ujt4Eog8K9E9Dns0e6QPco8qlOdaMINW2rpVoZXhrt+p98eDpShYqmKYGwYqOQ1+3KYSabcwg0yFChSirIu8GyqIRLm2alXoBvl9rDH/hlaj3Yn2pzLpNsQou243QSPvAIM8zFSoiIbDZTeFuUHgcLiHWxXKfXrJDUav6BlJVGbNLPqBzbK7k/oTW0eIT3xQoRwh52IQs0YJwtB8yBpPy1ToB0GrAUXLq7PctwH99F6V11qkgabMLUdUA7PFDi1VKCfUGLTaOCNau+YwwynKVOinTcEBG5kivTPRekDe6eKoQre2CceThPI94RGQv8O66goXe2KBQYwcr0c+CD0bVqlCT7Yp76TcOo4hDcIqPL1yvqC9cs4KhmwMeSZDaUdeVTXnhJArA4ZJGWL/NAyEby4VaG8p0WWAf4woegMX+UGqQE9aYI3rI3qigzDBcJAp0Mo2FmNWMTn66UI8EBu386jwiXtVimGZvWBB5dCVojQnrrm6KhXpMnsh9yKXHuZRbvje7SRyQE/gI76hTjuPJsTTb8sM0K0OoYT81XwvUZvYmRy/RPfgzI2By1m096mnT46fDWVJOKCv56J2Fq1tYh4na6yEO3tAEyvQZ5sfsXsKnqdrbNin0mUcG+UcKupimsgXbxxvG3CPGNkc2nCm3e87oBwaiEoztTm06RLv+Zfr7fKuAI/k1NRnGj3RnbWX+xPs9hcU+iyOLOs41yOKrf9rDd9fttqCvjj4UuJHlMeLtHuACjAiQt7rXZo0V1RUzhdyQDmkqmk4sIfIeJMmxQ7FrURru/laKvPeug2EkvXk0Dju28ZdQftmAbnhQaK1nj7qRHsshuTpWyHbN4iDESJh3xbhlwwUruP2UYHuPXpeygIWBhRfmCAM10URpxnYKuLsYS/ynnWwp8jRk08907HIujikzbVvapqZ5nT/FpeyfUF9yfVeijhups5p2m4WfYY1bmLfSJPmn382VDgdi3pSZN/64hD1NTXa/8F3jkT/Bnzibv1ZZ12IAAAAAElFTkSuQmCC" alt="那里酒店" style="height:28px;width:auto;vertical-align:middle">', grade:'', intro:'与自然共生，感受一隅方寸间的在地人文体验，开启年轻力生活方式度假！', loc:'大新县堪圩乡明仕村'},
   {name:'峒那屿湾', lon:107.038, lat:22.713, icon:'🚢', grade:'国家 4A 级', intro:'黑水河畔水上幻境，画舫游船、婆皇岛、霞客栈道。', loc:'大新县雷平镇安平村'},
   {name:'伏那秘境', lon:107.02, lat:22.86, icon:'🌲', grade:'', intro:'喀斯特水上森林，雨林秘境穿越，丁达尔光森林漂流。', loc:'大新县恩城乡，恩城国家自然保护区内'},
   {name:'德天瀑布', lon:106.72278, lat:22.85583, icon:'💧', grade:'国家 5A 级', intro:'亚洲第一、世界第四大跨国瀑布，与越南板约瀑布相连，总宽 208 米。', loc:'大新县硕龙镇德天村，中越边境归春河上'},
@@ -3178,7 +3181,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.50: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.52: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

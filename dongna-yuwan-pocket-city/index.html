@@ -222,8 +222,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #tourBar .tb-r1 b{color:var(--green);font-size:13px}
 #tourBar .tb-r1 .tb-count{font-weight:700;color:var(--ink);white-space:nowrap}
 #tourBar .tb-right{display:flex;align-items:center;gap:6px}
-#tourVoiceBtn{background:#fff;border:1px solid #cfe3cf;border-radius:8px;padding:2px 7px;font-size:14px;line-height:1.2;cursor:pointer}
+#tourVoiceBtn,#tourVoicePickBtn{background:#fff;border:1px solid #cfe3cf;border-radius:8px;padding:2px 7px;font-size:14px;line-height:1.2;cursor:pointer}
 #tourVoiceBtn.off{opacity:.45}
+#tourVoiceList{margin-top:8px;border-top:1px solid #e5e0cd;padding-top:6px;max-height:170px;overflow-y:auto}
+#tourVoiceList .tvl-row{display:block;width:100%;text-align:left;background:#fff;border:1px solid #dfe8df;border-radius:8px;padding:7px 10px;margin-bottom:5px;font:400 13px/1.4 var(--sans);color:var(--ink);cursor:pointer}
+#tourVoiceList .tvl-row.on{border-color:var(--green);background:#eef5ee;font-weight:700}
+#tourVoiceList .tvl-empty{font-size:12px;color:var(--muted);padding:4px 2px}
 #tourBar .tb-stop{font-size:17px;font-weight:700;margin-top:2px}
 #tourBar .tb-tag{display:inline-block;vertical-align:2px;margin-left:6px;font-size:11px;font-weight:700;color:var(--green);background:#eef5ee;border:1px solid #cfe3cf;border-radius:8px;padding:1px 6px}
 #tourBar .tb-note{font-size:12px;color:var(--muted);margin-top:2px}
@@ -238,7 +242,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #tourCard .tc-name{font-size:16px;font-weight:700}
 #tourCard .tc-tag{display:inline-block;vertical-align:2px;margin-left:6px;font-size:11px;font-weight:700;color:var(--green);background:#eef5ee;border:1px solid #cfe3cf;border-radius:8px;padding:1px 6px}
 #tourCard .tc-text{font-size:13px;line-height:1.6;color:var(--ink);margin:6px 0}
-#tourCard .tc-next{font-size:13px;color:var(--green);font-weight:700;margin-bottom:8px}
+#tourCard .tc-next{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--green);font-weight:700;margin-bottom:8px}
+#tourCard .tc-next span{flex:1;min-width:0}
+#tourCard #tourNextPhotoBtn{flex:0 0 auto;padding:6px 10px;border:1.5px solid var(--green);border-radius:9px;background:#eef5ee;color:var(--green);font:700 12px/1 var(--sans);cursor:pointer;white-space:nowrap}
 #tourCard .tc-btns{display:flex;gap:8px}
 #tourCard #tourReplayBtn{flex:0 0 auto;padding:10px 14px;border:1.5px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font:700 14px/1 var(--sans);cursor:pointer}
 #tourCard #tourCardNextBtn{flex:1;display:block;padding:10px 0;border:none;border-radius:10px;background:var(--green);color:#fff;font:700 14px/1 var(--sans);cursor:pointer}
@@ -2057,7 +2063,7 @@ $('#cardX').addEventListener('click',()=>{$('#card').classList.remove('show');cl
 // ---- 实景照片全屏看图层 (2026-11-29, user) ----
 // 一个点可挂多张照片 (D.spots[i].photos 数组)；以后加照片只改构建脚本的
 // _SPOT_PHOTOS，不用改这里。单张时箭头和小圆点不显示。
-let _vwPhotos=[],_vwIdx=0;
+let _vwPhotos=[],_vwIdx=0,_vwSpot=-1;
 function _vwRender(){
   $('#viewerImg').style.display='block';
   $('#viewerEmpty').classList.remove('show');
@@ -2069,11 +2075,15 @@ function _vwRender(){
   $('#viewerPrev').style.display=multi?'block':'none';
   $('#viewerNext').style.display=multi?'block':'none';
   dots.style.display=multi?'flex':'none';
-  $('#viewerCap').textContent=D.spots[+$('#cardPhoto').dataset.spot].name+' · '+(_vwIdx+1)+' / '+_vwPhotos.length;
+  $('#viewerCap').textContent=(D.spots[_vwSpot]||D.spots[+$('#cardPhoto').dataset.spot]).name+' · '+(_vwIdx+1)+' / '+_vwPhotos.length;
 }
-function openViewer(){
-  const s=D.spots[+$('#cardPhoto').dataset.spot];
+function openViewer(spotIdx){
+  // spotIdx optional (?v=71: the tour card's "查看下一站实景" opens the NEXT
+  // stop's photos without moving the tour); default = the popup's spot.
+  const si=(typeof spotIdx==='number')?spotIdx:+$('#cardPhoto').dataset.spot;
+  const s=D.spots[si];
   if(!s) return;
+  _vwSpot=si;
   if(!s.photos||!s.photos.length){
     // 2026-11-29 12:10 (user): 没照片的点不弹空白、不报错，看图层里显示收集提示。
     $('#viewerImg').style.display='none';
@@ -2773,7 +2783,8 @@ if(q.get('selftest')){
 </script>
 
 <div id="tourBar" style="display:none">
-  <div class="tb-r1"><b id="tourRouteName"></b><span class="tb-right"><span class="tb-count" id="tourCount"></span><button id="tourVoiceBtn" type="button" title="语音播报开/关">🔊</button></span></div>
+  <div class="tb-r1"><b id="tourRouteName"></b><span class="tb-right"><span class="tb-count" id="tourCount"></span><button id="tourVoiceBtn" type="button" title="语音播报开/关">🔊</button><button id="tourVoicePickBtn" type="button" title="换声音">🎙</button></span></div>
+  <div id="tourVoiceList" style="display:none"></div>
   <div class="tb-stop"><span id="tourStopName"></span><span class="tb-tag" id="tourTag" style="display:none"></span></div>
   <div class="tb-note" id="tourNote" style="display:none"></div>
   <div class="tb-btns"><button id="tourPrev" type="button">‹ 上一站</button><button id="tourNext" type="button">下一站 ›</button><button id="tourEnd" type="button">✕ 结束</button></div>
@@ -2781,7 +2792,7 @@ if(q.get('selftest')){
 <div id="tourCard" style="display:none">
   <div class="tc-name"><span id="tourCardName"></span><span class="tc-tag" id="tourCardTag" style="display:none"></span></div>
   <p class="tc-text" id="tourCardText"></p>
-  <div class="tc-next" id="tourCardNext"></div>
+  <div class="tc-next"><span id="tourCardNext"></span><button id="tourNextPhotoBtn" type="button">📷 查看下一站实景</button></div>
   <div class="tc-btns"><button id="tourReplayBtn" type="button">🔊 重听</button><button id="tourCardNextBtn" type="button">下一站 ›</button></div>
 </div>
 
@@ -2956,11 +2967,59 @@ function _tourFrameTo(){
 // _tourStart, which runs synchronously in the tap). Voices load async,
 // so the voice is picked at speak time, not at load time.
 let _tourVoiceOn=true,_tourVoicePrimed=false;
+// ---- 选声音 (?v=71, 2026-12-01 user: 换声音放页面里给游客自己选，默认好听女声) ----
+// List = this device's Chinese voices (speechSynthesis, lang zh*). The
+// visitor's pick is stored in localStorage (dongna_tour_voice, voiceURI)
+// and reused next time. Default: a nice female Chinese voice by name
+// (婷婷/晓晓/晓伊…), else the first Chinese voice, else the browser
+// default (null = no voice set on the utterance, never an error).
+// Voices load async, so everything is picked at speak time / list-open
+// time, and the open list rebuilds on voiceschanged.
+const _TOUR_VOICE_KEY='dongna_tour_voice';
+let _tourVoiceURI=null;
+try{_tourVoiceURI=localStorage.getItem(_TOUR_VOICE_KEY)||null;}catch(e){}
+const _TOUR_FEMALE_RE=/(婷婷|Ting[- ]?Ting|晓晓|Xiaoxiao|晓伊|Xiaoyi|晓涵|Xiaohan|晓梦|Xiaomeng|晓墨|Xiaomo|晓秋|Xiaoqiu|晓睿|Xiaorui|晓双|Xiaoshuang|晓颜|Xiaoyan|晓悠|Xiaoyou|晓甄|Xiaozhen|云希|Yunxi|云夏|Yunxia|美佳|Mei[- ]?Jia|Sin[- ]?Ji|女|Female)/i;
+function _tourZhVoices(){
+  try{
+    if(!('speechSynthesis' in window))return [];
+    return (speechSynthesis.getVoices()||[]).filter(v=>/^zh/i.test(v.lang||''));
+  }catch(e){return [];}
+}
+function _tourVoiceLabel(v){
+  let n=(v.name||'').replace(/^Microsoft\s+/i,'').replace(/\s*Online\s*\(Natural\)/i,'').replace(/\s*-\s*Chinese.*$/i,'').replace(/\s*\(.*$/,'').trim();
+  return n||v.name||v.lang||'中文声音';
+}
 function _tourPickVoice(){
   try{
-    const vs=speechSynthesis.getVoices()||[];
-    return vs.find(v=>/^zh[-_](CN|TW|HK|SG)/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null;
+    const vs=_tourZhVoices();
+    if(!vs.length)return null;
+    if(_tourVoiceURI){const sv=vs.find(v=>v.voiceURI===_tourVoiceURI);if(sv)return sv;}
+    return vs.find(v=>_TOUR_FEMALE_RE.test(v.name||''))||vs[0];
   }catch(e){return null;}
+}
+function _tourRenderVoiceList(){
+  const box=document.getElementById('tourVoiceList');
+  if(!box)return;
+  const vs=_tourZhVoices(),cur=_tourPickVoice();
+  box.innerHTML='';
+  if(!vs.length){
+    const d=document.createElement('div');d.className='tvl-empty';
+    d.textContent='本机暂无中文声音，将使用默认声音';box.appendChild(d);return;
+  }
+  vs.forEach(function(v){
+    const b=document.createElement('button');b.type='button';
+    const on=cur&&v.voiceURI===cur.voiceURI;
+    b.className='tvl-row'+(on?' on':'');
+    b.textContent=(on?'✓ ':'')+_tourVoiceLabel(v)+(_TOUR_FEMALE_RE.test(v.name||'')?' ♀':'');
+    b.addEventListener('click',function(){
+      _tourVoiceURI=v.voiceURI;
+      try{localStorage.setItem(_TOUR_VOICE_KEY,v.voiceURI);}catch(e){}
+      _tourRenderVoiceList();
+      _tourPrimeVoice();
+      if(_tour)_tourSpeak(_tour.stops[_tour.idx].def.n,true); // 试听：用新声音念当前站名
+    });
+    box.appendChild(b);
+  });
 }
 function _tourPrimeVoice(){
   if(_tourVoicePrimed)return;
@@ -2973,16 +3032,29 @@ function _tourPrimeVoice(){
     _tourVoicePrimed=true;
   }catch(e){}
 }
-function _tourSpeak(text,force){
+let _tourSpeakToken=0;
+// ---- 到站播报文案 (?v=71, 2026-12-01 user: 先念景点名字，再念介绍内容) ----
+// Auto-announce and 重听 both read "名字。介绍内容" (name as shown on the
+// card, incl. 仙家渡口（伦岛西南）). The route intro
+// ("景区导航已开启：……") is separate and unaffected.
+function _tourAnnounceText(st){
+  const nm=st.def.n+(st.def.sub?'（'+st.def.sub+'）':'');
+  const tx=st.spot.text||'';
+  return tx?nm+'。'+tx:nm;
+}
+function _tourSpeak(text,force,onDone){
   try{
     if(!('speechSynthesis' in window))return;
     if(!_tourVoiceOn&&!force)return; // force = explicit 重听 tap: speaks even when auto-announce is off
+    _tourSpeakToken++;
+    const tok=_tourSpeakToken;
     speechSynthesis.cancel();
     if(!text)return;
     const u=new SpeechSynthesisUtterance(text);
     u.lang='zh-CN';
     const v=_tourPickVoice();
     if(v)u.voice=v;
+    if(onDone)u.onend=function(){if(tok===_tourSpeakToken)onDone();}; // stale onend (cancelled by a later speak) is ignored
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -3010,9 +3082,9 @@ function _tourStart(ri,startIdx,note){
   document.body.classList.add('touring'); // ?v=69: spot popup above tour card
   _tourStartWatch(); // ?v=69: arrive-and-advance tracking
   _tourPrimeVoice(); // ?v=69: unlock system speech inside the tap gesture
-  _tourGo(startIdx);
+  _tourGo(startIdx,true); // ?v=71: first speak the route intro, then stop 1
 }
-function _tourGo(k){
+function _tourGo(k,withIntro){
   if(!_tour)return;
   _tourDwellSince=0; // re-arm the arrive-and-advance dwell for this stop
   _tour.idx=Math.max(0,Math.min(_tour.stops.length-1,k));
@@ -3028,7 +3100,17 @@ function _tourGo(k){
     markerEls[si].classList.add('tour-now');
   }
   _tourUpdateUI();
-  _tourSpeak(st.spot.text||''); // ?v=69: read this stop's intro aloud
+  if(withIntro){
+    // ?v=71: route intro first ("景区导航已开启：水陆全程 · 约 2–5 小时"),
+    // then this stop's intro when the intro finishes. withIntro only from
+    // _tourStart (first stop, incl. nearest-stop starts — the intro names
+    // the route only, never the start station).
+    _tourSpeak('景区导航已开启：'+_tour.route.name+' · '+_tour.route.time,false,function(){
+      if(_tour)_tourSpeak(_tourAnnounceText(_tour.stops[_tour.idx]));
+    });
+  }else{
+    _tourSpeak(_tourAnnounceText(st)); // ?v=69/?v=71: read this stop's name + intro aloud
+  }
 }
 function _tourUpdateUI(){
   const t=_tour; if(!t)return;
@@ -3059,6 +3141,7 @@ function _tourUpdateUI(){
     nextBtn.textContent='下一站 ›';
     barNext.disabled=false; barNext.textContent='下一站 ›';
   }
+  document.getElementById('tourNextPhotoBtn').style.display=last?'none':'inline-block'; // ?v=71: last stop has no next stop, hide the button
   document.getElementById('tourPrev').disabled=t.idx===0;
 }
 function _tourEnd(silent){
@@ -3066,11 +3149,16 @@ function _tourEnd(silent){
   _tour=null;
   _tourStopWatch(); // ?v=69: stop arrive-and-advance tracking
   _tourStopSpeak(); // ?v=69: stop any announcement
+  // ?v=71: closing line when navigation ends ("结束" tap, incl. the
+  // completion card's "结束游览"). silent=true (starting a new tour) does
+  // not announce it. Respects the speaker toggle via _tourSpeak.
+  if(!silent)_tourSpeak('峒那屿湾景点导航已结束');
   _tourMyPos=null; // ?v=69: drop the tracked position with the tour
   document.body.classList.remove('touring');
   if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');});
   document.getElementById('tourBar').style.display='none';
   document.getElementById('tourCard').style.display='none';
+  const vl=document.getElementById('tourVoiceList'); if(vl)vl.style.display='none'; // ?v=71: close the voice list with the tour
   if(!silent){try{fitAll(true);}catch(e){}}
 }
 // ---- 到了自动跳下一站 (?v=69, 2026-11-30 user) ----
@@ -3168,7 +3256,34 @@ document.getElementById('tourVoiceBtn').addEventListener('click',function(){
 document.getElementById('tourReplayBtn').addEventListener('click',function(){
   if(!_tour)return;
   _tourPrimeVoice();
-  _tourSpeak(_tour.stops[_tour.idx].spot.text||'',true);
+  _tourSpeak(_tourAnnounceText(_tour.stops[_tour.idx]),true);
+});
+// ?v=71: voice picker — list this device's Chinese voices, let the visitor
+// pick one; the pick is remembered (localStorage) and used for the next
+// announcements. Picking a voice previews it immediately by reading the
+// current stop's name.
+document.getElementById('tourVoicePickBtn').addEventListener('click',function(e){
+  e.stopPropagation();
+  const box=document.getElementById('tourVoiceList');
+  if(!box)return;
+  if(box.style.display==='block'){box.style.display='none';return;}
+  _tourRenderVoiceList();
+  box.style.display='block';
+});
+try{if('speechSynthesis' in window)speechSynthesis.addEventListener('voiceschanged',function(){
+  const box=document.getElementById('tourVoiceList');
+  if(box&&box.style.display==='block')_tourRenderVoiceList();
+});}catch(e){}
+// ?v=71: "查看下一站实景" on the stop card — opens the NEXT stop's photos
+// in the existing viewer, without advancing the tour: closing the viewer
+// leaves the tour at the current stop. Hidden on the last stop.
+document.getElementById('tourNextPhotoBtn').addEventListener('click',function(e){
+  e.stopPropagation();
+  if(!_tour||_tour.idx>=_tour.stops.length-1)return;
+  const ns=_tour.stops[_tour.idx+1];
+  const si=_tourSpotIdx(ns.def.spot||ns.def.n);
+  if(si<0)return;
+  openViewer(si);
 });
 // ---- canvas overlay: walked legs solid green, current leg marching
 // dash, future legs faint dashed; current stop gets a pulsing ring.

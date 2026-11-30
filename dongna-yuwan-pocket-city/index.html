@@ -380,8 +380,9 @@ function renderGroundInto(vctx,T){
   }
   // boat route: white dashed line + white dart arrows on the river
   // (2026-11-30 ?v=63: dash [14,11] + darts are sample #2 "streamlined
-  // dart" from arrow-samples-v62.html, user-picked; dash values are the
-  // sample's own, applied in unit space — same width 3, same white)
+  // dart" from arrow-samples-v62.html, user-picked; ?v=64: user said
+  // "don't adjust the dashes" — dash stays [14,11], width 3 and
+  // white 0.95 unchanged; only the darts are enlarged)
   strokePath(D.ring,'rgba(255,255,255,0.95)',3,[14,11]);
   drawChevrons(D.ring);
   strokePath(D.ring2,'rgba(255,255,255,0.7)',2,[6,6]);
@@ -410,12 +411,12 @@ function drawChevrons(pts){
   // 2026-11-30 ?v=63 (user picked sample #2 "streamlined dart" from
   // arrow-samples-v62.html): white dart arrows along the boat route,
   // replacing the yellow '>>>' chevrons. Dart path is the sample's SVG
-  // path (#a2) verbatim, drawn at 0.5 scale in unit space (16.5 x 6 px)
-  // so it reads at the same on-screen size the user approved in the
-  // sample. Name kept as drawChevrons so the base-map export stubs
+  // path (#a2) verbatim, drawn at 0.7 scale in unit space (23 x 8.4 px)
+  // (?v=64: enlarged from 0.5 per user "make the river darts bigger").
+  // Name kept as drawChevrons so the base-map export stubs
   // (window.drawChevrons=function(){}) still apply. Placement/spacing
   // unchanged: every 7 plane units along the ring.
-  const DART=0.5;
+  const DART=0.7;
   let dist=0, next=3.5;
   for(let i=0;i<pts.length;i++){
     const a=pts[i], b=pts[(i+1)%pts.length];
@@ -427,7 +428,7 @@ function drawChevrons(pts){
       const s=flat(a[0]+dx*t, a[1]+dy*t);
       const ang=Math.atan2(dy,dx);
       gctx.save(); gctx.translate(s[0],s[1]); gctx.rotate(ang); gctx.scale(DART,DART);
-      gctx.fillStyle='rgba(255,255,255,0.96)';
+      gctx.fillStyle='rgba(85,160,74,0.96)'; // ?v=64: green #55a04a, same as the map loading dots
       gctx.shadowColor='rgba(11,61,92,0.28)'; gctx.shadowOffsetX=0; gctx.shadowOffsetY=1.6; gctx.shadowBlur=1.6;
       gctx.beginPath();
       gctx.moveTo(-16,-1.4);

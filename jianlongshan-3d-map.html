@@ -70,10 +70,18 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .locnote{position:fixed;right:12px;top:56px;z-index:6;pointer-events:none;background:rgba(18,24,18,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;font-size:11px;color:#d8e2cc;white-space:nowrap}
 .locnote[hidden]{display:none}
 /* bottom dock: the intro/info lives behind these buttons */
-.dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;z-index:6;max-width:calc(100% - 16px);padding:2px}
+.dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;justify-content:center;gap:4px;z-index:6;max-width:calc(100% - 16px);padding:2px} /* v46: gap 8->4 + justify-content:center; was 427px at 390px (box 374), last button clipped — tightening makes it fit so centring shows */
 .dock button{flex:none;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:none;white-space:nowrap} /* v2.11.36: bottom-bar buttons borderless + shadowless (user 2026-11-29 23:33) — background/blur/text unchanged; .on gold ring also removed, active = gold text only */
 .dock button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .dock button.on{color:var(--gold)}
+/* v2.11.46: 景点标注 toggle switch in the dock (replaces 四季） — compact track + sliding knob, labelled 景点标注. Default ON (labels shown); the knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. */
+#labelSwitch{display:flex;align-items:center;gap:7px}
+#labelSwitch .sw-track{width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;flex:none}
+#labelSwitch .sw-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#f2ede0;transition:transform .25s ease}
+#labelSwitch.sw-on .sw-track{background:#fff}
+#labelSwitch.sw-on .sw-knob{transform:translateX(16px);background:#000}
+#labelSwitch:not(.sw-on) .sw-knob{animation:labelHint 2s ease-in-out infinite}
+@keyframes labelHint{0%,80%,100%{transform:translateX(0)}90%{transform:translateX(8px)}}
 /* bottom sheet: one open at a time */
 .sheet{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(580px,calc(100% - 20px));max-height:52vh;overflow-y:auto;background:rgba(20,26,20,.90);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.24);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.45);color:#f2ede0;padding:14px 16px 18px;z-index:7}
 .sheet[hidden]{display:none}
@@ -157,8 +165,9 @@ a{color:#9fc6a8;text-underline-offset:2px}
   .detail{left:auto;right:10px;bottom:auto;top:56px;width:min(300px,calc(100% - 20px));padding:10px 12px}
   .detail .photo{margin:-10px -12px 8px}
   .sheet{bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:58vh}
-  .dock{gap:5px}
-  .dock button{padding:8px 8px;font-size:11.5px}
+  .dock{gap:3px}
+  .dock button{padding:8px 6px;font-size:11.5px}
+  #labelSwitch{gap:5px}
   .topbar{padding:8px}
   .topbtns{gap:5px}
   .iconbtn{width:32px;height:32px;font-size:18px}
@@ -167,15 +176,21 @@ a{color:#9fc6a8;text-underline-offset:2px}
   .pill.logo img{height:34px}
   .chatpanel{height:min(520px,calc(100vh - 170px))}
 }
+/* v46: very narrow phones (<=430px) — dock was 427px at 390px (box 374); this makes it fit (~367px) so the centring shows. */
+@media (max-width:430px){
+  .dock{gap:2px;padding:0}
+  .dock button{padding:8px 5px}
+  .dock button svg{margin-right:3px}
+}
 
 /* 登顶计时（极简）：左下角一个开始按钮 / 计时 chip；英雄卡弹窗 */
-.climbwidget{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px}
+.climbwidget{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px} /* v2.11.44: widget tightened (user 2026-11-30 11:38) — gap 6px→3px, calligraphy 150px→110px, 开始登山 button smaller (padding 3px 10px, font 12px); all pulled up toward 已登顶 0/4 above; DATA/terrain NOT moved (mountain shift on hold — user asked 2026-11-30 11:43 whether it affects GPS, decision pending) */
 .climbwidget-prog{font-size:12px;font-weight:700;color:#111;text-shadow:0 1px 3px rgba(255,255,255,.9),0 0 10px rgba(255,255,255,.65)}
 .climbwidget-prog .cw-num{color:#e60012} /* v2.11.38: widget count digit red (user 2026-11-30 00:27) — same red as the 开始登山 button; "/4" unchanged; label now reads 已登顶 (user 2026-11-30 07:26); panel progress untouched */
 .climbwidget-title{background:transparent;color:#111;text-align:center;cursor:pointer;line-height:1.15;text-shadow:0 1px 3px rgba(255,255,255,.9),0 0 10px rgba(255,255,255,.65)}
-.climbwidget-title img{width:150px;height:auto;display:block} /* v2.11.37: widget title is the user's calligraphy image (user 2026-11-29 23:52) — gold brush 剑龙山/英雄榜 on a black ink shape, transparent background; 150px wide fits the widget, height auto; 已登顶 0/4 above and the 开始登山 button below are unchanged; the panel title is deleted (no title in the panel) */
+.climbwidget-title img{width:110px;height:auto;display:block} /* v2.11.37: widget title is the user's calligraphy image (user 2026-11-29 23:52) — gold brush 剑龙山/英雄榜 on a black ink shape, transparent background; 110px wide fits the widget, height auto; 已登顶 0/4 above and the 开始登山 button below are unchanged; the panel title is deleted (no title in the panel) */
 .climbbtn{display:flex;align-items:center;gap:6px;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.30);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}
-#climbBtn{background:#e60012;border:2px solid #f5eeda;border-radius:999px;padding:5px 14px;margin-top:-4px} /* v2.11.37: widget 开始登山 button is a red pill (user 2026-11-29 23:59) — bright red bg, cream border, fully rounded; text stays light #f2ede0; ONLY #climbBtn, the timer chip (.climbchip) and panel 开始 button (.climbgo) are untouched; v2.11.38: shorter (padding 5px, user 2026-11-30 00:18) and pulled up close under the title (margin-top:-4px) */
+#climbBtn{background:#e60012;border:2px solid #f5eeda;border-radius:999px;padding:3px 10px;font-size:12px;margin-top:-2px} /* v2.11.37: widget 开始登山 button is a red pill (user 2026-11-29 23:59) — bright red bg, cream border, fully rounded; text stays light #f2ede0; ONLY #climbBtn, the timer chip (.climbchip) and panel 开始 button (.climbgo) are untouched; v2.11.38: shorter (padding 5px, user 2026-11-30 00:18) and pulled up close under the title (margin-top:-4px); smaller again now (padding 3px 10px, font 12px, margin-top:-2px — see the .climbwidget comment) */
 .climbbtn[hidden]{display:none}
 /* v2.11.37: button text flash removed (user 2026-11-30 00:00) — the 开始登山 text is static now; titlePulse (title pill) and locPulse (显示位置） stay */
 
@@ -281,7 +296,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.43
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.46
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -304,7 +319,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <a class="navbtn" id="detailNav" hidden target="_blank" rel="noopener">🧭 导航</a>
 </div>
 <div class="dock" id="dock">
-  <button data-sheet="seasons"><svg viewBox="0 0 16 16"><rect x="6" y="1" width="4" height="4" fill="#e88bb0"/><rect x="1" y="6" width="4" height="4" fill="#e88bb0"/><rect x="11" y="6" width="4" height="4" fill="#e88bb0"/><rect x="6" y="11" width="4" height="4" fill="#e88bb0"/><rect x="6" y="6" width="4" height="4" fill="#e2ad59"/></svg>四季</button>
+  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="true"><span class="sw-track"><span class="sw-knob"></span></span>景点标注</button>
   <button data-sheet="occ"><svg viewBox="0 0 16 16"><rect x="10" y="1" width="4" height="4" fill="#e2ad59"/><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/></svg>场景</button>
   <button data-sheet="views"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ac4931"/><rect x="5" y="5" width="6" height="6" fill="#fffcf3"/><rect x="7" y="7" width="2" height="2" fill="#ac4931"/></svg>视角</button>
   <button data-sheet="legend"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" fill="#fffcf3"/><rect x="9" y="3" width="5" height="10" fill="#e6dcc4"/><rect x="7" y="3" width="2" height="10" fill="#ac4931"/><rect x="3" y="5" width="3" height="1" fill="#263c35"/><rect x="3" y="8" width="3" height="1" fill="#263c35"/><rect x="10" y="5" width="3" height="1" fill="#263c35"/><rect x="10" y="8" width="3" height="1" fill="#263c35"/></svg>图例</button>
@@ -601,18 +616,69 @@ function demAt(lon,lat){
 function sceneOf(lon,lat){return [(lon-LON0)/(LON1-LON0)*W-W/2,(LAT1-lat)/(LAT1-LAT0)*D-D/2];}
 const yOf=h=>(h-H0)/UNIT*EXAG;
 const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
-// v2.11.41: feathered-edge width (grid cells) — the terrain rim fades to
-// transparent over the outer FEATHER cells, and trees inside the band are
-// removed (zero-scale) so no tree dots outline the square (user 2026-11-30
-// 08:26: "边缘渐隐，很多边缘都能看得到" — the 10-cell band was too narrow
-// and the rim trees still traced the square). Shape and DATA are untouched.
-const FEATHER=20;
-// v2.11.41: grid edge distance (cells) of a scene point — the distance from
-// the nearest terrain boundary, used to remove trees inside the feather band.
-function edgeDistAt(x,z){
-  const fx=(x/W+0.5)*(COLS-1), fy=(z/D+0.5)*(ROWS-1);
-  const cx=Math.min(COLS-1,Math.max(0,Math.floor(fx))), cy=Math.min(ROWS-1,Math.max(0,Math.floor(fy)));
-  return Math.min(cx,COLS-1-cx,cy,ROWS-1-cy);
+// v2.11.46: DISC 20% BIGGER (user 2026-11-30 12:18 "圆盘做大一些" + 12:19 "大个20%吧") — DISC_R 64 -> 77. The DEM rectangle (125 x 132.46) cannot hold a naive R=77 terrain fade: the disc centre is only 61.56 units from the east edge, so a terrain fade to R=77 would cut the terrain off at ~86% opacity on the east side — a straight edge. So the terrain keeps its own clean limit TERRAIN_R=61.56 (largest circle inside the DEM; W=63.44, N=66.74, S=65.72), alpha 1 inside TERRAIN_R-DISC_FEATHER=41.56 and fades to 0 at TERRAIN_R. The PLATE (flat round base) extends to the full DISC_R=77, so the ring TERRAIN_R->DISC_R is a flat green lawn apron around the mountains; the plate outer edge fades softly too (alpha 1 inside DISC_R-DISC_FEATHER=57, to 0 at 77), so the whole disc still dissolves into the cream background with no hard rim. The NE village (r=66.7) is now inside the disc and comes back, sitting on the flat apron at plate level. GPS-SAFE (as v2.11.45): peaks, markers, routes, the bbox and the climb/GPS code are UNCHANGED — only the disc radius, the plate size/apron and the clipping change. Radius measured: reservoir centre 42.9, farthest marker 42.9, trail loop 27.3, lake far tip 66.3, NE village 66.7 (now inside, on the apron); road runs to 84.8 and lanes to 78.1, both clipped to the terrain edge (TERRAIN_R).
+const DISC_CX=0.94, DISC_CZ=-0.51; // four-peaks centroid, scene units
+const DISC_R=77, DISC_FEATHER=20; // overall disc radius (plate/apron) / radial fade band (scene units)
+const TERRAIN_R=61.56; // terrain fade-out radius: largest clean circle inside the DEM rectangle (east edge is the limit, 61.56 units out; W=63.44, N=66.74, S=65.72)
+const PLATE_TOP_Y=-0.05; // flat plate/apron top level — apron villages sit here, not on the DEM height
+// v2.11.46: 景点标注 toggle (user 2026-11-30 12:24 "顺手一起做吧" + 12:27 "默认就显示标注") — replaces the 四季 dock button. Default ON (labels shown on open; unlike Dongna Yuwan where they default hidden). State persists in localStorage key jls-labels ('1'=on, '0'=off); no saved state -> ON. The knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF. No blinking, no grey halo. (v46: hint 3 s -> 2 s; ON = white track + black knob.)
+const LABELS_KEY='jls-labels';
+let _labelsOn=true;
+let _labelsDirty=false; // v2.11.46: set when the toggle flips, so updateMarkers runs the marker loop even when the camera has not moved (its still-skip would otherwise early-return and the tap would only take effect after a reload or a camera move)
+try{ const _lv=localStorage.getItem(LABELS_KEY); if(_lv!==null)_labelsOn=_lv==='1'; }catch(e){}
+function _labelsApply(){
+  const sw=document.getElementById('labelSwitch');
+  if(sw){ sw.classList.toggle('sw-on',_labelsOn); sw.setAttribute('aria-checked',_labelsOn?'true':'false'); }
+  _labelsDirty=true; // v2.11.46: the per-frame loop (updateMarkers) picks this up on the next frame and runs the marker loop even when the camera is still — the pills + hint hide/show ON THE TAP, not on the next camera move / reload. (No direct updateMarkers() call here: at init _mkSnap is still in its temporal dead zone, so a direct call would throw.)
+}
+function setLabels(on){
+  _labelsOn=on;
+  try{ localStorage.setItem(LABELS_KEY,on?'1':'0'); }catch(e){}
+  _labelsApply();
+}
+// Radial distance of a scene point from the disc centre — replaces the old
+// rectangular edgeDistAt (grid cells to the nearest boundary); used to hide
+// trees/villages and clip lanes/roads outside the disc's opaque interior.
+function discRAt(x,z){
+  return Math.hypot(x-DISC_CX,z-DISC_CZ);
+}
+// v2.11.46: flat round disc with a soft radial alpha fade (replaces the
+// CylinderGeometry plate/under — a cylinder cap is a single fan, centre to
+// rim, so its alpha can only interpolate linearly, not stay flat then fade).
+// Rings at [0, fadeFrom, ...4 steps..., R] with `seg` vertices around;
+// per-vertex alpha is 1 inside fadeFrom and smoothsteps to 0 at R, so the
+// disc dissolves into the cream background with no hard circular rim.
+// Vertex RGB is white; the material colour supplies the green, and the
+// vertex alpha (vertexAlphas) fades the rim. DoubleSide so the winding
+// never hides the top. The plate (R=77, fade 57->77) is the lawn apron;
+// the under (R=76.5, fade 56.5->76.5) is the deeper green layer below.
+function makeRadialDisc(y,R,fadeFrom,colorHex,seg){
+  const radii=[0,fadeFrom];
+  for(let i=1;i<4;i++)radii.push(fadeFrom+(R-fadeFrom)*i/4);
+  radii.push(R);
+  const pos=[],col=[],idx=[];
+  pos.push(DISC_CX,y,DISC_CZ); col.push(1,1,1,1);
+  for(let ri=1;ri<radii.length;ri++){
+    const r=radii[ri];
+    const a=Math.min(Math.max((R-r)/(R-fadeFrom),0),1);
+    const al=a*a*(3-2*a);
+    for(let k=0;k<seg;k++){
+      const th=k/seg*Math.PI*2;
+      pos.push(DISC_CX+Math.cos(th)*r,y,DISC_CZ+Math.sin(th)*r);
+      col.push(1,1,1,al);
+    }
+  }
+  const ringStart=ri=>1+(ri-1)*seg;
+  for(let k=0;k<seg;k++)idx.push(0,ringStart(1)+k,ringStart(1)+(k+1)%seg);
+  for(let ri=1;ri<radii.length-1;ri++){
+    const a0=ringStart(ri),a1=ringStart(ri+1);
+    for(let k=0;k<seg;k++){const k2=(k+1)%seg;idx.push(a0+k,a1+k,a1+k2,a0+k,a1+k2,a0+k2);}
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:colorHex,vertexColors:true,transparent:true,vertexAlphas:true,side:THREE.DoubleSide}));
 }
 // v2.10.6: terrain height at a scene (x,z) — the same bilinear patch as
 // demAt, but in scene coords (no lon/lat round-trip). Used by the
@@ -764,12 +830,15 @@ window.addEventListener('resize',resize);
       const nv=0.975+hash(c,r)*0.05; cc.multiplyScalar(nv);
     }
     col[i*4]=cc.r; col[i*4+1]=cc.g; col[i*4+2]=cc.b;
-    // v2.11.41: feathered edge, widened 10 -> 20 cells (user 2026-11-30
-    // 08:25: "边缘渐隐，很多边缘都能看得到") — the rim fades to transparent
-    // over the outer 20 grid cells (~15% of the width), so the square slab
-    // edge melts into the cream background. Shape and DATA are untouched;
-    // only this alpha channel changes (smoothstep 0 -> 1).
-    const _ed=Math.min(c,COLS-1-c,r,ROWS-1-r), _et=Math.min(_ed/FEATHER,1);
+    // Radial feather (see TERRAIN_R above) — alpha is 1 inside the terrain
+    // core (r <= TERRAIN_R-DISC_FEATHER = 41.56) and fades to 0 at the
+    // terrain edge (r = TERRAIN_R = 61.56, the largest clean circle inside
+    // the DEM), so the round slab melts into the cream background and no
+    // rectangular edge shows. The lake is terrain cells, so its far tip
+    // fades with the terrain. Shape and DATA are untouched; only this
+    // alpha channel changes (smoothstep 0->1). The ring beyond TERRAIN_R
+    // is the flat green plate apron (see makeRadialDisc below), not terrain.
+    const _rd=Math.hypot(pos[i*3]-DISC_CX,pos[i*3+2]-DISC_CZ), _et=Math.min(Math.max((TERRAIN_R-_rd)/DISC_FEATHER,0),1);
     col[i*4+3]=_et*_et*(3-2*_et);
   }
   for(let r=0;r<ROWS-1;r++)for(let c=0;c<COLS-1;c++){
@@ -787,18 +856,17 @@ window.addEventListener('resize',resize);
   // user: "地图四个角边缘把草坪铺平底板，不要露出地板来"). The plate
   // now reads as lawn extending to the plate edge; the under-block is a
   // deeper green so the diorama edge still has depth.
-  // v2.11.41: plate/under shrunk further (W-42/D-42, inset 21 units) to fit
-  // fully under the terrain's opaque interior now the feather band is 20
-  // cells (~18.4 units) wide — the old W-20 boxes would show through the
-  // fading rim as a green tint. Meshes and colours stay (smoke probes
-  // assert plate 0xb9e07f / under 0x8ab673); only the footprint shrinks, so
-  // the fading rim reveals the cream background instead of a green border.
-  const plate=new THREE.Mesh(new THREE.BoxGeometry(W-42,0.8,D-42),
-    new THREE.MeshLambertMaterial({color:0xb9e07f}));
-  plate.position.y=-0.45; scene.add(plate);
-  const under=new THREE.Mesh(new THREE.BoxGeometry(W-43,0.3,D-43),
-    new THREE.MeshLambertMaterial({color:0x8ab673}));
-  under.position.y=-0.95; scene.add(under);
+  // v2.11.46: flat green apron — the plate/under are radial-fade discs
+  // (see makeRadialDisc above), NOT cylinders: the plate reaches the full
+  // DISC_R=77 (fade 57->77) and the under 76.5 (fade 56.5->76.5), so the
+  // ring TERRAIN_R->DISC_R is flat green lawn around the mountains and
+  // the whole disc still dissolves into the cream background with no hard
+  // rim. Colours stay (smoke probes assert plate 0xb9e07f / under
+  // 0x8ab673 — the material colour carries the green, the vertex alpha
+  // carries the fade). The plate top is at PLATE_TOP_Y (-0.05), the under
+  // top at -0.8, as before.
+  scene.add(makeRadialDisc(PLATE_TOP_Y,DISC_R,DISC_R-DISC_FEATHER,0xb9e07f,96));
+  scene.add(makeRadialDisc(-0.8,DISC_R-0.5,DISC_R-0.5-DISC_FEATHER,0x8ab673,96));
 })();
 
 /* ---------- ribbons (trails / road) ---------- */
@@ -849,6 +917,23 @@ function dashedLine(pts,color,yOff,dash,gap){
     polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
   l.computeLineDistances(); l.renderOrder=3; return l;
 }
+// Clip a lon/lat polyline to the terrain edge (see TERRAIN_R above) —
+// returns the runs of consecutive points inside the terrain (r <=
+// TERRAIN_R). Used for the road and lanes, which run past the terrain
+// edge; a ribbon past the edge would float over the flat apron / cream
+// background where the terrain has faded (the ribbons follow the DEM
+// height, and the apron is flat at plate level). v2.11.46: clips to
+// TERRAIN_R=61.56, not the full DISC_R=77.
+function clipToDisc(pts){
+  const runs=[]; let cur=[];
+  for(let i=0;i<pts.length;i++){
+    const [x,z]=sceneOf(pts[i][0],pts[i][1]);
+    if(discRAt(x,z)<=TERRAIN_R)cur.push(pts[i]);
+    else{ if(cur.length>=2)runs.push(cur); cur=[]; }
+  }
+  if(cur.length>=2)runs.push(cur);
+  return runs;
+}
 DATA.trails.forEach(t=>{
   (t.segs||[t.pts]).forEach(seg=>{
     if(seg.length<2)return;
@@ -868,14 +953,21 @@ DATA.trails.forEach(t=>{
 if(DATA.road){
   (DATA.road.segs||[DATA.road.pts]).forEach(seg=>{
     if(seg.length<2)return;
-    scene.add(ribbon(seg,0.7,0xb8aeb2,0.08));
-    scene.add(dashedLine(seg,0xf2f2ee,0.14,0.5,0.5));
+    // Clipped to the round disc (see clipToDisc) — the road runs past the
+    // disc edge at the NE corner, and an unclipped ribbon would float over
+    // the cream background.
+    clipToDisc(seg).forEach(run=>{
+      scene.add(ribbon(run,0.7,0xb8aeb2,0.08));
+      scene.add(dashedLine(run,0xf2f2ee,0.14,0.5,0.5));
+    });
   });
 }
 /* ---------- v1.8.0: lanes — thin earth paths, village -> tertiary road ---------- */
 (DATA.lanes||[]).forEach(lane=>{
   if(lane.length<2)return;
-  scene.add(ribbon(lane,0.22,0xd8c9a8,0.08));
+  // Clipped to the round disc (see clipToDisc) — lanes run out to the plate
+  // corners, and an unclipped ribbon would float over the cream background.
+  clipToDisc(lane).forEach(run=>{ scene.add(ribbon(run,0.22,0xd8c9a8,0.08)); });
 });
 
 /* ---------- v2.10: Polyfork 3D models (CC BY 4.0) ----------
@@ -923,7 +1015,7 @@ function placeTree(i){
   return {x,y:yOf(demAt(lon,lat)),z,s};
 }
 const TREE_BOOST=1.4;
-let TREES_REMOVED=0; // v2.11.41: trees removed inside the feather band (smoke probe reads this)
+let TREES_REMOVED=0; // trees removed outside the terrain's opaque core (see TERRAIN_R; smoke probe reads this)
 const spruce=new THREE.InstancedMesh(new THREE.ConeGeometry(0.30,0.85,6),
   new THREE.MeshLambertMaterial({color:0xffffff}),Math.max(1,spruceIdx.length));
 const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05,0.07,0.32,5),
@@ -934,17 +1026,18 @@ const crown=new THREE.InstancedMesh(new THREE.SphereGeometry(0.32,7,6),
   const m=new THREE.Matrix4(), q=new THREE.Quaternion(), sc=new THREE.Vector3(), p=new THREE.Vector3();
   spruceIdx.forEach((ti,k)=>{
     const t=placeTree(ti), s=t.s*TREE_BOOST;
-    // inside the feather band the tree is REMOVED (zero-scale matrix) so no
-    // tree dots outline the terrain boundary; the instance stays allocated,
-    // so the spruce count is unchanged and only the visible trees remain.
-    if(edgeDistAt(t.x,t.z)<FEATHER){ sc.set(0,0,0); TREES_REMOVED++; }
+    // outside the disc's opaque core the tree is REMOVED (zero-scale matrix)
+    // so no tree dots outline the disc edge or float on the cream
+    // background; the instance stays allocated, so the spruce count is
+    // unchanged and only the visible trees remain.
+    if(discRAt(t.x,t.z)>TERRAIN_R-DISC_FEATHER){ sc.set(0,0,0); TREES_REMOVED++; }
     else sc.set(s,s,s);
     p.set(t.x,t.y+0.42*s,t.z);
     m.compose(p,q,sc); spruce.setMatrixAt(k,m);
   });
   broadIdx.forEach((ti,k)=>{
     const t=placeTree(ti), s=t.s*TREE_BOOST;
-    const _gone=edgeDistAt(t.x,t.z)<FEATHER; if(_gone)TREES_REMOVED++;
+    const _gone=discRAt(t.x,t.z)>TERRAIN_R-DISC_FEATHER; if(_gone)TREES_REMOVED++;
     if(_gone)sc.set(0,0,0); else sc.set(s,s,s);
     p.set(t.x,t.y+0.16*s,t.z); m.compose(p,q,sc); trunk.setMatrixAt(k,m);
     if(_gone)sc.set(0,0,0); else sc.set(s,s*0.85,s);
@@ -967,11 +1060,22 @@ scene.add(spruce,trunk,crown);
     'buildings:House4','buildings:House5','buildings:Shop'];
   const byType=HOUSE_TYPES.map(()=>[]);
   villages.forEach((v,vi)=>{
+    // A village whose centre is outside the round disc is skipped entirely
+    // so its houses don't float on the cream background where the terrain
+    // has faded. v2.11.46: the disc is R=77, so the NE village (village 0,
+    // r=66.7) is now INSIDE and comes back — but it sits on the flat apron
+    // (r > TERRAIN_R, the terrain has faded out there), so its houses sit
+    // at plate level (PLATE_TOP_Y), not the DEM height, or they would
+    // float ~0.6 units above the flat plate. Villages on the terrain keep
+    // the DEM height.
+    const [vx,vz]=sceneOf(v.lon,v.lat);
+    if(discRAt(vx,vz)>DISC_R)return;
+    const onApron=discRAt(vx,vz)>TERRAIN_R;
     const n=9+Math.floor(hash(vi,3)*5); // 9-13 houses per village
     for(let i=0;i<n;i++){
       const a=hash(vi,i)*Math.PI*2, d=0.15+hash(i,vi)*0.55; // within ~30 m of centre
       const lon=v.lon+Math.cos(a)*d*0.0009, lat=v.lat+Math.sin(a)*d*0.0009;
-      const [x,z]=sceneOf(lon,lat), y=yOf(demAt(lon,lat));
+      const [x,z]=sceneOf(lon,lat), y=onApron?PLATE_TOP_Y:yOf(demAt(lon,lat));
       const s=0.8+hash(i,vi+7)*0.5, rot=hash(vi,i+11)*Math.PI;
       const t=Math.floor(hash(i,vi+17)*HOUSE_TYPES.length);
       byType[t].push({x,y,z,s,rot});
@@ -1469,7 +1573,7 @@ function addMarker(lon,lat,yOff,html,cls,onClick,off){
   // 按钮全部归属到二级！只有一级和二级没有三级了"). Every non-L1 marker
   // (waypoints, parking, facilities) hides past size 34 (L3 used to hide
   // past 30); the panorama (size 35) still hides them all.
-  const _hidTier=cls.indexOf('lv2')>=0?camState.size>34:false;
+  const _hidTier=(cls.indexOf('lv2')>=0?camState.size>34:false)||!_labelsOn; // v2.11.46: labels toggle OFF hides all markers from the start (no flash on load when a saved OFF state is restored)
   // v2.11.1: the initial opacity is the distance factor when visible
   // (distOpacity is a hoisted function declaration, so it is callable
   // here even though it is defined below with fadeMarker).
@@ -2220,10 +2324,10 @@ function nearbyChatHtml(){
 /* ---------- bottom dock: intro/info lives behind buttons (one sheet at a time) ---------- */
 function closeSheets(){
   document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);
-  document.querySelectorAll('#dock button').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('#dock button[data-sheet]').forEach(b=>b.classList.remove('on')); // v2.11.46: only sheet buttons — the 景点标注 switch keeps its own sw-on state
   const nb=document.getElementById('titleNearbyBtn'); if(nb)nb.classList.remove('on'); // v2.10.3 (was nearbyBtn, deleted)
 }
-document.querySelectorAll('#dock button').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('#dock button[data-sheet]').forEach(b=>b.addEventListener('click',()=>{
   const sh=document.getElementById('sheet-'+b.dataset.sheet);
   const wasOpen=!sh.hidden;
   closeSheets();
@@ -2231,6 +2335,9 @@ document.querySelectorAll('#dock button').forEach(b=>b.addEventListener('click',
   if(!wasOpen){sh.hidden=false;b.classList.add('on');}
 }));
 document.querySelectorAll('.sheet [data-close]').forEach(b=>b.addEventListener('click',closeSheets));
+// v2.11.46: 景点标注 toggle — tapping flips the labels; the per-frame loop (updateMarkers) fades the pills, and the hint follows the anchor pill. The switch itself never gets the sheet handler (it has no data-sheet). Sync the switch UI with the (possibly saved) state on load.
+const _swBtn=document.getElementById('labelSwitch');
+if(_swBtn){ _swBtn.addEventListener('click',()=>{ setLabels(!_labelsOn); }); _labelsApply(); }
 // v2.10.9: notes-sheet attribution used to fold by default — the 16
 // Polyfork CC BY 4.0 lines stayed in the DOM verbatim, collapsing to
 // one line + a toggle. The toggle and the full list were later
@@ -2545,7 +2652,8 @@ function updateMarkers(){
   // the gesture ends the next updateMarkers refreshes once (the
   // !_moved arm below forces it) and labels settle to their true state.
   if(_occDirty&&!pinching&&(Date.now()-_occAt>=100||!_moved)){refreshOcclusion();_occDirty=false;_refreshed=true;}
-  if(!_moved&&!_refreshed)return;
+  if(!_moved&&!_refreshed&&!_labelsDirty)return; // v2.11.46: a toggle flip forces the loop even when the camera is still (otherwise the tap would not hide/show the pills until the next camera move)
+  _labelsDirty=false;
   if(_moved)_mkSnap={w,h,tx:_cs.tx,ty:_cs.ty,tz:_cs.tz,az:_cs.az,el:_cs.el,size:_cs.size};
   // v2.10.3: refresh the camera matrices before projecting — project()
   // reads matrixWorldInverse, which is only refreshed by renderer.render().
@@ -2596,7 +2704,7 @@ function updateMarkers(){
     // ≤0.05 px), and a label that crosses a tier threshold mid-pinch
     // simply waits to fade in/out the moment the gesture ends, instead
     // of flickering while zooming — while its transform keeps tracking.
-    const hidden=(m.isL2&&camState.size>34)||m.occ;
+    const hidden=(m.isL2&&camState.size>34)||m.occ||!_labelsOn; // v2.11.46: 景点标注 toggle OFF hides every marker label (the hint follows the anchor pill's _vis, so it hides too)
     if(!pinching)fadeMarker(m,!hidden);
     // v2.11.1: retarget the distance opacity EVERY frame, even mid-pinch.
     // The tier/occlusion DECISION above stays frozen during a pinch
@@ -3064,7 +3172,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.43: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.46: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

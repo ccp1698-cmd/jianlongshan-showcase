@@ -281,7 +281,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.41
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.42
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -1675,29 +1675,43 @@ rain.visible=false; scene.add(rain);
 /* ---------- clouds (semi-transparent cartoon puffs, oscillating) ---------- */
 // v2.9.6: 6 procedural cartoon clouds, each a cluster of white low-poly
 // spheres (flatShading, matching the map's cartoon style). They float at
-// y 31-36 — about 50-100 m above the highest peak (model peak ~723 m is
-// yOf≈25.6; 1 scene y-unit ≈ 9.9 m). Initial positions avoid the peak/loop
-// centre; from the high default camera the clouds read above the peaks,
-// never covering them (and HTML markers sit above the 3D scene anyway).
+// y 46-51 — well above the highest peak (model peak ~723 m is yOf≈25.6;
+// 1 scene y-unit ≈ 9.9 m), pulled in toward the centre so they stay in
+// the sky band instead of swinging down to the ridge line when the view
+// rotates. Initial positions avoid the peak/loop centre; from the high
+// default camera the clouds read above the peaks, never covering them
+// (and HTML markers sit above the 3D scene anyway).
 // One InstancedMesh for all 36 puffs (1 draw call, no shadows).
 // v2.9.7: clouds are SEMI-TRANSPARENT (opacity 0.75, depthWrite off — the
 // terrain shows faintly through; overlapping puffs blend slightly denser,
 // which reads as natural cloud volume) and OSCILLATE instead of drifting
-// one-way off the map: each cloud moves back and forth within +/-20 units
+// one-way off the map: each cloud moves back and forth within +/-6 units
 // of its start x, reversing at the ends (user: "云调成半透明的！能动一定
-// 距离的"). Speeds 0.45-0.65 u/s and starting directions differ per cloud
+// 距离的"). Speeds 0.10-0.15 u/s and starting directions differ per cloud
 // so they don't march in lockstep.
+// v2.11.42: ROOT CAUSE — the camera is orthographic, so a cloud's screen
+// height is (cy-ty)*cos(el) - sin(el)*h (h = its horizontal offset from
+// the target along the view azimuth). The old clouds sat only ~5-10 units
+// above the highest peak with a +/-50 spread, so rotating the view swung
+// near-side clouds below the ridge line — they looked like they flew down
+// under the ground (ridge probe: 69/168 cloud-views dipping at el>=0.4).
+// The fix raises the clouds, pulls them toward the centre and slows the
+// drift, and fades them out as the camera tips up (full opacity at
+// el<=0.45, gone at el>=0.65 — at steep angles the terrain fills the frame
+// and there is no sky band to hold them, so they fade rather than sink).
 // Puff layout is canonical per cloud, rotated by c.rot for variety;
 // offsets are pre-rotated at init so tick() only adds the cloud origin.
 const PUFFS=[[0,0,0,2.6],[2.9,0.2,0.3,2.0],[-2.7,0.1,-0.2,1.9],[1.3,1.0,-0.4,1.6],[-1.5,0.8,0.5,1.5],[0.2,-0.4,0.9,1.4]];
 const CLOUD_DEFS=[
-  {x:-42,z:-38,y:34,s:1.20,v:0.55,rot:0.3,dir:1},
-  {x:-15,z:28,y:31,s:1.00,v:0.45,rot:1.2,dir:-1},
-  {x:18,z:-45,y:35,s:1.25,v:0.65,rot:2.1,dir:1},
-  {x:40,z:15,y:32,s:1.10,v:0.50,rot:2.8,dir:-1},
-  {x:-48,z:42,y:33,s:0.95,v:0.45,rot:4.0,dir:1},
-  {x:5,z:48,y:36,s:1.15,v:0.60,rot:5.2,dir:-1},
+  {x:-25,z:-23,y:49,s:1.20,v:0.12,rot:0.3,dir:1},
+  {x:-9,z:17,y:46,s:1.00,v:0.10,rot:1.2,dir:-1},
+  {x:11,z:-27,y:50,s:1.25,v:0.15,rot:2.1,dir:1},
+  {x:24,z:9,y:47,s:1.10,v:0.12,rot:2.8,dir:-1},
+  {x:-29,z:25,y:48,s:0.95,v:0.10,rot:4.0,dir:1},
+  {x:3,z:29,y:51,s:1.15,v:0.14,rot:5.2,dir:-1},
 ];
+const CLOUD_RANGE=6; // oscillation range (+/- units of start x; was 20)
+const CLOUD_FADE_LO=0.45, CLOUD_FADE_HI=0.65; // elevation fade: full opacity at el<=LO, zero at el>=HI
 const clouds=CLOUD_DEFS.map(c=>({...c,x0:c.x}));
 const cloudPuffs=[]; // {c, ox, oy, oz, r} — offsets pre-rotated + scaled
 clouds.forEach((c,ci)=>{
@@ -2372,7 +2386,12 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
         // size/12 factor), so close-up terrain slows to panorama
         // speed; size 12 and above are unchanged. Pan, pinch, wheel,
         // twist, damping and the el clamp are untouched.
-        const _dk=camGoal.size/35*Math.min(1,camGoal.size/12);
+        // v2.11.42: floor 0.15 — at max zoom (size 5) the rate was only
+        // 0.06x and the view barely moved (user 2026-11-30 09:55 "放最大后，
+        // 不太好移动"). The floor bites only below size ~8 (size^2=63), so
+        // panorama (size 35, _dk=1) and peak close-ups (sizes 11-15.7)
+        // are exactly as they were.
+        const _dk=Math.max(camGoal.size/35*Math.min(1,camGoal.size/12),0.15);
         camGoal.az=dragBase.az-tdx*0.00628*_dk;  // right drag -> yaw decreases (same direction as the original)
         camGoal.el=Math.min(1.29,Math.max(0.10,dragBase.el+tdy*0.00384*_dk));  // down drag -> el up (toward top-down)
       }
@@ -2824,13 +2843,13 @@ function tick(){
     }
     rainGeo.attributes.position.needsUpdate=true;
   }
-  // clouds oscillate within +/-20 of their start x (v2.9.7 — was one-way
-  // west->east with wrap at x>75, which carried clouds off the map; the
-  // user asked them to move a certain distance and stay in view). Each
-  // cloud reverses at its own range ends; uses the hoisted m4/_hv
+  // clouds oscillate within +/-CLOUD_RANGE of their start x (v2.9.7 — was
+  // one-way west->east with wrap at x>75, which carried clouds off the
+  // map; the user asked them to move a certain distance and stay in view).
+  // Each cloud reverses at its own range ends; uses the hoisted m4/_hv
   // scratch — the hiker loop above has finished with them.
   if(!_pinchHalf){
-  for(const c of clouds){c.x+=c.v*c.dir*dtA; if(c.x>c.x0+20){c.x=c.x0+20;c.dir=-1;}else if(c.x<c.x0-20){c.x=c.x0-20;c.dir=1;}}
+  for(const c of clouds){c.x+=c.v*c.dir*dtA; if(c.x>c.x0+CLOUD_RANGE){c.x=c.x0+CLOUD_RANGE;c.dir=-1;}else if(c.x<c.x0-CLOUD_RANGE){c.x=c.x0-CLOUD_RANGE;c.dir=1;}}
   for(let i=0;i<cloudPuffs.length;i++){
     const pf=cloudPuffs[i], c=clouds[pf.c];
     _hv.set(c.x+pf.ox,c.y+pf.oy,c.z+pf.oz); _cs.set(pf.r,pf.r,pf.r);
@@ -2838,6 +2857,11 @@ function tick(){
   }
   cloudMesh.instanceMatrix.needsUpdate=true;
   }
+  // elevation fade (see the cloud comment above): at steep angles the
+  // terrain fills the frame and there is no sky band, so the clouds fade
+  // out instead of sinking into the slopes; runs every tick (also during
+  // a pinch, when the cloud positions above are skipped).
+  cloudMesh.material.opacity=0.75*Math.max(0,Math.min(1,(CLOUD_FADE_HI-camState.el)/(CLOUD_FADE_HI-CLOUD_FADE_LO)));
   // v2.9.9: flags wave — sine wave travelling pole -> free edge, amplitude
   // growing with u (0 at the pole, 0.10 at the free edge); a smaller Y
   // ripple adds life. Phases differ per flag (not synchronised). Gentle:
@@ -3034,7 +3058,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.41: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.42: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

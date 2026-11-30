@@ -1108,6 +1108,7 @@ function fitAll(animate){
   setCam((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,fitZoom(),animate);
 }
 function setCam(cx,cy,z,animate){
+  _introCancel(); // ?v=70: any programmatic camera move ends the intro
   // z is screen CSS px per plane unit (default view ~17-20, fit-all ~3-9),
   // so the clamp is [fitZoom,MAXZOOM] — the old [0.5,100] let the map shrink
   // to an invisible smudge (see minZoom note above), and the old 100 max
@@ -1119,6 +1120,54 @@ function setCam(cx,cy,z,animate){
   if(!animate){cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;}
 }
 function snapCam(){cam.tx=cam.cx;cam.ty=cam.cy;cam.tz=cam.z;cam.rot=0;cam.trot=0;cam.vx=cam.vy=0;cam.vrot=0;}
+// ---- intro animation (?v=70, 2026-12-01, user: "一点进页面视角先在西段，然后拉回全景") ----
+// On first load, once the base map has actually painted (baseDrawn) and the
+// loading prompt hides, the camera starts at the 西段 button view and eases
+// back to the fit-all panorama over ~1.8 s (easeInOutCubic). Any user
+// gesture (pointerdown / wheel) or any programmatic camera move (setCam:
+// VIEWS buttons, flyToSpot, tour framing, location) cancels it instantly
+// and hands control over. Skipped when ?selftest=1 (keeps the selftest's
+// boot view deterministic) or when ?view/?popup is given (explicit nav).
+// The intro writes the camera directly each frame (no damping lag), so its
+// timing is exact; the end target is recomputed live so a resize mid-intro
+// still lands on the true current fit-all.
+let _intro=null, _introDone=false;
+window.__intro={active:false,done:false,progress:0};
+function _introStart(now){
+  const base=fitZoom();
+  const wp=gridPt(D.views.west.ll[0],D.views.west.ll[1]);
+  const fz=Math.min(MAXZOOM,Math.max(minZoom(),base*D.views.west.z));
+  const fc=clampCentre(wp[0],wp[1],fz);
+  _intro={t0:now,dur:1800,fx:fc[0],fy:fc[1],fz:fz};
+  cam.cx=fc[0];cam.cy=fc[1];cam.z=fz;cam.tx=fc[0];cam.ty=fc[1];cam.tz=fz;cam.vx=cam.vy=0;cam.rot=0;cam.trot=0;
+  window.__intro={active:true,done:false,progress:0,
+    from:{x:+fc[0].toFixed(2),y:+fc[1].toFixed(2),z:+fz.toFixed(3)}};
+}
+function _introTo(){
+  // end target = exactly what the 全景 button does (fitAll), recomputed
+  // live so a resize mid-intro still lands on the true current fit-all.
+  const tz=Math.min(MAXZOOM,Math.max(minZoom(),fitZoom()));
+  const tc=clampCentre((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,tz);
+  return {x:tc[0],y:tc[1],z:tz};
+}
+function _introStep(now){
+  if(!_intro) return;
+  const p=Math.min(1,(now-_intro.t0)/_intro.dur);
+  const e=p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; // easeInOutCubic
+  const to=_introTo();
+  const cx=_intro.fx+(to.x-_intro.fx)*e;
+  const cy=_intro.fy+(to.y-_intro.fy)*e;
+  const cz=_intro.fz+(to.z-_intro.fz)*e;
+  cam.cx=cx;cam.cy=cy;cam.z=cz;cam.tx=cx;cam.ty=cy;cam.tz=cz;cam.vx=cam.vy=0;cam.rot=0;cam.trot=0;
+  if(window.__intro){window.__intro.progress=+p.toFixed(3);window.__intro.to={x:+to.x.toFixed(2),y:+to.y.toFixed(2),z:+to.z.toFixed(3)};}
+  if(p>=1){_intro=null;_introDone=true;if(window.__intro){window.__intro.active=false;window.__intro.done=true;}}
+}
+function _introCancel(){
+  if(!_intro) return;
+  _intro=null;_introDone=true;
+  snapCam();
+  if(window.__intro)window.__intro.active=false;
+}
 const VIEWS={
   all:()=>fitAll(true),
   west:()=>flyTo(D.views.west.ll[0],D.views.west.ll[1],D.views.west.z),
@@ -2322,6 +2371,7 @@ const ptrs=new Map(); let downPos=null, downCam=null, pinch0=null;
 let lastMoveT=0, lastMovePos=null, panVel=[0,0];
 let dragDist=0, suppressClick=false; // tap-vs-drag: a drag must not open a marker card
 stage.addEventListener('pointerdown',e=>{
+  _introCancel(); // ?v=70: any touch/drag during the intro hands control to the user at once
   _tourManualAt=Date.now(); // ?v=69: tour auto-framing yields to manual gestures
   // gestures live on the stage (canvas + marker layer), not the canvas
   // alone: a drag that starts on a marker dot used to be swallowed by the
@@ -2447,6 +2497,7 @@ function ptrUp(e){
 stage.addEventListener('pointerup',ptrUp); stage.addEventListener('pointercancel',ptrUp);
 stage.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault();}},true);
 stage.addEventListener('wheel',e=>{e.preventDefault();
+  _introCancel(); // ?v=70: wheel during the intro hands control to the user at once
   _tourManualAt=Date.now(); // ?v=69: tour auto-framing yields to manual gestures
   const r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   // continuous smooth zoom: accumulate into the target, anchored on the
@@ -2535,6 +2586,14 @@ function tick(now){
   const _dc3=clampCentre(cam.cx,cam.cy,cam.z); cam.cx=_dc3[0]; cam.cy=_dc3[1];
   if(Math.abs(cam.tx-cam.cx)<0.03&&Math.abs(cam.ty-cam.cy)<0.03&&Math.abs(cam.tz-cam.z)<0.001&&!cam.vx){
     cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;
+  }
+  // intro animation (?v=70): start once the base map has actually painted
+  // (baseDrawn — the loading prompt hides on the same frame, so the user
+  // sees west first, then the pull-back); skipped under ?selftest=1 or
+  // explicit ?view/?popup navigation.
+  if(!_introDone&&baseDrawn&&!q.get('selftest')&&!q.get('view')&&q.get('popup')===null){
+    if(!_intro)_introStart(now);
+    _introStep(now);
   }
   // ground: re-render the oversized view cache only when the live camera
   // has left it. The cache covers the plane rect around the CACHE camera

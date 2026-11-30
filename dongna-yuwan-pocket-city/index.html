@@ -378,8 +378,11 @@ function renderGroundInto(vctx,T){
     gctx.drawImage(BASE_IMG,(r[0]-_cb.x0)*U,(r[1]-_cb.y0)*U,(r[2]-r[0])*U,(r[3]-r[1])*U);
     baseDrawn=true;
   }
-  // boat route: white dashed line + yellow chevrons on the river
-  strokePath(D.ring,'rgba(255,255,255,0.95)',3,[9,7]);
+  // boat route: white dashed line + white dart arrows on the river
+  // (2026-11-30 ?v=63: dash [14,11] + darts are sample #2 "streamlined
+  // dart" from arrow-samples-v62.html, user-picked; dash values are the
+  // sample's own, applied in unit space — same width 3, same white)
+  strokePath(D.ring,'rgba(255,255,255,0.95)',3,[14,11]);
   drawChevrons(D.ring);
   strokePath(D.ring2,'rgba(255,255,255,0.7)',2,[6,6]);
   strokePath(D.ring3,'rgba(255,255,255,0.7)',2,[6,6]);
@@ -404,8 +407,15 @@ function renderGroundTopInto(tctx,T,vis){
   gctx=null;
 }
 function drawChevrons(pts){
-  // yellow '>>>' chevrons along the boat route, like the reference panorama
-  gctx.strokeStyle='rgba(232,185,35,0.95)'; gctx.lineWidth=2.4; gctx.lineJoin='round'; gctx.lineCap='round';
+  // 2026-11-30 ?v=63 (user picked sample #2 "streamlined dart" from
+  // arrow-samples-v62.html): white dart arrows along the boat route,
+  // replacing the yellow '>>>' chevrons. Dart path is the sample's SVG
+  // path (#a2) verbatim, drawn at 0.5 scale in unit space (16.5 x 6 px)
+  // so it reads at the same on-screen size the user approved in the
+  // sample. Name kept as drawChevrons so the base-map export stubs
+  // (window.drawChevrons=function(){}) still apply. Placement/spacing
+  // unchanged: every 7 plane units along the ring.
+  const DART=0.5;
   let dist=0, next=3.5;
   for(let i=0;i<pts.length;i++){
     const a=pts[i], b=pts[(i+1)%pts.length];
@@ -416,9 +426,18 @@ function drawChevrons(pts){
       const t=next-dist;
       const s=flat(a[0]+dx*t, a[1]+dy*t);
       const ang=Math.atan2(dy,dx);
-      gctx.save(); gctx.translate(s[0],s[1]); gctx.rotate(ang);
-      gctx.beginPath(); gctx.moveTo(-4,-5); gctx.lineTo(2,0); gctx.lineTo(-4,5); gctx.stroke();
-      gctx.beginPath(); gctx.moveTo(1,-5); gctx.lineTo(7,0); gctx.lineTo(1,5); gctx.stroke();
+      gctx.save(); gctx.translate(s[0],s[1]); gctx.rotate(ang); gctx.scale(DART,DART);
+      gctx.fillStyle='rgba(255,255,255,0.96)';
+      gctx.shadowColor='rgba(11,61,92,0.28)'; gctx.shadowOffsetX=0; gctx.shadowOffsetY=1.6; gctx.shadowBlur=1.6;
+      gctx.beginPath();
+      gctx.moveTo(-16,-1.4);
+      gctx.bezierCurveTo(-7,-2, 0,-2.4, 4.5,-2.8);
+      gctx.lineTo(5.5,-6);
+      gctx.lineTo(17,0);
+      gctx.lineTo(5.5,6);
+      gctx.lineTo(4.5,2.8);
+      gctx.bezierCurveTo(0,2.4, -7,2, -16,1.4);
+      gctx.closePath(); gctx.fill();
       gctx.restore();
       next+=7;
     }

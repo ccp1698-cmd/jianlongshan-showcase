@@ -281,7 +281,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.42
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.43
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -1675,12 +1675,18 @@ rain.visible=false; scene.add(rain);
 /* ---------- clouds (semi-transparent cartoon puffs, oscillating) ---------- */
 // v2.9.6: 6 procedural cartoon clouds, each a cluster of white low-poly
 // spheres (flatShading, matching the map's cartoon style). They float at
-// y 46-51 — well above the highest peak (model peak ~723 m is yOf≈25.6;
-// 1 scene y-unit ≈ 9.9 m), pulled in toward the centre so they stay in
-// the sky band instead of swinging down to the ridge line when the view
-// rotates. Initial positions avoid the peak/loop centre; from the high
-// default camera the clouds read above the peaks, never covering them
-// (and HTML markers sit above the 3D scene anyway).
+// y 31-36 — about 50-100 m above the highest peak (model peak ~723 m is
+// yOf≈25.6; 1 scene y-unit ≈ 9.9 m), pulled in toward the centre.
+// v2.11.43: heights restored to the pre-raise values (y 31-36) at the
+// user's request (2026-11-30 10:29 "云还是回到之前的高度吧"). The
+// pulled-in spread, slow drift (0.10-0.15 u/s), +/-6 oscillation and
+// elevation fade all stay — ONLY the heights go back. Trade-off, stated
+// plainly: at this height the clouds may again dip toward the ridge line
+// at moderate angles (the ridge probe found 69/168 dipping at el>=0.4
+// before the raise); the fade still hides them entirely at el>=0.65.
+// Initial positions avoid the peak/loop centre; from the high default
+// camera the clouds read above the peaks, never covering them (and HTML
+// markers sit above the 3D scene anyway).
 // One InstancedMesh for all 36 puffs (1 draw call, no shadows).
 // v2.9.7: clouds are SEMI-TRANSPARENT (opacity 0.75, depthWrite off — the
 // terrain shows faintly through; overlapping puffs blend slightly denser,
@@ -1703,12 +1709,12 @@ rain.visible=false; scene.add(rain);
 // offsets are pre-rotated at init so tick() only adds the cloud origin.
 const PUFFS=[[0,0,0,2.6],[2.9,0.2,0.3,2.0],[-2.7,0.1,-0.2,1.9],[1.3,1.0,-0.4,1.6],[-1.5,0.8,0.5,1.5],[0.2,-0.4,0.9,1.4]];
 const CLOUD_DEFS=[
-  {x:-25,z:-23,y:49,s:1.20,v:0.12,rot:0.3,dir:1},
-  {x:-9,z:17,y:46,s:1.00,v:0.10,rot:1.2,dir:-1},
-  {x:11,z:-27,y:50,s:1.25,v:0.15,rot:2.1,dir:1},
-  {x:24,z:9,y:47,s:1.10,v:0.12,rot:2.8,dir:-1},
-  {x:-29,z:25,y:48,s:0.95,v:0.10,rot:4.0,dir:1},
-  {x:3,z:29,y:51,s:1.15,v:0.14,rot:5.2,dir:-1},
+  {x:-25,z:-23,y:34,s:1.20,v:0.12,rot:0.3,dir:1},
+  {x:-9,z:17,y:31,s:1.00,v:0.10,rot:1.2,dir:-1},
+  {x:11,z:-27,y:35,s:1.25,v:0.15,rot:2.1,dir:1},
+  {x:24,z:9,y:32,s:1.10,v:0.12,rot:2.8,dir:-1},
+  {x:-29,z:25,y:33,s:0.95,v:0.10,rot:4.0,dir:1},
+  {x:3,z:29,y:36,s:1.15,v:0.14,rot:5.2,dir:-1},
 ];
 const CLOUD_RANGE=6; // oscillation range (+/- units of start x; was 20)
 const CLOUD_FADE_LO=0.45, CLOUD_FADE_HI=0.65; // elevation fade: full opacity at el<=LO, zero at el>=HI
@@ -3058,7 +3064,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.42: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.43: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

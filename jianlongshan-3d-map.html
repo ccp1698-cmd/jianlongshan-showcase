@@ -74,13 +74,15 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .dock button{flex:none;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:none;white-space:nowrap} /* v2.11.36: bottom-bar buttons borderless + shadowless (user 2026-11-29 23:33) — background/blur/text unchanged; .on gold ring also removed, active = gold text only */
 .dock button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .dock button.on{color:var(--gold)}
-/* v2.11.46: 景点标注 toggle switch in the dock (replaces 四季） — compact track + sliding knob, labelled 景点标注. Default ON (labels shown); the knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. */
+/* v2.11.46: 景点标注 toggle switch in the dock (replaces 四季） — compact track + sliding knob. Default OFF since v49 (user 2026-11-30 17:52; was ON in v46-v48). Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. v49: the 景点标注 text glows (labelGlow, gold text-shadow, 2 s breathe). */
 #labelSwitch{display:flex;align-items:center;gap:7px}
 #labelSwitch .sw-track{width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;flex:none}
 #labelSwitch .sw-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#f2ede0;transition:transform .25s ease}
 #labelSwitch.sw-on .sw-track{background:#fff}
 #labelSwitch.sw-on .sw-knob{transform:translateX(16px);background:#000}
 #labelSwitch:not(.sw-on) .sw-knob{animation:labelHint 2s ease-in-out infinite}
+#labelSwitch .sw-label{animation:labelGlow 2s ease-in-out infinite}
+@keyframes labelGlow{0%,100%{text-shadow:0 0 4px rgba(255,215,0,.45)}50%{text-shadow:0 0 9px rgba(255,215,0,.9),0 0 16px rgba(255,215,0,.45)}}
 @keyframes labelHint{0%,80%,100%{transform:translateX(0)}90%{transform:translateX(8px)}}
 /* bottom sheet: one open at a time */
 .sheet{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(580px,calc(100% - 20px));max-height:52vh;overflow-y:auto;background:rgba(20,26,20,.90);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.24);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.45);color:#f2ede0;padding:14px 16px 18px;z-index:7}
@@ -297,7 +299,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.48
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.49
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -320,7 +322,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <a class="navbtn" id="detailNav" hidden target="_blank" rel="noopener">🧭 导航</a>
 </div>
 <div class="dock" id="dock">
-  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="true"><span class="sw-track"><span class="sw-knob"></span></span>景点标注</button>
+  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="false"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-label">景点标注</span></button>
   <button data-sheet="occ"><svg viewBox="0 0 16 16"><rect x="10" y="1" width="4" height="4" fill="#e2ad59"/><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/></svg>场景</button>
   <button data-sheet="views"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ac4931"/><rect x="5" y="5" width="6" height="6" fill="#fffcf3"/><rect x="7" y="7" width="2" height="2" fill="#ac4931"/></svg>视角</button>
   <button data-sheet="legend"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" fill="#fffcf3"/><rect x="9" y="3" width="5" height="10" fill="#e6dcc4"/><rect x="7" y="3" width="2" height="10" fill="#ac4931"/><rect x="3" y="5" width="3" height="1" fill="#263c35"/><rect x="3" y="8" width="3" height="1" fill="#263c35"/><rect x="10" y="5" width="3" height="1" fill="#263c35"/><rect x="10" y="8" width="3" height="1" fill="#263c35"/></svg>图例</button>
@@ -617,14 +619,14 @@ function demAt(lon,lat){
 function sceneOf(lon,lat){return [(lon-LON0)/(LON1-LON0)*W-W/2,(LAT1-lat)/(LAT1-LAT0)*D-D/2];}
 const yOf=h=>(h-H0)/UNIT*EXAG;
 const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
-// v2.11.46: DISC 20% BIGGER (user 2026-11-30 12:18 "圆盘做大一些" + 12:19 "大个20%吧") — DISC_R 64 -> 77. The DEM rectangle (125 x 132.46) cannot hold a naive R=77 terrain fade: the disc centre is only 61.56 units from the east edge, so a terrain fade to R=77 would cut the terrain off at ~86% opacity on the east side — a straight edge. So the terrain keeps its own clean limit TERRAIN_R=61.56 (largest circle inside the DEM; W=63.44, N=66.74, S=65.72), alpha 1 inside TERRAIN_R-DISC_FEATHER=41.56 and fades to 0 at TERRAIN_R. The PLATE (flat round base) extends to the full DISC_R=77, so the ring TERRAIN_R->DISC_R is a flat green lawn apron around the mountains; the plate outer edge fades softly too (alpha 1 inside DISC_R-DISC_FEATHER=57, to 0 at 77), so the whole disc still dissolves into the cream background with no hard rim. The NE village (r=66.7) is now inside the disc and comes back, sitting on the flat apron at plate level. GPS-SAFE (as v2.11.45): peaks, markers, routes, the bbox and the climb/GPS code are UNCHANGED — only the disc radius, the plate size/apron and the clipping change. Radius measured: reservoir centre 42.9, farthest marker 42.9, trail loop 27.3, lake far tip 66.3, NE village 66.7 (now inside, on the apron); road runs to 84.8 and lanes to 78.1, both clipped to the terrain edge (TERRAIN_R).
+// v2.11.46: DISC 20% BIGGER (user 2026-11-30 12:18 "圆盘做大一些" + 12:19 "大个20%吧") — DISC_R 64 -> 77. The DEM rectangle (125 x 132.46) cannot hold a naive R=77 terrain fade (disc centre only 61.56 from the east edge — a fade to R=77 would cut the terrain at ~86% opacity, a straight edge). Terrain keeps its clean limit TERRAIN_R=61.56 (largest circle inside the DEM; W=63.44, N=66.74, S=65.72), alpha 1 inside 41.56, fading to 0 at TERRAIN_R. The PLATE extends to the full DISC_R=77, so the ring TERRAIN_R->DISC_R is a flat green lawn apron; the plate outer edge fades softly too (alpha 1 inside 57, to 0 at 77), so the disc dissolves into the cream background with no hard rim. NE village (r=66.7) is back inside the disc, on the flat apron at plate level. GPS-SAFE (as v2.11.45): peaks, markers, routes, the bbox and the climb/GPS code are UNCHANGED. Radius measured: reservoir 42.9, farthest marker 42.9, trail loop 27.3, lake far tip 66.3, NE village 66.7; road runs to 84.8 and lanes to 78.1, both clipped to TERRAIN_R.
 const DISC_CX=0.94, DISC_CZ=-0.51; // four-peaks centroid, scene units
 const DISC_R=77, DISC_FEATHER=20; // overall disc radius (plate/apron) / radial fade band (scene units)
 const TERRAIN_R=61.56; // terrain fade-out radius: largest clean circle inside the DEM rectangle (east edge is the limit, 61.56 units out; W=63.44, N=66.74, S=65.72)
 const PLATE_TOP_Y=-0.05; // flat plate/apron top level — apron villages sit here, not on the DEM height
-// v2.11.46: 景点标注 toggle (user 2026-11-30 12:24 "顺手一起做吧" + 12:27 "默认就显示标注") — replaces the 四季 dock button. Default ON (labels shown on open; unlike Dongna Yuwan where they default hidden). State persists in localStorage key jls-labels ('1'=on, '0'=off); no saved state -> ON. The knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF. No blinking, no grey halo. (v46: hint 3 s -> 2 s; ON = white track + black knob.)
+// v2.11.46: 景点标注 toggle — replaces the 四季 dock button. Default OFF since v49 (user 2026-11-30 17:52; was ON in v46-v48, now like Dongna Yuwan). State persists in localStorage key jls-labels ('1'=on, '0'=off); no saved state -> OFF. Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF. No blinking, no grey halo. (v46: hint 3 s -> 2 s; ON = white track + black knob.)
 const LABELS_KEY='jls-labels';
-let _labelsOn=true;
+let _labelsOn=false;
 let _labelsDirty=false; // v2.11.46: set when the toggle flips, so updateMarkers runs the marker loop even when the camera has not moved (its still-skip would otherwise early-return and the tap would only take effect after a reload or a camera move)
 try{ const _lv=localStorage.getItem(LABELS_KEY); if(_lv!==null)_labelsOn=_lv==='1'; }catch(e){}
 function _labelsApply(){
@@ -1795,7 +1797,7 @@ rain.visible=false; scene.add(rain);
 // One InstancedMesh for all 36 puffs (1 draw call, no shadows).
 // v2.9.7: clouds were SEMI-TRANSPARENT (opacity 0.75, depthWrite off — the
 // terrain showed faintly through; overlapping puffs blended denser, which
-// read as cloud volume). v2.11.48: OPAQUE (opacity 1, fog:false) — 0.75
+// read as cloud volume). v49: 30% transparent (opacity 0.7, fog:false).
 // read as transparent at high zoom. Clouds OSCILLATE instead of drifting
 // one-way off the map: each cloud moves back and forth within +/-6 units
 // of its start x, reversing at the ends (user: "云调成半透明的！能动一定
@@ -1824,7 +1826,7 @@ const CLOUD_DEFS=[
   {x:3,z:29,y:36,s:1.15,v:0.14,rot:5.2,dir:-1},
 ];
 const CLOUD_RANGE=6; // oscillation range (+/- units of start x; was 20)
-// v2.11.47: the elevation fade is REMOVED (full ≤0.45, zero ≥0.65). v2.11.48: OPAQUE (opacity 1, fog:false).
+// v2.11.47: the elevation fade is REMOVED (full ≤0.45, zero ≥0.65). v49: 30% transparent (opacity 0.7, fog:false).
 const clouds=CLOUD_DEFS.map(c=>({...c,x0:c.x}));
 const cloudPuffs=[]; // {c, ox, oy, oz, r} — offsets pre-rotated + scaled
 clouds.forEach((c,ci)=>{
@@ -1834,7 +1836,7 @@ clouds.forEach((c,ci)=>{
   });
 });
 const cloudMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,6),
-  new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true,transparent:true,opacity:1,depthWrite:false,fog:false}),cloudPuffs.length);
+  new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true,transparent:true,opacity:0.7,depthWrite:false,fog:false}),cloudPuffs.length);
 cloudMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 cloudMesh.frustumCulled=false; // whole-map mesh; per-instance culling would be wrong
 scene.add(cloudMesh);
@@ -2974,12 +2976,12 @@ function tick(){
   }
   cloudMesh.instanceMatrix.needsUpdate=true;
   }
-  // v2.11.48: NO fade — opacity is a constant 1 (opaque) at every elevation
+  // v49: NO fade — opacity is a constant 0.7 (30% transparent) at every elevation
   // and zoom, even occluding the mountains (user: fine to block); runs every
   // tick (also during a pinch). v2.11.47 removed the elevation fade, but
   // 0.75 itself read as transparent at high zoom (probe: no fade) — so v48
   // goes opaque, fog:false too (far clouds fog-washed ≤28%).
-  cloudMesh.material.opacity=1;
+  cloudMesh.material.opacity=0.7;
   // v2.9.9: flags wave — sine wave travelling pole -> free edge, amplitude
   // growing with u (0 at the pole, 0.10 at the free edge); a smaller Y
   // ripple adds life. Phases differ per flag (not synchronised). Gentle:
@@ -3176,7 +3178,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.48: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.49: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

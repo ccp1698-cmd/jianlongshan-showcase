@@ -40,6 +40,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
    instead of popping. transform-origin left-center pins the strip's left
    edge to the dot while it scales. */
 .mk span{position:absolute;left:26px;top:50%;transform:translateY(-50%) scale(var(--labelScale,1));transform-origin:left center;writing-mode:vertical-rl;text-orientation:upright;background:var(--green);color:#fff;font-size:10px;letter-spacing:1px;padding:7px 3px;border-radius:3px;box-shadow:0 1px 3px rgba(38,60,53,.3);display:none;white-space:nowrap;opacity:var(--labelOp,0)}
+/* ?v=73: English mode — marker labels show the English names, horizontal
+   (writing-mode:horizontal-tb) to the right of the dot, ~9px. Vertical
+   English would stack letter by letter. Chinese mode keeps the vertical
+   CJK strips above. */
+html[lang="en"] .mk span{writing-mode:horizontal-tb;text-orientation:mixed;left:26px;font-size:9px;letter-spacing:0;padding:2px 5px}
 /* label strip sits next to the dot: 22px pin (major) -> left:26px,
    20px gate dot -> left:25px, 14px minor dot -> left:23px (dot right edge
    + 1px gap on the 30px button centred on the spot). Peaks are minor dots
@@ -52,14 +57,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #me i{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4);animation:mepulse 2s infinite}
 @keyframes mepulse{0%{box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 8px rgba(26,115,232,.15),0 1px 6px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 2px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}}
 #me span{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#1a73e8;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-top)) ;pointer-events:none}
-/* 2026-11-29 (user): hint line under the topbar button row, right-aligned (red line in the user's 13:09 screenshot) — small, muted, never blocks the map (pointer-events:none). It is a full-width wrapped row inside .topbar, so it sits just below the buttons on desktop and phone alike. */
-#hintLine{flex-basis:100%;text-align:right;font-size:12px;color:var(--muted);padding:2px 2px 0;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-top)) ;pointer-events:none} /* ?v=73: nowrap — "中 | EN" must stay on the top row, far right, in both languages (it wrapped to row 2 on phones) */
 .topbar>*{pointer-events:auto}
 .ttl{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .chip{background:rgba(255,253,246,.94);border:1px solid #ddd6c0;border-radius:20px;padding:6px 10px;font-size:12px;box-shadow:0 1px 6px rgba(38,60,53,.15)}
 .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
-#nearbyBtn{margin-left:0}
+#nearbyBtn{margin-left:auto} /* ?v=73: 定位/附近调换 — the auto margin moves with the swap (was on #locateBtn) so the right group (附近/定位/中|EN) still sits right */
 #langBtn{white-space:nowrap}
 #langBtn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .dock{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;display:flex;gap:6px;align-items:center;justify-content:space-evenly;background:rgba(255,253,246,.95);border:1px solid #ddd6c0;border-radius:24px;padding:6px;box-shadow:0 2px 10px rgba(38,60,53,.2);overflow-x:auto} /* 2026-11-28 21:19 dock reorder: buttons evenly spread across the box (was flex-start, bunched left) */
@@ -144,7 +147,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #selftest{display:none}
 @media (min-width:760px){#card{bottom:76px}}
 @media (max-width:600px){
-  .topbar{flex-wrap:wrap;gap:6px}
+  .topbar{gap:5px}
   #logoImg{height:20px}
   .chip{padding:5px 8px;font-size:11px}
   .dock{gap:1px;padding:5px}.dock button{padding:6px 3px;font-size:12px}.dock [data-v]{padding:6px 8px} /* 2026-11-28 23:16: section buttons back to the original horizontal ellipse (40x30 pill, was 30x30 circle after the 21:19 padding cut to 3px — user: "改成最开始的那个椭圆绿背景"); the 4 buttons gain 40px total, the dock still fits 390px (space-evenly absorbs it, overflow checked 0) */.dock .zb{font-size:16px;padding:6px 6px} /* 2026-11-28 20:02 phone dock font -1px (was 13/17px) */ /* 2026-11-28 21:19 phone dock gap 2px→1px: the reordered dock was 4px wider than the 390px content box (scrollW 376 vs clientW 372) */
@@ -188,9 +191,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #locBtn{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 12px;font-size:12px;color:var(--green)}
 #locMsg{font-size:11px;color:var(--muted)}
 /* 2026-11-28 23:52 (user): top-bar locate button — same look as the panel's
-   ◎ 定位 (light-green pill), sits top-right next to 附近景区推荐. It carries
-   the margin-left:auto now (was on #nearbyBtn) so both pills sit right. */
-#locateBtn{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 12px;font-size:12px;color:var(--green);margin-left:auto;white-space:nowrap}
+   ◎ 定位 (light-green pill), sits top-right next to 附近景区推荐.
+   ?v=73: 定位/附近调换 — the margin-left:auto moved to #nearbyBtn (the
+   first button of the right group) so both pills still sit right. */
+#locateBtn{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 12px;font-size:12px;color:var(--green);white-space:nowrap}
 #locateBtn:disabled{opacity:.6}
 #nearbyBtn{white-space:nowrap}
 #guideBtn{white-space:nowrap}
@@ -201,7 +205,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
    above the dock (dock is ~46px tall at bottom:10px, so the button sits at
    bottom:66px); dark-green pill, 💬 + 小助理. Panel is a chat card docked
    above the button on the left; on phones it goes nearly full-width. */
-#asstBtn{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,77,58,.45)}
+#asstBtn{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600}
 #asstBtn:active{transform:scale(.96)}
 #asst{position:fixed;left:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
 #asst.show{display:flex}
@@ -291,6 +295,52 @@ body.touring #card{z-index:45}
 #wcPanel .wc-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #eee9d8}
 #wcPanel .wc-foot button{flex:1;border:1px solid #b9cdbd;background:#eef4ea;border-radius:12px;padding:7px 0;font-size:13px;color:var(--green)}
 @media (max-width:600px){#wcBtn{bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 12px;font-size:12px}#wcPanel{bottom:calc(110px + env(safe-area-inset-bottom))}}
+/* ---- 体素图标 (?v=73, 2026-12-01 user: 按钮图标全部换成参考图体素风) ----
+   Icons are isometric cubes rendered at runtime (see _voxelURL, 64px 2x
+   canvas) — no PNG in the file. Inline icons size with the button font
+   (1.5em); icon-only buttons are capped so no button changes size,
+   padding or spacing — only the glyph changes. */
+img.vicon{width:1.5em;height:1.5em;vertical-align:-.32em;flex:none;pointer-events:none}
+#cardX img.vicon,#list header button img.vicon,#nearby header button img.vicon,#guide header button img.vicon,#asst header button img.vicon,#wcPanel header button img.vicon{width:22px;height:22px;vertical-align:middle}
+#viewerX img.vicon,#viewerPrev img.vicon,#viewerNext img.vicon{width:24px;height:24px;vertical-align:middle}
+#tourVoiceBtn img.vicon,#tourVoicePickBtn img.vicon{width:18px;height:18px;vertical-align:middle}
+/* ?v=73: spot-nav voice toggle in the spot bar — shares _tourVoiceOn with
+   the tour bar. Compact fixed-width button (the other bar buttons are
+   flex:1); same look as the tour voice toggle. */
+#spotBar #spotVoiceBtn{flex:none;width:42px}
+#spotVoiceBtn.off{opacity:.45}
+#spotVoiceBtn img.vicon{width:18px;height:18px;vertical-align:middle}
+/* ?v=73: English "Spot labels" is too wide for the dock on phones (it
+   stuck out 85px past the dock's right edge at 390px; 61px even in
+   ?v=72). In English the label stacks on two lines (Spot / labels) at
+   a smaller size, so the button fits inside the dock. Chinese
+   "景点标注" stays one line. The switch itself and on/off are untouched. */
+html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;white-space:normal;text-align:center}
+#asstBtn img.vicon,#wcBtn img.vicon{width:22px;height:22px;vertical-align:middle}
+/* ?v=73: "中 | EN" must stay at the far right of the top row in both
+   languages — on phones it wrapped to row 2 (zh row 1 was ~468px, en
+   ~434px, both over the 390px viewport). The topbar is nowrap now, and
+   on narrow screens the logo shrinks to 20px (this rule must live after
+   #logoImg{height:26px} — the earlier mobile rule was dead), gaps and
+   padding tighten so the row fits without overlap. */
+@media (max-width:600px){
+  .topbar{gap:3px;padding:8px 8px calc(8px + env(safe-area-inset-top))}
+  #logoImg{height:20px}
+  .chip{padding:5px 5px}
+  #locateBtn{padding:5px 6px}
+  /* dock icons stay compact so the dock still fits 390px (the 1.5em
+     voxel icons had pushed the label button 16px past the dock even
+     in Chinese mode; ?v=72 fit exactly). */
+  .dock .zb img.vicon{width:16px;height:16px}
+  #listBtn .lic img.vicon{width:12px;height:12px}
+  /* English dock needs the extra room: the view-button words are longer
+     than the Chinese (Panorama/West/Central/East). Tighten the English
+     dock on phones only; Chinese is untouched. */
+  html[lang="en"] .dock button{font-size:11px}
+  html[lang="en"] .dock [data-v]{padding:6px 5px}
+  html[lang="en"] .dock .zb{padding:6px 5px}
+  html[lang="en"] #listBtn{padding:6px 5px}
+}
 </style></head>
 <body data-mode="day">
 <div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><i></i><span>我在这儿</span></div></div><div id="mapLoading"><div class="dm" id="dmLoader" aria-hidden="true"></div><span id="loadText">地图加载中…</span></div></div>
@@ -298,10 +348,9 @@ body.touring #card{z-index:45}
 <div class="topbar">
   <div class="ttl"><img id="logoImg" alt="峒那屿湾"></div>
   <button class="chip" id="guideBtn">📖 旅游攻略</button>
-  <button class="chip" id="locateBtn">◎ 定位</button>
   <button class="chip" id="nearbyBtn">📍 附近景区推荐</button>
+  <button class="chip" id="locateBtn">◎ 定位</button>
   <button class="chip" id="langBtn" type="button" title="中英文切换"><b>中</b> | EN</button>
-  <div id="hintLine">双指放大•点圆点查看实景照</div>
 </div>
 <div class="dock">
   <span class="grp">
@@ -330,7 +379,7 @@ body.touring #card{z-index:45}
 <div id="asst"><header><b id="asstTitle">🌿 景区小助理</b><span id="asstSub">点问题就有答案</span><button id="asstX" aria-label="关闭">×</button></header><div id="asstMsgs"></div><div id="asstChips"></div></div>
 
 <div id="wcBar"><div class="wb-t" id="wcBarText"></div><div class="wb-btns"><button id="wcSwap">换一个</button><button id="wcBarEnd">✕ 结束导航</button></div></div>
-<div id="spotBar"><div class="wb-t" id="spotBarText"></div><div class="wb-btns"><button id="spotBarEnd">✕ 结束导航</button></div></div>
+<div id="spotBar"><div class="wb-t" id="spotBarText"></div><div class="wb-btns"><button id="spotVoiceBtn" type="button" title="语音播报开/关">🔊</button><button id="spotBarEnd">✕ 结束导航</button></div></div>
 <button id="wcBtn" aria-label="最近厕所">🚻 最近厕所</button>
 <div id="wcPanel"><header><b id="wcPanelTitle">🚻 卫生间</b><button id="wcX" aria-label="关闭">×</button></header><div class="wc-head" id="wcHead">点“最近厕所”后先定位，再带你去最近的一处。</div><div class="rows" id="wcRows"></div><div class="wc-foot"><button id="wcReloc">◎ 重新定位</button><button id="wcEnd">✕ 结束导航</button></div></div>
 <div id="selftest"></div>
@@ -342,14 +391,16 @@ const D={"spots":[{"name":"龙碧滩","text":"峒那屿湾核心自然景观：�
 // (dongna_lang). _t(key, vars) reads the I18N table; spot names/intros
 // come from SPOT_EN (keyed by the Chinese name — D.spots[].name stays
 // the Chinese identity key everywhere; only display goes through
-// _spotName/_spotText). Map marker labels stay Chinese in both modes:
-// they are vertical CJK strips (writing-mode:vertical-rl); English
-// would stack letter-by-letter and overlap everything.
+// _spotName/_spotText). Map marker labels follow the language too
+// (?v=73): Chinese mode keeps the vertical CJK strips
+// (writing-mode:vertical-rl); English mode shows the English names
+// horizontal (writing-mode:horizontal-tb, html[lang="en"] .mk span),
+// since vertical English would stack letter by letter.
 let _lang='zh';
 try{_lang=localStorage.getItem('dongna_lang')==='en'?'en':'zh';}catch(e){}
 const I18N={
 zh:{
- title:'峒那屿湾·动态导视图',hint:'双指放大•点圆点查看实景照',
+ title:'峒那屿湾·动态导视图',
  guideBtn:'📖 旅游攻略',locate:'◎ 定位',nearbyBtn:'📍 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
  listBtn:'景点',labelBtn:'景点标注',cardPhoto:'📷 查看实景',cardNav:'🧭 导航',
@@ -379,7 +430,7 @@ zh:{
  tourNoteFallback:'未获取到位置，从第一站开始',
  arrivedNext:'已到站，前往下一站',
  voiceEmpty:'本机暂无中文声音，将使用默认声音',
- locating:'定位中…',located:'已定位 · 蓝点就是您现在的位置',
+ locating:'定位中…',locating2:'定位中…',located:'已定位 · 蓝点就是您现在的位置',
  locatedFar:'已定位 · 您距景区约 {dist}，超出了地图范围',
  locFail:'定位失败：{why}',why1:'未获得位置权限',why2:'暂时无法获取位置',
  why3:'定位超时',locWx:'（微信内定位可能受限，请在浏览器里打开再试）',
@@ -388,6 +439,8 @@ zh:{
  locMsgFail:'定位失败：{why}，距离保持“未定位”',
  locMsgNoGeo:'当前环境不支持定位（浏览器未提供定位功能）',
  spotBarGoing:'🧭 正在去：<b>{name} · {dist}</b>（景区内路线）',
+ // ?v=73: spot-nav voice — {dist} is fmtDist(), which already says 约…米/约…公里, so the template does not repeat 约 (spoken: “正在前往土司码头，约 528 米”).
+ spotGoIntro:'正在前往{name}，{dist}',
  wcBarGoing:'🚻 正在去：<b>{label} · {dist}</b>（景区内路线）',
  wcHeadGoing:'正在去：<b>{label} · {dist}</b>（景区内路线）<br>点下面可换一个。',
  wcHeadUnlocated:'未定位：请点“◎ 重新定位”开定位，或直接点下面任一卫生间（从入口出发）。',
@@ -395,7 +448,7 @@ zh:{
  wcOutside:'，你目前在景区外，路线从入口算起',
  wcHeadNoRoute:'算不出路线距离',
  wcLabel:'卫生间 · {near}旁',wcLabelDup:'（{m}米）',wcUnnamed:'（未命名）',
- spotArrived:'你已到达{name}',spotNoRoute:'算不出路线',noRoute:'算不出路线',
+ spotArrived:'你已到达{name}',spotArrivedSpeak:'已到达{name}',spotNoRoute:'算不出路线',noRoute:'算不出路线',
  spotLocTimeout:'定位超时，从入口开始导航',
  spotLocFail:'定位失败：{why}，从入口开始导航',
  wcNoGeo:'当前环境不支持定位，请直接点一个卫生间',
@@ -408,7 +461,7 @@ zh:{
  guideInfoHtml:'<b>🎫 门票价格</b>（以景区当日公示为准）<br>· 陆路门票约 60–80 元/人<br>· 水陆全程套票约 125–160 元/人（含游船 + 徒步 + 画船表演）<br>· 儿童 1.2 米以下或 6 周岁以下免门票及船票<br>· 6–18 岁 / 1.2–1.5 米、老人、学生凭有效证件优惠<br><br><b>🕗 开放时间</b>（以景区当日公示为准）<br>· 夏令 5月1日–10月31日 8:00–17:30<br>· 冬令 11月1日–次年4月30日 8:00–17:00<br>· 游船 8:00 首班，每半小时一班或客满发船<br>· 建议最晚 16:00 前登船<br><br><b>⛴ 游船怎么坐</b><br>· 岜零码头乘船 → 官田码头登岸 → 徒步陆路八景 → 仙家渡口乘渡船返回，不走回头路<br>· 乘船约 40–50 分钟<br><br><b>🅿️ 停车场</b><br>· 停车场1：入口附近（安平游客中心旁）<br>· 停车场2：东段岜零游客中心附近<br><br><b>🚻 卫生间</b><br>· 景区内共有 7 处卫生间 + 1 处医疗点<br>· 入口 / 安平游客中心附近 2 处<br>· 龙碧滩一带 1 处、川字石林附近 1 处<br>· 水林秘境 / 出口一带 1 处<br>· 东段岜零游客中心附近 2 处，医疗点在岜零码头附近'
 },
 en:{
- title:'Dongna Yuwan · Interactive Guide Map',hint:'Pinch to zoom · Tap a dot for real photos',
+ title:'Dongna Yuwan · Interactive Guide Map',
  guideBtn:'📖 Guide',locate:'◎ Locate',nearbyBtn:'📍 Nearby',
  dockAll:'Panorama',dockWest:'West',dockMid:'Central',dockEast:'East',
  listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:'📷 Photos',cardNav:'🧭 Navigate',
@@ -438,7 +491,7 @@ en:{
  tourNoteFallback:'Location unavailable — starting from stop 1',
  arrivedNext:'Arrived — heading to the next stop',
  voiceEmpty:'No English voices on this device — using the default voice',
- locating:'Locating…',located:'Located · the blue dot is your position',
+ locating:'Locating…',locating2:'Locating…',located:'Located · the blue dot is your position',
  locatedFar:"Located · you're about {dist} from the park, outside the map",
  locFail:'Location failed: {why}',why1:'permission denied',why2:'position unavailable',
  why3:'timed out',locWx:' (location may be limited inside WeChat — try opening in a browser)',
@@ -447,6 +500,8 @@ en:{
  locMsgFail:'Location failed: {why} — distances stay "Not located"',
  locMsgNoGeo:'This browser does not support location',
  spotBarGoing:'🧭 Heading to: <b>{name} · {dist}</b> (park route)',
+ // ?v=73: spot-nav voice — {dist} is fmtDist(), which already says about… m/km (spoken: “Navigating to Tusi Dock, about 528 m”).
+ spotGoIntro:'Navigating to {name}, {dist}',
  wcBarGoing:'🚻 Heading to: <b>{label} · {dist}</b> (park route)',
  wcHeadGoing:'Heading to: <b>{label} · {dist}</b> (park route)<br>Tap below to switch.',
  wcHeadUnlocated:'Not located: tap "◎ Relocate" to locate, or tap any toilet below (starting from the entrance).',
@@ -454,7 +509,7 @@ en:{
  wcOutside:", you're outside the park, so the route starts from the entrance",
  wcHeadNoRoute:"Can't work out the route distance",
  wcLabel:'Toilet · by {near}',wcLabelDup:' ({m} m)',wcUnnamed:'(unnamed)',
- spotArrived:"You've arrived at {name}",spotNoRoute:"Can't work out a route",noRoute:"Can't work out a route",
+ spotArrived:"You've arrived at {name}",spotArrivedSpeak:'You have arrived at {name}',spotNoRoute:"Can't work out a route",noRoute:"Can't work out a route",
  spotLocTimeout:'Location timed out — navigating from the entrance',
  spotLocFail:'Location failed: {why} — navigating from the entrance',
  wcNoGeo:'This browser does not support location — please tap a toilet directly',
@@ -549,11 +604,219 @@ function _tourNoteText(note){
   if(note.k==='nearest')return _t('tourNoteNearest',{i:note.idx+1,dist:fmtDist(note.distM)});
   return '';
 }
+// ---- 体素图标 (?v=73, 2026-12-01 user: 按钮里的图标全部换成参考图体素风) ----
+// Reference: the blue voxel whale on a green floating island — little
+// cubes, isometric view, saturated colours (whale blue, grass green,
+// wood brown, sun yellow), brightest top face, sides shaded, crisp
+// seams between cubes, cute and tactile.
+// How it works: each icon is layers of row strings (char -> colour,
+// '.' = empty). _voxelURL() draws the cubes on a 64px canvas (2x for
+// a 32px display icon) with an isometric projection — top face full
+// brightness, left face 0.82x, right face 0.62x, thin dark seam around
+// every cube — and returns a data URL, so no PNG is embedded in the
+// file (the file is already 4.3 MB; the whole icon set is ~12 KB of
+// JS). _vi() emits the <img>, _vx() swaps emoji/text symbols in
+// button labels for the voxel <img>. Only buttons and clickable rows
+// go through _vx(); body text (spot intros, guide info, assistant
+// answers, toasts, the 🗺/🎫/🕗/⛴/🅿/🚻 section heads inside the
+// guide info text) is untouched.
+// Also in ?v=73: the top-bar hint line ("双指放大·点圆点查看实景照")
+// is removed entirely (HTML + CSS + i18n zh/en + set() call — no dead
+// code left), and #asstBtn loses its box-shadow.
+const _VOXEL_PAL={
+  G:'#2e9e5b',g:'#57b25e',D:'#1e4d3a',B:'#2b6cb0',b:'#5b9bd5',
+  W:'#ffffff',Y:'#f6c453',O:'#e8862e',R:'#c0392b',r:'#96281b',
+  N:'#8a5a33',n:'#b07a45',K:'#33413a',S:'#5a6b62',T:'#e8e2d0',
+  P:'#f2e3c0',L:'#7cc46a',M:'#3a4a42'
+};
+// layers: bottom -> top; each layer is rows (y = back -> front),
+// each row is x = left -> right. '.' = empty.
+const _VOXEL_ICONS={
+  pin:{layers:[
+    ['...','.G.','...'],
+    ['...','.G.','...'],
+    ['GGG','GGG','GGG'],
+    ['GGG','GWG','GGG']]},
+  plus:{layers:[
+    ['..D..','..D..','DDDDD','..D..','..D..'],
+    ['..D..','..D..','DDDDD','..D..','..D..']]},
+  minus:{layers:[
+    ['.....','.....','DDDDD','.....','.....'],
+    ['.....','.....','DDDDD','.....','.....']]},
+  menu:{layers:[
+    ['DDDDD','.....','DDDDD','.....','DDDDD'],
+    ['DDDDD','.....','DDDDD','.....','DDDDD']]},
+  close:{layers:[
+    ['D...D','.D.D.','..D..','.D.D.','D...D'],
+    ['D...D','.D.D.','..D..','.D.D.','D...D']]},
+  chevL:{layers:[
+    ['..D..','.D...','D....','.D...','..D..'],
+    ['..D..','.D...','D....','.D...','..D..']]},
+  chevR:{layers:[
+    ['..D..','...D.','....D','...D.','..D..'],
+    ['..D..','...D.','....D','...D.','..D..']]},
+  play:{layers:[
+    ['G....','GG...','GGG..','GG...','G....'],
+    ['G....','GG...','GGG..','GG...','G....']]},
+  arrow:{layers:[
+    ['....GG.','GGGGGGG','....GG.'],
+    ['....GG.','GGGGGGG','....GG.']]},
+  check:{layers:[
+    ['....G','...GG','..GG.','.GG..','GG...'],
+    ['....G','...GG','..GG.','.GG..','GG...']]},
+  compass:{layers:[
+    ['..BBB..','.BBBBB.','BBBBBBB','BBBBBBB','BBBBBBB','.BBBBB.','..BBB..'],
+    ['..BBB..','.BBBBB.','BBWWWBB','BBWRWBB','BBWWWBB','.BBBBB.','..BBB..']]},
+  camera:{layers:[
+    ['.BBBBB.','BBBBBBB','BBBBBBB','BBBBBBB','.BBBBB.'],
+    ['.BBBBB.','BBBBBBB','BBBBBBB','BBBBBBB','.BBBBB.'],
+    ['......W','...YY..','...YY..','.......','.......']]},
+  chat:{layers:[
+    ['.GGGGG.','GGGGGGG','GGGGGGG','GGGGGGG','..GGG..'],
+    ['.GGGGG.','GWWWWGG','GWWWWGG','GGGGGGG','..GGG..']]},
+  toilet:{layers:[
+    ['TTTTT','TTTTT','TTTTT','.TTT.','.TTT.'],
+    ['TTTTT','TTTTT','.TBT.','.TBT.','.TTT.'],
+    ['TTTTT','TTTTT','.....','.....','.....']]},
+  speaker:{layers:[
+    ['.SSS.','SSSSS','SSSSS','SSSSS','.SSS.'],
+    ['.....','.SSS.','.SSS.','.SSS.','.....'],
+    ['.....','.....','..Y..','.....','.....']]},
+  speakerOff:{layers:[
+    ['.SSS.','SSSSS','SSSSS','SSSSS','.SSS.'],
+    ['.....','.SSS.','.SSS.','.SSS.','.....'],
+    ['.....','.R.R.','..R..','.R.R.','.....']]},
+  mic:{layers:[
+    ['.....','.MMM.','.MMM.','.MMM.','.....'],
+    ['.....','.....','..M..','.....','.....'],
+    ['.....','.MMM.','.MMM.','.MMM.','.....'],
+    ['.....','.MMM.','.MWM.','.MMM.','.....']]},
+  map:{layers:[
+    ['PPPPPPP','PPPPPPP','PPPPPPP','PPPPPPP','PPPPPPP'],
+    ['GGGBBGG','GGGBBGG','GGGBBGG','GGGBBGG','GGGBBGG'],
+    ['.......','.......','...R...','.......','.......']]},
+  info:{layers:[
+    ['..BBB..','.BBBBB.','BBBBBBB','BBBBBBB','BBBBBBB','.BBBBB.','..BBB..'],
+    ['..BBB..','.BBWBB.','.BBWBB.','.BBWBB.','.BBWBB.','.BBBBB.','..BBB..'],
+    ['.......','...W...','.......','.......','.......','.......','.......']]},
+  phone:{layers:[
+    ['GG...GG','GG...GG','.GG.GG.','..GGG..','.......'],
+    ['GG...GG','GG...GG','.GG.GG.','..GGG..','.......']]},
+  ticket:{layers:[
+    ['.YYYYY.','YYYYYYY','YYYYYYY','.YYYYY.'],
+    ['.YYWYY.','YYYWYYY','YYYWYYY','.YYWYY.']]},
+  clock:{layers:[
+    ['..GGG..','.GGGGG.','GGGGGGG','GGGGGGG','GGGGGGG','.GGGGG.','..GGG..'],
+    ['..GGG..','.GWWWG.','GWWGWWG','GWWGGGG','GWWWWWG','.GWWWG.','..GGG..']]},
+  boat:{layers:[
+    ['.nnnnn.','nnnnnnn','nnnnnnn','nnnnnnn','..nnn..'],
+    ['.......','.RRRRR.','.RRRRR.','.RRRRR.','.......'],
+    ['.......','..rrr..','..rrr..','..rrr..','.......']]},
+  parking:{layers:[
+    ['BBBBBBB','BBBBBBB','BBBBBBB','BBBBBBB','BBBBBBB','BBBBBBB','BBBBBBB'],
+    ['BBBBBBB','BBWWWBB','BBWBWBB','BBWWWBB','BBWBBBB','BBWBBBB','BBBBBBB']]},
+  food:{layers:[
+    ['.NNN.','NNNNN','NNNNN','NNNNN','.NNN.'],
+    ['.NNN.','NGGGN','NGGGN','NNNNN','.NNN.'],
+    ['..W..','.....','..W..','.....','.....']]},
+  leaf:{layers:[
+    ['..G..','.GGG.','GGGGG','.GGG.','..G..'],
+    ['..G..','.GLG.','GLGLG','.GLG.','..G..']]},
+  book:{layers:[
+    ['NNNNNNN','NNNNNNN','NNNNNNN','NNNNNNN','NNNNNNN'],
+    ['.WWWWW.','.WWWWW.','.WWWWWY','.WWWWW.','.WWWWW.']]}
+};
+const _voxelCache={};
+function _voxelShade(hex,f){
+  const n=parseInt(hex.slice(1),16);
+  const r=Math.min(255,Math.round(((n>>16)&255)*f));
+  const g=Math.min(255,Math.round(((n>>8)&255)*f));
+  const b=Math.min(255,Math.round((n&255)*f));
+  return 'rgb('+r+','+g+','+b+')';
+}
+function _voxelURL(name){
+  if(_voxelCache[name])return _voxelCache[name];
+  const def=_VOXEL_ICONS[name];
+  if(!def)return '';
+  const layers=def.layers,H=layers.length;
+  const Dp=layers[0].length,W=layers[0][0].length;
+  const vox=[];
+  for(let z=0;z<H;z++)for(let y=0;y<Dp;y++){
+    const row=layers[z][y];
+    for(let x=0;x<row.length;x++){
+      const ch=row[x];
+      if(ch==='.'||ch===' ')continue;
+      vox.push([x,y,z,ch]);
+    }
+  }
+  // painter's order: back (small x+y) first, then low z
+  vox.sort(function(a,b){return (a[0]+a[1])-(b[0]+b[1])||a[2]-b[2];});
+  const S=64,cv=document.createElement('canvas');
+  cv.width=S;cv.height=S;
+  const c=cv.getContext('2d');
+  const cw=0.8660254,hh=0.5;
+  let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  [[0,0,0],[W,0,0],[0,Dp,0],[W,Dp,0],[0,0,H],[W,0,H],[0,Dp,H],[W,Dp,H]].forEach(function(p){
+    const qx=(p[0]-p[1])*cw,qy=(p[0]+p[1])*hh-p[2];
+    if(qx<mnx)mnx=qx;if(qx>mxx)mxx=qx;
+    if(qy<mny)mny=qy;if(qy>mxy)mxy=qy;
+  });
+  const s=Math.min((S-6)/(mxx-mnx),(S-6)/(mxy-mny));
+  const ox=(S-(mnx+mxx)*s)/2,oy=(S-(mny+mxy)*s)/2;
+  const P=function(x,y,z){return [ox+(x-y)*cw*s,oy+((x+y)*hh-z)*s];};
+  const face=function(pts,fill){
+    c.beginPath();
+    c.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);
+    c.closePath();
+    c.fillStyle=fill;c.fill();
+    c.strokeStyle='rgba(30,45,38,0.22)';c.lineWidth=1.5;c.stroke();
+  };
+  vox.forEach(function(v){
+    const x=v[0],y=v[1],z=v[2],col=_VOXEL_PAL[v[3]]||'#888';
+    face([P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],_voxelShade(col,1));
+    face([P(x,y+1,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z),P(x,y+1,z)],_voxelShade(col,0.82));
+    face([P(x+1,y,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z),P(x+1,y,z)],_voxelShade(col,0.62));
+  });
+  const url=cv.toDataURL('image/png');
+  _voxelCache[name]=url;
+  return url;
+}
+function _vi(name){return '<img class="vicon" data-vi="'+name+'" src="'+_voxelURL(name)+'" alt="">';}
+// emoji / text symbols -> voxel icon. Longest sequences first
+// ('⛴' is a prefix of '⛴️'; the VS16 forms must match before it).
+const _VX_MAP=[
+  ['🗺️','map'],['⛴️','boat'],['🅿️','parking'],['ℹ️','info'],['⛴','boat'],
+  ['📖','book'],['📍','pin'],['📷','camera'],['📸','camera'],['🧭','compass'],
+  ['💬','chat'],['🚻','toilet'],['🔊','speaker'],['🔇','speakerOff'],['🎙','mic'],
+  ['📞','phone'],['🎫','ticket'],['🕗','clock'],['🍵','food'],['🌿','leaf'],
+  ['◎','pin'],['☰','menu'],['＋','plus'],['－','minus'],['×','close'],
+  ['✕','close'],['▶','play'],['‹','chevL'],['›','chevR'],['→','arrow'],['✓','check']
+];
+function _vx(s){
+  if(!s||typeof s!=='string')return s;
+  let out=s;
+  for(let k=0;k<_VX_MAP.length;k++){
+    const em=_VX_MAP[k][0];
+    if(out.indexOf(em)<0)continue;
+    out=out.split(em).join(_vi(_VX_MAP[k][1]));
+  }
+  return out;
+}
+// Static buttons never rewritten by _applyLang (zoom, close buttons,
+// viewer prev/next): swap their text glyph for the voxel <img> once.
+function _voxelizeStatic(){
+  ['zin','zout','cardX','viewerX','viewerPrev','viewerNext','listX','nearbyX','guideX','asstX','wcX'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(!el||el.innerHTML.indexOf('vicon')>=0)return;
+    el.innerHTML=_vx(el.textContent);
+  });
+}
 // ---- language switch (?v=72) ----
 // _applyLang() re-renders every visible string in the current language
 // and re-renders the lists/panels; _setLang() stores the choice and
-// reloads the per-language voice pick. Map marker labels stay Chinese
-// in both modes (vertical CJK strips).
+// reloads the per-language voice pick. Marker labels follow the
+// language too (?v=73): vertical Chinese strips, or horizontal English names.
 function _applyLang(){
   document.title=_t('title');
   document.documentElement.lang=_lang==='en'?'en':'zh-CN';
@@ -561,13 +824,12 @@ function _applyLang(){
   if(lb)lb.classList.toggle('on',_lang==='en');
   const logo=document.getElementById('logoImg');
   if(logo)logo.alt=_lang==='en'?'Dongna Yuwan':'峒那屿湾';
-  const set=function(id,txt){const el=document.getElementById(id);if(el)el.textContent=txt;};
-  set('hintLine',_t('hint'));
+  const set=function(id,txt){const el=document.getElementById(id);if(el)el.innerHTML=_vx(txt);}; // ?v=73: button labels go through _vx() (voxel icons)
   set('guideBtn',_t('guideBtn'));
   set('locateBtn',_t('locate'));
   set('nearbyBtn',_t('nearbyBtn'));
   const listBtn=document.getElementById('listBtn');
-  if(listBtn)listBtn.innerHTML=_t('listBtn')+' <span class="lic">☰</span>';
+  if(listBtn)listBtn.innerHTML=_vx(_t('listBtn'))+' <span class="lic">'+_vi('menu')+'</span>';
   const lbl=document.querySelector('#labelBtn .lbl');
   if(lbl)lbl.textContent=_t('labelBtn');
   const dv={all:'dockAll',west:'dockWest',mid:'dockMid',east:'dockEast'};
@@ -608,6 +870,9 @@ function _applyLang(){
   set('tourCardNextBtn',_t('tourNext'));
   // re-render everything language-dependent
   buildList();buildGuide();nearbyRender();buildAsstChips();
+  // ?v=73: marker labels follow the language — English names (horizontal)
+  // in en mode, vertical Chinese strips in zh mode (CSS flips on html[lang]).
+  if(typeof markerEls!=='undefined')markerEls.forEach(function(el,i){const sp=el.querySelector('span');if(sp)sp.textContent=_spotName(D.spots[i]);});
   _asstMsgs.innerHTML='';
   asstAdd('ai',_t('asstHello'));
   _wcUpdatePanel();_wcUpdateBar();_spotUpdateBar();
@@ -2069,6 +2334,22 @@ function draw(){
   });
   // moored boats (static, on the water — painted live, above the ground)
   for(const m of D.moored) paintBoat(ctx,m[0],m[1],m[2]||0);
+  // ?v=73: “我的小船” — on a boat leg, the user's own painted boat rides
+  // under the blue dot (same paintBoat style: warm wood hull, red cabin
+  // roof, stern flag). Constant ~40 screen px long: the 16 px dot sits on
+  // it with bow and stern showing on both sides (26 px was tried first —
+  // the boat hid almost entirely behind the dot). The canvas sits under
+  // the DOM dot, so the dot sits on the boat and nearby spot dots stay
+  // on top.
+  if(typeof _meBoat==='function'){
+    const mb=_meBoat();
+    if(mb){
+      const s=40/(2.2*cam.z);
+      ctx.save();ctx.translate(mb.x,mb.y);ctx.scale(s,s);
+      paintBoat(ctx,0,0,mb.ang);
+      ctx.restore();
+    }
+  }
   // bridge decks over the boats (2026-11-29: boats pass UNDER bridges)
   paintBridgeDecks();
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -2303,11 +2584,11 @@ D.spots.forEach((s,i)=>{
   // styling hook; the label strip sits next to the dot (see the .mk span
   // offsets in the CSS and the lx computation in positionMarkers).
   b.className='mk '+cls+(s.level===1?'':' lv2'); b.setAttribute('aria-label',s.name);
-  b.innerHTML=s.level===1?`<i>${s.lv}</i><span>${s.name}</span>`:`<i></i><span>${s.name}</span>`;
+  b.innerHTML=s.level===1?`<i>${s.lv}</i><span>${_spotName(s)}</span>`:`<i></i><span>${_spotName(s)}</span>`; // ?v=73: label follows the language (en names, horizontal — see html[lang="en"] .mk span)
   b.addEventListener('click',e=>{e.stopPropagation();openSpot(i);});
   markersEl.appendChild(b); markerEls.push(b);
 });
-$('#listBtn').innerHTML=_t('listBtn')+' <span class="lic">☰</span>'; /* 2026-11-28 21:19: the "46" count is now a list icon (was textContent '景点 46') */
+$('#listBtn').innerHTML=_vx(_t('listBtn'))+' <span class="lic">'+_vi('menu')+'</span>'; /* 2026-11-28 21:19: the "46" count is now a list icon (was textContent '景点 46') */
 $('#listCount').textContent=_t('listCount',{n:D.spots.length});
 function buildList(){
   const rows=$('#listRows'); rows.innerHTML='';
@@ -2322,7 +2603,7 @@ function buildList(){
     const items=names.map(n=>{const i=D.spots.findIndex(s=>s.name===n);return [D.spots[i],i];});
     if(!items.length)return;
     const h=document.createElement('h3');
-    h.textContent=_lang==='en'?_t(gk)+' ('+items.length+')':_t(gk)+'（'+items.length+'）';
+    h.innerHTML=_vx(_lang==='en'?_t(gk)+' ('+items.length+')':_t(gk)+'（'+items.length+'）');
     rows.appendChild(h);
     items.forEach(([s,i])=>{
       const b=document.createElement('button'); b.className='row'+(s.level===1||s.kind==='peak'?'':' minor');
@@ -2487,7 +2768,7 @@ function nearbyRender(){
     const d=nearbyDistM(DNYW_CENTER.lon,DNYW_CENTER.lat,s.lon,s.lat);
     const row=document.createElement('div');
     row.className='nrow';
-    row.innerHTML='<div class="nhead"><span class="nico">'+s.icon+'</span><span class="nname">'+(_lang==='en'?(s.name_en||s.name):s.name)+'</span><span class="ndist">'+nearbyFmt(d)+'</span></div><div class="nintro">'+(_lang==='en'?(s.intro_en||s.intro):s.intro)+'</div><div class="nloc">'+(_lang==='en'?(s.loc_en||s.loc):s.loc)+'</div><div class="nact"><a class="nnav" href="'+nearbyNavUrl(s)+'" target="_blank" rel="noopener">'+_t('nearbyNav')+'</a>'+(s.phone?'<a class="ncall" href="tel:'+s.phone.replace(/-/g,'')+'">📞 '+s.phone+'</a>':'')+'</div>';
+    row.innerHTML=_vx('<div class="nhead"><span class="nico">'+s.icon+'</span><span class="nname">'+(_lang==='en'?(s.name_en||s.name):s.name)+'</span><span class="ndist">'+nearbyFmt(d)+'</span></div><div class="nintro">'+(_lang==='en'?(s.intro_en||s.intro):s.intro)+'</div><div class="nloc">'+(_lang==='en'?(s.loc_en||s.loc):s.loc)+'</div><div class="nact"><a class="nnav" href="'+nearbyNavUrl(s)+'" target="_blank" rel="noopener">'+_t('nearbyNav')+'</a>'+(s.phone?'<a class="ncall" href="tel:'+s.phone.replace(/-/g,'')+'">📞 '+s.phone+'</a>':'')+'</div>');
     rows.appendChild(row);
   });
 }
@@ -2516,14 +2797,14 @@ function guideFly(name){
 }
 function buildGuide(){
   const rows=$('#guideRows'); rows.innerHTML='';
-  const h1=document.createElement('h3'); h1.textContent=_t('guideRoutes'); rows.appendChild(h1);
+  const h1=document.createElement('h3'); h1.innerHTML=_vx(_t('guideRoutes')); rows.appendChild(h1);
   GUIDE_ROUTES.forEach(r=>{
     const b=document.createElement('button'); b.className='grow';
-    b.innerHTML='<b>'+(_lang==='en'?(r.name_en||r.name):r.name)+'</b> <span style="color:var(--green);font-weight:700;font-size:12px">'+(_lang==='en'?(r.time_en||r.time):r.time)+'</span><div class="gd">'+(_lang==='en'?(r.desc_en||r.desc):r.desc)+'</div><span class="gfly">'+_t('viewOnMap')+'</span>';
+    b.innerHTML=_vx('<b>'+(_lang==='en'?(r.name_en||r.name):r.name)+'</b> <span style="color:var(--green);font-weight:700;font-size:12px">'+(_lang==='en'?(r.time_en||r.time):r.time)+'</span><div class="gd">'+(_lang==='en'?(r.desc_en||r.desc):r.desc)+'</div><span class="gfly">'+_t('viewOnMap')+'</span>');
     b.addEventListener('click',()=>guideFly(r.fly));
     rows.appendChild(b);
     const tb=document.createElement('button'); tb.className='tourStart'; tb.type='button';
-    tb.innerHTML=_t('tourStart');
+    tb.innerHTML=_vx(_t('tourStart'));
     tb.addEventListener('click',e=>{e.stopPropagation();if(window.__tourStart)window.__tourStart(GUIDE_ROUTES.indexOf(r),tb);});
     rows.appendChild(tb);
 
@@ -2531,13 +2812,13 @@ function buildGuide(){
   // 2026-11-30 ?v=67 (user): "必去景点" section removed from the guide
   // panel entirely (heading + 12 primary-spot rows). Routes, practical
   // info and help stay; D.spots DATA is untouched (list + map still use it).
-  const h3=document.createElement('h3'); h3.textContent=_t('guideInfo'); rows.appendChild(h3);
+  const h3=document.createElement('h3'); h3.innerHTML=_vx(_t('guideInfo')); rows.appendChild(h3);
   const info=document.createElement('div'); info.className='ginfo';
   info.innerHTML=_t('guideInfoHtml');
   rows.appendChild(info);
-  const h4=document.createElement('h3'); h4.textContent=_t('guideHelp'); rows.appendChild(h4);
+  const h4=document.createElement('h3'); h4.innerHTML=_vx(_t('guideHelp')); rows.appendChild(h4);
   const a=document.createElement('a'); a.className='ghelp'; a.href='tel:19978119399';
-  a.innerHTML='📞 19978119399<small>'+_t('guideHelpSub')+'</small>';
+  a.innerHTML=_vx('📞 19978119399<small>'+_t('guideHelpSub')+'</small>');
   rows.appendChild(a);
 }
 buildGuide();
@@ -2579,8 +2860,8 @@ function showLocToast(t){
 $('#locateBtn').addEventListener('click',()=>{
   const btn=$('#locateBtn');
   if(!navigator.geolocation){showLocToast(_t('noGeo'));return;}
-  btn.disabled=true; btn.textContent=_t('locating');
-  const done=()=>{btn.disabled=false; btn.textContent=_t('locate');};
+  btn.disabled=true; btn.innerHTML=_vx(_t('locating'));
+  const done=()=>{btn.disabled=false; btn.innerHTML=_vx(_t('locate'));}; // ?v=73: keep the voxel pin through the locating state
   navigator.geolocation.getCurrentPosition(pos=>{
     done();
     const {latitude:la,longitude:lo}=pos.coords;
@@ -2635,7 +2916,7 @@ function asstAsk(item){
   const ans=asstAdd('ai',_asstA(item).replace(/\n/g,'<br>'));
   if(item.fly||item.flyPlane){
     const b=document.createElement('button');
-    b.className='fly'; b.textContent=_t('viewOnMap');
+    b.className='fly'; b.innerHTML=_vx(_t('viewOnMap'));
     b.addEventListener('click',()=>{
       $('#asst').classList.remove('show');
       if(item.flyPlane){flyToPlane(item.flyPlane[0],item.flyPlane[1],Math.max(cam.z,fitZoom()*2.2));}
@@ -2652,7 +2933,7 @@ function buildAsstChips(){
   _asstChips.innerHTML='';
   ASST_QA.forEach(item=>{
     const b=document.createElement('button');
-    b.textContent=_asstQ(item);
+    b.innerHTML=_vx(_asstQ(item));
     b.addEventListener('click',()=>asstAsk(item));
     _asstChips.appendChild(b);
   });
@@ -3130,6 +3411,9 @@ if(q.get('selftest')){
 
 <script>
 'use strict';
+// ?v=73: the voice-picker button (🎙) is static HTML parsed after the
+// main script, so its voxel icon is set here, not in _voxelizeStatic().
+document.getElementById('tourVoicePickBtn').innerHTML=_vi('mic');
 // ---- 跟随路线游览 (?v=68, 2026-11-30 user) ----
 // Routes: the 3 guide routes, stop by stop. All stops are real D.spots
 // points (name/coords from DATA, no invented points).
@@ -3300,7 +3584,7 @@ function _tourFrameTo(){
 // runs later in the async geolocation callback, outside the gesture —
 // ?v=72 fix for the lost first-tap opening line). Voices load async,
 // so the voice is picked at speak time, not at load time, and _tourSpeak
-// waits for voiceschanged (1.5 s max) when none is loaded yet.
+// waits for voiceschanged (5 s max) when none is loaded yet.
 let _tourVoiceOn=true,_tourVoicePrimed=false;
 // ---- 选声音 (?v=71, 2026-12-01 user: 换声音放页面里给游客自己选，默认好听女声) ----
 // List = this device's Chinese voices (speechSynthesis, lang zh*). The
@@ -3423,7 +3707,7 @@ function _tourRenderVoiceList(){
     const on=cur&&v.voiceURI===cur.voiceURI;
     b.className='tvl-row'+(on?' on':'');
     const fr=_lang==='en'?_TOUR_FEMALE_EN_RE:_TOUR_FEMALE_RE;
-    b.textContent=(on?'✓ ':'')+_tourVoiceDisplay(v)+(fr.test(v.name||'')?' ♀':'');
+    b.innerHTML=_vx((on?'✓ ':'')+_tourVoiceDisplay(v)+(fr.test(v.name||'')?' ♀':''));
     b.addEventListener('click',function(){
       _tourVoiceURI=v.voiceURI;
       try{localStorage.setItem(_tourVoiceKey(),v.voiceURI);}catch(e){}
@@ -3439,8 +3723,14 @@ function _tourPrimeVoice(){
   if(_tourVoicePrimed)return;
   try{
     if(!('speechSynthesis' in window))return;
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(' ');
+    // ?v=73: the primer MUST be non-empty — iOS drops a whitespace-only
+    // utterance before it reaches the engine, so the old ' ' primer never
+    // unlocked speech and never kicked off voice loading (first-tap intro
+    // lost on the user's phone even after the ?v=72 fix). No cancel()
+    // before it either: a cancel issued on the same tick can swallow the
+    // primer on iOS (cancel is async). The unlock is the speak() call
+    // inside the gesture, not the playback (volume 0, never heard).
+    const u=new SpeechSynthesisUtterance(_lang==='en'?'Voice guide':'语音导览');
     u.lang=_lang==='en'?'en-US':'zh-CN';u.volume=0;
     speechSynthesis.speak(u);
     _tourVoicePrimed=true;
@@ -3465,9 +3755,13 @@ function _tourSpeak(text,force,onDone){
     if(!text)return;
     // ?v=72: first-load iOS — no voice is loaded until voiceschanged, and
     // speaking before that is silently dropped (onend never fires, so a
-    // chained intro is lost too). Wait for the voices (or 1.5 s) before
-    // speaking. The wait never cancels anything: the primer spoken in the
-    // tap stays queued and unlocks the engine.
+    // chained intro is lost too). Wait for the voices (or 5 s) before
+    // speaking. ?v=73: the old 1.5 s cap was too short — on iOS/WeChat the
+    // voices can take several seconds, so the first-tap intro timed out
+    // and was spoken into the void. The wait never cancels anything: the
+    // primer spoken in the tap stays queued and unlocks the engine.
+    // If the wait times out, speak anyway (default voice) — never drop
+    // the line silently.
     if(!_tourVoicesReady&&!_tourVoicesLoaded()){
       _tourWaitVoices(function(){
         if(tok!==_tourSpeakToken)return; // superseded by a later speak
@@ -3481,29 +3775,47 @@ function _tourSpeak(text,force,onDone){
 function _tourSpeakNow(text,tok,onDone){
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang=_lang==='en'?'en-US':'zh-CN';
-    const v=_tourPickVoice();
-    if(v)u.voice=v;
-    if(onDone)u.onend=function(){if(tok===_tourSpeakToken)onDone();}; // stale onend (cancelled by a later speak) is ignored
-    speechSynthesis.speak(u);
+    // ?v=73: iOS cancel() is async — a speak() issued on the same tick can
+    // be swallowed by the in-flight cancel (first-tap intro lost this way
+    // too). Speak 100 ms after the cancel so it settles; the token check
+    // still drops a superseded line. The voice is picked at speak time.
+    setTimeout(function(){
+      if(tok!==_tourSpeakToken)return; // superseded meanwhile
+      try{
+        const u=new SpeechSynthesisUtterance(text);
+        u.lang=_lang==='en'?'en-US':'zh-CN';
+        const v=_tourPickVoice();
+        if(v)u.voice=v;
+        if(onDone)u.onend=function(){if(tok===_tourSpeakToken)onDone();}; // stale onend (cancelled by a later speak) is ignored
+        speechSynthesis.speak(u);
+      }catch(e){}
+    },100);
   }catch(e){}
 }
 function _tourWaitVoices(done){
   let finished=false;
-  const finish=function(){if(finished)return;finished=true;done();};
-  const timer=setTimeout(finish,1500);
-  const h=function(){
-    if(_tourVoicesLoaded()){clearTimeout(timer);try{speechSynthesis.removeEventListener('voiceschanged',h);}catch(e){}finish();}
+  const h=function(){if(_tourVoicesLoaded())finish();};
+  const finish=function(){
+    if(finished)return;finished=true;clearTimeout(timer);
+    try{speechSynthesis.removeEventListener('voiceschanged',h);}catch(e){}
+    done();
   };
+  const timer=setTimeout(finish,5000); // ?v=73: was 1500 ms — too short for iOS/WeChat first load (voices can take several seconds); on timeout, speak anyway with the default voice
   try{speechSynthesis.addEventListener('voiceschanged',h);}catch(e){}
   // voices may have arrived between the check and the listener
-  if(_tourVoicesLoaded()){clearTimeout(timer);try{speechSynthesis.removeEventListener('voiceschanged',h);}catch(e){}finish();}
+  if(_tourVoicesLoaded())finish();
 }
 function _tourStopSpeak(){
   _tourSpeakToken++; // invalidate any deferred (voice-waiting) speak
   try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
 }
+// ?v=73: invalidate any line still waiting for voices WITHOUT touching
+// the audio engine — called synchronously in a tap (tour / spot-nav) so
+// a queued line is dropped even if voices arrive before the async
+// geolocation callback starts the new nav. A full _tourStopSpeak()
+// (cancel) here could swallow the primer spoken in the same tap on iOS
+// (cancel is async); the cancel still happens when the new nav starts.
+function _tourInvalidateSpeak(){_tourSpeakToken++;}
 function _tourStart(ri,startIdx,note){
   if(_tour)_tourEnd(true);
   if(window.__wc&&window.__wc.end)window.__wc.end();
@@ -3581,8 +3893,8 @@ function _tourUpdateUI(){
     const boat=!!t.stops[t.idx].def.boat;
     const mins=_tourLegMinutes(leg,boat);
     nextEl.textContent=_t('tourNextStop',{name:_tourStopName(ns.def),mode:boat?_t('boatMin',{m:mins}):_t('walkMin',{m:mins})});
-    nextBtn.textContent=_t('tourNext');
-    barNext.disabled=false; barNext.textContent=_t('tourNext');
+    nextBtn.innerHTML=_vx(_t('tourNext'));
+    barNext.disabled=false; barNext.innerHTML=_vx(_t('tourNext'));
   }
   document.getElementById('tourNextPhotoBtn').style.display=last?'none':'inline-block'; // ?v=71: last stop has no next stop, hide the button
   document.getElementById('tourPrev').disabled=t.idx===0;
@@ -3666,13 +3978,18 @@ window.__tourStart=function(ri,btn){
   // runs later in the async geolocation callback, outside the gesture, so
   // priming there never unlocks the engine on iOS.
   _tourPrimeVoice();
+  // ?v=73: invalidate any line still waiting for voices (e.g. a spot-nav
+  // intro queued while voices were loading) the moment the user taps —
+  // _tourStart runs later in the geolocation callback, and voices arriving
+  // in between would otherwise let the old line speak after the takeover.
+  _tourInvalidateSpeak();
   const r=TOUR_ROUTES[ri];
   const go=function(startIdx,note){_tourStart(ri,startIdx,note);};
   const fallback=function(){go(0,{k:'fallback'});};
   if(!navigator.geolocation)return fallback();
-  const old=btn?btn.textContent:'';
-  if(btn){btn.disabled=true;btn.textContent=_t('locating');}
-  const restore=function(){if(btn){btn.disabled=false;btn.textContent=old;}};
+  const old=btn?btn.innerHTML:'';
+  if(btn){btn.disabled=true;btn.innerHTML=_vx(_t('locating'));}
+  const restore=function(){if(btn){btn.disabled=false;btn.innerHTML=old;}};
   let done=false;
   const timer=setTimeout(function(){if(done)return;done=true;restore();fallback();},9000);
   navigator.geolocation.getCurrentPosition(function(pos){
@@ -3695,12 +4012,24 @@ document.getElementById('tourCardNextBtn').addEventListener('click',function(){i
 // ?v=69: speaker toggle on the tour bar (auto-announce on/off) and
 // replay on the stop card (re-reads the current stop's intro; an
 // explicit tap, so it speaks even when auto-announce is off).
-document.getElementById('tourVoiceBtn').addEventListener('click',function(){
+// ?v=73: the voice toggle is SHARED by the tour bar and the spot-nav bar
+// (one on/off state, _tourVoiceOn) — both buttons call _tourToggleVoice,
+// and _tourSyncVoiceBtns keeps both icons in step.
+function _tourToggleVoice(){
   _tourVoiceOn=!_tourVoiceOn;
-  this.textContent=_tourVoiceOn?'🔊':'🔇';
-  this.classList.toggle('off',!_tourVoiceOn);
+  _tourSyncVoiceBtns();
   if(!_tourVoiceOn)_tourStopSpeak();
-});
+}
+function _tourSyncVoiceBtns(){
+  const ic=_vx(_tourVoiceOn?'🔊':'🔇');
+  const tv=document.getElementById('tourVoiceBtn');
+  if(tv){tv.innerHTML=ic;tv.classList.toggle('off',!_tourVoiceOn);}
+  const sv=document.getElementById('spotVoiceBtn');
+  if(sv){sv.innerHTML=ic;sv.classList.toggle('off',!_tourVoiceOn);}
+}
+document.getElementById('tourVoiceBtn').addEventListener('click',_tourToggleVoice);
+document.getElementById('spotVoiceBtn').addEventListener('click',_tourToggleVoice);
+_tourSyncVoiceBtns(); /* ?v=73: voxel — the voice toggles are not rewritten by _applyLang, so init both at boot (_tourVoiceOn defaults true) */
 document.getElementById('tourReplayBtn').addEventListener('click',function(){
   if(!_tour)return;
   _tourPrimeVoice();
@@ -3903,7 +4232,7 @@ function _wcGo(idx){
 function _wcUpdateBar(){
   const bar=document.getElementById('wcBar');
   if(!_wcNav){bar.classList.remove('show');return;}
-  document.getElementById('wcBarText').innerHTML=_t('wcBarGoing',{label:_wcLabel(_wcNav.idx),dist:fmtDist(_wcNav.lenM)});
+  document.getElementById('wcBarText').innerHTML=_vx(_t('wcBarGoing',{label:_wcLabel(_wcNav.idx),dist:fmtDist(_wcNav.lenM)}));
   bar.classList.add('show');
 }
 function _wcGoNearest(){
@@ -3928,7 +4257,7 @@ function _wcRenderRows(dists){
     const b=document.createElement('button');
     b.className='row'+(_wcNav&&_wcNav.idx===i?' on':'');
     const d=dists&&dists[i]!==null?dists[i]:null;
-    b.innerHTML='<span class="nm">'+(_wcNav&&_wcNav.idx===i?'📍 ':'')+_wcLabel(i)+(w.named?'':' <small>'+_t('wcUnnamed')+'</small>')+'</span><small class="dist'+(d!==null?' hasDist':'')+'">'+(d!==null?fmtDistShort(d):_t('notLocated'))+'</small>';
+    b.innerHTML=_vx('<span class="nm">'+(_wcNav&&_wcNav.idx===i?'📍 ':'')+_wcLabel(i)+(w.named?'':' <small>'+_t('wcUnnamed')+'</small>')+'</span><small class="dist'+(d!==null?' hasDist':'')+'">'+(d!==null?fmtDistShort(d):_t('notLocated'))+'</small>');
     b.addEventListener('click',()=>{_wcGo(i);});
     rows.appendChild(b);
   });
@@ -3941,7 +4270,7 @@ function _wcUpdatePanel(){
     return;
   }
   if(!meLoc){
-    head.innerHTML=_t('wcHeadUnlocated');
+    head.innerHTML=_vx(_t('wcHeadUnlocated'));
     _wcRenderRows(null);
     return;
   }
@@ -4072,7 +4401,7 @@ function _spotRestore(){
 function _spotUpdateBar(){
   const bar=document.getElementById('spotBar');
   if(!_spotNav){bar.classList.remove('show');return;}
-  document.getElementById('spotBarText').innerHTML=_t('spotBarGoing',{name:_spotName(D.spots[_spotNav.idx]),dist:fmtDist(_spotNav.lenM)});
+  document.getElementById('spotBarText').innerHTML=_vx(_t('spotBarGoing',{name:_spotName(D.spots[_spotNav.idx]),dist:fmtDist(_spotNav.lenM)}));
   bar.classList.add('show');
 }
 function _spotGo(idx){
@@ -4087,8 +4416,16 @@ function _spotGo(idx){
   } else {
     sx=ent.x;sy=ent.y;fromLabel='入口';
   }
-  // already here (within 100 m straight-line): toast, draw nothing
-  if(Math.hypot(s.x-sx,s.y-sy)*55.5<100){showLocToast(_t('spotArrived',{name:_spotName(s)}));return;}
+  // already here (within 100 m straight-line): toast + arrival line, draw nothing
+  // ?v=73: also ends any nav already running (else the old bar/watch lingers
+  // behind the arrival toast) — end first, then speak, so the end's cancel
+  // does not swallow the arrival line.
+  if(Math.hypot(s.x-sx,s.y-sy)*55.5<100){
+    _spotEnd();
+    showLocToast(_t('spotArrived',{name:_spotName(s)}));
+    _tourSpeak(_t('spotArrivedSpeak',{name:_spotName(s)}));
+    return;
+  }
   // ending the tour/wc nav only once we know we are really navigating
   if(window.__tour)window.__tour.end(true); // silent: switching nav, not ending it
   _wcEnd();
@@ -4101,12 +4438,125 @@ function _spotGo(idx){
   const card=document.getElementById('card');if(card)card.classList.remove('show');
   ['guide','list','nearby'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
   _spotUpdateBar();
+  _spotStartWatch(); // ?v=73: arrive-and-announce tracking (100 m)
+  _tourStopSpeak(); // ?v=73: cancel any line still speaking from the previous target (reroute)
+  _tourSpeak(_t('spotGoIntro',{name:_spotName(s),dist:fmtDist(leg.lenM)})); // ?v=73: opening line for spot nav
   _wcFrame(leg.pts);
 }
 function _spotEnd(){
+  _spotStopWatch(); // ?v=73: stop arrive-and-announce tracking
+  _tourStopSpeak(); // ?v=73: cancel any spot-nav line still speaking (end / takeover by tour or toilet nav)
   _spotNav=null;
   clearRoute();
   document.getElementById('spotBar').classList.remove('show');
+}
+// ---- 景点导航到达播报 (?v=73, 2026-12-01 user: 单独景点导航也要语音) ----
+// Mirror the tour's watch: track the user's position while navigating to a
+// spot; within 100 m of the target, toast + speak the arrival line and end
+// the nav. No watch runs outside spot nav.
+let _spotWatchId=null;
+function _spotStartWatch(){
+  _spotStopWatch();
+  if(!navigator.geolocation)return;
+  try{
+    _spotWatchId=navigator.geolocation.watchPosition(function(pos){
+      try{
+        if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude);
+        _spotOnPosition(pos.coords.longitude,pos.coords.latitude);
+      }catch(e){}
+    },function(){_spotStopWatch();},
+    {enableHighAccuracy:true,timeout:10000,maximumAge:5000});
+  }catch(e){_spotWatchId=null;}
+}
+function _spotStopWatch(){
+  if(_spotWatchId!==null&&navigator.geolocation){
+    try{navigator.geolocation.clearWatch(_spotWatchId);}catch(e){}
+  }
+  _spotWatchId=null;
+}
+function _spotOnPosition(lon,lat){
+  if(!_spotNav)return;
+  const s=D.spots[_spotNav.idx];
+  const p=realToPlane(lon,lat);
+  if(Math.hypot(s.x-p[0],s.y-p[1])*55.5<100){
+    // end first (stops the watch, cancels any line still speaking), then
+    // toast + speak the arrival line so the end's cancel cannot swallow it
+    _spotEnd();
+    showLocToast(_t('spotArrived',{name:_spotName(s)}));
+    _tourSpeak(_t('spotArrivedSpeak',{name:_spotName(s)}));
+  }
+}
+// ---- 乘船段“我的小船” (?v=73, 2026-12-01 user: 乘船时定位点下加一艘小船，像正坐船过去) ----
+// Painted on the canvas under the blue “我在这儿” dot (see draw()). The
+// boat shows only while the current leg is a boat leg: a tour leg.boat, or
+// the boat tail of a spot-nav leg. It follows the real GPS dot when
+// located; without GPS it rides the middle of the current (pure) boat leg
+// in a tour (spot nav has no displayed “me” position without GPS, so no
+// boat there). Size is a constant ~40 screen px (the 16 px dot sits on it
+// with bow and stern showing) whatever the zoom; heading follows the route
+// tangent. The boat
+// disappears on its own when the leg turns to land, the tour advances, or
+// the nav ends — _meBoat() reads the CURRENT leg every frame.
+// nearest point on a polyline (plane units): {d, ang, x, y}
+function _nearestOnPolyline(px,py,pts){
+  let best=null;
+  for(let i=0;i<pts.length-1;i++){
+    const ax=pts[i][0],ay=pts[i][1],bx=pts[i+1][0],by=pts[i+1][1];
+    const dx=bx-ax,dy=by-ay;
+    const L2=dx*dx+dy*dy;
+    let t=L2?((px-ax)*dx+(py-ay)*dy)/L2:0;
+    t=Math.max(0,Math.min(1,t));
+    const x=ax+dx*t,y=ay+dy*t;
+    const d=Math.hypot(px-x,py-y);
+    if(!best||d<best.d)best={d:d,x:x,y:y,ang:Math.atan2(dy,dx)};
+  }
+  return best;
+}
+// point at fraction f (0..1) along a polyline: [x, y, ang]
+function _polylineAt(pts,f){
+  let total=0;const seg=[];
+  for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(L);total+=L;}
+  if(!total)return [pts[0][0],pts[0][1],0];
+  let d=Math.max(0,Math.min(1,f))*total;
+  for(let i=0;i<seg.length;i++){
+    if(d<=seg[i]||i===seg.length-1){
+      const t=seg[i]?d/seg[i]:0;
+      const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*t;
+      const y=pts[i][1]+(pts[i+1][1]-pts[i][1])*t;
+      return [x,y,Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])];
+    }
+    d-=seg[i];
+  }
+  return [pts[pts.length-1][0],pts[pts.length-1][1],0];
+}
+function _meBoat(){
+  const NEAR=1.0; // plane units (~55 m) — close enough to count as “on the boat leg”
+  const onBoat=function(pts,px,py){
+    const n=_nearestOnPolyline(px,py,pts);
+    return (n&&n.d<NEAR)?{x:px,y:py,ang:n.ang}:null;
+  };
+  if(typeof _tour!=='undefined'&&_tour){
+    const leg=_tour.legs[_tour.idx];
+    if(leg&&leg.boat){
+      if(leg.tailFrom===-1){
+        // pure boat leg: the whole leg is water
+        if(typeof meLoc!=='undefined'&&meLoc){const p=realToPlane(meLoc.lon,meLoc.lat);const b=onBoat(leg.pts,p[0],p[1]);if(b)return b;}
+        if(typeof _tourMyPos!=='undefined'&&_tourMyPos){const b=onBoat(leg.pts,_tourMyPos[0],_tourMyPos[1]);if(b)return b;}
+        const m=_polylineAt(leg.pts,0.5); // no GPS: ride the middle of the leg
+        return {x:m[0],y:m[1],ang:m[2]};
+      }
+      // land leg with a boat tail: only the tail is water (no GPS → no boat)
+      const tail=leg.pts.slice(leg.tailFrom);
+      if(typeof meLoc!=='undefined'&&meLoc){const p=realToPlane(meLoc.lon,meLoc.lat);const b=onBoat(tail,p[0],p[1]);if(b)return b;}
+      if(typeof _tourMyPos!=='undefined'&&_tourMyPos){const b=onBoat(tail,_tourMyPos[0],_tourMyPos[1]);if(b)return b;}
+    }
+    return null;
+  }
+  if(typeof _spotNav!=='undefined'&&_spotNav&&_spotNav.leg&&_spotNav.leg.boat){
+    const tail=_spotNav.leg.pts.slice(_spotNav.leg.tailFrom);
+    if(typeof meLoc!=='undefined'&&meLoc){const p=realToPlane(meLoc.lon,meLoc.lat);const b=onBoat(tail,p[0],p[1]);if(b)return b;}
+  }
+  return null;
 }
 function _spotLocateAndGo(idx){
   if(meLoc){_spotGo(idx);return;}
@@ -4129,7 +4579,12 @@ function _spotLocateAndGo(idx){
 document.getElementById('cardNavBtn').addEventListener('click',e=>{
   e.stopPropagation();
   const i=+document.getElementById('cardNavBtn').dataset.spot;
-  if(!isNaN(i))_spotLocateAndGo(i);
+  // ?v=73: prime speech inside the tap (iOS unlock), like __tourStart —
+  // _spotGo runs later in the async geolocation callback, outside the gesture
+  // ?v=73: invalidate any line still waiting for voices (e.g. a tour intro
+  // queued while voices were loading) the moment the user taps — same
+  // race as the tour takeover, in the other direction.
+  if(!isNaN(i)){_tourInvalidateSpeak();_tourPrimeVoice();_spotLocateAndGo(i);}
 });
 document.getElementById('spotBarEnd').addEventListener('click',()=>{
   _spotEnd();
@@ -4163,6 +4618,9 @@ window.__spotReady=true;
 window.__wcReady=true;
 // ?v=72: apply the stored language once at load (default Chinese).
 _applyLang();
+// ?v=73: swap the static buttons' text glyphs for voxel icons
+// (zoom +/-, close buttons, viewer prev/next).
+_voxelizeStatic();
 </script>
 
 </body></html>

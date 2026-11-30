@@ -213,6 +213,61 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   #asstBtn{bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 12px;font-size:12px}
   #asst{bottom:calc(110px + env(safe-area-inset-bottom))}
 }
+
+/* ---- 跟随路线游览 (?v=68, 2026-11-30) ---- */
+.tourStart{display:block;width:100%;margin:2px 0 10px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--green);background:#eef5ee;color:var(--green);font:700 13px/1.4 var(--sans);cursor:pointer;text-align:center}
+.tourStart:disabled{opacity:.6;cursor:wait}
+#tourBar{position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(560px,calc(100vw - 16px));background:var(--card);border:1px solid #ddd6c0;border-radius:14px;box-shadow:0 6px 24px rgba(38,60,53,.25);padding:9px 12px 10px;font-family:var(--sans);color:var(--ink)}
+#tourBar .tb-r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--muted)}
+#tourBar .tb-r1 b{color:var(--green);font-size:13px}
+#tourBar .tb-r1 .tb-count{font-weight:700;color:var(--ink);white-space:nowrap}
+#tourBar .tb-stop{font-size:17px;font-weight:700;margin-top:2px}
+#tourBar .tb-tag{display:inline-block;vertical-align:2px;margin-left:6px;font-size:11px;font-weight:700;color:var(--green);background:#eef5ee;border:1px solid #cfe3cf;border-radius:8px;padding:1px 6px}
+#tourBar .tb-note{font-size:12px;color:var(--muted);margin-top:2px}
+#tourBar .tb-btns{display:flex;gap:8px;margin-top:8px}
+#tourBar .tb-btns button{flex:1;padding:8px 0;border-radius:10px;border:1.5px solid var(--green);font:700 13px/1 var(--sans);cursor:pointer}
+#tourBar #tourNext{background:var(--green);color:#fff}
+#tourBar #tourPrev,#tourBar #tourEnd{background:#fff;color:var(--green)}
+#tourBar #tourEnd{flex:0 0 64px}
+#tourBar #tourNext:disabled{opacity:.45;cursor:default}
+#tourBar #tourPrev:disabled{opacity:.45;cursor:default}
+#tourCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:25;width:min(430px,calc(100vw - 24px));background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 30px rgba(38,60,53,.25);padding:12px 14px;font-family:var(--sans);color:var(--ink)}
+#tourCard .tc-name{font-size:16px;font-weight:700}
+#tourCard .tc-tag{display:inline-block;vertical-align:2px;margin-left:6px;font-size:11px;font-weight:700;color:var(--green);background:#eef5ee;border:1px solid #cfe3cf;border-radius:8px;padding:1px 6px}
+#tourCard .tc-text{font-size:13px;line-height:1.6;color:var(--ink);margin:6px 0}
+#tourCard .tc-next{font-size:13px;color:var(--green);font-weight:700;margin-bottom:8px}
+#tourCard #tourCardNextBtn{display:block;width:100%;padding:10px 0;border:none;border-radius:10px;background:var(--green);color:#fff;font:700 14px/1 var(--sans);cursor:pointer}
+.mk.tour-now i{animation:tourPulse 1.5s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(85,160,74,.85),0 0 16px 4px rgba(85,160,74,.6)}
+@keyframes tourPulse{0%,100%{transform:scale(1.4)}50%{transform:scale(1.75)}}
+.mk.tour-now span{background:#55a04a}
+.mk.tour-done i{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(85,160,74,.9)}
+
+/* ---- 最近厕所 (?v=68, 2026-11-30 user) ---- */
+#wcBar{position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(560px,calc(100vw - 16px));background:var(--card);border:1px solid #ddd6c0;border-radius:14px;box-shadow:0 6px 24px rgba(38,60,53,.25);padding:9px 12px 10px;font-family:var(--sans);color:var(--ink);display:none}
+#wcBar.show{display:block}
+#wcBar .wb-t{font-size:14px;line-height:1.5}
+#wcBar .wb-t b{color:var(--green)}
+#wcBar .wb-btns{display:flex;gap:8px;margin-top:8px}
+#wcBar .wb-btns button{flex:1;border:1px solid #b9cdbd;background:#eef4ea;border-radius:12px;padding:7px 0;font-size:13px;color:var(--green)}
+#wcBtn{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:6px;background:#fff;color:var(--green);border:1px solid #b9cdbd;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,77,58,.25)}
+#wcBtn:active{transform:scale(.96)}
+#wcPanel{position:fixed;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
+#wcPanel.show{display:flex}
+#wcPanel header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--green);color:#fff}
+#wcPanel header b{font:700 15px var(--serif)}
+#wcPanel header button{margin-left:auto;font-size:20px;color:#fff;padding:2px 8px}
+#wcPanel .wc-head{padding:10px 14px 2px;font-size:13px;line-height:1.55;color:var(--ink)}
+#wcPanel .wc-head b{color:var(--green)}
+#wcPanel .rows{overflow-y:auto;padding:6px 8px 10px}
+#wcPanel .row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eee9d8;padding:9px 6px;font-size:14px;color:var(--ink);cursor:pointer}
+#wcPanel .row .nm{flex:1}
+#wcPanel .row .nm small{color:#8a9a8f;font-size:11px}
+#wcPanel .row small.dist{color:#8a9a8f;font-size:12px;white-space:nowrap}
+#wcPanel .row small.dist.hasDist{color:var(--green);font-weight:700}
+#wcPanel .row.on{background:#eef5ee}
+#wcPanel .wc-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #eee9d8}
+#wcPanel .wc-foot button{flex:1;border:1px solid #b9cdbd;background:#eef4ea;border-radius:12px;padding:7px 0;font-size:13px;color:var(--green)}
+@media (max-width:600px){#wcBtn{bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 12px;font-size:12px}#wcPanel{bottom:calc(110px + env(safe-area-inset-bottom))}}
 </style></head>
 <body data-mode="day">
 <div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><i></i><span>我在这儿</span></div></div><div id="mapLoading"><div class="dm" id="dmLoader" aria-hidden="true"></div><span>地图加载中…</span></div></div>
@@ -249,6 +304,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <div id="locToast"></div>
 <button id="asstBtn" aria-label="景区小助理">💬 小助理</button>
 <div id="asst"><header><b>🌿 景区小助理</b><span>点问题就有答案</span><button id="asstX" aria-label="关闭">×</button></header><div id="asstMsgs"></div><div id="asstChips"></div></div>
+
+<div id="wcBar"><div class="wb-t" id="wcBarText"></div><div class="wb-btns"><button id="wcSwap">换一个</button><button id="wcBarEnd">✕ 结束导航</button></div></div>
+<button id="wcBtn" aria-label="最近厕所">🚻 最近厕所</button>
+<div id="wcPanel"><header><b>🚻 卫生间</b><button id="wcX" aria-label="关闭">×</button></header><div class="wc-head" id="wcHead">点“最近厕所”后先定位，再带你去最近的一处。</div><div class="rows" id="wcRows"></div><div class="wc-foot"><button id="wcReloc">◎ 重新定位</button><button id="wcEnd">✕ 结束导航</button></div></div>
 <div id="selftest"></div>
 <!-- 来源与许可（不可见，仅存档）：点位 KML（Google Earth 导出）+ 实测坐标（仿射校正）；名称与介绍以官方导视图为准；风格参照官方全景导视图，致敬 Pocket City（April Zhu），仅限非商业使用；白底插画示意，无底图；微缩示意模型，非实测地图 -->
 <script>
@@ -1621,6 +1680,8 @@ function draw(){
     ctx.fillStyle='#e8542f'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3,0,7); ctx.fill();
     ctx.restore();
   }
+  if(window.__tourDraw)window.__tourDraw(ctx);
+  if(window.__wcDraw)window.__wcDraw(ctx);
   // boats (plane space, heading along the ring): 8 moving boats, evenly
   // spaced (i/8 apart), same speed, so they never bunch up
   const now=performance.now()/1000;
@@ -2074,6 +2135,11 @@ function guideFly(name){
     b.innerHTML='<b>'+r.name+'</b> <span style="color:var(--green);font-weight:700;font-size:12px">'+r.time+'</span><div class="gd">'+r.desc+'</div><span class="gfly">📍 在地图上看</span>';
     b.addEventListener('click',()=>guideFly(r.fly));
     rows.appendChild(b);
+    const tb=document.createElement('button'); tb.className='tourStart'; tb.type='button';
+    tb.innerHTML='▶ 开始游览';
+    tb.addEventListener('click',e=>{e.stopPropagation();if(window.__tourStart)window.__tourStart(GUIDE_ROUTES.indexOf(r),tb);});
+    rows.appendChild(tb);
+
   });
   // 2026-11-30 ?v=67 (user): "必去景点" section removed from the guide
   // panel entirely (heading + 12 primary-spot rows). Routes, practical
@@ -2634,4 +2700,517 @@ if(q.get('selftest')){
   },1200);
 }
 </script>
+
+<div id="tourBar" style="display:none">
+  <div class="tb-r1"><b id="tourRouteName"></b><span class="tb-count" id="tourCount"></span></div>
+  <div class="tb-stop"><span id="tourStopName"></span><span class="tb-tag" id="tourTag" style="display:none"></span></div>
+  <div class="tb-note" id="tourNote" style="display:none"></div>
+  <div class="tb-btns"><button id="tourPrev" type="button">‹ 上一站</button><button id="tourNext" type="button">下一站 ›</button><button id="tourEnd" type="button">✕ 结束</button></div>
+</div>
+<div id="tourCard" style="display:none">
+  <div class="tc-name"><span id="tourCardName"></span><span class="tc-tag" id="tourCardTag" style="display:none"></span></div>
+  <p class="tc-text" id="tourCardText"></p>
+  <div class="tc-next" id="tourCardNext"></div>
+  <button id="tourCardNextBtn" type="button">下一站 ›</button>
+</div>
+
+<script>
+'use strict';
+// ---- 跟随路线游览 (?v=68, 2026-11-30 user) ----
+// Routes: the 3 guide routes, stop by stop. All stops are real D.spots
+// points (name/coords from DATA, no invented points).
+// '陆路八景' is NOT defined anywhere in DATA/guide as a list of 8;
+// the 8 used here are the 8 level-1 spots on the west land loop:
+// 养花田/龙碧滩/天空之镜/瀑上圩场/花千谷/茶峒/川字石林/蚂拐稻田.
+// 双鱼台 is on the same trail and is included as a pass-through stop
+// (not counted in the 8). User to confirm/correct.
+// 仙家渡口 is not a spot: 伦岛's text says '岛西南有仙家渡口', so
+// that stop uses 伦岛's coords and is labelled 仙家渡口（伦岛西南）.
+// Leg times are computed from leg length (walk 4 km/h, boat ~6.2 km/h:
+// the 5.2 km 岜零→官田 boat leg computes to ~50 min, matching the guide).
+const TOUR_ROUTES=[
+ {name:'水陆全程',time:'约 2–5 小时',stops:[
+  {n:'岜零码头',boat:true},
+  {n:'官田码头'},
+  {n:'养花田',tag:'陆路八景 1'},
+  {n:'川字石林',tag:'陆路八景 2'},
+  {n:'蚂拐稻田',tag:'陆路八景 3'},
+  {n:'双鱼台'},
+  {n:'花千谷',tag:'陆路八景 4'},
+  {n:'茶峒',tag:'陆路八景 5'},
+  {n:'天空之镜',tag:'陆路八景 6'},
+  {n:'瀑上圩场',tag:'陆路八景 7'},
+  {n:'龙碧滩',tag:'陆路八景 8'},
+  {n:'十二官田桥'},
+  {n:'候月台'},
+  {n:'四面厅'},
+  {n:'婆皇岛'},
+  {n:'婆皇吊桥'},
+  {n:'仙家渡口',spot:'伦岛',sub:'伦岛西南',boat:true},
+  {n:'岜零码头',tag:'回到起点'}
+ ]},
+ {name:'陆路八景精华',time:'约 1.5–2 小时',stops:[
+  {n:'官田码头'},
+  {n:'养花田',tag:'陆路八景 1'},
+  {n:'川字石林',tag:'陆路八景 2'},
+  {n:'蚂拐稻田',tag:'陆路八景 3'},
+  {n:'双鱼台'},
+  {n:'花千谷',tag:'陆路八景 4'},
+  {n:'茶峒',tag:'陆路八景 5'},
+  {n:'天空之镜',tag:'陆路八景 6'},
+  {n:'瀑上圩场',tag:'陆路八景 7'},
+  {n:'龙碧滩',tag:'陆路八景 8'},
+  {n:'婆皇岛'},
+  {n:'婆皇吊桥'},
+  {n:'仙家渡口',spot:'伦岛',sub:'伦岛西南',boat:true}
+ ]},
+ {name:'亲子轻松线',time:'约 2–3 小时',stops:[
+  {n:'安平游客中心'},
+  {n:'婆皇岛'},
+  {n:'四面厅'},
+  {n:'婆皇吊桥'},
+  {n:'松鼠长廊'},
+  {n:'养花田'},
+  {n:'蚂拐稻田'},
+  {n:'十二官田桥'},
+  {n:'官田码头'}
+ ]}
+];
+function _tourSpotIdx(name){return D.spots.findIndex(s=>s.name===name);}
+function _tourSpot(st){return D.spots[_tourSpotIdx(st.spot||st.n)];}
+function _tourNearestRing(x,y){let bi=0,bd=Infinity;for(let i=0;i<D.ring.length;i++){const p=D.ring[i],d=(p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y);if(d<bd){bd=d;bi=i;}}return bi;}
+function _tourRingArc(i,j){const pts=[];let k=i;const n=D.ring.length;while(k!==j){k=(k+1)%n;pts.push(D.ring[k]);}return pts;}
+function _tourArcLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;}
+function _tourBoatLeg(a,b){
+  const ia=_tourNearestRing(a.x,a.y),ib=_tourNearestRing(b.x,b.y);
+  // both arcs must run from a-side (ia) to b-side (ib): the backward
+  // arc is collected ib->ia, so reverse it before comparing/picking.
+  const fwd=_tourRingArc(ia,ib),bwd=_tourRingArc(ib,ia).reverse();
+  const arc=_tourArcLen(fwd)<=_tourArcLen(bwd)?fwd:bwd;
+  const pts=[[a.x,a.y],...arc,[b.x,b.y]];
+  let L=_tourArcLen(arc);
+  L+=Math.hypot(a.x-arc[0][0],a.y-arc[0][1])+Math.hypot(b.x-arc[arc.length-1][0],b.y-arc[arc.length-1][1]);
+  return {pts:pts,dashed:false,boat:true,tailFrom:-1,lenM:L*55.5};
+}
+function _tourLandLeg(a,b){
+  const A=chooseNode(a.x,a.y,null);
+  const R=dijkstraAll(A.i);
+  const B=chooseNode(b.x,b.y,R.dist);
+  if(A.i<0||B.i<0||!isFinite(R.dist[B.i]))return {pts:[[a.x,a.y],[b.x,b.y]],dashed:true,boat:true,tailFrom:0,lenM:Math.hypot(b.x-a.x,b.y-a.y)*55.5};
+  const rp=pathTo(R.prev,B.i);
+  const pts=[[a.x,a.y],...rp,[b.x,b.y]];
+  return {pts:pts,dashed:false,boat:B.boat,tailFrom:pts.length-2,lenM:R.dist[B.i]+B.tailM+Math.hypot(a.x-_graph.nodes[A.i][0],a.y-_graph.nodes[A.i][1])*55.5};
+}
+function _tourLegMinutes(leg,boat){return Math.max(1,Math.round(leg.lenM/(boat?6200:4000)*60));}
+let _tour=null;
+function _tourStart(ri,startIdx,note){
+  if(_tour)_tourEnd(true);
+  if(window.__wc&&window.__wc.end)window.__wc.end();
+  const r=TOUR_ROUTES[ri];
+  const stops=r.stops.map(st=>({def:st,spot:_tourSpot(st)}));
+  if(stops.some(s=>!s.spot)){console.error('tour: missing spot');return;}
+  const legs=[];
+  for(let i=0;i<stops.length-1;i++){
+    const from=stops[i].def,a=stops[i].spot,b=stops[i+1].spot;
+    legs.push(from.boat?_tourBoatLeg(a,b):_tourLandLeg(a,b));
+  }
+  _tour={route:r,ri:ri,stops:stops,legs:legs,idx:startIdx,startIdx:startIdx,note:note||''};
+  clearRoute();
+  const card=document.getElementById('card'); if(card)card.classList.remove('show');
+  const g=document.getElementById('guide'); if(g)g.classList.remove('show');
+  const gb=document.getElementById('guideBtn'); if(gb)gb.classList.remove('on');
+  document.getElementById('tourBar').style.display='block';
+  document.getElementById('tourCard').style.display='block';
+  _tourGo(startIdx);
+}
+function _tourGo(k){
+  if(!_tour)return;
+  _tour.idx=Math.max(0,Math.min(_tour.stops.length-1,k));
+  const st=_tour.stops[_tour.idx];
+  const si=_tourSpotIdx(st.def.spot||st.def.n);
+  flyToSpot(si);
+  if(typeof markerEls!=='undefined'){
+    markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');});
+    for(let i=0;i<_tour.stops.length;i++){
+      const ii=_tourSpotIdx(_tour.stops[i].def.spot||_tour.stops[i].def.n);
+      if(i<_tour.idx&&i>=_tour.startIdx)markerEls[ii].classList.add('tour-done');
+    }
+    markerEls[si].classList.add('tour-now');
+  }
+  _tourUpdateUI();
+}
+function _tourUpdateUI(){
+  const t=_tour; if(!t)return;
+  const st=t.stops[t.idx],last=t.idx===t.stops.length-1;
+  document.getElementById('tourRouteName').textContent=t.route.name+' · '+t.route.time;
+  document.getElementById('tourCount').textContent='第 '+(t.idx+1)+' 站 / 共 '+t.stops.length+' 站';
+  document.getElementById('tourStopName').textContent=st.def.n+(st.def.sub?'（'+st.def.sub+'）':'');
+  const tag=document.getElementById('tourTag');
+  if(st.def.tag){tag.style.display='inline-block';tag.textContent=st.def.tag;}else{tag.style.display='none';}
+  const note=document.getElementById('tourNote');
+  if(t.note){note.style.display='block';note.textContent=t.note;}else{note.style.display='none';}
+  document.getElementById('tourCardName').textContent=st.def.n+(st.def.sub?'（'+st.def.sub+'）':'');
+  const ctag=document.getElementById('tourCardTag');
+  if(st.def.tag){ctag.style.display='inline-block';ctag.textContent=st.def.tag;}else{ctag.style.display='none';}
+  document.getElementById('tourCardText').textContent=st.spot.text||'';
+  const nextEl=document.getElementById('tourCardNext');
+  const nextBtn=document.getElementById('tourCardNextBtn');
+  const barNext=document.getElementById('tourNext');
+  if(last){
+    nextEl.textContent='🎉 游览完成'+(t.route.name==='陆路八景精华'?' · 到仙家渡口可乘渡船返回岜零码头':' · 已回到起点');
+    nextBtn.textContent='结束游览 · 回全景';
+    barNext.disabled=true; barNext.textContent='已完成';
+  }else{
+    const leg=t.legs[t.idx],ns=t.stops[t.idx+1];
+    const boat=!!t.stops[t.idx].def.boat;
+    const mins=_tourLegMinutes(leg,boat);
+    nextEl.textContent='下一站：'+ns.def.n+' · '+(boat?'乘船约 '+mins+' 分钟':'徒步约 '+mins+' 分钟');
+    nextBtn.textContent='下一站 ›';
+    barNext.disabled=false; barNext.textContent='下一站 ›';
+  }
+  document.getElementById('tourPrev').disabled=t.idx===0;
+}
+function _tourEnd(silent){
+  if(!_tour)return;
+  _tour=null;
+  if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');});
+  document.getElementById('tourBar').style.display='none';
+  document.getElementById('tourCard').style.display='none';
+  if(!silent){try{fitAll(true);}catch(e){}}
+}
+// ---- 从当前位置开始 (2026-11-30 22:54 user) ----
+// Start from the route stop nearest to the user's located position;
+// fall back to stop 1 when location is unavailable/denied/times out.
+window.__tourStart=function(ri,btn){
+  const r=TOUR_ROUTES[ri];
+  const go=function(startIdx,note){_tourStart(ri,startIdx,note);};
+  const fallback=function(){go(0,'未获取到位置，从第一站开始');};
+  if(!navigator.geolocation)return fallback();
+  const old=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='定位中…';}
+  const restore=function(){if(btn){btn.disabled=false;btn.textContent=old;}};
+  let done=false;
+  const timer=setTimeout(function(){if(done)return;done=true;restore();fallback();},9000);
+  navigator.geolocation.getCurrentPosition(function(pos){
+    if(done)return;done=true;clearTimeout(timer);restore();
+    try{
+      if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude);
+      const p=realToPlane(pos.coords.longitude,pos.coords.latitude);
+      let best=0,bd=Infinity;
+      r.stops.forEach(function(st,si){const sp=_tourSpot(st);const d=Math.hypot(sp.x-p[0],sp.y-p[1]);if(d<bd){bd=d;best=si;}});
+      go(best,'从第 '+(best+1)+' 站开始（离你最近 · '+fmtDist(Math.round(bd*55.5))+'）');
+    }catch(e){fallback();}
+  },function(err){if(done)return;done=true;clearTimeout(timer);restore();fallback();},
+  {timeout:8000,maximumAge:60000});
+};
+document.getElementById('tourPrev').addEventListener('click',function(){if(_tour)_tourGo(_tour.idx-1);});
+document.getElementById('tourNext').addEventListener('click',function(){if(_tour)_tourGo(_tour.idx+1);});
+document.getElementById('tourEnd').addEventListener('click',function(){_tourEnd(false);});
+document.getElementById('tourCardNextBtn').addEventListener('click',function(){if(!_tour)return;if(_tour.idx>=_tour.stops.length-1)_tourEnd(false);else _tourGo(_tour.idx+1);});
+// ---- canvas overlay: walked legs solid green, current leg marching
+// dash, future legs faint dashed; current stop gets a pulsing ring.
+window.__tourDraw=function(ctx){
+  if(!_tour||!_tour.legs)return;
+  const now=performance.now()/1000;
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  _tour.legs.forEach(function(leg,li){
+    if(!leg.pts||leg.pts.length<2)return;
+    const done=li<_tour.idx&&li>=_tour.startIdx;
+    const current=li===_tour.idx;
+    const draw=function(pts,under,fill,dash,off){
+      ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+      if(under){ctx.strokeStyle=under;ctx.lineWidth=0.55;ctx.setLineDash([]);ctx.stroke();}
+      if(dash){ctx.setLineDash(dash);ctx.lineDashOffset=off||0;}
+      ctx.strokeStyle=fill;ctx.lineWidth=0.34;ctx.stroke();ctx.setLineDash([]);
+    };
+    if(done){
+      draw(leg.pts,'rgba(255,255,255,0.9)','#2e5d43',null,0);
+    }else if(current){
+      const off=-(now*0.9)%1.65;
+      if(leg.tailFrom>0&&leg.tailFrom<leg.pts.length-1){
+        draw(leg.pts.slice(0,leg.tailFrom+1),'rgba(255,255,255,0.9)','#55a04a',[1.1,0.55],off);
+        draw(leg.pts.slice(leg.tailFrom),'rgba(255,255,255,0.9)','#55a04a',[0.9,0.7],off);
+      }else{
+        draw(leg.pts,'rgba(255,255,255,0.9)','#55a04a',[1.1,0.55],off);
+      }
+    }else{
+      draw(leg.pts,'rgba(255,255,255,0.55)','#8a9a8f',[1.1,0.55],0);
+    }
+  });
+  _tour.stops.forEach(function(st,i){
+    const done=i<_tour.idx&&i>=_tour.startIdx;
+    ctx.beginPath();ctx.arc(st.spot.x,st.spot.y,0.26,0,7);
+    ctx.fillStyle=done?'#55a04a':'#fff';ctx.fill();
+    ctx.lineWidth=0.12;ctx.strokeStyle='#2e5d43';ctx.stroke();
+  });
+  const cur=_tour.stops[_tour.idx].spot;
+  const pr=0.55+0.22*Math.sin(now*3);
+  ctx.beginPath();ctx.arc(cur.x,cur.y,pr,0,7);
+  ctx.strokeStyle='rgba(85,160,74,'+(0.75-0.25*Math.sin(now*3))+')';ctx.lineWidth=0.16;ctx.stroke();
+  ctx.restore();
+};
+window.__tour={
+  routes:TOUR_ROUTES,
+  start:function(ri){_tourStart(ri,0,'');},
+  startFrom:function(ri,lon,lat){
+    const p=realToPlane(lon,lat);const r=TOUR_ROUTES[ri];
+    let best=0,bd=Infinity;
+    r.stops.forEach(function(st,si){const sp=_tourSpot(st);const d=Math.hypot(sp.x-p[0],sp.y-p[1]);if(d<bd){bd=d;best=si;}});
+    _tourStart(ri,best,'从第 '+(best+1)+' 站开始（离你最近 · '+fmtDist(Math.round(bd*55.5))+'）');
+    return best;
+  },
+  next:function(){if(_tour)_tourGo(_tour.idx+1);},
+  prev:function(){if(_tour)_tourGo(_tour.idx-1);},
+  go:function(k){if(_tour)_tourGo(k);},
+  end:function(){_tourEnd(false);},
+  state:function(){
+    if(!_tour)return null;
+    return {route:_tour.route.name,idx:_tour.idx,n:_tour.stops.length,
+      stop:_tour.stops[_tour.idx].def.n,note:_tour.note,
+      legs:_tour.legs.map(function(l){return {n:l.pts.length,lenM:Math.round(l.lenM),boat:!!l.boat,dashed:!!l.dashed};})};
+  }
+};
+</script>
+<script>
+// ---- 最近厕所 (?v=68, 2026-11-30 user) ----
+// Toilets are D.props kind 'wc'. DATA has 8 (7 named 卫生间 + 1 unnamed
+// at 19.42,19.72 near 川字石林）; the guide text says 7 — user to confirm
+// whether the unnamed one counts. Labels name the nearest of the guide's
+// 7 area landmarks; two sharing one landmark get a (距XX约Y米） suffix.
+const WC_LANDMARKS=['安平游客中心','入口','岜零游客中心','龙碧滩','川字石林','水林秘境','出口'];
+const WC_LIST=(D.props||[]).filter(p=>p[2]==='wc').map(p=>{
+  const x=p[0],y=p[1];
+  let bi=-1,bd=Infinity;
+  WC_LANDMARKS.forEach(n=>{
+    const s=D.spots.find(sp=>sp.name===n); if(!s)return;
+    const d=Math.hypot(s.x-x,s.y-y); if(d<bd){bd=d;bi=n;}
+  });
+  return {x:x,y:y,near:bi||'',nearM:Math.round(bd*55.5),named:!!(p[3]&&String(p[3]).trim())};
+});
+(function(){const c={};WC_LIST.forEach(w=>{c[w.near]=(c[w.near]||0)+1;});WC_LIST.forEach(w=>{w.dup=c[w.near]>1;});})();
+function _wcLabel(i){
+  const w=WC_LIST[i];
+  return '卫生间 · '+w.near+'旁'+(w.dup?'（'+w.nearM+'米）':'');
+}
+// road distance (metres, along the road network — same rule as the spot
+// list: inside the park route from my snapped position; outside, straight
+// line to the entrance + road from there).
+function _wcDistsFrom(px,py){
+  const ent=D.spots.find(s=>s.name==='入口');
+  let bestD=Infinity,bestI=-1;
+  for(let i=0;i<_graph.nodes.length;i++){const d=Math.hypot(_graph.nodes[i][0]-px,_graph.nodes[i][1]-py);if(d<bestD){bestD=d;bestI=i;}}
+  let sx=px,sy=py,offM=0,inside=false;
+  if(bestI>=0&&bestD<=2&&_graph.comp[bestI]===_graph.mainComp){inside=true;}
+  else{sx=ent.x;sy=ent.y;offM=haversineM(meLoc.lon,meLoc.lat,ent.lon,ent.lat);}
+  const a=chooseNode(sx,sy,null);
+  if(a.i<0)return null;
+  const R=dijkstraAll(a.i);
+  const startTail=Math.hypot(sx-_graph.nodes[a.i][0],sy-_graph.nodes[a.i][1])*55.5;
+  const dists=WC_LIST.map(w=>{
+    const b=chooseNode(w.x,w.y,R.dist);
+    if(b.i<0||!isFinite(R.dist[b.i]))return null;
+    return offM+startTail+R.dist[b.i]+b.tailM;
+  });
+  return {dists:dists,inside:inside,offM:offM,sx:sx,sy:sy};
+}
+// road leg between two arbitrary plane points (same as the tour sample's
+// _tourLandLeg: Dijkstra over road+trails, short off-road tail only).
+function _wcLeg(ax,ay,bx,by){
+  const A=chooseNode(ax,ay,null);
+  const R=dijkstraAll(A.i);
+  const B=chooseNode(bx,by,R.dist);
+  if(A.i<0||B.i<0||!isFinite(R.dist[B.i]))return {pts:[[ax,ay],[bx,by]],dashed:true,boat:true,tailFrom:0,lenM:Math.hypot(bx-ax,by-ay)*55.5};
+  const rp=pathTo(R.prev,B.i);
+  const pts=[[ax,ay],...rp,[bx,by]];
+  return {pts:pts,dashed:false,boat:B.boat,tailFrom:pts.length-2,lenM:R.dist[B.i]+B.tailM+Math.hypot(ax-_graph.nodes[A.i][0],ay-_graph.nodes[A.i][1])*55.5};
+}
+let _wcNav=null; // {idx,leg,lenM,fromLabel}
+function _wcFrame(pts){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];});
+  const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1);
+  const z=Math.min(Math.max(Math.min(CW/(bw*1.35),CH/(bh*1.35)),fitZoom()),48);
+  setCam((x0+x1)/2,(y0+y1)/2,z,true);
+}
+function _wcGo(idx){
+  if(window.__tour)window.__tour.end();
+  const ent=D.spots.find(s=>s.name==='入口');
+  let sx,sy,fromLabel,lenM=null;
+  if(meLoc){
+    const p=realToPlane(meLoc.lon,meLoc.lat);
+    const info=_wcDistsFrom(p[0],p[1]);
+    if(!info){showLocToast('算不出路线');return;}
+    sx=info.sx;sy=info.sy;fromLabel=info.inside?'我的位置':'入口';lenM=info.dists[idx];
+  } else {
+    sx=ent.x;sy=ent.y;fromLabel='入口';
+  }
+  const w=WC_LIST[idx];
+  const leg=_wcLeg(sx,sy,w.x,w.y);
+  if(lenM===null||lenM===undefined)lenM=leg.lenM;
+  // draw through the shared _route: the same orange marching line as a
+  // spot route, so it clears/replaces exactly like one.
+  clearRoute();
+  _route.pts=leg.pts;_route.dashed=leg.dashed;_route.lenM=lenM;_route.tailFrom=leg.tailFrom;_route.tailBoat=leg.boat;_route.from=fromLabel;_route.toIdx=-1;
+  _wcNav={idx:idx,leg:leg,lenM:lenM,fromLabel:fromLabel};
+  // close the other panels so the route is visible (the wc panel
+  // closes too — the top bar shows the target instead).
+  const card=document.getElementById('card');if(card)card.classList.remove('show');
+  ['guide','list','nearby'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
+  // the pick-list closes once a toilet is chosen; the top bar shows the
+  // target instead, so the route stays visible (esp. on phones).
+  document.getElementById('wcPanel').classList.remove('show');
+  _wcUpdateBar();
+  _wcFrame(leg.pts);
+  _wcUpdatePanel();
+}
+function _wcUpdateBar(){
+  const bar=document.getElementById('wcBar');
+  if(!_wcNav){bar.classList.remove('show');return;}
+  document.getElementById('wcBarText').innerHTML='🚻 正在去：<b>'+_wcLabel(_wcNav.idx)+' · '+fmtDist(_wcNav.lenM)+'</b>（景区内路线）';
+  bar.classList.add('show');
+}
+function _wcGoNearest(){
+  if(!meLoc)return;
+  const p=realToPlane(meLoc.lon,meLoc.lat);
+  const info=_wcDistsFrom(p[0],p[1]);
+  if(!info)return;
+  let bi=-1,bm=Infinity;
+  info.dists.forEach((d,i)=>{if(d!==null&&d<bm){bm=d;bi=i;}});
+  if(bi>=0)_wcGo(bi);
+}
+function _wcRenderRows(dists){
+  const rows=document.getElementById('wcRows');
+  rows.innerHTML='';
+  const order=WC_LIST.map((w,i)=>i).sort((a,b)=>{
+    if(!dists)return a-b;
+    const da=dists[a]===null?Infinity:dists[a],db=dists[b]===null?Infinity:dists[b];
+    return da-db;
+  });
+  order.forEach(i=>{
+    const w=WC_LIST[i];
+    const b=document.createElement('button');
+    b.className='row'+(_wcNav&&_wcNav.idx===i?' on':'');
+    const d=dists&&dists[i]!==null?dists[i]:null;
+    b.innerHTML='<span class="nm">'+(_wcNav&&_wcNav.idx===i?'📍 ':'')+_wcLabel(i)+(w.named?'':' <small>（未命名）</small>')+'</span><small class="dist'+(d!==null?' hasDist':'')+'">'+(d!==null?fmtDistShort(d):'未定位')+'</small>';
+    b.addEventListener('click',()=>{_wcGo(i);});
+    rows.appendChild(b);
+  });
+}
+function _wcUpdatePanel(){
+  const head=document.getElementById('wcHead');
+  if(_wcNav){
+    head.innerHTML='正在去：<b>'+_wcLabel(_wcNav.idx)+' · '+fmtDist(_wcNav.lenM)+'</b>（景区内路线）<br>点下面可换一个。';
+    _wcRenderRows(meLoc?(function(){const p=realToPlane(meLoc.lon,meLoc.lat);const info=_wcDistsFrom(p[0],p[1]);return info?info.dists:null;})():null);
+    return;
+  }
+  if(!meLoc){
+    head.innerHTML='未定位：请点“◎ 重新定位”开定位，或直接点下面任一卫生间（从入口出发）。';
+    _wcRenderRows(null);
+    return;
+  }
+  const p=realToPlane(meLoc.lon,meLoc.lat);
+  const info=_wcDistsFrom(p[0],p[1]);
+  if(!info){head.textContent='算不出路线距离';_wcRenderRows(null);return;}
+  let bi=-1,bm=Infinity;
+  info.dists.forEach((d,i)=>{if(d!==null&&d<bm){bm=d;bi=i;}});
+  if(bi>=0){
+    head.innerHTML='最近的：<b>'+_wcLabel(bi)+' · '+fmtDist(bm)+'</b>（景区内路线）'+(info.inside?'':'，你目前在景区外，路线从入口算起');
+  } else head.textContent='算不出路线距离';
+  _wcRenderRows(info.dists);
+}
+function _wcEnd(){
+  clearRoute();
+  _wcNav=null;
+  document.getElementById('wcBar').classList.remove('show');
+  _wcUpdatePanel();
+}
+function _wcLocateAndGo(){
+  if(meLoc){_wcUpdatePanel();_wcGoNearest();return;}
+  if(!navigator.geolocation){_wcUpdatePanel();showLocToast('当前环境不支持定位，请直接点一个卫生间');return;}
+  document.getElementById('wcHead').textContent='正在定位…';
+  _wcRenderRows(null);
+  let done=false;
+  const timer=setTimeout(()=>{if(done)return;done=true;_wcUpdatePanel();showLocToast('定位超时，请直接点一个卫生间');},8000);
+  navigator.geolocation.getCurrentPosition(pos=>{
+    if(done)return;done=true;clearTimeout(timer);
+    window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude);
+    _wcUpdatePanel();_wcGoNearest();
+  },err=>{
+    if(done)return;done=true;clearTimeout(timer);
+    _wcUpdatePanel();
+    const why=err.code===1?'未获得位置权限':err.code===2?'暂时无法获取位置':'定位超时';
+    const wx=/MicroMessenger/i.test(navigator.userAgent)?'（微信内定位可能受限，请在浏览器里打开再试）':'';
+    showLocToast('定位失败：'+why+wx+'，请直接点一个卫生间');
+  },{timeout:8000,maximumAge:60000});
+}
+document.getElementById('wcBtn').addEventListener('click',()=>{
+  const panel=document.getElementById('wcPanel');
+  const show=!panel.classList.contains('show');
+  if(show){panel.classList.add('show');_wcLocateAndGo();}
+  else panel.classList.remove('show');
+});
+document.getElementById('wcX').addEventListener('click',()=>{
+  document.getElementById('wcPanel').classList.remove('show');
+});
+document.getElementById('wcReloc').addEventListener('click',()=>{
+  _wcLocateAndGo();
+});
+document.getElementById('wcEnd').addEventListener('click',()=>{
+  _wcEnd();
+});
+document.getElementById('wcSwap').addEventListener('click',()=>{
+  document.getElementById('wcPanel').classList.add('show');
+  _wcUpdatePanel();
+});
+document.getElementById('wcBarEnd').addEventListener('click',()=>{
+  _wcEnd();
+});
+// a spot popup takes over the route line: drop the wc nav with it.
+const _openSpotOrig=openSpot;
+openSpot=function(i){_wcNav=null;_wcUpdateBar();_openSpotOrig(i);};
+const _clearRouteOrig=clearRoute;
+clearRoute=function(){_wcNav=null;_clearRouteOrig();};
+// pulsing orange ring on the target toilet (drawn in plane space, same
+// hook style as the tour sample's __tourDraw).
+window.__wcDraw=function(ctx){
+  if(!_wcNav)return;
+  const w=WC_LIST[_wcNav.idx];
+  const now=performance.now()/1000;
+  const pr=0.55+0.22*Math.sin(now*3);
+  ctx.save();
+  ctx.beginPath();ctx.arc(w.x,w.y,pr,0,7);
+  ctx.strokeStyle='rgba(232,84,47,'+(0.75-0.25*Math.sin(now*3))+')';ctx.lineWidth=0.16;ctx.stroke();
+  ctx.restore();
+};
+// test/debug hooks (same pattern as the tour sample's __tour).
+window.__wc={
+  list:WC_LIST,
+  label:function(i){return _wcLabel(i);},
+  nav:function(lon,lat){
+    window.DONGNA.setMyLocation(lon,lat);
+    document.getElementById('wcPanel').classList.add('show');
+    _wcUpdatePanel();_wcGoNearest();
+    return _wcNav?{idx:_wcNav.idx,label:_wcLabel(_wcNav.idx),lenM:Math.round(_wcNav.lenM),from:_wcNav.fromLabel,pts:_wcNav.leg.pts.length,dashed:!!_wcNav.leg.dashed}:null;
+  },
+  go:function(i){
+    document.getElementById('wcPanel').classList.add('show');
+    _wcUpdatePanel();_wcGo(i);
+    return _wcNav?{idx:i,label:_wcLabel(i),lenM:Math.round(_wcNav.lenM),pts:_wcNav.leg.pts.length,dashed:!!_wcNav.leg.dashed}:null;
+  },
+  end:function(){_wcEnd();},
+  state:function(){
+    let dists=null;
+    if(meLoc){const p=realToPlane(meLoc.lon,meLoc.lat);const info=_wcDistsFrom(p[0],p[1]);if(info)dists=info.dists.map(d=>d===null?null:Math.round(d));}
+    return {located:!!meLoc,
+      nav:_wcNav?{idx:_wcNav.idx,label:_wcLabel(_wcNav.idx),lenM:Math.round(_wcNav.lenM),pts:_wcNav.leg.pts.length,dashed:!!_wcNav.leg.dashed,from:_wcNav.fromLabel}:null,
+      dists:dists,
+      panel:document.getElementById('wcPanel').classList.contains('show'),
+      bar:document.getElementById('wcBar').classList.contains('show'),
+      barText:document.getElementById('wcBarText').textContent,
+      rows:document.querySelectorAll('#wcRows .row').length};
+  }
+};
+window.__wcReady=true;
+</script>
+
 </body></html>

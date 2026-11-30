@@ -206,8 +206,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .climbend:active{opacity:.85}
 .climbcancel{display:block;width:100%;background:transparent;border:1px solid rgba(255,255,255,.25);color:#d8e2cc;border-radius:999px;padding:9px 10px;font-size:13px;font-weight:700;text-align:center;margin-top:8px}
 .heropanel{background:#fffdf6;color:#263c35}
-.heropanel .hero-xrow{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;margin:0 -16px 0;padding:6px 8px 2px;background:#fffdf6} /* v47: sticky X row */
-.heropanel .hero-x{position:static;font-size:20px;color:#263c35;padding:4px 10px;border-radius:8px}
+.heropanel .hero-x{position:absolute;top:8px;right:10px;font-size:20px;color:#263c35;padding:4px 10px;border-radius:8px} /* v2.11.48: X back to v2.11.46 absolute (user 2026-11-30 14:42: the v2.11.47 .hero-xrow left the top empty) */
 .heropanel .hero-sec{border-top:1px solid rgba(38,60,53,.15);padding:10px 2px 2px;margin-top:10px}
 .heropanel .hero-sec-t{font-size:14px;font-weight:700;margin-bottom:8px}
 .heropanel .hero-count{color:#2e7d32}
@@ -298,7 +297,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.47
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.48
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -350,7 +349,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <button class="climbbtn climbchip" id="climbChip" hidden aria-label="登山计时"><span class="cdot"></span><span id="climbChipTxt">登山中 00:00:00</span></button>
 </div>
 <div class="sheet heropanel" id="sheet-climb" hidden>
-  <div class="hero-xrow"><button class="x hero-x" data-close aria-label="关闭">✕</button></div>
+  <button class="x hero-x" data-close aria-label="关闭">✕</button>
   <!-- v2.11.38: panel title removed (user 2026-11-30 00:16) — the panel opens with the reward box at the top, no title -->
   <div class="hero-reward">🎁 成功登顶四座峰，可获得剑龙山官方认证，线上“神秘卡”</div> <!-- v2.11.39: reward reworded again (user 2026-11-30 07:25) — now 可获得剑龙山官方认证，线上“神秘卡” -->
   <div class="hero-sec">
@@ -1794,9 +1793,10 @@ rain.visible=false; scene.add(rain);
 // camera the clouds read above the peaks, never covering them (and HTML
 // markers sit above the 3D scene anyway).
 // One InstancedMesh for all 36 puffs (1 draw call, no shadows).
-// v2.9.7: clouds are SEMI-TRANSPARENT (opacity 0.75, depthWrite off — the
-// terrain shows faintly through; overlapping puffs blend slightly denser,
-// which reads as natural cloud volume) and OSCILLATE instead of drifting
+// v2.9.7: clouds were SEMI-TRANSPARENT (opacity 0.75, depthWrite off — the
+// terrain showed faintly through; overlapping puffs blended denser, which
+// read as cloud volume). v2.11.48: OPAQUE (opacity 1, fog:false) — 0.75
+// read as transparent at high zoom. Clouds OSCILLATE instead of drifting
 // one-way off the map: each cloud moves back and forth within +/-6 units
 // of its start x, reversing at the ends (user: "云调成半透明的！能动一定
 // 距离的"). Speeds 0.10-0.15 u/s and starting directions differ per cloud
@@ -1824,8 +1824,7 @@ const CLOUD_DEFS=[
   {x:3,z:29,y:36,s:1.15,v:0.14,rot:5.2,dir:-1},
 ];
 const CLOUD_RANGE=6; // oscillation range (+/- units of start x; was 20)
-// v2.11.47: the elevation fade is REMOVED (was full at el<=0.45, zero at
-// el>=0.65) — clouds stay at constant 0.75 opacity at every elevation.
+// v2.11.47: the elevation fade is REMOVED (full ≤0.45, zero ≥0.65). v2.11.48: OPAQUE (opacity 1, fog:false).
 const clouds=CLOUD_DEFS.map(c=>({...c,x0:c.x}));
 const cloudPuffs=[]; // {c, ox, oy, oz, r} — offsets pre-rotated + scaled
 clouds.forEach((c,ci)=>{
@@ -1835,7 +1834,7 @@ clouds.forEach((c,ci)=>{
   });
 });
 const cloudMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,6),
-  new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true,transparent:true,opacity:0.75,depthWrite:false}),cloudPuffs.length);
+  new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true,transparent:true,opacity:1,depthWrite:false,fog:false}),cloudPuffs.length);
 cloudMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 cloudMesh.frustumCulled=false; // whole-map mesh; per-instance culling would be wrong
 scene.add(cloudMesh);
@@ -2975,11 +2974,12 @@ function tick(){
   }
   cloudMesh.instanceMatrix.needsUpdate=true;
   }
-  // v2.11.47: NO elevation fade — opacity stays at its constant 0.75 at
-  // every elevation, even where clouds occlude the mountains at steep
-  // angles (user: fine to block); runs every tick (also during a pinch,
-  // when the cloud positions above are skipped).
-  cloudMesh.material.opacity=0.75;
+  // v2.11.48: NO fade — opacity is a constant 1 (opaque) at every elevation
+  // and zoom, even occluding the mountains (user: fine to block); runs every
+  // tick (also during a pinch). v2.11.47 removed the elevation fade, but
+  // 0.75 itself read as transparent at high zoom (probe: no fade) — so v48
+  // goes opaque, fog:false too (far clouds fog-washed ≤28%).
+  cloudMesh.material.opacity=1;
   // v2.9.9: flags wave — sine wave travelling pole -> free edge, amplitude
   // growing with u (0 at the pole, 0.10 at the free edge); a smaller Y
   // ripple adds life. Phases differ per flag (not synchronised). Gentle:
@@ -3176,7 +3176,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.47: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.48: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

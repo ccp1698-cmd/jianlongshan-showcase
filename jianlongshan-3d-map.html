@@ -74,15 +74,13 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .dock button{flex:none;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:none;white-space:nowrap} /* v2.11.36: bottom-bar buttons borderless + shadowless (user 2026-11-29 23:33) — background/blur/text unchanged; .on gold ring also removed, active = gold text only */
 .dock button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .dock button.on{color:var(--gold)}
-/* v2.11.46: 景点标注 toggle switch in the dock (replaces 四季） — compact track + sliding knob. Default OFF since v49 (user 2026-11-30 17:52; was ON in v46-v48). Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. v49: the 景点标注 text glows (labelGlow, gold text-shadow, 2 s breathe). */
+/* v2.11.46: 标注模式 toggle switch in the dock (replaces 四季） — compact track + sliding knob. Default OFF since v49 (user 2026-11-30 17:52; was ON in v46-v48). Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. v49 gave the 标注模式 text a gold glow (gold text-shadow, 2 s breathe); v2.11.54 REMOVES it (user 2026-11-30 21:29 "标注模式这个字的效果取消") — the text is plain now, no animation, no text-shadow. */
 #labelSwitch{display:flex;align-items:center;gap:7px}
 #labelSwitch .sw-track{width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;flex:none}
 #labelSwitch .sw-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#f2ede0;transition:transform .25s ease}
 #labelSwitch.sw-on .sw-track{background:#fff}
 #labelSwitch.sw-on .sw-knob{transform:translateX(16px);background:#000}
 #labelSwitch:not(.sw-on) .sw-knob{animation:labelHint 2s ease-in-out infinite}
-#labelSwitch .sw-label{animation:labelGlow 2s ease-in-out infinite}
-@keyframes labelGlow{0%,100%{text-shadow:0 0 4px rgba(255,215,0,.45)}50%{text-shadow:0 0 9px rgba(255,215,0,.9),0 0 16px rgba(255,215,0,.45)}}
 @keyframes labelHint{0%,80%,100%{transform:translateX(0)}90%{transform:translateX(8px)}}
 /* bottom sheet: one open at a time */
 .sheet{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(580px,calc(100% - 20px));max-height:52vh;overflow-y:auto;background:rgba(20,26,20,.90);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.24);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.45);color:#f2ede0;padding:14px 16px 18px;z-index:7}
@@ -122,12 +120,6 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .foot{font-size:11px;color:#9fb098;line-height:1.7;border-top:1px dashed rgba(255,255,255,.25);margin-top:14px;padding-top:10px}
 /* marker detail card */
 .detail{position:fixed;right:12px;bottom:64px;width:260px;background:rgba(20,26,20,.90);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.24);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.45);padding:12px 14px;z-index:7;color:#f2ede0}
-/* v2.11.53: every popup opens with sample #5 展开 (unfold) — scaleY .6->1 + fade, 280ms ease-out, transform-origin top — on .detail, every .sheet and .chatpanel. The sheet variant keeps translateX(-50%) in its keyframes so the centred sheet never jumps sideways mid-animation. */
-.detail{animation:popupUnfold 280ms ease-out both;transform-origin:top center}
-.sheet{animation:sheetUnfold 280ms ease-out both;transform-origin:top center}
-.chatpanel{animation:popupUnfold 280ms ease-out both;transform-origin:top center}
-@keyframes popupUnfold{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:scaleY(1)}}
-@keyframes sheetUnfold{from{opacity:0;transform:translateX(-50%) scaleY(.6)}to{opacity:1;transform:translateX(-50%) scaleY(1)}}
 .detail[hidden]{display:none}
 .detail .photo{margin:-12px -14px 10px;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:16/9;background:#22301f}
 .detail .photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -138,34 +130,35 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .detail .navbtn[hidden]{display:none}
 .detail p[hidden]{display:none}
 .detail .x{position:absolute;top:8px;right:10px;font-size:16px;color:#000} /* v2.10.7: black — the pale X was invisible on bright photos (ref-popup-x-black.jpg); sheets/chat X stay #d8e2cc on their dark top bars */
-/* v2.7: 园区小助理 chat assistant (same pattern as 峒那屿湾) */
+/* v2.7: 园区小助理 chat assistant (same pattern as 峒那屿湾) — v2.11.54 restyle (user 2026-11-30 21:19 "这个园区小助理的界面改成像其他弹窗一样的风格", corrected 21:21 "不用锦标题，白色标题就好了"): same dark-green + gold style as the .sheet popups — dark panel, WHITE title (not gold), pale X, light subtitle; dark greeting bubble, dark chips, dark input, gold 发送 button. Position/size/radius, avatar, greeting text, all 11 topics, input and send behaviour unchanged. */
 .chatfab{position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:8;width:52px;height:52px;border-radius:50%;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2ede0;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.30)}
 .chatfab .dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid rgba(26,32,26,.88);animation:chatdot-blink 1.4s ease-in-out infinite}
 @keyframes chatdot-blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
-.chatpanel{position:fixed;right:12px;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:8;width:min(360px,calc(100vw - 24px));height:min(560px,calc(100vh - 180px));background:#f2f2f2;border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}
+.chatpanel{position:fixed;right:12px;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:8;width:min(360px,calc(100vw - 24px));height:min(560px,calc(100vh - 180px));background:rgba(20,26,20,.90);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.24);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.45);color:#f2ede0;display:flex;flex-direction:column;overflow:hidden}
 .chatpanel[hidden]{display:none}
-.chathead{background:var(--green);color:#f2ede0;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.chathead{background:transparent;color:#f2ede0;padding:10px 12px;display:flex;align-items:center;gap:10px}
 .chathead .av{width:36px;height:36px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;padding:0}.chathead .av img{width:100%;height:100%;object-fit:cover;display:block}
-.chathead .nm{font-weight:700;font-size:14px}
+.chathead .nm{font-weight:700;font-size:14px;color:#fff}
 .chathead .st{font-size:11px;color:#c4d0b6}
 .chathead .x{margin-left:auto;font-size:18px;color:#d8e2cc;padding:2px 8px}
 .chatmsgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:82%;padding:8px 11px;border-radius:12px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
-.msg.a{background:#fff;color:#333333;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.msg.a{background:rgba(255,255,255,.10);color:#f2ede0;align-self:flex-start;border-bottom-left-radius:4px;border:1px solid rgba(255,255,255,.12)}
 .msg.u{background:#95ec69;color:#263c35;align-self:flex-end;border-bottom-right-radius:4px}
-.msg a{color:#256b60;font-weight:700}
-.msg .mapbtn{display:inline-block;margin-top:6px;background:var(--green);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.msg a{color:#ffd700;font-weight:700}
+.msg .mapbtn{display:inline-block;margin-top:6px;background:var(--gold);color:#263c35;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .msg .mapbtn:active{opacity:.8}
 .typing{display:flex;gap:4px;align-items:center;padding:10px 12px}
 .typing i{width:6px;height:6px;border-radius:50%;background:#9fb098;animation:tp 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes tp{0%,100%{opacity:.3}50%{opacity:1}}
-.chatchips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-top:1px solid #e0e0e0;scrollbar-width:none}
+.chatchips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:transparent;border-top:1px solid rgba(255,255,255,.14);scrollbar-width:none}
 .chatchips::-webkit-scrollbar{display:none}
-.chatchips button{flex:none;border:1px solid #b9c4ae;background:#f6f3e9;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--green);white-space:nowrap}
-.chatinput{display:flex;gap:8px;padding:8px 10px;background:#fff;border-top:1px solid #e0e0e0}
-.chatinput input{flex:1;border:1px solid #d8d8d8;border-radius:999px;padding:8px 12px;font-size:14px;outline:none;background:#f6f3e9;color:#263c35;min-width:0}
-.chatinput button{background:var(--green);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.chatchips button{flex:none;border:1px solid rgba(255,215,0,.45);background:rgba(255,255,255,.07);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#f2ede0;white-space:nowrap}
+.chatinput{display:flex;gap:8px;padding:8px 10px;background:transparent;border-top:1px solid rgba(255,255,255,.14)}
+.chatinput input{flex:1;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 12px;font-size:14px;outline:none;background:rgba(255,255,255,.08);color:#f2ede0;min-width:0}
+.chatinput input::placeholder{color:#9fb098}
+.chatinput button{background:var(--gold);color:#263c35;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
 @media (max-width:760px){
   .pill.sub{display:none}
   .hint{display:none}
@@ -302,7 +295,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.53
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.54
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -2322,7 +2315,7 @@ function nearbyChatHtml(){
   let h = '📍 附近推荐景点（距剑龙山园区中心，直线距离）：<br>';
   h += items.map((it,i)=>{
     const s=it.s;
-    return (i+1)+'. <b>'+s.name+'</b> · '+nearbyFmt(it.d)+'<br><span style="color:#333333">'+s.intro+'</span><br>'+
+    return (i+1)+'. <b>'+s.name+'</b> · '+nearbyFmt(it.d)+'<br><span style="color:#d8e2cc">'+s.intro+'</span><br>'+ // v2.11.54: light intro text — the chat bubble is dark now (chat restyle), #333333 would be unreadable
       '<button class="mapbtn" data-near="'+s.name+'">📖 简介</button> '+
       '<a class="mapbtn" href="'+nearbyNavUrl(s.name)+'" target="_blank" rel="noopener">🧭 导航</a>';
   }).join('<br>');
@@ -3181,7 +3174,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.53: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.54: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

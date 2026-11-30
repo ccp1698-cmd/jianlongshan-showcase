@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .mk.gate i{width:20px;height:20px;background:var(--rust);color:#fff;font:700 11px/1 var(--sans);border-radius:4px}
 /* reference-style labels: dark-green vertical strips, white upright text.
    Opacity + scale are driven per-frame by positionMarkers() (--labelOp /
-   --labelScale, set per .mk): when the 文字标注 switch is toggled the
+   --labelScale, set per .mk): when the 景点标注 switch is toggled the
    labels fade and gently grow/shrink (0.92<->1, left-to-right stagger wave)
    instead of popping. transform-origin left-center pins the strip's left
    edge to the dot while it scales. */
@@ -61,7 +61,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .dock .sep{width:1px;height:22px;background:#ddd6c0;flex:none}
 .dock .zb{font-size:18px;padding:7px 10px} /* 2026-11-28 20:02 dock +/- -1px (was 19px) */
 #listBtn .lic{font-size:13px}
-/* 2026-11-28 21:39 label toggle switch (user: "文字标注" + switch — ON means
+/* 2026-11-28 21:39 label toggle switch (user: "景点标注" + switch — ON means
    the whole button turns green, like the section buttons; glow removed) */
 #labelBtn{display:inline-flex;align-items:center;gap:6px;padding:7px 8px}
 #labelBtn .lbl{font-weight:700;font-size:12px} /* 2026-11-28 21:52 label text -2px (was 14px, inherited from .dock button); only this button */
@@ -232,7 +232,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     <button class="zb" id="zout">－</button>
   </span>
   <span class="sep"></span>
-  <button id="labelBtn" class="on"><span class="lbl">文字标注</span><span class="sw"><i></i></span></button>
+  <button id="labelBtn" class="on"><span class="lbl">景点标注</span><span class="sw"><i></i></span></button>
 </div>
 <div id="card"><button id="cardX" aria-label="关闭">×</button><div class="cardHead"><h2 id="cardT"></h2><button id="cardPhoto">📷 查看实景</button></div><p id="cardP"></p><div class="route" id="cardR" style="display:none"></div></div>
 <div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty">实景照片收集中，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div></div>
@@ -1616,7 +1616,7 @@ function syncSectionBtn(){
   _curSec=s;
   document.querySelectorAll('.dock [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===s));
 }
-// ---- label show/hide animation (2026-11-28 23:08, user: "文字标注开关要个
+// ---- label show/hide animation (2026-11-28 23:08, user: "景点标注开关要个
 // 舒服的出现/消失效果"): the 46 labels fade + gently scale (0.92<->1) with
 // a left-to-right stagger wave when the switch is toggled. Driven inside
 // positionMarkers() (runs every frame anyway) — no extra timers, no CSS
@@ -1640,8 +1640,8 @@ function startLabelAnim(){
   labelAnim.start=performance.now(); labelAnim.active=true;
 }
 function positionMarkers(){
-  // ---- label visibility (2026-11-28 22:40, user: "把所有的文字标注都显示出来"):
-  // all 46 labels are ALWAYS ON whenever the 文字标注 switch is on
+  // ---- label visibility (2026-11-28 22:40, user: "把所有的景点标注都显示出来"):
+  // all 46 labels are ALWAYS ON whenever the 景点标注 switch is on
   // (default on) — no zoom gate, no section rule. The old gate (bandB
   // island close-up only; bandA wide-view band removed 20:05) and the r12
   // always-on rules (mid/east x>=51.25 + facility regex) are both gone:
@@ -2136,7 +2136,7 @@ $('#asstX').addEventListener('click',()=>$('#asst').classList.remove('show'));
 // button toggles the text labels. ON (default): all 46 labels show at any
 // zoom (2026-11-28 22:40 — the old zoomFade/gate rules are gone). OFF: no
 // label text at any zoom — the dots
-// and number pins always stay. The button is labelled "文字标注" with a
+// and number pins always stay. The button is labelled "景点标注" with a
 // toggle switch (2026-11-28 21:39: ON turns the whole button green, like the
 // section buttons, and the knob flips right on a lighter-green track — no
 // glow; OFF is a plain button with the knob flipped left on a grey track).

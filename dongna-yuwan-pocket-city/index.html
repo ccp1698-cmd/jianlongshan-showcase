@@ -2075,16 +2075,9 @@ function guideFly(name){
     b.addEventListener('click',()=>guideFly(r.fly));
     rows.appendChild(b);
   });
-  const h2=document.createElement('h3'); h2.textContent='必去景点'; rows.appendChild(h2);
-  // 2026-11-29 (user): guide must-see rows also show "距我 X 公里"
-  // (same .dist element + updateDistances() as the list; green+bold
-  // once located, grey "未定位" before). Click still flies + opens.
-  D.spots.map((s,i)=>[s,i]).filter(([s])=>s.level===1).sort((a,b)=>a[0].lv-b[0].lv).forEach(([s,i])=>{
-    const b=document.createElement('button'); b.className='row';
-    b.innerHTML='<b>'+s.lv+'</b><span>'+s.name+'</span><small class="dist" data-i="'+i+'">未定位</small>';
-    b.addEventListener('click',()=>{flyToSpot(i);openSpot(i);$('#guide').classList.remove('show');$('#guideBtn').classList.remove('on');});
-    rows.appendChild(b);
-  });
+  // 2026-11-30 ?v=67 (user): "必去景点" section removed from the guide
+  // panel entirely (heading + 12 primary-spot rows). Routes, practical
+  // info and help stay; D.spots DATA is untouched (list + map still use it).
   const h3=document.createElement('h3'); h3.textContent='ℹ️ 实用信息'; rows.appendChild(h3);
   const info=document.createElement('div'); info.className='ginfo';
   info.innerHTML='<b>🎫 门票价格</b>（以景区当日公示为准）<br>· 陆路门票约 60–80 元/人<br>· 水陆全程套票约 125–160 元/人（含游船 + 徒步 + 画船表演）<br>· 儿童 1.2 米以下或 6 周岁以下免门票及船票<br>· 6–18 岁 / 1.2–1.5 米、老人、学生凭有效证件优惠<br><br><b>🕗 开放时间</b>（以景区当日公示为准）<br>· 夏令 5月1日–10月31日 8:00–17:30<br>· 冬令 11月1日–次年4月30日 8:00–17:00<br>· 游船 8:00 首班，每半小时一班或客满发船<br>· 建议最晚 16:00 前登船<br><br><b>⛴ 游船怎么坐</b><br>· 岜零码头乘船 → 官田码头登岸 → 徒步陆路八景 → 仙家渡口乘渡船返回，不走回头路<br>· 乘船约 40–50 分钟<br><br><b>🅿️ 停车场</b><br>· 停车场1：入口附近（安平游客中心旁）<br>· 停车场2：东段岜零游客中心附近<br><br><b>🚻 卫生间</b><br>· 景区内共有 7 处卫生间 + 1 处医疗点<br>· 入口 / 安平游客中心附近 2 处<br>· 龙碧滩一带 1 处、川字石林附近 1 处<br>· 水林秘境 / 出口一带 1 处<br>· 东段岜零游客中心附近 2 处，医疗点在岜零码头附近';

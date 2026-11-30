@@ -281,7 +281,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.40
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.41
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -601,6 +601,19 @@ function demAt(lon,lat){
 function sceneOf(lon,lat){return [(lon-LON0)/(LON1-LON0)*W-W/2,(LAT1-lat)/(LAT1-LAT0)*D-D/2];}
 const yOf=h=>(h-H0)/UNIT*EXAG;
 const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
+// v2.11.41: feathered-edge width (grid cells) — the terrain rim fades to
+// transparent over the outer FEATHER cells, and trees inside the band are
+// removed (zero-scale) so no tree dots outline the square (user 2026-11-30
+// 08:26: "边缘渐隐，很多边缘都能看得到" — the 10-cell band was too narrow
+// and the rim trees still traced the square). Shape and DATA are untouched.
+const FEATHER=20;
+// v2.11.41: grid edge distance (cells) of a scene point — the distance from
+// the nearest terrain boundary, used to remove trees inside the feather band.
+function edgeDistAt(x,z){
+  const fx=(x/W+0.5)*(COLS-1), fy=(z/D+0.5)*(ROWS-1);
+  const cx=Math.min(COLS-1,Math.max(0,Math.floor(fx))), cy=Math.min(ROWS-1,Math.max(0,Math.floor(fy)));
+  return Math.min(cx,COLS-1-cx,cy,ROWS-1-cy);
+}
 // v2.10.6: terrain height at a scene (x,z) — the same bilinear patch as
 // demAt, but in scene coords (no lon/lat round-trip). Used by the
 // occlusion test below.
@@ -751,11 +764,12 @@ window.addEventListener('resize',resize);
       const nv=0.975+hash(c,r)*0.05; cc.multiplyScalar(nv);
     }
     col[i*4]=cc.r; col[i*4+1]=cc.g; col[i*4+2]=cc.b;
-    // v2.11.40: feathered edge (user 2026-11-30 07:47) — the rim fades to
-    // transparent over the outer 10 grid cells (~7% of the width), so the
-    // square slab edge melts into the cream background. Shape and DATA
-    // are untouched; only this alpha channel changes (smoothstep 0 -> 1).
-    const _ed=Math.min(c,COLS-1-c,r,ROWS-1-r), _et=Math.min(_ed/10,1);
+    // v2.11.41: feathered edge, widened 10 -> 20 cells (user 2026-11-30
+    // 08:25: "边缘渐隐，很多边缘都能看得到") — the rim fades to transparent
+    // over the outer 20 grid cells (~15% of the width), so the square slab
+    // edge melts into the cream background. Shape and DATA are untouched;
+    // only this alpha channel changes (smoothstep 0 -> 1).
+    const _ed=Math.min(c,COLS-1-c,r,ROWS-1-r), _et=Math.min(_ed/FEATHER,1);
     col[i*4+3]=_et*_et*(3-2*_et);
   }
   for(let r=0;r<ROWS-1;r++)for(let c=0;c<COLS-1;c++){
@@ -766,23 +780,23 @@ window.addEventListener('resize',resize);
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));
   g.setAttribute('color',new THREE.BufferAttribute(col,4));
   g.setIndex(idx); g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,transparent:true,vertexAlphas:true})); // v2.11.40: per-vertex alpha fade at the rim (see the alpha channel above) — the material must be transparent with vertexAlphas for the RGBA colour attribute to fade.
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,transparent:true,vertexAlphas:true})); // v2.11.41: per-vertex alpha fade at the rim (see the alpha channel above) — the material must be transparent with vertexAlphas for the RGBA colour attribute to fade.
   scene.add(m);
   // v2.9.3: lawn-green plate under the model (was warm paper 0xe6dcc4 /
   // 0xd8c5a3 — the beige "floor" showed at the map's corners and edges,
   // user: "地图四个角边缘把草坪铺平底板，不要露出地板来"). The plate
   // now reads as lawn extending to the plate edge; the under-block is a
   // deeper green so the diorama edge still has depth.
-  // v2.11.40: plate/under shrunk to fit fully under the terrain's opaque
-  // interior (user 2026-11-30 07:47 wants the square slab gone — the old
-  // boxes stuck out past the terrain as a green frame plus slab sides).
-  // Meshes and colours stay (smoke probes assert plate 0xb9e07f / under
-  // 0x8ab673); only the footprint shrinks, so the fading rim reveals the
-  // cream background instead of a green border.
-  const plate=new THREE.Mesh(new THREE.BoxGeometry(W-20,0.8,D-20),
+  // v2.11.41: plate/under shrunk further (W-42/D-42, inset 21 units) to fit
+  // fully under the terrain's opaque interior now the feather band is 20
+  // cells (~18.4 units) wide — the old W-20 boxes would show through the
+  // fading rim as a green tint. Meshes and colours stay (smoke probes
+  // assert plate 0xb9e07f / under 0x8ab673); only the footprint shrinks, so
+  // the fading rim reveals the cream background instead of a green border.
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(W-42,0.8,D-42),
     new THREE.MeshLambertMaterial({color:0xb9e07f}));
   plate.position.y=-0.45; scene.add(plate);
-  const under=new THREE.Mesh(new THREE.BoxGeometry(W-21,0.3,D-21),
+  const under=new THREE.Mesh(new THREE.BoxGeometry(W-43,0.3,D-43),
     new THREE.MeshLambertMaterial({color:0x8ab673}));
   under.position.y=-0.95; scene.add(under);
 })();
@@ -909,6 +923,7 @@ function placeTree(i){
   return {x,y:yOf(demAt(lon,lat)),z,s};
 }
 const TREE_BOOST=1.4;
+let TREES_REMOVED=0; // v2.11.41: trees removed inside the feather band (smoke probe reads this)
 const spruce=new THREE.InstancedMesh(new THREE.ConeGeometry(0.30,0.85,6),
   new THREE.MeshLambertMaterial({color:0xffffff}),Math.max(1,spruceIdx.length));
 const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05,0.07,0.32,5),
@@ -919,13 +934,21 @@ const crown=new THREE.InstancedMesh(new THREE.SphereGeometry(0.32,7,6),
   const m=new THREE.Matrix4(), q=new THREE.Quaternion(), sc=new THREE.Vector3(), p=new THREE.Vector3();
   spruceIdx.forEach((ti,k)=>{
     const t=placeTree(ti), s=t.s*TREE_BOOST;
-    p.set(t.x,t.y+0.42*s,t.z); sc.set(s,s,s);
+    // inside the feather band the tree is REMOVED (zero-scale matrix) so no
+    // tree dots outline the terrain boundary; the instance stays allocated,
+    // so the spruce count is unchanged and only the visible trees remain.
+    if(edgeDistAt(t.x,t.z)<FEATHER){ sc.set(0,0,0); TREES_REMOVED++; }
+    else sc.set(s,s,s);
+    p.set(t.x,t.y+0.42*s,t.z);
     m.compose(p,q,sc); spruce.setMatrixAt(k,m);
   });
   broadIdx.forEach((ti,k)=>{
     const t=placeTree(ti), s=t.s*TREE_BOOST;
-    p.set(t.x,t.y+0.16*s,t.z); sc.set(s,s,s); m.compose(p,q,sc); trunk.setMatrixAt(k,m);
-    p.set(t.x,t.y+0.55*s,t.z); sc.set(s,s*0.85,s); m.compose(p,q,sc); crown.setMatrixAt(k,m);
+    const _gone=edgeDistAt(t.x,t.z)<FEATHER; if(_gone)TREES_REMOVED++;
+    if(_gone)sc.set(0,0,0); else sc.set(s,s,s);
+    p.set(t.x,t.y+0.16*s,t.z); m.compose(p,q,sc); trunk.setMatrixAt(k,m);
+    if(_gone)sc.set(0,0,0); else sc.set(s,s*0.85,s);
+    p.set(t.x,t.y+0.55*s,t.z); m.compose(p,q,sc); crown.setMatrixAt(k,m);
   });
   spruce.instanceMatrix.needsUpdate=trunk.instanceMatrix.needsUpdate=crown.instanceMatrix.needsUpdate=true;
 }
@@ -3011,7 +3034,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.40: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.41: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

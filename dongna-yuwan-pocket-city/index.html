@@ -424,6 +424,7 @@ zh:{
  tourNoteNearest:'从第 {i} 站开始（离你最近 · {dist}）',
  tourNoteFallback:'未获取到位置，从第一站开始',
  tourNoteFirst:'从第 1 站开始',
+ tourNoteBoat:'从第 1 站土司码头开始（坐船的起点）',
  arrivedNext:'已到站，前往下一站',
  voiceEmpty:'本机暂无中文声音，将使用默认声音',
  locating:'定位中…',locating2:'定位中…',located:'已定位 · 蓝点就是您现在的位置',
@@ -486,6 +487,7 @@ en:{
  tourNoteNearest:'Starting from stop {i} (nearest to you · {dist})',
  tourNoteFallback:'Location unavailable — starting from stop 1',
  tourNoteFirst:'Starting from stop 1',
+ tourNoteBoat:'Starting from stop 1, Tusi Wharf (the boat boarding point)',
  arrivedNext:'Arrived — heading to the next stop',
  voiceEmpty:'No English voices on this device — using the default voice',
  locating:'Locating…',locating2:'Locating…',located:'Located · the blue dot is your position',
@@ -602,6 +604,7 @@ function _tourNoteText(note){
   if(typeof note==='string')return note;
   if(note.k==='fallback')return _t('tourNoteFallback');
   if(note.k==='first')return _t('tourNoteFirst');
+  if(note.k==='boat')return _t('tourNoteBoat');
   if(note.k==='nearest')return _t('tourNoteNearest',{i:note.idx+1,dist:fmtDist(note.distM)});
   return '';
 }
@@ -1279,10 +1282,10 @@ const _BLDG_LIST=[
 // sprites are lit from upper-right)
 [17.79,11.00,'teahouse',23],
 [15.43,12.74,'cavemouth',20], // ?v=87: 茶峒换石洞 (was Rammed-Earth Farmhouse; reuses 潮音洞's cavemouth sprite, w 20, same facing)
-[20.72,14.86,'teahouse',23], // ?v=93: 土司家庙的祠堂换成茶馆 (user 23:32; Open-Front Teahouse, 与茶室同款; 原 shrine w28 -> teahouse w23; DATA 点位不动)
-[8.45,10.88,'courtyard',28], // ?v=93: 四合院从非遗馆移到瀑上圩场 (user 22:47; DATA 点位不动)
+// ?v=94: 土司家庙的茶馆删掉 (user 06:40; 红圈圈住这栋, 原 [20.72,14.86,'teahouse',23]; 茶室 [17.79,11.00] 那栋不动; 只删建筑模型, DATA 点位和标记不动)
+[8.45,10.88,'courtyard',56], // ?v=94: 瀑上圩场四合院放大一倍 (user 06:42; 原 w28 -> w56; ?v=93 从非遗馆移到瀑上圩场, DATA 点位不动)
 [14.96,18.65,'fisherman',21], // ?v=93: 双鱼台移到用户红线处、靠河东岸 (user 22:53; 原 (15.11,17.38); 红线中点 ⑩南 0.46u)
-[18.78,19.08,'wineinn',23],
+[20.07,17.96,'wineinn',23], // ?v=94: 咖啡攻略移到用户红圈处 (user 06:38; 红圈底边中心, 原 (18.78,19.08); 红圈换算见 cdp-v94-redcircle.cjs: 用户相机 cx16.55 cy15.92 z39.35, 红圈底边中心 device (1061,1639)/3 -> (20.07,17.96); DATA 点位 (19.63,18.23) 不动)
 [11.10,19.23,'logcabin',21],
 [34.34,21.00,'wallwatch',36],
 [28.98,19.15,'watchtower',14],
@@ -1299,7 +1302,7 @@ const _BLDG_LIST=[
 [23.60,17.22,'flowertower',19],
 [31.49,33.02,'tusihall',30],
 [18.73,20.66,'rocktall',30], // ?v=93: 立石 rock_tallA (Kenney Nature Kit, CC0) 放川字石林 (user 22:50; 棕+青配色为模型原色)
-[12.52,9.91,'viaduct',16],[13.51,9.91,'viaduct',16],[14.50,9.91,'viaduct',16],[15.49,9.91,'viaduct',16],[16.48,9.91,'viaduct',16], // ?v=93: 渡槽 5 个石高架桥拼成一排 (user 23:05; Stone Viaduct Span, rotY=135deg 渲成横向; 间距 0.99u=单跨长, 东端 16.97 避开茶室西缘 17.07; 旧矢量 aqua prop 早在 ?v=78 已删, 这 5 个就是水渠本身; wc (15.84,8.88) 同版删掉)
+[14.01,9.91,'viaduct',16],[15.00,9.91,'viaduct',16], // ?v=94: 渡槽石高架桥 5 个改成 2 个拼排 (user 06:39 改主意; 原 5 跨 12.52-16.48, 现 2 跨居中放, 中心仍 14.50, 间距 0.99u; wc (15.84,8.88) ?v=93 已删, 不动)
 [22.27,26.19,'railing',16],[23.16,26.19,'railing',16],[24.06,26.19,'railing',16],[24.95,26.19,'railing',16],[25.84,26.19,'railing',16],[26.73,26.19,'railing',16], // ?v=93: 官田码头以东河的南岸栈道栏杆直段 (user 23:13; Boardwalk Railing Run, 真键名 boardwalk-railing-run-4851f1; 水平版跨长 0.986xw, 6 段首尾相接, 红线 (21.82,26.20)->(27.18,26.17))
 [27.66,26.43,'railingd',16],[28.61,26.94,'railingd',16], // ?v=93: 栏杆弯段 (红线 (27.18,26.17)->(29.08,27.19), 约 28deg; 斜版底板角 28.9deg, 跨长 1.037xw, 2 段)
 [15.34,15.47,'karst',28], // ?v=93: 喀斯特石峰放花千谷 (user 23:24; Karst Limestone Peak, rotY=45deg; 宽 28, 高约 2.8u; 点位 (15.34,15.47), DATA 不动)
@@ -1406,7 +1409,15 @@ function renderGroundTopInto(tctx,T,vis){
   const feats=[];
   for(const t of D.trees) if(inView(t[0],t[1])) feats.push({d:t[1],f:()=>drawTree(t)});
   for(const v of D.villages) if(inView(v[0],v[1])) feats.push({d:v[1],f:()=>drawVillage(v)});
-  for(const p of D.props) if(inView(p[0],p[1])) feats.push({d:p[1],f:()=>drawProp(p)});
+  for(const p of D.props) if(inView(p[0],p[1])){
+    // ?v=94 (user 2026-12-02 06:45: 农文旅观光产业园的模型应该被旁边的树压着):
+    // the palms at (16.68,10.95) sit 0.05u north of the teahouse base
+    // (17.79,11.00), so y-sort paints the teahouse OVER the rightmost palm
+    // canopy. Draw this one palms prop just after the teahouse (d=11.05)
+    // so the trees press over the model's left edge. DATA untouched.
+    let dd=p[1];
+    if(p[2]==='palms'&&Math.abs(p[0]-16.68)<0.01&&Math.abs(p[1]-10.95)<0.01) dd=11.05;
+    feats.push({d:dd,f:()=>drawProp(p)});}
   for(const b of _BLDG_LIST) if(inView(b[0],b[1])) feats.push({d:b[1],f:()=>drawBuildingSprite(b[0],b[1],b[2],b[3])});
   for(const b of _DOCK_LIST) if(inView(b[0],b[1])) feats.push({d:b[1],f:()=>drawDockSprite(b[0],b[1],b[2],b[3])});
   // ?v=87: pink flamingo REMOVED (user circled it 2026-12-01) — the
@@ -4569,6 +4580,11 @@ function _tourStopWatch(){
 // ?v=91: shared nearest-stop start (used by the geolocation tap flow and
 // by __tour.startFrom, the probe hook). p = plane [x,y] of the user.
 function _tourStartFromPos(ri,p){
+  // ?v=94 (user 2026-12-02 06:49: 土司码头是坐船的起点, 水陆全程都从土司码头
+  // 开始): the water-land tour always starts at stop 1 (Tusi Wharf) — no
+  // nearest-stop jump, no 3 km threshold, even via the probe hook. Land
+  // sights + family line keep the ?v=91 rule below.
+  if(ri===0){_tourStart(ri,0,{k:'boat'});return 0;}
   const r=TOUR_ROUTES[ri];
   let best=0,bd=Infinity;
   r.stops.forEach(function(st,si){const sp=_tourSpot(st);const d=Math.hypot(sp.x-p[0],sp.y-p[1]);if(d<bd){bd=d;best=si;}});
@@ -4594,6 +4610,11 @@ window.__tourStart=function(ri,btn){
   _tourInvalidateSpeak();
   const go=function(startIdx,note){_tourStart(ri,startIdx,note);};
   const fallback=function(){go(0,{k:'fallback'});};
+  // ?v=94 (user 2026-12-02 06:49): water-land tour always starts at stop 1
+  // (Tusi Wharf, the boat boarding point) — skip geolocation entirely, no
+  // nearest-stop jump, no 3 km threshold. Land sights + family line keep
+  // the ?v=91 nearest-stop rule below.
+  if(ri===0){go(0,{k:'boat'});return;}
   if(!navigator.geolocation)return fallback();
   const old=btn?btn.innerHTML:'';
   if(btn){btn.disabled=true;btn.innerHTML=_t('locating');}

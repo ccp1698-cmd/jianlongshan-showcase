@@ -1183,6 +1183,11 @@ function renderGroundInto(vctx,T){
     strokePath(pts,DIO_ROAD,11); // Diorama light-grey pavement
     strokePath(pts,'#ffffff',1.6,[7,6]); // white dashed centre line
   }
+  // ?v=88 (2026-12-01): 蚂拐稻田 big paddy — drawn here, BEFORE the
+  // trails/roads, so every road stays fully visible on top of the field
+  // (user 20:20: "不要压着路线"). Markers (DOM) and buildings (top
+  // layer) are above it too.
+  drawMaguaiField();
   // draw order (2026-11-28, r18 fix restored): trails FIRST, main road
   // AFTER, so the main road covers every trail end.
   // Trails: warm earth-yellow. KML2 footpaths (kml-trail-*) are narrow;
@@ -1833,6 +1838,16 @@ function flowerSprite(color){
 const _YHT_FIELD=[[21.6,18.2],[23.0,17.6],[25.0,17.7],[27.0,18.2],[28.0,19.2],[27.8,20.8],[26.5,21.9],[24.0,22.2],[22.0,21.6],[21.4,20.2],[21.5,19.0]];
 // ?v=87: _MGT_PATCH (蚂拐稻田 green patch) REMOVED — user circled it
 // 2026-12-01; drawMaguaiStripes() and its call are deleted with it.
+// ?v=88: _MGT_FIELD — the BIG 蚂拐稻田 paddy, per the user's red box
+// (2026-12-01 20:20: "按照我画的形状！把稻田画上去，不要压着路线").
+// Quadrilateral: NW corner by the 双鱼台 shack (15.11,17.38), top edge
+// up to just west of the 茶峒 house, bottom edge just north of 川字石林
+// (18.73,20.66), ⑫ 蚂拐稻田 marker (16.78,19.58) inside. All four
+// corners on land, east of the river; no flowers inside (checked: 0),
+// so no flower skip is needed. ⑫/⑩ markers (DOM) and the 双鱼台 shack
+// + 茶峒 cave (top layer) draw above it; the roads are drawn AFTER it
+// in renderGroundInto, so they stay fully visible on top.
+const _MGT_FIELD=[[15.0,17.0],[16.3,12.8],[19.0,20.2],[15.2,20.1]];
 function _inPoly(x,y,poly){
   let ins=false;
   for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -1875,6 +1890,13 @@ function drawYanghuatianField(){
   const a=flat(22.0,17.8), m=flat(25.0,20.0), b=flat(27.6,21.6);
   gctx.beginPath(); gctx.moveTo(a[0],a[1]); gctx.quadraticCurveTo(m[0],m[1],b[0],b[1]); gctx.stroke();
   gctx.restore();
+}
+function drawMaguaiField(){
+  // ?v=88: green version of the rice-paddy sample
+  // (work/rice-paddy-sample.png): paddy green base (#5da244) + lighter
+  // green curved furrows (#8fd07a), 13 rows over ~7u — same
+  // _drawStripedField S-curve technique as the 养花田 field.
+  _drawStripedField(_MGT_FIELD,'#5da244','#8fd07a',13);
 }
 function drawFlamingo(x,y){
   // Pink flamingo standing in the 养花田 field (procedural — Polyfork has

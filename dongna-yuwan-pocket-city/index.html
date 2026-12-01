@@ -1245,6 +1245,8 @@ const _BLDG_LIST=[
 // (same as Anping governor), other 12 at ~1.15x per user 14:08
 // ?v=83 (2026-12-01): shadow back, but sized per building (see
 // drawBuildingSprite) — user: "give each new building a shadow that fits it"
+// ?v=84 (2026-12-01): shadow offset to lower-left (user picked it;
+// sprites are lit from upper-right)
 [17.79,11.00,'teahouse',23],
 [15.43,12.74,'farmhouse',23],
 [20.72,14.86,'shrine',28],
@@ -1262,12 +1264,17 @@ const _BLDG_LIST=[
 function drawBuildingSprite(x,y,key,w){
   const im=_BLDG_IMG[key]; if(!im||!im.complete||!im.naturalWidth) return;
   const s=flat(x,y), h=w*im.naturalHeight/im.naturalWidth;
-  // ?v=83 (2026-12-01): ground shadow sized to THIS building's footprint
-  // (user: ?v=81's fixed-size ellipse looked fake). rx ~0.55x drawn width,
-  // ry ~0.18x drawn width, faint 0.13 — tall thin towers get a small shadow,
-  // wide squat houses a wide one; scales with the 1.4x/1.15x sizes.
+  // ?v=84 (2026-12-01): CONTACT shadow, offset lower-left (user picked
+  // lower-left; sprites are lit from upper-right, render light
+  // dir (6,10,4)). The real point (user 14:25): the building must SIT
+  // in the map, not float. So the ellipse centre sits just below the
+  // base line (cy = s[1]+0.09w, i.e. half the ellipse height above the
+  // line): the building, drawn after the shadow, covers the top half of
+  // the ellipse, and only the lower-left crescent peeks out from under
+  // the base — no gap, no detached blob. Size/alpha unchanged from ?v=83
+  // (rx 0.55x, ry 0.18x, 0.13).
   gctx.fillStyle='rgba(60,70,55,0.13)';
-  gctx.beginPath(); gctx.ellipse(s[0],s[1]+2,w*0.55,w*0.18,0,0,7); gctx.fill();
+  gctx.beginPath(); gctx.ellipse(s[0]-w*0.22,s[1]+w*0.09,w*0.55,w*0.18,0,0,7); gctx.fill();
   gctx.drawImage(im,s[0]-w/2,s[1]-h,w,h);
 }
 function renderGroundTopInto(tctx,T,vis){

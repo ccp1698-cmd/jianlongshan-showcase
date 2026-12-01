@@ -295,7 +295,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <b>四季</b> —— 崇左属亚热带湿润季风区，年均 21–22℃，无霜期 330 天以上，年雨量约 1200 mm，雨季 4–9 月占全年近八成，春季多干旱：这里是“长夏无冬、四季常青”，所以不用温带春夏秋冬。<a href="https://www.weather.com.cn/cityintro/101300201.shtml" target="_blank" rel="noopener">中国天气网 · 崇左城市介绍 ↗</a><br>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.55
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.56
   </div>
 </div>
 <div class="sheet" id="sheet-info" hidden>
@@ -1637,6 +1637,7 @@ function addMarker(lon,lat,yOff,html,cls,onClick,off){
     _line:_line});
   return el;
 }
+const flags=[]; // v2.11.56: waving summit flags again {mesh, base positions, phase} (v2.9.9 pattern, restored after the v2.11.55 static interlude)
 DATA.peaks.forEach((p,i)=>{
   const [x,z]=sceneOf(p.lon,p.lat); const y=yOf(demAt(p.lon,p.lat));
   // v2.9.7: flags DOUBLED (user: "把山顶那四个红旗调大一倍") — pole
@@ -1645,24 +1646,33 @@ DATA.peaks.forEach((p,i)=>{
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,3.4,5),
     new THREE.MeshLambertMaterial({color:0x3b2f12}));
   pole.position.set(x,y+1.7,z); scene.add(pole);
-  // v2.11.55: flags are SOLID BRIGHT-RED STATIC rectangles in the form the
+  // v2.11.55: flags are SOLID BRIGHT-RED rectangles in the form the
   // user drew (2026-12-01, low side-angle screenshot: "这个角度！山顶的红旗
   // 按我画的那个形式出现") — the old waving brick-red flags (1.10x0.68,
   // 0xac4931, XY plane, normal +Z) were nearly EDGE-ON from the panorama
   // camera (az 1.45, camera east looking west), so they read as tiny red
   // slivers on the poles; the user drew a clear red rectangle instead.
   // The new flag is a plain 1.2x0.8 plane, bright red 0xe60012 (the map's
-  // red), DoubleSide, STATIC (no wave — the drawn form only), rotated 90°
-  // about Y so its face points EAST/WEST (normal ±X) — face-on from the
-  // panorama camera and from the peak close-ups (az -1.5..-2.5, camera
-  // west). It extends NORTH (-Z) from the pole (pole = the flag's south
-  // edge, screen-left in the panorama), so from the panorama it reads as
-  // the rectangle the user drew, to the right of the pole. The pole is
-  // untouched; the label anchor (flag top, y+3.4) is untouched, so the
-  // 13 px gap is unchanged (flag tops at y+3.4 now, was y+3.34).
-  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.8),
+  // red), DoubleSide, rotated 90° about Y so its face points EAST/WEST
+  // (normal ±X) — face-on from the panorama camera and from the peak
+  // close-ups (az -1.5..-2.5, camera west). It extends NORTH (-Z) from
+  // the pole (pole = the flag's south edge, screen-left in the panorama),
+  // so from the panorama it reads as the rectangle the user drew, to the
+  // right of the pole. The pole is untouched; the label anchor (flag top,
+  // y+3.4) is untouched, so the 13 px gap is unchanged (flag tops at
+  // y+3.4 now, was y+3.34).
+  // v2.11.56: the flags WAVE AGAIN (user 2026-12-01 08:15: "顶上的红旗要飘动") —
+  // the v2.11.55 static rectangles get their flutter back: the plane is
+  // segmented (8x4) so its vertices can ripple; tick() displaces them
+  // with a sine wave travelling pole -> free edge (amplitude 0 at the
+  // pole, max at the free edge). Colour, size, orientation, poles,
+  // labels all stay exactly as v2.11.55.
+  const flagGeo=new THREE.PlaneGeometry(1.2,0.8,8,4);
+  const flag=new THREE.Mesh(flagGeo,
     new THREE.MeshLambertMaterial({color:0xe60012,side:THREE.DoubleSide}));
   flag.rotation.y=Math.PI/2; flag.position.set(x,y+3.0,z-0.6); scene.add(flag);
+  flags.push({mesh:flag,base:flagGeo.attributes.position.array.slice(),
+    phase:[0,0.9,1.7,2.6][i]});
   // v2.10.11: map peak labels carry the same numbers as the views-panel
   // buttons (user: "在地图上面的按钮也要写上1/2/3/5号峰") — the DATA
   // name "板峰 N 号 · 初脊峰" is converted to "N号峰 初脊峰" instead of
@@ -2830,7 +2840,7 @@ function updateMarkers(){
 /* ---------- animation loop ---------- */
 const clock=new THREE.Clock();
 let firstFrame=true;
-let _tickN=0; // v2.10.9: frame counter — ambient motion halves during a pinch (v2.11.55: flags are static now, no more every-2nd-frame flag update)
+let _tickN=0; // v2.10.9: frame counter — flags update every 2nd frame, ambient motion halves during a pinch (v2.11.56: flags wave again, the every-2nd-frame flag update is back)
 // v2.7.1: scratch objects for the animation loop, hoisted out of tick() —
 // they were re-allocated every frame (Matrix4 + Quaternion + 2 Vector3 +
 // 1-2 Vector3 per hiker), adding GC pressure on phones.
@@ -2984,8 +2994,34 @@ function tick(){
   // 0.75 itself read as transparent at high zoom (probe: no fade) — so v48
   // goes opaque, fog:false too (far clouds fog-washed ≤28%).
   cloudMesh.material.opacity=0.7;
-  // v2.11.55: flags are STATIC now (no wave) — the wave loop below is
-  // gone with the flags array; the flags are plain red rectangles.
+  // v2.11.56: flags wave AGAIN (user 2026-12-01 08:15: "顶上的红旗要飘动") — sine
+  // wave travelling pole -> free edge, amplitude growing with u (0 at the
+  // pole, 0.10 at the free edge); a smaller Y ripple adds life. Phases
+  // differ per flag (not synchronised). Gentle: amplitude ~8% of the flag
+  // width, period ~2.4 s — waving, not whipping. The wave displaces LOCAL
+  // Z (the plane normal) — after rotation.y=PI/2 that reads as an
+  // east/west flutter from the panorama camera, so the flag still reads as
+  // a red rectangle and never turns edge-on. v2.10.9: flags update every
+  // 2nd frame, and not at all during a pinch — the wave (2.4 s period) is
+  // smooth at 30 fps, and the per-frame cost (45 verts x 2 sine +
+  // computeVertexNormals over 64 tris, x 4 flags, plus position/normal
+  // buffer uploads) is far below the old 12x6 wave. The phase reads
+  // clock.elapsedTime, so on resume the wave is exactly where it should
+  // be — no jump.
+  if(!pinching&&_tickN%2===0){
+  const tWave=clock.elapsedTime;
+  for(const f of flags){
+    const pos=f.mesh.geometry.attributes.position, arr=pos.array, base=f.base;
+    for(let vi=0;vi<pos.count;vi++){
+      const bx=base[vi*3], by=base[vi*3+1];
+      const u=(bx+0.6)/1.2;
+      arr[vi*3+2]=0.10*u*Math.sin(2*Math.PI*1.5*u-2.6*tWave+f.phase);
+      arr[vi*3+1]=by+0.02*u*Math.sin(2*Math.PI*2*u-3.4*tWave+f.phase);
+    }
+    pos.needsUpdate=true;
+    f.mesh.geometry.computeVertexNormals();
+  }
+  }
   // v2.10.1: GPS 蓝点脉冲 — 1.6 s 扩散环 + 蓝点轻微呼吸
   if(geoDot&&geoDot.visible){
     const pt=(Date.now()%1600)/1600;
@@ -3158,7 +3194,7 @@ chatMsgs.addEventListener('click', e => {
 const _showDetail = showDetail;
 showDetail = function () { closeChat(); _showDetail.apply(null, arguments); };
 
-/* ---------- v2.11.55: 登顶计时 + 英雄榜卡片（极简版） ----------
+/* ---------- v2.11.56: 登顶计时 + 英雄榜卡片（极简版） ----------
    用户 2026-11-29：统计登山者的登顶总时间，登到顶上出一张卡片
    （剑龙山英雄榜 + 登山时间），卡片能下载发朋友圈；登完四座峰才出一张卡。
    本版改规则（用户 2026-11-29 19:38）：四座峰登完才出一张卡，

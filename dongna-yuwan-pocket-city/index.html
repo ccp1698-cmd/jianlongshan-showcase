@@ -1840,14 +1840,19 @@ const _YHT_FIELD=[[21.6,18.2],[23.0,17.6],[25.0,17.7],[27.0,18.2],[28.0,19.2],[2
 // 2026-12-01; drawMaguaiStripes() and its call are deleted with it.
 // ?v=88: _MGT_FIELD — the BIG 蚂拐稻田 paddy, per the user's red box
 // (2026-12-01 20:20: "按照我画的形状！把稻田画上去，不要压着路线").
-// Quadrilateral: NW corner by the 双鱼台 shack (15.11,17.38), top edge
-// up to just west of the 茶峒 house, bottom edge just north of 川字石林
-// (18.73,20.66), ⑫ 蚂拐稻田 marker (16.78,19.58) inside. All four
-// corners on land, east of the river; no flowers inside (checked: 0),
-// so no flower skip is needed. ⑫/⑩ markers (DOM) and the 双鱼台 shack
-// + 茶峒 cave (top layer) draw above it; the roads are drawn AFTER it
-// in renderGroundInto, so they stay fully visible on top.
-const _MGT_FIELD=[[15.0,17.0],[16.3,12.8],[19.0,20.2],[15.2,20.1]];
+// ?v=89: polygon CORRECTED — ?v=88's top vertex (16.3,12.8) reached up
+// to the 茶峒 house, making the field a pointed triangle; the user's red
+// box top edge is actually FLAT, at the 双鱼台 shack height, never
+// reaching 茶峒. New quadrilateral (from the user's screenshot, matched
+// against 双鱼台 shack (15.11,17.38), 蚂拐稻田 (16.78,19.58), 川字石林
+// (18.73,20.66), error ~±0.3u): flat top y≈17.2-17.6 (shack height, west
+// of 咖啡攻略), right edge x≈17.4-17.8, bottom y≈20-20.2 just north of
+// 川字石林, left edge past ⑩. ⑫ 蚂拐稻田 marker (16.78,19.58) inside.
+// All four corners on land, east of the river; no flowers inside
+// (checked: 0), so no flower skip is needed. ⑫/⑩ markers (DOM) and the
+// 双鱼台 shack + 茶峒 cave (top layer) draw above it; the roads are drawn
+// AFTER it in renderGroundInto, so they stay fully visible on top.
+const _MGT_FIELD=[[14.8,17.2],[17.4,17.6],[17.8,20.2],[15.1,20.0]];
 function _inPoly(x,y,poly){
   let ins=false;
   for(let i=0,j=poly.length-1;i<poly.length;j=i++){

@@ -1050,36 +1050,44 @@ function drawShrub(x,y,rU){
   gctx.beginPath(); gctx.arc(s[0]-r*0.2,s[1]-r*0.25,r*0.35,0,7); gctx.fill();
 }
 function drawLongbitanRapids(){
+  // ?v=80 (2026-12-01, user: "地图里的急流放大"): the whole rapids group
+  // is ~1.5x bigger, scaled about (12.0,13.5) — the east end of the old
+  // group — so it grows west/south into the wide bend and stays off the
+  // boardwalk (x~13.2-13.6 on the east bank). Ledge 6->7 boulders, foam
+  // dots 13->20, swirls 7->10, bubbles 7->10, mid-channel boulders 2->3.
   // (a) emerald tint over the rapids reach (photo water is emerald,
   // the map river is bright blue) — soft, low alpha.
-  const c=flat(11.2,13.5);
-  const gr=gctx.createRadialGradient(c[0],c[1],2, c[0],c[1],26);
+  const c=flat(10.8,13.5);
+  const gr=gctx.createRadialGradient(c[0],c[1],2, c[0],c[1],39);
   gr.addColorStop(0,'rgba(23,190,160,0.22)'); gr.addColorStop(1,'rgba(23,190,160,0)');
   gctx.fillStyle=gr;
-  gctx.beginPath(); gctx.arc(c[0],c[1],30,0,7); gctx.fill();
-  // (b) rock ledge: boulders across the eastern channel at y~13.05
-  const ledge=[[10.0,13.02],[10.55,13.12],[11.1,13.0],[11.65,13.1],[12.15,13.02],[12.55,13.12]];
-  for(const [x,y] of ledge) drawBoulder(x,y,0.24);
+  gctx.beginPath(); gctx.arc(c[0],c[1],45,0,7); gctx.fill();
+  // (b) rock ledge: bigger boulders across the eastern channel at y~12.8-12.9
+  const ledge=[[9.0,12.78],[9.6,12.93],[10.2,12.78],[10.8,12.93],[11.4,12.78],[12.0,12.93],[12.6,12.85]];
+  for(const [x,y] of ledge) drawBoulder(x,y,0.36);
   // (c) foam fall line just south of the ledge: soft wash + overlapping
   // foam blobs (merged into a continuous cascade, not separate balls)
   gctx.fillStyle='rgba(255,255,255,0.45)';
-  const f0=flat(9.9,13.24), f1=flat(12.7,13.52);
+  const f0=flat(8.85,13.11), f1=flat(13.05,13.53);
   gctx.beginPath();
   gctx.ellipse((f0[0]+f1[0])/2,(f0[1]+f1[1])/2,(f1[0]-f0[0])/2,(f1[1]-f0[1])/2,0,0,7);
   gctx.fill();
-  const foamDots=[[10.1,13.32,0.24],[10.3,13.36,0.21],[10.5,13.38,0.27],[10.75,13.34,0.22],[10.95,13.30,0.23],[11.15,13.36,0.21],[11.35,13.38,0.26],[11.55,13.35,0.21],[11.75,13.31,0.24],[11.95,13.36,0.22],[12.15,13.38,0.27],[12.35,13.34,0.21],[12.5,13.32,0.22]];
+  const foamDots=[[8.85,13.23,0.36],[9.15,13.29,0.32],[9.45,13.32,0.41],[9.65,13.30,0.35],[9.83,13.26,0.33],[10.13,13.20,0.35],[10.28,13.33,0.33],[10.43,13.29,0.32],[10.73,13.32,0.39],[10.88,13.34,0.36],[11.03,13.28,0.32],[11.33,13.22,0.36],[11.48,13.33,0.34],[11.63,13.29,0.33],[11.93,13.32,0.41],[12.08,13.34,0.37],[12.23,13.26,0.32],[12.35,13.30,0.33],[12.45,13.23,0.33],[12.65,13.28,0.32]];
   gctx.fillStyle='rgba(255,255,255,0.92)';
   for(const [x,y,r] of foamDots){ const s=flat(x,y); gctx.beginPath(); gctx.arc(s[0],s[1],r*U,0,7); gctx.fill(); }
   // (d) downstream swirls: comma-shaped foam streaks flowing south
-  gctx.strokeStyle='rgba(255,255,255,0.78)'; gctx.lineWidth=2; gctx.lineCap='round';
+  gctx.strokeStyle='rgba(255,255,255,0.78)'; gctx.lineWidth=3; gctx.lineCap='round';
   const swirls=[
-    [[10.3,13.6],[10.45,13.95],[10.3,14.25]],
-    [[11.0,13.55],[11.2,13.9],[11.05,14.2]],
-    [[11.7,13.6],[11.85,13.95],[11.7,14.3]],
-    [[12.3,13.55],[12.45,13.85],[12.3,14.1]],
-    [[10.65,13.75],[10.8,14.05],[10.7,14.35]],
-    [[11.4,13.8],[11.55,14.1],[11.45,14.4]],
-    [[12.0,13.85],[12.1,14.15],[12.0,14.4]]
+    [[9.45,13.65],[9.68,14.18],[9.45,14.63]],
+    [[10.5,13.58],[10.8,14.1],[10.58,14.55]],
+    [[11.55,13.65],[11.78,14.18],[11.55,14.7]],
+    [[12.45,13.58],[12.68,14.03],[12.45,14.4]],
+    [[9.98,13.88],[10.2,14.33],[10.05,14.78]],
+    [[11.1,13.95],[11.33,14.4],[11.18,14.85]],
+    [[12.0,14.03],[12.15,14.48],[12.0,14.85]],
+    [[9.15,13.8],[9.3,14.15],[9.15,14.45]],
+    [[10.75,13.7],[10.95,14.05],[10.8,14.4]],
+    [[12.15,13.7],[12.35,14.0],[12.2,14.3]]
   ];
   for(const pts of swirls){
     const p0=flat(pts[0][0],pts[0][1]), p1=flat(pts[1][0],pts[1][1]), p2=flat(pts[2][0],pts[2][1]);
@@ -1087,14 +1095,17 @@ function drawLongbitanRapids(){
   }
   // bubbles
   gctx.fillStyle='rgba(255,255,255,0.85)';
-  const bubbles=[[10.6,14.0,1.4],[11.2,14.25,1.1],[11.9,14.0,1.5],[12.4,14.25,1.2],[10.9,13.7,1.0],[11.55,14.3,1.3],[12.1,13.7,1.0]];
+  const bubbles=[[9.9,14.25,2.1],[10.8,14.63,1.65],[11.85,14.25,2.25],[12.6,14.63,1.8],[10.35,13.8,1.5],[11.33,14.7,1.95],[12.15,13.8,1.5],[9.6,14.5,1.8],[11.0,14.9,1.6],[12.3,14.9,1.7]];
   for(const [x,y,r] of bubbles){ const s=flat(x,y); gctx.beginPath(); gctx.arc(s[0],s[1],r,0,7); gctx.fill(); }
   // (e) mid-channel boulders with foam collars
-  drawBoulder(11.2,13.95,0.20); drawFoamCollar(11.2,13.95,0.30);
-  drawBoulder(12.0,14.2,0.17); drawFoamCollar(12.0,14.2,0.26);
+  drawBoulder(10.8,14.18,0.30); drawFoamCollar(10.8,14.18,0.45);
+  drawBoulder(12.0,14.55,0.26); drawFoamCollar(12.0,14.55,0.39);
+  drawBoulder(10.2,14.6,0.22); drawFoamCollar(10.2,14.6,0.33);
   // (f) rocky islet with a green shrub, west side of the channel
-  drawBoulder(8.35,13.15,0.30);
-  drawShrub(8.35,13.0,0.28);
+  // (scaled in place 1.4x — scaling about the group anchor would push
+  // it onto the west bank)
+  drawBoulder(8.35,13.15,0.42);
+  drawShrub(8.35,13.0,0.39);
   // (g) one small shrub on the east-bank strip, between boardwalk and trail
   drawShrub(14.25,14.35,0.20);
 }

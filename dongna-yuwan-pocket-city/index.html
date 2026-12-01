@@ -2772,14 +2772,47 @@ function draw(){
     const ang=car.v>=0?p[2]:p[2]+Math.PI;
     paintCar(ctx,p[0]+nx*car.lane,p[1]+ny*car.lane,ang,CAR_COLORS[car.ci]);
   }
-  // ?v=87 (user 20:10: the orange nav line must be UNDER the buildings,
-  // not over them): the shared _route (spot nav / toilet nav / tour leg)
-  // and the tour's own leg lines are drawn here, BEFORE the top ground
-  // layer is blitted — a route reaching a building's foot disappears
-  // under the building, and a route crossing a bridge disappears under
-  // the deck (paintBridgeDecks repaints the decks after the boats).
-  // Markers (DOM), pulse rings (__tourDraw stops/pulse, __wcDraw,
-  // __spotDraw) and the blue dot stay on top, as before.
+  // boats (plane space, heading along the ring): 8 moving boats, evenly
+  // spaced (i/8 apart), same speed, so they never bunch up
+  const now=performance.now()/1000;
+  boats.forEach((b,i)=>{
+    b.t=(i/boats.length+now*BOAT_SPEED)%1;
+    const p=ringAt(b.t), p2=ringAt(b.t+0.004);
+    const ang=Math.atan2(p2[1]-p[1],p2[0]-p[0]);
+    paintBoat(ctx,p[0],p[1],ang);
+  });
+  // moored boats (static, on the water — painted live, above the ground)
+  for(const m of D.moored) paintBoat(ctx,m[0],m[1],m[2]||0);
+  // ?v=73: “我的小船” — on a boat leg, the user's own painted boat rides
+  // under the blue dot (same paintBoat style: warm wood hull, red cabin
+  // roof, stern flag). Constant ~40 screen px long: the 16 px dot sits on
+  // it with bow and stern showing on both sides (26 px was tried first —
+  // the boat hid almost entirely behind the dot). The canvas sits under
+  // the DOM dot, so the dot sits on the boat and nearby spot dots stay
+  // on top.
+  if(typeof _meBoat==='function'){
+    const mb=_meBoat();
+    if(mb){
+      const s=40/(2.2*cam.z);
+      ctx.save();ctx.translate(mb.x,mb.y);ctx.scale(s,s);
+      paintBoat(ctx,0,0,mb.ang);
+      ctx.restore();
+    }
+  }
+  // bridge decks over the boats (2026-11-29: boats pass UNDER bridges)
+  paintBridgeDecks();
+  // ?v=90 (user 20:52: the nav line must be ON the bridge): draw order
+  // in this frame is now ground -> bridge deck -> nav line -> buildings.
+  // The boats are painted above (before the decks, so the decks still
+  // cover them — boats pass UNDER bridges, unchanged since 2026-11-29),
+  // paintBridgeDecks() repaints the five decks over the boats, and the
+  // shared _route (spot nav / toilet nav / tour leg) and the tour's own
+  // leg lines are drawn here, over the decks and BEFORE the top ground
+  // layer is blitted — a route reaching a building's foot still
+  // disappears under the building (?v=87 kept), while a route crossing
+  // a bridge now stays visible on the deck all the way to the
+  // bridge-centre marker. Markers (DOM), pulse rings (__tourDraw
+  // stops/pulse, __wcDraw, __spotDraw) and the blue dot stay on top.
   // 2026-11-29: the road part uses the normal dash; the tail (last graph
   // node -> spot) uses the dashed pattern when it crosses water (a boat
   // leg to a dock/island spot), otherwise the normal dash. A fully dashed
@@ -2831,35 +2864,6 @@ function draw(){
   if(window.__tourDraw)window.__tourDraw(ctx);
   if(window.__wcDraw)window.__wcDraw(ctx);
   if(window.__spotDraw)window.__spotDraw(ctx); // ?v=72: pulse ring on the spot-nav target
-  // boats (plane space, heading along the ring): 8 moving boats, evenly
-  // spaced (i/8 apart), same speed, so they never bunch up
-  const now=performance.now()/1000;
-  boats.forEach((b,i)=>{
-    b.t=(i/boats.length+now*BOAT_SPEED)%1;
-    const p=ringAt(b.t), p2=ringAt(b.t+0.004);
-    const ang=Math.atan2(p2[1]-p[1],p2[0]-p[0]);
-    paintBoat(ctx,p[0],p[1],ang);
-  });
-  // moored boats (static, on the water — painted live, above the ground)
-  for(const m of D.moored) paintBoat(ctx,m[0],m[1],m[2]||0);
-  // ?v=73: “我的小船” — on a boat leg, the user's own painted boat rides
-  // under the blue dot (same paintBoat style: warm wood hull, red cabin
-  // roof, stern flag). Constant ~40 screen px long: the 16 px dot sits on
-  // it with bow and stern showing on both sides (26 px was tried first —
-  // the boat hid almost entirely behind the dot). The canvas sits under
-  // the DOM dot, so the dot sits on the boat and nearby spot dots stay
-  // on top.
-  if(typeof _meBoat==='function'){
-    const mb=_meBoat();
-    if(mb){
-      const s=40/(2.2*cam.z);
-      ctx.save();ctx.translate(mb.x,mb.y);ctx.scale(s,s);
-      paintBoat(ctx,0,0,mb.ang);
-      ctx.restore();
-    }
-  }
-  // bridge decks over the boats (2026-11-29: boats pass UNDER bridges)
-  paintBridgeDecks();
   ctx.setTransform(DPR,0,0,DPR,0,0);
   positionMarkers();
 }

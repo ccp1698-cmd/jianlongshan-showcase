@@ -1241,25 +1241,25 @@ const _BLDG_IMG={}; let _BLDG_LOADED=0;
 for(const _k in _BLDG_SRC){const _im=new Image(); _im.onload=_im.onerror=()=>{ if(++_BLDG_LOADED>=Object.keys(_BLDG_SRC).length){ try{ groundValid=false; }catch(e){} } }; _im.src=_BLDG_SRC[_k]; _BLDG_IMG[_k]=_im;}
 // [x, y, sprite key, width in flat px] — bottom-anchored at the old house spot
 const _BLDG_LIST=[
-[17.79,11.00,'teahouse',20],
-[15.43,12.74,'farmhouse',20],
-[20.72,14.86,'shrine',24],
-[20.72,12.32,'courtyard',24],
-[15.11,17.38,'pavilion',16],
-[18.78,19.08,'wineinn',20],
-[11.10,19.23,'logcabin',18],
-[34.34,21.00,'wallwatch',20],
-[28.98,19.15,'watchtower',12],
-[75.07,24.39,'fisherman',18],
-[122.49,11.98,'beacon',14],
-[114.72,15.97,'thatched',18],
-[110.22,25.91,'governor',24],
+// ?v=82 (2026-12-01): ground shadow removed (user: "too fake"); wallwatch 1.4x
+// (same as Anping governor), other 12 at ~1.15x per user 14:08
+[17.79,11.00,'teahouse',23],
+[15.43,12.74,'farmhouse',23],
+[20.72,14.86,'shrine',28],
+[20.72,12.32,'courtyard',28],
+[15.11,17.38,'pavilion',18],
+[18.78,19.08,'wineinn',23],
+[11.10,19.23,'logcabin',21],
+[34.34,21.00,'wallwatch',28],
+[28.98,19.15,'watchtower',14],
+[75.07,24.39,'fisherman',21],
+[122.49,11.98,'beacon',16],
+[114.72,15.97,'thatched',21],
+[110.22,25.91,'governor',28],
 ];
 function drawBuildingSprite(x,y,key,w){
   const im=_BLDG_IMG[key]; if(!im||!im.complete||!im.naturalWidth) return;
   const s=flat(x,y), h=w*im.naturalHeight/im.naturalWidth;
-  gctx.fillStyle='rgba(60,70,55,0.14)';
-  gctx.beginPath(); gctx.ellipse(s[0],s[1]+2,w*0.62,3.5,0,0,7); gctx.fill();
   gctx.drawImage(im,s[0]-w/2,s[1]-h,w,h);
 }
 function renderGroundTopInto(tctx,T,vis){

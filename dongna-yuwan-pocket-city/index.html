@@ -423,6 +423,7 @@ zh:{
  tourEndLine:'峒那屿湾景点导航已结束。点右上角可查看附近景点。',
  tourNoteNearest:'从第 {i} 站开始（离你最近 · {dist}）',
  tourNoteFallback:'未获取到位置，从第一站开始',
+ tourNoteFirst:'从第 1 站开始',
  arrivedNext:'已到站，前往下一站',
  voiceEmpty:'本机暂无中文声音，将使用默认声音',
  locating:'定位中…',locating2:'定位中…',located:'已定位 · 蓝点就是您现在的位置',
@@ -484,6 +485,7 @@ en:{
  tourEndLine:'Dongna Yuwan navigation has ended. Tap the top right to view nearby attractions.',
  tourNoteNearest:'Starting from stop {i} (nearest to you · {dist})',
  tourNoteFallback:'Location unavailable — starting from stop 1',
+ tourNoteFirst:'Starting from stop 1',
  arrivedNext:'Arrived — heading to the next stop',
  voiceEmpty:'No English voices on this device — using the default voice',
  locating:'Locating…',locating2:'Locating…',located:'Located · the blue dot is your position',
@@ -578,6 +580,9 @@ function _spotText(s){return _lang==='en'?(SPOT_EN[s.name]?SPOT_EN[s.name][1]:s.
 function _fromLabel(l){return _lang==='en'?(l==='我的位置'?'my location':l==='入口'?'Entrance':l):l;}
 function _tourRouteName(r){return _lang==='en'?(r.name_en||r.name):r.name;}
 function _tourRouteTime(r){return _lang==='en'?(r.time_en||r.time):r.time;}
+// ?v=91: spoken time only — TTS reads "2–5" as "25". Speak "2到5" (zh) /
+// "2 to 5" (en). The on-screen text keeps the dash (display untouched).
+function _tourRouteTimeSpeak(r){const t=_tourRouteTime(r);return _lang==='en'?t.replace(/(\d)\s*[–—-]\s*(\d)/g,'$1 to $2'):t.replace(/(\d)\s*[–—-]\s*(\d)/g,'$1到$2');}
 function _tourStopName(def){
   const n=_lang==='en'?(SPOT_EN[def.n]?SPOT_EN[def.n][0]:def.n):def.n;
   const sub=def.sub?(_lang==='en'?(SUB_EN[def.sub]||def.sub):def.sub):'';
@@ -596,6 +601,7 @@ function _tourNoteText(note){
   if(!note)return '';
   if(typeof note==='string')return note;
   if(note.k==='fallback')return _t('tourNoteFallback');
+  if(note.k==='first')return _t('tourNoteFirst');
   if(note.k==='nearest')return _t('tourNoteNearest',{i:note.idx+1,dist:fmtDist(note.distM)});
   return '';
 }
@@ -3298,7 +3304,7 @@ $('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show'
 // parking/toilets/help phone), the 3 routes, the 12 primary spots.
 // Nothing new is invented; ticket/hours say "以景区当日公示为准".
 const GUIDE_ROUTES=[
- {name:'水陆全程',name_en:'Water & Land Tour',time:'约 2–5 小时',time_en:'About 2–5 hours',desc:'岜零码头乘船约 50 分钟 → 官田码头登岸 → 徒步陆路八景约 1.5 小时 → 仙家渡口乘渡船返回',desc_en:'Board at Baling Wharf, about 50 min by boat → land at Guantian Wharf → walk the Eight Land Sights, about 1.5 hours → ferry back from Xianjia Ferry',fly:'岜零码头'},
+ {name:'水陆全程',name_en:'Water & Land Tour',time:'约 2–5 小时',time_en:'About 2–5 hours',desc:'土司码头乘船约 50 分钟 → 官田码头登岸 → 徒步陆路八景约 1.5 小时 → 仙家渡口乘渡船返回',desc_en:'Board at Tusi Wharf, about 50 min by boat → land at Guantian Wharf → walk the Eight Land Sights, about 1.5 hours → ferry back from Xianjia Ferry',fly:'土司码头'},
  {name:'陆路八景精华',name_en:'Eight Land Sights',time:'约 1.5–2 小时',time_en:'About 1.5–2 hours',desc:'官田码头登岸后徒步陆路八景，不走回头路',desc_en:'Walk the Eight Land Sights after landing at Guantian Wharf, no backtracking',fly:'官田码头'},
  {name:'亲子轻松线',name_en:'Family Easy Route',time:'约 2–3 小时',time_en:'About 2–3 hours',desc:'节奏轻松，适合带孩子慢慢走',desc_en:'A gentle pace, great for a slow walk with kids',fly:'安平游客中心'},
 ];
@@ -3407,7 +3413,7 @@ $('#locateBtn').addEventListener('click',()=>{
 const ASST_QA=[
  {q:'🎫 门票价格',q_en:'🎫 Ticket Prices',a:'门票（以景区当日公示为准）：\n· 陆路门票约 60–80 元/人\n· 水陆全程套票约 125–160 元/人（含游船 + 徒步 + 画船表演）\n· 儿童 1.2 米以下或 6 周岁以下免门票及船票\n· 6–18 岁 / 1.2–1.5 米、老人、学生凭有效证件优惠',a_en:"Tickets (follow the park's notice on the day):\n· Land ticket about ¥60–80 per person\n· Water & land pass about ¥125–160 per person (boat + walk + painted-boat show)\n· Children under 1.2 m or under 6 free (ticket and boat)\n· Ages 6–18 / 1.2–1.5 m, seniors and students get discounts with valid ID"},
  {q:'🕗 开放时间',q_en:'🕗 Opening Hours',a:'开放时间（以景区当日公示为准）：\n· 夏令 5月1日–10月31日 8:00–17:30\n· 冬令 11月1日–次年4月30日 8:00–17:00\n· 游船 8:00 首班，每半小时一班或客满发船\n· 建议最晚 16:00 前登船',a_en:"Opening hours (follow the park's notice on the day):\n· Summer (May 1–Oct 31) 8:00–17:30\n· Winter (Nov 1–Apr 30) 8:00–17:00\n· First boat 8:00, every half hour or when full\n· Board by 16:00 at the latest"},
- {q:'🗺️ 推荐路线',q_en:'🗺️ Recommended Routes',a:'三条推荐路线：\n· 水陆全程（约 2–5 小时）：岜零码头乘船约 50 分钟 → 官田码头登岸 → 徒步陆路八景约 1.5 小时 → 仙家渡口乘渡船返回\n· 陆路八景精华（约 1.5–2 小时）\n· 亲子轻松线（约 2–3 小时，节奏轻松）',a_en:'Three recommended routes:\n· Water & Land Tour (about 2–5 hours): board at Baling Wharf, about 50 min by boat → land at Guantian Wharf → walk the Eight Land Sights, about 1.5 hours → ferry back from Xianjia Ferry\n· Eight Land Sights (about 1.5–2 hours)\n· Family Easy Route (about 2–3 hours, a gentle pace)',fly:'岜零码头'},
+ {q:'🗺️ 推荐路线',q_en:'🗺️ Recommended Routes',a:'三条推荐路线：\n· 水陆全程（约 2–5 小时）：土司码头乘船约 50 分钟 → 官田码头登岸 → 徒步陆路八景约 1.5 小时 → 仙家渡口乘渡船返回\n· 陆路八景精华（约 1.5–2 小时）\n· 亲子轻松线（约 2–3 小时，节奏轻松）',a_en:'Three recommended routes:\n· Water & Land Tour (about 2–5 hours): board at Tusi Wharf, about 50 min by boat → land at Guantian Wharf → walk the Eight Land Sights, about 1.5 hours → ferry back from Xianjia Ferry\n· Eight Land Sights (about 1.5–2 hours)\n· Family Easy Route (about 2–3 hours, a gentle pace)',fly:'土司码头'},
  {q:'⛴ 游船怎么坐',q_en:'⛴ How to Ride the Boat',a:'游船 8:00 首班，每半小时一班或客满发船，乘船约 40–50 分钟。\n经典线：岜零码头乘船 → 官田码头登岸 → 徒步陆路八景 → 仙家渡口乘渡船返回，不走回头路。',a_en:'First boat 8:00, every half hour or when full, about 40–50 minutes on the water.\nClassic route: board at Baling Wharf → land at Guantian Wharf → walk the Eight Land Sights → ferry back from Xianjia Ferry, no backtracking.',fly:'岜零码头'},
  {q:'🅿️ 停车场在哪',q_en:'🅿️ Where to Park',a:'景区有 2 个停车场：\n· 停车场1：入口附近（安平游客中心旁）\n· 停车场2：东段岜零游客中心附近',a_en:'The park has 2 car parks:\n· Car park 1: near the entrance (by Anping Visitor Center)\n· Car park 2: in the east, near Baling Visitor Center',flyPlane:[45.28,29.82]},
  {q:'🚻 卫生间在哪',q_en:'🚻 Where are the Toilets',a:'景区内共有 7 处卫生间 + 1 处医疗点：\n· 入口 / 安平游客中心附近 2 处\n· 龙碧滩一带 1 处、川字石林附近 1 处\n· 水林秘境 / 出口一带 1 处\n· 东段岜零游客中心附近 2 处，医疗点在岜零码头附近',a_en:'The park has 7 toilets + 1 medical point:\n· 2 near the entrance / Anping Visitor Center\n· 1 around Longbi Beach, 1 near Chuan Stone Forest\n· 1 around Water Forest / the exit\n· 2 near Baling Visitor Center in the east, medical point near Baling Wharf',fly:'安平游客中心'},
@@ -3937,7 +3943,7 @@ if(q.get('selftest')){
 // the 5.2 km 岜零→官田 boat leg computes to ~50 min, matching the guide).
 const TOUR_ROUTES=[
  {name:'水陆全程',name_en:'Water & Land Tour',time:'约 2–5 小时',time_en:'About 2–5 hours',stops:[
-  {n:'岜零码头',boat:true},
+  {n:'土司码头',boat:true,boatBack:true},
   {n:'官田码头'},
   {n:'养花田',tag:'陆路八景 1'},
   {n:'川字石林',tag:'陆路八景 2'},
@@ -3954,7 +3960,8 @@ const TOUR_ROUTES=[
   {n:'婆皇岛'},
   {n:'婆皇吊桥'},
   {n:'仙家渡口',spot:'伦岛',sub:'伦岛西南',boat:true},
-  {n:'岜零码头',tag:'回到起点'}
+  {n:'岜零码头',boat:true,boatBack:true},
+  {n:'土司码头',tag:'回到起点'}
  ]},
  {name:'陆路八景精华',name_en:'Eight Land Sights',time:'约 1.5–2 小时',time_en:'About 1.5–2 hours',stops:[
   {n:'官田码头'},
@@ -3987,6 +3994,12 @@ function _tourSpotIdx(name){return D.spots.findIndex(s=>s.name===name);}
 function _tourSpot(st){return D.spots[_tourSpotIdx(st.spot||st.n)];}
 function _tourNearestRing(x,y){let bi=0,bd=Infinity;for(let i=0;i<D.ring.length;i++){const p=D.ring[i],d=(p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y);if(d<bd){bd=d;bi=i;}}return bi;}
 function _tourRingArc(i,j){const pts=[];let k=i;const n=D.ring.length;while(k!==j){k=(k+1)%n;pts.push(D.ring[k]);}return pts;}
+// ?v=91: backward arc (against the dart direction) — only for the two new
+// 土司码头 legs. Forward-only (?v=69) gives absurd legs here: 土司→官田
+// forward is 132 steps / 13.1 km (passes 岜零码头）, 岜零→土司 forward is
+// 92 steps / 9.2 km (passes 官田码头）. Backward: 8 steps / ~0.7 km and
+// 48 steps / ~4.6 km, both along the channel. All other boat legs stay forward.
+function _tourRingArcBack(i,j){const pts=[];let k=i;const n=D.ring.length;while(k!==j){k=(k-1+n)%n;pts.push(D.ring[k]);}return pts;}
 function _tourArcLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;}
 // 2026-11-30 ?v=69 (user): boat legs MUST follow the main channel
 // (D.ring = KML 航线主线; the green darts run along it in stored order)
@@ -4021,10 +4034,10 @@ function _tourDockPoint(spot,ringPt){
   }
   return [spot.x,spot.y];
 }
-function _tourBoatLeg(a,b){
+function _tourBoatLeg(a,b,back){
   const ia=_tourNearestRing(a.x,a.y),ib=_tourNearestRing(b.x,b.y);
-  // forward arc ONLY: D.ring's stored order IS the dart direction.
-  const arc=_tourRingArc(ia,ib);
+  // forward arc ONLY, unless back (?v=91): D.ring's stored order IS the dart direction.
+  const arc=back?_tourRingArcBack(ia,ib):_tourRingArc(ia,ib);
   const pa=_tourDockPoint(a,D.ring[ia]),pb=_tourDockPoint(b,D.ring[ib]);
   if(!arc.length)return {pts:[pa,pb],dashed:false,boat:true,tailFrom:-1,lenM:Math.hypot(pb[0]-pa[0],pb[1]-pa[1])*55.5};
   const pts=[pa,...arc,pb];
@@ -4335,7 +4348,7 @@ function _tourStart(ri,startIdx,note){
   const legs=[];
   for(let i=0;i<stops.length-1;i++){
     const from=stops[i].def,a=stops[i].spot,b=stops[i+1].spot;
-    legs.push(from.boat?_tourBoatLeg(a,b):_tourLandLeg(a,b));
+    legs.push(from.boat?_tourBoatLeg(a,b,!!from.boatBack):_tourLandLeg(a,b));
   }
   _tour={route:r,ri:ri,stops:stops,legs:legs,idx:startIdx,startIdx:startIdx,note:note||''};
   clearRoute();
@@ -4375,7 +4388,7 @@ function _tourGo(k,withIntro){
     // then this stop's intro when the intro finishes. withIntro only from
     // _tourStart (first stop, incl. nearest-stop starts — the intro names
     // the route only, never the start station).
-    _tourSpeak(_t('tourIntro',{route:_tourRouteName(_tour.route),time:_tourRouteTime(_tour.route)}),false,function(){
+    _tourSpeak(_t('tourIntro',{route:_tourRouteName(_tour.route),time:_tourRouteTimeSpeak(_tour.route)}),false,function(){
       if(_tour)_tourSpeak(_tourAnnounceText(_tour.stops[_tour.idx]));
     });
   }else{
@@ -4439,6 +4452,7 @@ function _tourEnd(silent){
 // 下一站 still works and re-arms the dwell. No location / denied
 // permission: stays manual, no error.
 const _TOUR_ARRIVE_M=100; // ~100 m around the stop
+const _TOUR_NEAR_M=3000; // ?v=91: nearest-stop jump only within 3 km of the park — farther away the "nearest stop" is meaningless, start at stop 1
 const _TOUR_ARRIVE_U=_TOUR_ARRIVE_M/55.5; // plane units (1u ≈ 55.5 m)
 const _TOUR_DWELL_MS=8000;
 let _tourWatchId=null,_tourDwellSince=0;
@@ -4485,6 +4499,20 @@ function _tourStopWatch(){
   _tourWatchId=null;_tourDwellSince=0;
 }
 // ---- 从当前位置开始 (2026-11-30 22:54 user) ----
+// ?v=91: shared nearest-stop start (used by the geolocation tap flow and
+// by __tour.startFrom, the probe hook). p = plane [x,y] of the user.
+function _tourStartFromPos(ri,p){
+  const r=TOUR_ROUTES[ri];
+  let best=0,bd=Infinity;
+  r.stops.forEach(function(st,si){const sp=_tourSpot(st);const d=Math.hypot(sp.x-p[0],sp.y-p[1]);if(d<bd){bd=d;best=si;}});
+  const distM=Math.round(bd*55.5);
+  // ?v=91: more than 3 km from the nearest stop means the user is outside
+  // the park — jumping to the "nearest" stop (e.g. stop 9 from 46 km away)
+  // is meaningless, start at stop 1 and say so (no "nearest to you").
+  if(distM>_TOUR_NEAR_M){_tourStart(ri,0,{k:'first'});return 0;}
+  _tourStart(ri,best,{k:'nearest',idx:best,distM:distM});
+  return best;
+}
 // Start from the route stop nearest to the user's located position;
 // fall back to stop 1 when location is unavailable/denied/times out.
 window.__tourStart=function(ri,btn){
@@ -4497,7 +4525,6 @@ window.__tourStart=function(ri,btn){
   // _tourStart runs later in the geolocation callback, and voices arriving
   // in between would otherwise let the old line speak after the takeover.
   _tourInvalidateSpeak();
-  const r=TOUR_ROUTES[ri];
   const go=function(startIdx,note){_tourStart(ri,startIdx,note);};
   const fallback=function(){go(0,{k:'fallback'});};
   if(!navigator.geolocation)return fallback();
@@ -4512,9 +4539,7 @@ window.__tourStart=function(ri,btn){
       if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude);
       const p=realToPlane(pos.coords.longitude,pos.coords.latitude);
       _tourMyPos=[p[0],p[1]]; // ?v=69: seed the distance framing with this fix
-      let best=0,bd=Infinity;
-      r.stops.forEach(function(st,si){const sp=_tourSpot(st);const d=Math.hypot(sp.x-p[0],sp.y-p[1]);if(d<bd){bd=d;best=si;}});
-      go(best,{k:'nearest',idx:best,distM:Math.round(bd*55.5)});
+      _tourStartFromPos(ri,p); // ?v=91: nearest jump only within 3 km, else stop 1
     }catch(e){fallback();}
   },function(err){if(done)return;done=true;clearTimeout(timer);restore();fallback();},
   {timeout:8000,maximumAge:60000});
@@ -4634,11 +4659,7 @@ window.__tour={
   routes:TOUR_ROUTES,
   start:function(ri){_tourStart(ri,0,null);},
   startFrom:function(ri,lon,lat){
-    const p=realToPlane(lon,lat);const r=TOUR_ROUTES[ri];
-    let best=0,bd=Infinity;
-    r.stops.forEach(function(st,si){const sp=_tourSpot(st);const d=Math.hypot(sp.x-p[0],sp.y-p[1]);if(d<bd){bd=d;best=si;}});
-    _tourStart(ri,best,{k:'nearest',idx:best,distM:Math.round(bd*55.5)});
-    return best;
+    return _tourStartFromPos(ri,realToPlane(lon,lat)); // ?v=91: 3 km threshold inside
   },
   next:function(){if(_tour)_tourGo(_tour.idx+1);},
   prev:function(){if(_tour)_tourGo(_tour.idx-1);},

@@ -261,6 +261,13 @@ html[lang="en"] .mk span{writing-mode:horizontal-tb;text-orientation:mixed;left:
 .mk.tour-now i{animation:tourPulse 1.5s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(85,160,74,.85),0 0 16px 4px rgba(85,160,74,.6)}
 @keyframes tourPulse{0%,100%{transform:scale(1.4)}50%{transform:scale(1.75)}}
 .mk.tour-now span{background:#55a04a}
+/* ?v=76 (2026-12-01 user, corrected): during a tour the NEXT stop's marker
+   centre is red — just the centre colour, nothing else changes. The first
+   (wrong) ?v=76 enlarged the current stop instead; the user said "不是这个
+   意思" and clarified: "下一站把它中心颜色换成个红色就行了". The red
+   moves to the new next stop on every _tourGo (see below); the last stop
+   has no next stop, so nothing is red. */
+.mk.tour-next i{background:#e60012}
 .mk.tour-done i{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(85,160,74,.9)}
 /* 2026-11-30 ?v=69 (user): during a tour the spot popup must sit above
    the tour card — both are bottom-anchored and the card is z-index 25
@@ -3625,12 +3632,17 @@ function _tourGo(k,withIntro){
   const si=_tourSpotIdx(st.def.spot||st.def.n);
   _tourFrameTo(); // ?v=69: distance-based framing (close-up ↔ whole route)
   if(typeof markerEls!=='undefined'){
-    markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');});
+    markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');});
     for(let i=0;i<_tour.stops.length;i++){
       const ii=_tourSpotIdx(_tour.stops[i].def.spot||_tour.stops[i].def.n);
       if(i<_tour.idx&&i>=_tour.startIdx)markerEls[ii].classList.add('tour-done');
     }
     markerEls[si].classList.add('tour-now');
+    // ?v=76: the NEXT stop's marker centre is red (user: "下一站把它中心颜色换成个红色就行了"). Last stop has no next stop, so nothing is red.
+    if(_tour.idx+1<_tour.stops.length){
+      const ni=_tourSpotIdx(_tour.stops[_tour.idx+1].def.spot||_tour.stops[_tour.idx+1].def.n);
+      if(ni>=0&&ni<markerEls.length)markerEls[ni].classList.add('tour-next');
+    }
   }
   _tourUpdateUI();
   if(withIntro){
@@ -3688,7 +3700,7 @@ function _tourEnd(silent){
   if(!silent)_tourSpeak(_t('tourEndLine'));
   _tourMyPos=null; // ?v=69: drop the tracked position with the tour
   document.body.classList.remove('touring');
-  if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');});
+  if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');});
   document.getElementById('tourBar').style.display='none';
   document.getElementById('tourCard').style.display='none';
   const vl=document.getElementById('tourVoiceList'); if(vl)vl.style.display='none'; // ?v=71: close the voice list with the tour

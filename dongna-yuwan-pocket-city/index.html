@@ -4781,12 +4781,26 @@ function _tourFrameTarget(){
   // back at the stale anchor). Sync from _meTarget (the dot's accepted,
   // drift-guarded position) whenever it exists.
   if(typeof _meTarget!=='undefined'&&_meTarget)_tourMyPos=[_meTarget[0],_meTarget[1]];
+  // ?v=112 (user 2026-12-02 19:22: 陆路游第 1 站还是跳回西段中景，屏上无蓝点）:
+  // the tour-start fix can be far off-map (>3 km from every stop — the
+  // 'first' case: a stale cached fix, maximumAge 60 s, or a coarse WeChat
+  // fix). Anchoring on it clamps the camera to the map edge (west corner
+  // for a far-west fix) with the dot kilometres off-screen, and the
+  // 500 ms tick then yanks the camera back there after every drag
+  // (probe D: far fix (-90,21) -> cam (9.04,21.69), dot at screen x
+  // -1273, back after drag+10 s). A far fix is not a usable anchor:
+  // treat off-map as unknown and fall back to the station box, same as
+  // no position. Bounds = the established in-map check (see
+  // _tourUserInPark / _meOnFollowPos / _wcOnPosition). _tourMyPos itself
+  // is left alone (the tour's tracked position; a later good fix re-syncs
+  // it) — only the framing branch ignores it here.
+  const _anchorInPark=_tourMyPos&&_tourMyPos[0]>-6&&_tourMyPos[0]<143&&_tourMyPos[1]>-6&&_tourMyPos[1]<53;
   const st=_tour.stops[_tour.idx].spot;
   const closeZ=_tourCloseZ();
   const band=_visBand();
   const vw=CW*0.96/closeZ, vh=(band.bottom-band.top)/closeZ; // close-up band in plane units
   let ax,ay;
-  if(_tourMyPos){
+  if(_anchorInPark){
     ax=Math.max(_cb.x0,Math.min(_cb.x1,_tourMyPos[0]));
     ay=Math.max(_cb.y0,Math.min(_cb.y1,_tourMyPos[1]));
   }else{
@@ -5937,7 +5951,11 @@ function _spotOnPosition(lon,lat){
   // same 8 s manual grace as the tour and the follow watch, so a drag
   // still buys 8 s to look around.
   if(Date.now()-_tourManualAt>8000){
-    setCam(p[0],p[1],cam.z,true);
+    // ?v=112: same far-fix guard as the tour anchor (see _tourFrameTarget):
+    // a far/coarse fix must not pan the camera to the clamped map edge
+    // (probe S1 on ?v=110: far fix panned spot nav 8.5u toward the west
+    // edge). Bounds = the established in-map check.
+    if(p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53)setCam(p[0],p[1],cam.z,true);
   }
 }
 // ---- 乘船段“我的小船” (?v=73, 2026-12-01 user: 乘船时定位点下加一艘小船，像正坐船过去) ----

@@ -4839,7 +4839,10 @@ const _TOUR_FEMALE_EN_RE=/(Samantha|Google US English|Google UK English Female|F
 function _tourLangVoices(){
   try{
     if(!('speechSynthesis' in window))return [];
-    const re=_lang==='en'?/^en/i:/^zh/i;
+    // ?v=109: Cantonese voices may report lang "yue-Hant-HK" (the BCP 47
+    // code for Cantonese) instead of "zh-HK" — accept both zh and yue
+    // (user 2026-12-02 17:45: no Cantonese voice in the list).
+    const re=_lang==='en'?/^en/i:/^(zh|yue)/i;
     return (speechSynthesis.getVoices()||[]).filter(v=>re.test(v.lang||''));
   }catch(e){return [];}
 }
@@ -4864,16 +4867,19 @@ function _tourPickVoice(){
 // offered either; the list is every other voice of the current language
 // on the device. (User 2026-12-01: 美嘉 is not offered — excluded below,
 // and out of the default-pick preference too; default stays 婷婷.)
-// Cantonese voices (lang zh-HK) show as "Sin-Ji（粤语）" — the name comes
-// from the API, only the suffix is added.
-// Sin-Ji missing from the user's screenshot is NOT a code filter:
-// _tourLangVoices takes every lang starting with zh (zh-HK passes) and the
-// dedupe key is the name — that iPhone simply has no Cantonese voice
-// installed (download in Settings → Accessibility → Spoken Content →
-// Voices); the list cannot conjure a voice the device does not have.
+// Cantonese voices (lang zh-HK, or yue-Hant-HK on newer iOS) show as
+// "Sin-Ji（粤语）" — the name comes from the API, only the suffix is
+// added. ?v=109: _tourLangVoices accepts both zh and yue, and the suffix
+// matches zh-HK and yue-* (user 2026-12-02 17:45: no Cantonese voice in
+// the list — if the lang was yue-Hant-HK the old /^zh/i filter dropped
+// it). If the list still shows no Cantonese voice, that iPhone simply
+// has no Cantonese voice installed (download in Settings →
+// Accessibility → Spoken Content → Voices); the list cannot conjure a
+// voice the device does not have.
 function _tourVoiceDisplay(v){
   const n=_tourVoiceLabel(v);
-  return /^zh-HK/i.test(v.lang||'')?n+'（粤语）':n;
+  // ?v=109: （粤语） suffix for zh-HK and yue-* Cantonese voices.
+  return /^(zh-HK|yue)/i.test(v.lang||'')?n+'（粤语）':n;
 }
 // ?v=72: known male Chinese voices (Chinese name + pinyin) — excluded
 // from the list by user request. (Microsoft male: 云扬/云健/云龙/晓辰;
@@ -5178,7 +5184,18 @@ let _tourWatchId=null,_tourDwellSince=0;
 let _tourErrCount=0; // ?v=98: consecutive tour-watch errors (restart up to 3)
 function _tourOnPosition(px,py){
   if(!_tour)return;
-  _tourMyPos=[px,py];
+  // ?v=109 (user 2026-12-02 17:39: 导航开始后视角自己跳到西段视图，
+  // 蓝点不在画面里）: _tourMyPos (camera framing) follows the DOT's
+  // accepted position, not the raw watch fix. The tour watch calls
+  // setMyLocation first; if it HELD this fix (stale/coarse/drifted —
+  // jump >50 m with acc>40, or >200 m), _meTarget still points at the
+  // dot the user sees. Framing on the raw fix dragged the camera away
+  // from the dot (camera jumps west, dot off-screen). When no dot is
+  // showing yet (_meTarget null — first fix, or the probe testPos
+  // path), fall back to the raw fix. Arrival/dwell below still uses
+  // the raw (px,py) — unchanged.
+  if(typeof _meTarget!=='undefined'&&_meTarget)_tourMyPos=[_meTarget[0],_meTarget[1]];
+  else _tourMyPos=[px,py];
   // ?v=105: the first fix at tap time can be a stale/coarse one
   // (maximumAge 60 s) — the tour then starts at stop 1 with a "从第 1 站
   // 开始" note even though the user is standing next to a later stop
@@ -5433,7 +5450,15 @@ window.__tour={
   // ?v=69 test hooks: feed a plane position through the real
   // arrive-and-advance handler (headless geolocation is denied, so the
   // probe drives this directly); arrive radius + dwell for the probe.
-  testPos:function(x,y){_tourOnPosition(x,y);},
+  testPos:function(x,y){
+    // ?v=109: drive the dot through setMyLocation first (force — a probe
+    // walk is a simulated true move, not drift), so _meTarget tracks the
+    // test position and _tourOnPosition frames the dot, same as the real
+    // watch path.
+    const ll=planeToReal(x,y);
+    if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(ll[0],ll[1],15,true);
+    _tourOnPosition(x,y);
+  },
   arriveM:_TOUR_ARRIVE_M,dwellMs:_TOUR_DWELL_MS,
   voiceOn:function(){return _tourVoiceOn;},
   cam:function(){return {cx:cam.cx,cy:cam.cy,z:cam.z,tz:cam.tz};},

@@ -937,13 +937,8 @@ function _fillPolyPlane(pts,fill,smooth){
   pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
   gctx.closePath(); gctx.fill();
 }
-function _strokePolyPlane(pts,color,wFlat,smooth){
-  gctx.strokeStyle=color; gctx.lineWidth=wFlat; gctx.lineJoin='round'; gctx.lineCap='round';
-  if(smooth){ gctx.beginPath(); _smoothTraceInto(pts); gctx.stroke(); return; }
-  gctx.beginPath();
-  pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
-  gctx.closePath(); gctx.stroke();
-}
+// ?v=118: _strokePolyPlane deleted with _shoreShadow — it was only ever
+// called by the shore-shadow rings; no other caller remains.
 function _polyPer(pts){
   let p=0;
   for(let i=0;i<pts.length;i++){
@@ -1033,13 +1028,6 @@ function _wavelets(waves){
     gctx.restore();
   }
 }
-function _shoreShadow(pts,w1,smooth){
-  // ?v=114 Claimed pale: lighter still (was 0.05/0.06/0.08) — the bank
-  // shadow must not read heavy against the pale river/islands.
-  _strokePolyPlane(pts,'rgba(16,72,86,0.04)',w1,smooth);
-  _strokePolyPlane(pts,'rgba(16,72,86,0.05)',w1*0.68,smooth);
-  _strokePolyPlane(pts,'rgba(16,72,86,0.06)',w1*0.44,smooth);
-}
 function _dioramaStreaks(){
   // Diorama (ref 2 riverHi): a few pale-blue streaks along the river
   // centre, hand-picked mid segments of the ring, like the sample.
@@ -1080,9 +1068,10 @@ function drawRiverBeach(){
   _washBlobs(b.mids);
   // 3. re-fill the river (sand survives only on land)
   _fillPolyPlane(loop, DIO_RIVER, true); // ?v=113: smooth bank
-  // 4. soft shadow ring in the water along the waterline
-  _shoreShadow(loop, 0.30*U, true);
-  // 5. sparse white wavelets just off the shore
+  // ?v=118 (user 2026-12-02 23:19: "岸边和小岛边把阴影去掉") — the soft
+  // shadow ring along the waterline (_shoreShadow, alpha 0.04/0.05/0.06)
+  // is deleted; the bank reads by its sand band alone, no shadow.
+  // 4. sparse white wavelets just off the shore
   _wavelets(b.waves);
 }
 function drawIslandBeaches(){
@@ -1095,9 +1084,10 @@ function drawIslandBeaches(){
     _washBlobs(b.mids);
     // 3. re-fill the island green (sand survives only in the water)
     _fillPolyPlane(poly, DIO_ISLAND, true);
-    // 4. soft shadow ring in the water along the island edge
-    _shoreShadow(poly, 0.22*U, true);
-    // 5. sparse white wavelets just outside the sand ring
+    // ?v=118: island-edge soft shadow ring deleted with _shoreShadow
+    // (user 23:19: no shadow on banks or islands) — the island reads
+    // by its green fill alone.
+    // 4. sparse white wavelets just outside the sand ring
     _wavelets(b.waves);
     // ?v=117: island edge stroke removed — the island reads as land by its green fill alone, no hard outline.
   }

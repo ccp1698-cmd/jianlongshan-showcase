@@ -14,14 +14,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #stage{position:fixed;inset:0;overflow:hidden;background:var(--paper);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 /* 2026-11-29 white-screen hardening: shown until the vector ground has actually been drawn (see groundDrawn/updateLoading); lives in the early static HTML so it renders even while the 4.8 MB file is still downloading. */
-#mapLoading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;background:none;border:none;border-radius:0;box-shadow:none;color:var(--green);font:600 15px/1.5 var(--sans);padding:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:9px}
+#mapLoading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;background:none;border:none;border-radius:0;box-shadow:none;color:var(--green);font:400 8px/1.5 var(--sans);padding:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:6px}
 #mapLoading.hide{display:none}
-/* 2026-11-30 ?v=61: Dot Matrix #22 Tri Orbit + rings 复刻（纯 CSS/JS）：5x5 点阵，外圈+内圈亮点匀速绕环、中心点呼吸，绿色 bloom+muted */
-.dm{display:grid;grid-template-columns:repeat(5,6px);grid-auto-rows:6px;gap:4px}
-.dm i{width:6px;height:6px;border-radius:50%;background:#55a04a;opacity:.1;transition:opacity .13s linear}
-.dm i.lit{opacity:1;box-shadow:0 0 6px 1px rgba(85,160,74,.7),0 0 12px 2px rgba(85,160,74,.28)}
-.dm i.tr1{opacity:.45}
-.dm i.tr2{opacity:.22}
+/* ?v=106: loading bar #6 breathing-fill (work/loading-bar-samples.html), shrunk to 110x5; replaces Dot Matrix #22 Tri Orbit. width keyframes (not transform) so it animates in headless screenshots too. */
+.loadbar{width:110px;height:5px;border-radius:999px;background:#dcebd6;overflow:hidden;position:relative}
+.loadbar .loadfill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:#2e7d32;animation:lbFill 2.3s ease-in-out infinite}
+@keyframes lbFill{0%{width:0;opacity:1}62%{width:110px;opacity:1}78%{width:110px;opacity:1}100%{width:110px;opacity:0}}
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none}
 .mk i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fffdf6;box-shadow:0 0 0 1.5px rgba(38,60,53,.35),0 1px 4px rgba(38,60,53,.45)}
@@ -365,8 +363,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 }
 </style></head>
 <body data-mode="day">
-<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><b id="meAcc"></b><b id="meDir"></b><i></i><span>我在这儿</span></div></div><div id="mapLoading"><div class="dm" id="dmLoader" aria-hidden="true"></div><span id="loadText">地图加载中…</span></div></div>
-<script>(function(){var el=document.getElementById('dmLoader');if(!el)return;var dots=[];for(var i=0;i<25;i++){var d=document.createElement('i');el.appendChild(d);dots.push(d);}var outer=[0,1,2,3,4,9,14,19,24,23,22,21,20,15,10,5],inner=[6,7,8,13,18,17,16,11],center=12,tick=0,timer=null;function paint(){var ml=document.getElementById('mapLoading');if(ml&&ml.classList.contains('hide')){if(timer){clearInterval(timer);timer=null;}return;}var o=outer[tick%16],n=inner[tick%8],j;for(j=0;j<25;j++){dots[j].className='';}dots[o].className='lit';dots[outer[(tick+15)%16]].className='tr1';dots[outer[(tick+14)%16]].className='tr2';dots[n].className='lit';dots[inner[(tick+7)%8]].className='tr1';dots[inner[(tick+6)%8]].className='tr2';dots[center].style.opacity=(0.45+0.55*(0.5+0.5*Math.sin(tick*0.5))).toFixed(2);tick++;}paint();timer=setInterval(paint,130);})();</script>
+<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><b id="meAcc"></b><b id="meDir"></b><i></i><span>我在这儿</span></div></div><div id="mapLoading"><div class="loadbar" aria-hidden="true"><div class="loadfill"></div></div><span id="loadText">地图加载中…</span></div></div>
 <div class="topbar">
   <div class="ttl"><img id="logoImg" alt="峒那屿湾"></div>
   <button class="chip" id="guideBtn">📖 旅游攻略</button>

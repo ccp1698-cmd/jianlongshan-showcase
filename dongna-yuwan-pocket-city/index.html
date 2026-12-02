@@ -1307,8 +1307,8 @@ function renderGroundInto(vctx,T){
   // ?v=87 (2026-12-01): 蚂拐稻田 green patch REMOVED (user circled it)
   // and the pink flamingo REMOVED (user circled it) — both calls deleted,
   // ground back to plain green. The 养花田 field was already removed in
-  // ?v=86; its _YHT_FIELD flower skip stays so the 93 in-field flowers
-  // stay hidden and the patch stays clean.
+  // ?v=86; ?v=115 (user 2026-12-02 21:34: all flowers removed): the
+  // _YHT_FIELD skip and the 93 in-field flowers are gone with them.
   // bridges (top-down: deck line + suspension towers; warm brown wood)
   for(const b of D.bridges) drawBridge(b);
   // riverside boardwalk (2026-11-29, user 图一 style + 图二 red line):
@@ -1321,7 +1321,7 @@ function renderGroundInto(vctx,T){
   groundDrawn=true;
   gctx=null;
 }
-// ---- top ground layer: trees, villages, props, parking, flowers, peaks ----
+// ---- top ground layer: trees, villages, props, parking, peaks ----
 // ?v=77 (2026-12-01): vector base map — the whole top layer is drawn live
 // now (was: houses only, the rest baked in the bitmap). Same code as
 // export-ref.html's renderGroundTopInto, culled to the cache rect (vis)
@@ -1583,20 +1583,10 @@ function renderGroundTopInto(tctx,T,vis){
   // drawFlamingo() function below stays as dead code, like ?v=86's
   // drawYanghuatianField().
   for(const p of D.parking) if(inView(p[0],p[1])) feats.push({d:p[1],f:()=>drawParking(p)});
-  // ?v=87 (user: "some buildings look like they're missing a foot"):
-  // a flower planted just south of a building's base paints OVER the
-  // building's bottom strip (top layer is y-sorted, flowers are 1u tall),
-  // so the foot looks bitten off — 42 flowers did this at 5 buildings
-  // (四面厅 14, 花塔 12, 侯月台 8, 伦岛 6, 那兰岛 2). Skip any flower
-  // whose painted box overlaps a building's bottom strip: fl_y in
-  // [base_y-0.05, base_y+1.0] and |fl_x-base_x| <= half-width + 0.5.
-  // Flowers north of a base are painted UNDER the building (y-sort) and
-  // stay. The two worst asymmetric sprites (farmhouse, pavilion) are
-  // swapped out this version anyway (see _BLDG_LIST).
-  const _feetBases=_BLDG_LIST.map(b=>[b[0],b[1],b[3]/32+0.5]);
-  _feetBases.push([39.75,30.91,39/32+0.5]); // Anping hall, drawn at the spot (see drawProp house2)
-  const _feetCovered=(fx,fy)=>_feetBases.some(bb=>fy>=bb[1]-0.05&&fy<=bb[1]+1.0&&Math.abs(fx-bb[0])<=bb[2]);
-  for(const fl of D.flowers) if(inView(fl[0],fl[1])&&!_feetCovered(fl[0],fl[1])) feats.push({d:fl[1],f:()=>drawFlower(fl)});
+  // ?v=115 (user 2026-12-02 21:34: remove all flowers): the flower loop
+  // is deleted — no flower is drawn anywhere on the map any more.
+  // _feetBases/_feetCovered (the ?v=87 skip that kept flowers off
+  // building feet) go with it; they were only used by the flower loop.
   // peaks: only 千层红山 + 依娜山 (kind 'peak', Diorama flat green domes,
   // 2026-11-29 user reference). The 10 small cone hills stay gone. The live
   // numbered pins + labels sit on top.
@@ -1989,59 +1979,12 @@ function drawParking(p){
   gctx.fillStyle='#fff'; gctx.font='bold 13px sans-serif'; gctx.textAlign='center'; gctx.textBaseline='middle';
   gctx.fillText('P',s[0],s[1]+0.5);
 }
-// ---- flowers (2026-11-29): blocky square flowers ----
-// Square style to match the blocky trees and low-poly look: a thin
-// square-edged stem, a small square leaf, 5 square petals around a
-// square centre — no round petals, no round centre. Same 6 colours
-// (kind, from the v15 data): 0 pink (dominant in 养花田, the pink
-// field), 1 white, 2 red-pink (花海, the densest field), 3 yellow,
-// 4 deep pink and 5 light pink (花千谷, pink clusters among rocks).
-// Same positions, same count, same 16-flat-px draw box; only the
-// shape changed. Pre-rendered once per colour into a small sprite
-// canvas: one drawImage per flower keeps the top ground layer cheap.
-const FLOWER_COLORS={0:'#f27ba7',1:'#f5c542',2:'#f58220',3:'#9a7fd0',4:'#ffffff',5:'#6aa8e0',6:'#e14b4b'}; // 2026-11-30 ?v=66: same 7 colours as export-ref DIO_FLOWERS (pink/yellow/orange/purple/white/blue/red)
-const _flowerSprites={};
-function flowerSprite(color){
-  let sp=_flowerSprites[color];
-  if(sp) return sp;
-  sp=document.createElement('canvas'); sp.width=64; sp.height=64;
-  const c=sp.getContext('2d');
-  // stem: thin square-edged green bar, slightly slanted
-  c.fillStyle='#4a8a4a';
-  c.save(); c.translate(32,47); c.rotate(0.06); c.fillRect(-1.5,-15,3,30); c.restore();
-  // one small square leaf on the stem (rotated 45°, a diamond)
-  c.fillStyle='#5aa86a';
-  c.save(); c.translate(24,50); c.rotate(Math.PI/4); c.fillRect(-4,-4,8,8); c.restore();
-  // 5 square petals around the centre, each turned to face outwards
-  c.fillStyle=color;
-  for(let i=0;i<5;i++){
-    const a=-Math.PI/2+i*(Math.PI*2/5);
-    c.save(); c.translate(32+Math.cos(a)*10,26+Math.sin(a)*10); c.rotate(a+Math.PI/2);
-    c.fillRect(-5,-5,10,10);
-    c.restore();
-  }
-  // square centre, turned 45° so it reads as a diamond against the petals
-  c.fillStyle='#f2c230';
-  c.save(); c.translate(32,26); c.rotate(Math.PI/4); c.fillRect(-4.5,-4.5,9,9); c.restore();
-  _flowerSprites[color]=sp;
-  return sp;
-}
-// ---- ?v=85 (2026-12-01): striped fields (user reference: warm curved furrows) ----
-// 养花田: the dense flower carpet becomes a warm-yellow field with thin
-// cream curved parallel stripes flowing E-W in gentle S-curves, like the
-// user's reference (yellow furrowed field). The field outline follows the
-// old flower carpet (dense cluster x 21.5-28, y 17.6-22.2, from D.flowers).
-// Flowers INSIDE the outline are skipped (see drawFlower) — only the ring
-// outside it stays, sparse, at the field edge. One pink flamingo stands in
-// the field's west part (drawn live in the top layer, see renderGroundTopInto).
-// 蚂拐稻田: only a SMALL patch of the same furrow technique, in greens,
-// inside the old paddy area — never the whole field, and none of the
-// reference's facilities (viewing pavilion, threshing ground, haystack
-// theatre) are copied.
-const _YHT_FIELD=[[21.6,18.2],[23.0,17.6],[25.0,17.7],[27.0,18.2],[28.0,19.2],[27.8,20.8],[26.5,21.9],[24.0,22.2],[22.0,21.6],[21.4,20.2],[21.5,19.0]];
-// ?v=93: _SSH_FIELD — 松鼠长廊花海 (user 23:00): the flower field around 松鼠长廊;
-// drawFlower recolors it pink/white (cosmos) instead of the map-wide 7-colour mix.
-const _SSH_FIELD=[[24,13],[40,13],[40,23.5],[24,23.5]];
+// ?v=115 (user 2026-12-02 21:34: remove all flowers): FLOWER_COLORS /
+// _flowerSprites / flowerSprite() deleted — no flower sprite is drawn
+// anywhere on the map any more.
+// ?v=115 (user 2026-12-02 21:34: remove all flowers): _YHT_FIELD /
+// _SSH_FIELD deleted with the ?v=85 striped-fields block — the 养花田
+// striped field and the 松鼠长廊花海 region are gone with the flowers.
 // ?v=113 (user 2026-12-02 20:11, red circle 1): _LAWN_FIELD_A/B
 // （龙碧滩南草坪， ?v=93) REMOVED — the two polygons and drawLawnField()
 // are deleted with it; the ground there is paper-white blank again,
@@ -2051,52 +1994,14 @@ const _SSH_FIELD=[[24,13],[40,13],[40,23.5],[24,23.5]];
 // ?v=113 (user 2026-12-02 20:11, red circle 2): _MGT_FIELD
 // （蚂拐稻田， ?v=93 expanded) REMOVED — the polygon and drawMaguaiField()
 // are deleted with it; 双鱼台 and 蚂拐稻田 stay as DOM markers.
-function _inPoly(x,y,poly){
-  let ins=false;
-  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
-    const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
-    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) ins=!ins;
-  }
-  return ins;
-}
-function _fieldPath(poly){
-  gctx.beginPath();
-  poly.forEach((p,i)=>{ const s=flat(p[0],p[1]); if(i===0) gctx.moveTo(s[0],s[1]); else gctx.lineTo(s[0],s[1]); });
-  gctx.closePath();
-}
-// Curved parallel furrows clipped to a field polygon: base fill, then
-// thin light stripes as gentle S-curves running along the field's long
-// axis (E-W). base/strip are flat colours, no gradients (map style).
-function _drawStripedField(poly,base,stripe,rows){
-  _fieldPath(poly);
-  gctx.fillStyle=base; gctx.fill();
-  gctx.save(); _fieldPath(poly); gctx.clip();
-  gctx.strokeStyle=stripe; gctx.lineWidth=2.4; gctx.lineCap='round';
-  const ys=poly.map(p=>p[1]), xs=poly.map(p=>p[0]);
-  const y0=Math.min(...ys)+0.35, y1=Math.max(...ys)-0.35;
-  const x0=Math.min(...xs)-0.5, x1=Math.max(...xs)+0.5;
-  const n=rows, step=(y1-y0)/(n-1);
-  for(let i=0;i<n;i++){
-    const y=y0+i*step, wob=(i%2?1:-1)*0.55;
-    const a=flat(x0,y), m=flat((x0+x1)/2,y+wob), b=flat(x1,y);
-    gctx.beginPath(); gctx.moveTo(a[0],a[1]); gctx.quadraticCurveTo(m[0],m[1],b[0],b[1]); gctx.stroke();
-  }
-  gctx.restore();
-}
-function drawYanghuatianField(){
-  // warm yellow base (#f0c44a) + cream furrows (#fbf3d3), 11 rows
-  _drawStripedField(_YHT_FIELD,'#f0c44a','#fbf3d3',11);
-  // one thin white divider curve across the field, like the reference's
-  // white paths between furrow sections
-  gctx.save(); _fieldPath(_YHT_FIELD); gctx.clip();
-  gctx.strokeStyle='rgba(255,255,255,0.85)'; gctx.lineWidth=2;
-  const a=flat(22.0,17.8), m=flat(25.0,20.0), b=flat(27.6,21.6);
-  gctx.beginPath(); gctx.moveTo(a[0],a[1]); gctx.quadraticCurveTo(m[0],m[1],b[0],b[1]); gctx.stroke();
-  gctx.restore();
-}
+// ?v=115: _inPoly() deleted — it was only used by drawFlower().
+// ?v=115: _fieldPath() / _drawStripedField() deleted — they were only
+// used by drawYanghuatianField(), removed with the flowers.
+// ?v=115: drawYanghuatianField() deleted — the 养花田 striped field
+// (its call was already removed in ?v=86) is gone with the flowers.
 // ?v=113: drawMaguaiField() and drawLawnField() deleted with their
-// polygons (see notes above); _drawStripedField/_fieldPath stay for
-// the 养花田 field (drawYanghuatianField).
+// polygons (see notes above). ?v=115: _drawStripedField/_fieldPath and
+// drawYanghuatianField() are deleted too (all flowers removed).
 function drawFlamingo(x,y){
   // Pink flamingo standing in the 养花田 field (procedural — Polyfork has
   // no bird models). One leg down, the other tucked up; S-curved neck,
@@ -2117,30 +2022,8 @@ function drawFlamingo(x,y){
   gctx.fillStyle='#222';
   gctx.beginPath(); gctx.moveTo(s[0]+10,s[1]-28); gctx.lineTo(s[0]+14,s[1]-26.5); gctx.lineTo(s[0]+10,s[1]-26); gctx.closePath(); gctx.fill();
 }
-function drawFlower(fl){
-  // ?v=85: flowers inside the 养花田 striped field are gone (the stripes
-  // are the star now); the ring outside the outline stays.
-  if(_inPoly(fl[0],fl[1],_YHT_FIELD)) return;
-  const s=flat(fl[0],fl[1]);
-  // 2026-11-30 ?v=65 (user: flower colours too single): colour by
-  // deterministic position hash so the colours mix evenly across the map
-  // instead of the data's skewed ci (pink/white/yellow dominated).
-  const hh=Math.abs(Math.sin(fl[0]*12.9898+fl[1]*78.233)*43758.5453)%1;
-  let col;
-  if(_inPoly(fl[0],fl[1],_SSH_FIELD)){ // ?v=93: 松鼠长廊花海 — pink/white cosmos
-    // (55% pink, 35% white, 5% yellow + 5% purple accent). Same position hash,
-    // so the mix is stable across rebuilds; the DATA colour index is ignored
-    // (it has been since ?v=65), which is why this is a draw-time override.
-    col = hh<0.55 ? '#f27ba7' : hh<0.90 ? '#ffffff' : hh<0.95 ? '#f5c542' : '#9a7fd0';
-  } else {
-    const cols=Object.values(FLOWER_COLORS);
-    col=cols[Math.floor(hh*cols.length)%cols.length];
-  }
-  const sp=flowerSprite(col);
-  // sprite is 64px for a 16-flat-px box: crisp up to the MAXZOOM of 48.
-  // The bloom stands above its ground point, like the trees do.
-  gctx.drawImage(sp,s[0]-8,s[1]-16,16,16);
-}
+// ?v=115 (user 2026-12-02 21:34: remove all flowers): drawFlower()
+// deleted — the scattered flower sprites (D.flowers) are no longer drawn.
 function drawPeak(s){
   // Diorama flat peaks (ref 2): solid bright-green layered domes, no
   // gradients, no white highlight — flat like the sample's trees.
@@ -2984,64 +2867,9 @@ function paintBridgeDecks(){
     ctx.restore();
   }
 }
-// ---- ?v=114 route styles (user 2026-12-02 20:32 picked: boat = 5号 solid +
-// arrows, walk = 6号 gradient dashed). Both draw in plane coordinates on
-// the passed ctx (already plane-transformed). Shared by the single _route
-// (spot / toilet nav) and the tour legs (_tourDrawLegs, next script).
-// 6号 walk: gradient dashed #8ec8f2 (start) -> #1d5fa8 (end), 0.34u, dash
-// [0.85,0.6] (sample proportions), white underlay, static (the sample's
-// 6号 does not march — the gradient itself shows direction).
-// 5号 boat: solid #2f7fc4, 0.34u, white underlay, + small #1d5fa8 triangle
-// arrows along the path pointing in the direction of travel.
-function _routeStyleWalk(ctx,pts){
-  if(!pts||pts.length<2)return;
-  const a=pts[0], b=pts[pts.length-1];
-  const gr=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
-  gr.addColorStop(0,'#8ec8f2'); gr.addColorStop(1,'#1d5fa8');
-  ctx.beginPath();
-  pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
-  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.55; ctx.setLineDash([]); ctx.stroke();
-  ctx.setLineDash([0.85,0.6]);
-  ctx.strokeStyle=gr; ctx.lineWidth=0.34; ctx.stroke();
-  ctx.setLineDash([]);
-}
-function _routeArrows(ctx,pts){
-  // Small blue triangles along the path, pointing in the direction of
-  // travel. Spacing ~5u, first at 3u, stop 2u before the end; a short
-  // path gets a single arrow at its middle. Arrow 1.1u long, 1.1u wide.
-  let L=0; const seg=[];
-  for(let i=0;i<pts.length-1;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(l);L+=l;}
-  if(L<1)return;
-  const targets=[];
-  if(L<6){ targets.push(L/2); }
-  else { for(let d=3;d<L-2;d+=5) targets.push(d); }
-  let si=0, acc=0;
-  for(const t of targets){
-    while(si<seg.length-1&&acc+seg[si]<t){acc+=seg[si];si++;}
-    const rem=t-acc, l=seg[si]||1;
-    const f=Math.max(0,Math.min(1,rem/l));
-    const x=pts[si][0]+(pts[si+1][0]-pts[si][0])*f;
-    const y=pts[si][1]+(pts[si+1][1]-pts[si][1])*f;
-    const ang=Math.atan2(pts[si+1][1]-pts[si][1],pts[si+1][0]-pts[si][0]);
-    const ux=Math.cos(ang), uy=Math.sin(ang), px=-uy, py=ux;
-    const hl=0.55, hw=0.55;
-    ctx.beginPath();
-    ctx.moveTo(x+ux*hl, y+uy*hl);
-    ctx.lineTo(x-ux*hl+px*hw, y-uy*hl+py*hw);
-    ctx.lineTo(x-ux*hl-px*hw, y-uy*hl-py*hw);
-    ctx.closePath();
-    ctx.fillStyle='#1d5fa8'; ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.08; ctx.stroke();
-  }
-}
-function _routeStyleBoat(ctx,pts){
-  if(!pts||pts.length<2)return;
-  ctx.beginPath();
-  pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
-  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.55; ctx.setLineDash([]); ctx.stroke();
-  ctx.strokeStyle='#2f7fc4'; ctx.lineWidth=0.34; ctx.stroke();
-  _routeArrows(ctx,pts);
-}
+// ?v=115 (user 2026-12-02 21:34: 5号/6号不用了): _routeStyleWalk /
+// _routeArrows / _routeStyleBoat deleted — route drawing restored to
+// ?v=113 (orange marching dashed #e8542f for _route, green legs for tour).
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle='#fdfcf7'; ctx.fillRect(0,0,CW,CH);
@@ -3113,36 +2941,42 @@ function draw(){
   // a bridge now stays visible on the deck all the way to the
   // bridge-centre marker. Markers (DOM), pulse rings (__tourDraw
   // stops/pulse, __wcDraw, __spotDraw) and the blue dot stay on top.
-  // ?v=114: the road part is walking (6号 gradient dashed); the tail (last
-  // graph node -> spot) is a boat leg (5号 solid + arrows) when it crosses
-  // water, otherwise walking too. A fully dashed straight line is only
-  // drawn when there is no road route at all (and is a boat leg).
-  // ?v=114 (user 2026-12-02 20:32 picked: boat = 5号 solid + arrows,
-  // walk = 6号 gradient dashed). The road part is walking, the tail is a
-  // boat leg when _route.tailBoat. A fully dashed straight line (no road
-  // route) is a boat leg (tailBoat=true). The old orange marching line
-  // (#e8542f, dashes [1.1,0.55]/[0.9,0.7]) is gone.
+  // ?v=115 (user 2026-12-02 21:34: 5号/6号不用了): route drawing restored
+  // to ?v=113 — orange marching dashed #e8542f (road [1.1,0.55], boat tail
+  // [0.9,0.7]), end dot #e8542f. (Text below is the ?v=113 original.)
+  // 2026-11-29: the road part uses the normal dash; the tail (last graph
+  // node -> spot) uses the dashed pattern when it crosses water (a boat
+  // leg to a dock/island spot), otherwise the normal dash. A fully dashed
+  // straight line is only drawn when there is no road route at all.
   if(_route.pts&&_route.pts.length>1){
-    ctx.save();
-    ctx.lineJoin='round'; ctx.lineCap='round';
+    const t0=performance.now()/1000;
+    let parts;
     if(_route.dashed){
-      if(_route.tailBoat) _routeStyleBoat(ctx,_route.pts);
-      else _routeStyleWalk(ctx,_route.pts);
+      parts=[{pts:_route.pts,dash:[0.9,0.7]}];
     } else {
       const split=(_route.tailFrom>0)?_route.tailFrom:_route.pts.length-1;
-      const roadPart=_route.pts.slice(0,split+1), tailPart=_route.pts.slice(split);
-      if(_route.tailBoat){
-        _routeStyleWalk(ctx,roadPart);
-        if(tailPart.length>1) _routeStyleBoat(ctx,tailPart);
-      } else {
-        _routeStyleWalk(ctx,_route.pts);
-      }
+      parts=[
+        {pts:_route.pts.slice(0,split+1),dash:[1.1,0.55]},
+        {pts:_route.pts.slice(split),dash:_route.tailBoat?[0.9,0.7]:[1.1,0.55]},
+      ];
     }
-    // start + end dots (end dot now deep blue to match the route)
+    ctx.save();
+    ctx.lineJoin='round'; ctx.lineCap='round';
+    for(const part of parts){
+      if(part.pts.length<2) continue;
+      const dash=part.dash, off=-(t0*0.9)%(dash[0]+dash[1]);
+      ctx.beginPath();
+      part.pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+      ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.55; ctx.stroke();
+      ctx.setLineDash(dash); ctx.lineDashOffset=off;
+      ctx.strokeStyle='#e8542f'; ctx.lineWidth=0.34; ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // start + end dots
     const st=_route.pts[0], en=_route.pts[_route.pts.length-1];
     ctx.fillStyle='#1a73e8'; ctx.beginPath(); ctx.arc(st[0],st[1],0.28,0,7); ctx.fill();
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(st[0],st[1],0.12,0,7); ctx.fill();
-    ctx.fillStyle='#1d5fa8'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3,0,7); ctx.fill();
+    ctx.fillStyle='#e8542f'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3,0,7); ctx.fill();
     ctx.restore();
   }
   if(window._tourDrawLegs)window._tourDrawLegs(ctx);
@@ -5456,9 +5290,11 @@ document.getElementById('tourNextPhotoBtn').addEventListener('click',function(e)
   if(si<0)return;
   openViewer(si);
 });
-// ---- canvas overlay: ?v=114 — legs are 5号 (boat: solid + arrows) or
-// 6号 (walk: gradient dashed); done/current/next differ by opacity;
-// current stop gets a pulsing ring.
+// ?v=115 (user 2026-12-02 21:34: 5号/6号不用了): tour legs restored to
+// ?v=113 — walked solid green #2e5d43, current marching green #55a04a,
+// next faint grey-green #8a9a8f. (Text below is the ?v=113 original.)
+// ---- canvas overlay: walked legs solid green, current leg marching
+// dash, future legs faint dashed; current stop gets a pulsing ring.
 // ?v=87: the tour's leg lines live UNDER the buildings (same rule as
 // _route — user 20:10), so they are drawn by _tourDrawLegs, called from
 // draw() BEFORE the top ground layer is blitted. __tourDraw keeps only
@@ -5477,25 +5313,24 @@ window._tourDrawLegs=function(ctx){
     if(li<_tour.startIdx||li>_tour.idx+1)return;
     const done=li<_tour.idx&&li>=_tour.startIdx;
     const current=li===_tour.idx;
-    // ?v=114 (user 2026-12-02 20:32 picked: boat = 5号 solid + arrows,
-    // walk = 6号 gradient dashed). Mode (boat/walk) sets the style;
-    // progress (done/current/next) sets the opacity so the current leg
-    // still reads. The old greens (#2e5d43 done / #55a04a current marching
-    // / #8a9a8f next) are gone. A land leg with a boat tail splits: road
-    // part 6号, tail 5号.
-    const op=done?0.7:(current?1:0.4);
-    const drawLeg=function(pts,boat){
-      ctx.save(); ctx.globalAlpha=op;
-      if(boat) _routeStyleBoat(ctx,pts); else _routeStyleWalk(ctx,pts);
-      ctx.restore();
+    const draw=function(pts,under,fill,dash,off){
+      ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+      if(under){ctx.strokeStyle=under;ctx.lineWidth=0.55;ctx.setLineDash([]);ctx.stroke();}
+      if(dash){ctx.setLineDash(dash);ctx.lineDashOffset=off||0;}
+      ctx.strokeStyle=fill;ctx.lineWidth=0.34;ctx.stroke();ctx.setLineDash([]);
     };
-    if(leg.boat){
-      drawLeg(leg.pts,true);
-    }else if(leg.tailFrom>0&&leg.tailFrom<leg.pts.length-1){
-      drawLeg(leg.pts.slice(0,leg.tailFrom+1),false);
-      drawLeg(leg.pts.slice(leg.tailFrom),true);
+    if(done){
+      draw(leg.pts,'rgba(255,255,255,0.9)','#2e5d43',null,0);
+    }else if(current){
+      const off=-(now*0.9)%1.65;
+      if(leg.tailFrom>0&&leg.tailFrom<leg.pts.length-1){
+        draw(leg.pts.slice(0,leg.tailFrom+1),'rgba(255,255,255,0.9)','#55a04a',[1.1,0.55],off);
+        draw(leg.pts.slice(leg.tailFrom),'rgba(255,255,255,0.9)','#55a04a',[0.9,0.7],off);
+      }else{
+        draw(leg.pts,'rgba(255,255,255,0.9)','#55a04a',[1.1,0.55],off);
+      }
     }else{
-      drawLeg(leg.pts,false);
+      draw(leg.pts,'rgba(255,255,255,0.55)','#8a9a8f',[1.1,0.55],0);
     }
   });
   ctx.restore();

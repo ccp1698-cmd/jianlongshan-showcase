@@ -831,9 +831,9 @@ function planeToReal(x,y){
 // the map looks identical to ?v=76 but stays crisp at any zoom. The old
 // template river blue '#1ea6c8' is gone (its only use was drawProp's mirror
 // branch, replaced by the port below); the ground river is DIO_RIVER.
-const DIO_RIVER='#45b7e8', // bright flat blue river (export-ref's river blue)
-  DIO_ISLAND='#7cc46a', DIO_ISLAND_EDGE='#68b356',
-  DIO_ROAD='#d7d7d7', DIO_ROAD_EDGE='#c6c6c6', DIO_TRAIL='#e4e4e4',
+const DIO_RIVER='#bfe3f2', // ?v=114 Claimed pale: soft pale blue (was bright #45b7e8)
+  DIO_ISLAND='#dcecc9', DIO_ISLAND_EDGE='#a8c98d', // ?v=114 Claimed pale: pale light green (was #7cc46a/#68b356)
+  DIO_ROAD='#d7d7d7', DIO_ROAD_EDGE='#c6c6c6', DIO_TRAIL='#ededed',
   DIO_WOOD='#d9b47c', DIO_WOOD_EDGE='#b98f5e', DIO_BRIDGE='#f2ead8', DIO_BRIDGE_EDGE='#cfc2a4',
   DIO_LEAF='#58b368', DIO_TRUNK='#8a6a42';
 // low-poly helpers: shade a #rrggbb by factor f (clamped), and fill a polygon.
@@ -885,6 +885,23 @@ function strokePath(pts,color,w,dash){
   gctx.strokeStyle=color; gctx.lineWidth=w; gctx.lineJoin='round'; gctx.lineCap='round';
   gctx.setLineDash(dash||[]); gctx.stroke(); gctx.setLineDash([]);
 }
+// ?v=114 Claimed pale roads: smooth an OPEN polyline (midpoint quadratic
+// curves — the same idea as _smoothTraceInto for closed polygons, but
+// without closing). Render-only: the road graph / navigation geometry is
+// untouched; only the stroke is smoothed. Endpoints are exact.
+function _smoothStrokePath(pts,color,w,dash){
+  if(!pts||pts.length<2)return;
+  const P=pts.map(p=>flat(p[0],p[1]));
+  gctx.beginPath();
+  gctx.moveTo(P[0][0],P[0][1]);
+  for(let i=1;i<P.length-1;i++){
+    const mx=(P[i][0]+P[i+1][0])/2, my=(P[i][1]+P[i+1][1])/2;
+    gctx.quadraticCurveTo(P[i][0],P[i][1],mx,my);
+  }
+  gctx.lineTo(P[P.length-1][0],P[P.length-1][1]);
+  gctx.strokeStyle=color; gctx.lineWidth=w; gctx.lineJoin='round'; gctx.lineCap='round';
+  gctx.setLineDash(dash||[]); gctx.stroke(); gctx.setLineDash([]);
+}
 // visible plane rect (with margin) for culling the many small features
 function _visRectFor(cx,cy,z,vw,vh){
   const cs=[[0,0],[vw,0],[0,vh],[vw,vh]].map(p=>[(p[0]-vw/2)/z+cx,(p[1]-vh/2)/z+cy]);
@@ -903,7 +920,7 @@ function _visRect(){return _visRectFor(cam.cx,cam.cy,cam.z,CW,CH);}
 // Band width: river 0.34u, islands 0.24u (tiny islets 0.20u); width varies
 // along the shore (slow 9u swell ±38%, fast 2.6u ripple ±28%), floored at
 // 0.35w, capped (river 0.60u, islands 0.32u, tiny islets 0.26u).
-const BEACH_SAND='#4a8a3e', BEACH_LIGHT='#7ab25e'; // deep-green beach band — clearly deeper than island green #7cc46a
+const BEACH_SAND='#e9e6cf', BEACH_LIGHT='#f2efe0'; // ?v=114 Claimed pale: pale warm sand (was deep green #4a8a3e)
 function _brnd(i){ const v=Math.sin(i*127.1+311.7)*43758.5453; return v-Math.floor(v); }
 function _inPolyB(pt,poly){
   let ins=false;
@@ -1000,7 +1017,7 @@ function _washBlobs(mids){
     const m=mids[i], s=flat(m[0],m[1]);
     const wdt=m[2]||0.3;
     const r=Math.min(wdt*0.55,(0.08+0.10*_brnd(i*7+5)+wdt*0.22))*U;
-    gctx.fillStyle=(i%2)?'rgba(38,96,40,0.30)':'rgba(74,138,62,0.22)';
+    gctx.fillStyle=(i%2)?'rgba(120,170,110,0.16)':'rgba(150,195,140,0.13)'; // ?v=114 Claimed pale (was dark green 0.30/0.22)
     gctx.beginPath(); gctx.ellipse(s[0],s[1],r*1.6,r,0.3,0,7); gctx.fill();
   }
 }
@@ -1017,9 +1034,11 @@ function _wavelets(waves){
   }
 }
 function _shoreShadow(pts,w1,smooth){
-  _strokePolyPlane(pts,'rgba(16,72,86,0.05)',w1,smooth);
-  _strokePolyPlane(pts,'rgba(16,72,86,0.06)',w1*0.68,smooth);
-  _strokePolyPlane(pts,'rgba(16,72,86,0.08)',w1*0.44,smooth);
+  // ?v=114 Claimed pale: lighter still (was 0.05/0.06/0.08) — the bank
+  // shadow must not read heavy against the pale river/islands.
+  _strokePolyPlane(pts,'rgba(16,72,86,0.04)',w1,smooth);
+  _strokePolyPlane(pts,'rgba(16,72,86,0.05)',w1*0.68,smooth);
+  _strokePolyPlane(pts,'rgba(16,72,86,0.06)',w1*0.44,smooth);
 }
 function _dioramaStreaks(){
   // Diorama (ref 2 riverHi): a few pale-blue streaks along the river
@@ -1057,7 +1076,7 @@ function drawRiverBeach(){
   const b=_getBeachCache().river; // cached: static KML geometry
   // 1. sand band: fill the wavy offset ring, deep-green rim on its outer edge
   _fillPolyPlane(b.pts, BEACH_SAND, true); // ?v=113: smooth bank
-  _strokePolyPlane(b.pts, 'rgba(122,178,94,0.9)', 1.5, true);
+  _strokePolyPlane(b.pts, 'rgba(150,180,130,0.45)', 1.5, true); // ?v=114 Claimed pale (was deep-green rim 0.9)
   // 2. watercolor wash blobs along the band midline
   _washBlobs(b.mids);
   // 3. re-fill the river (sand survives only on land)
@@ -1073,7 +1092,7 @@ function drawIslandBeaches(){
     const b=_getBeachCache().islands[nm]; // cached: static KML geometry
     // 1. sand ring: fill the wavy offset ring, deep-green rim on its outer edge
     _fillPolyPlane(b.pts, BEACH_SAND, true); // ?v=113: smooth island edge
-    _strokePolyPlane(b.pts, 'rgba(122,178,94,0.9)', 1.5, true);
+    _strokePolyPlane(b.pts, 'rgba(150,180,130,0.45)', 1.5, true); // ?v=114 Claimed pale (was deep-green rim 0.9)
     // 2. watercolor wash blobs along the ring midline
     _washBlobs(b.mids);
     // 3. re-fill the island green (sand survives only in the water)
@@ -1260,14 +1279,14 @@ function renderGroundInto(vctx,T){
   drawChevrons(D.ring);
   strokePath(D.ring2,'rgba(255,255,255,0.7)',2,[6,6]);
   strokePath(D.ring3,'rgba(255,255,255,0.7)',2,[6,6]);
-  // main road as a tan band (reference panorama): warm tan shoulder,
-  // cream edge, pale sandy pavement, dashed brown centre line. Narrowed
-  // 2026-11-28 (user: "大马路的宽度调小一点", toward the r10 33% cut):
-  // shoulder 27 -> 16, pavement 20 -> 11 (~1.0 plane unit wide).
+  // ?v=114 Claimed pale (user 2026-12-02 20:35): the main road is one thin
+  // near-white line now — faint light-grey edge + near-white centre, smooth
+  // curves, subtle on the pale green ground. The old 1u tan/grey band
+  // (edge 16 + pavement 11 + white dashed centre) is gone. Road graph
+  // (navigation) untouched.
   function drawHighway(pts){
-    strokePath(pts,DIO_ROAD_EDGE,16); // Diorama grey road edge
-    strokePath(pts,DIO_ROAD,11); // Diorama light-grey pavement
-    strokePath(pts,'#ffffff',1.6,[7,6]); // white dashed centre line
+    _smoothStrokePath(pts,'#e2e2e2',6);
+    _smoothStrokePath(pts,'#f4f4f4',4);
   }
   // ?v=113 (user 2026-12-02 20:11, red circles): 龙碧滩南草坪
   // (_LAWN_FIELD_A/B) and 蚂拐稻田 (_MGT_FIELD) REMOVED — the two
@@ -1282,7 +1301,7 @@ function renderGroundInto(vctx,T){
   // (D.road) only.
   for(const [id,pts] of Object.entries(D.trails)){
     if(id==='kml-roadspur'){ drawHighway(pts); continue; }
-    strokePath(pts,DIO_TRAIL,4); // Diorama light-grey trail
+    _smoothStrokePath(pts,DIO_TRAIL,3); // ?v=114 Claimed pale: thin near-white, smooth (was 4px straight)
   }
   drawHighway(D.road);
   // ?v=87 (2026-12-01): 蚂拐稻田 green patch REMOVED (user circled it)
@@ -1295,8 +1314,9 @@ function renderGroundInto(vctx,T){
   // riverside boardwalk (2026-11-29, user 图一 style + 图二 red line):
   // light wood deck on the west river's east bank, 龙碧滩 bend south to
   // just past 霞客栈道， sitting on the water's edge.
-  // refinement: soft shadow on the water just south-east of the deck
-  gctx.save(); gctx.translate(2.5,4); strokePath(BOARDWALK,'rgba(30,60,50,0.10)',18); gctx.restore();
+  // refinement: faint soft shadow on the water just south-east of the deck
+  // ?v=114 Claimed pale: much lighter + narrower (was alpha 0.10, width 18)
+  gctx.save(); gctx.translate(2.5,4); _smoothStrokePath(BOARDWALK,'rgba(30,60,50,0.05)',8); gctx.restore();
   drawBoardwalk(BOARDWALK);
   groundDrawn=true;
   gctx=null;
@@ -1384,9 +1404,16 @@ const _BLDG_LIST=[
 [27.66,26.43,'railingd',16], // ?v=93: 栏杆弯段 (红线 (27.18,26.17)->(29.08,27.19), 约 28deg; 斜版底板角 28.9deg, 跨长 1.037xw, 2 段) — ?v=95: 最东边一段删掉 (user 2026-12-02 07:27 红圈; 原 [28.61,26.94,'railingd',16]; 其余 7 段不动)
 [15.34,15.47,'karst',28], // ?v=93: 喀斯特石峰放花千谷 (user 23:24; Karst Limestone Peak, rotY=45deg; 宽 28, 高约 2.8u; 点位 (15.34,15.47), DATA 不动)
 ];
+// ?v=114 Claimed white 3D blocks (user 2026-12-02 20:34): these keys are
+// real buildings — draw a white block at the same anchor, width and height
+// as the sprite, instead of the textured PNG. The other _BLDG_LIST keys are
+// landscape features, not buildings (karst peak, standing stone, cave
+// mouths, viaducts, railings) — they keep their sprites.
+const _WHITE_BLOCK_KEYS={teahouse:1,courtyard:1,fisherman:1,wineinn:1,wallwatch:1,watchtower:1,thatched:1,governor:1,treehouse:1,tusihall:1};
 function drawBuildingSprite(x,y,key,w){
   const im=_BLDG_IMG[key]; if(!im||!im.complete||!im.naturalWidth) return;
   const s=flat(x,y), h=w*im.naturalHeight/im.naturalWidth;
+  if(_WHITE_BLOCK_KEYS[key]){ _drawWhiteBlock(s,w,h*0.85); return; }
   // ?v=86 (2026-12-01): shadows REMOVED (user 15:32: "把阴影去掉吧，像飞起来
   // 一样"). The ?v=84 contact ellipse is gone — every sprite building
   // now sits directly on the ground with no shadow under it. (The
@@ -1671,33 +1698,12 @@ function drawBridge(b){
 // ground layer since ?v=77 (was baked into the base-map bitmap before).
 const BOARDWALK=[[12.11,11.71],[12.32,11.92],[12.53,12.13],[12.74,12.34],[12.9,12.58],[13.1,12.81],[13.2,13.08],[13.3,13.34],[13.4,13.61],[13.48,13.88],[13.56,14.16],[13.6,14.44],[13.6,14.74],[13.6,15.04],[13.6,15.34],[13.63,15.63],[13.7,15.91]];
 function drawBoardwalk(pts){
-  // Diorama (ref 2): clean flat wood deck — dark wood edge, light wood
-  // deck, subtle plank seams across. No diamond lattice, no rail posts
-  // (the Ghibli lattice is gone with the style).
-  strokePath(pts,DIO_WOOD_EDGE,15);
-  strokePath(pts,DIO_WOOD,12.5);
-  const P=pts.map(p=>flat(p[0],p[1]));
-  const step=0.4*U;
-  let acc=0, nextSeam=step*0.5;
-  gctx.lineCap='butt';
-  for(let i=0;i<P.length-1;i++){
-    const a=P[i], b=P[i+1];
-    const seg=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    if(!seg) continue;
-    const dx=(b[0]-a[0])/seg, dy=(b[1]-a[1])/seg;
-    const px=-dy, py=dx;
-    let s=acc;
-    while(s<acc+seg){
-      if(s>=nextSeam){
-        const t=(s-acc)/seg;
-        const x=a[0]+(b[0]-a[0])*t, y=a[1]+(b[1]-a[1])*t;
-        gctx.strokeStyle=DIO_WOOD_EDGE; gctx.lineWidth=1;
-        gctx.beginPath(); gctx.moveTo(x-px*6,y-py*6); gctx.lineTo(x+px*6,y+py*6); gctx.stroke();
-        nextSeam+=step;
-      } else break;
-    }
-    acc+=seg;
-  }
+  // ?v=114 Claimed pale (user 2026-12-02 20:35): the riverside boardwalk is
+  // a thin near-white line now, like the other roads — same path, only the
+  // rendering changes. The wood deck (edge 15 + deck 12.5 + plank seams)
+  // is gone.
+  _smoothStrokePath(pts,'#e2e2e2',5);
+  _smoothStrokePath(pts,'#f4f4f4',3);
 }
 function drawRoundCanopy(cx,cy,R,pal){
   // reference panorama: a puffy round canopy, radial-shaded (light
@@ -1768,51 +1774,44 @@ function drawTree(t){
   drawCubeTree(cx,cyTop,R,pal);
   gctx.restore();
 }
+// ?v=114 Claimed white 3D block (user 2026-12-02 20:34): a plain geometric
+// white block — white top, light-grey sides, soft shadow, like a white
+// architectural model. No coloured roof, no texture. Drawn in ground-canvas
+// px (flat space). s = [x,y] of the base centre (bottom of the block),
+// w = full width in px, h = front-face height in px. The top is offset
+// up-right by the depth (iso 30°), so the front + right side read.
+function _drawWhiteBlock(s,w,h){
+  const d=w*0.30, ox=d*0.87, oy=d*0.5;
+  const x0=s[0]-w/2, x1=s[0]+w/2, yb=s[1], yt=s[1]-h;
+  // soft ground shadow (falls lower-left — light is from upper-right)
+  gctx.fillStyle='rgba(60,70,55,0.13)';
+  gctx.beginPath(); gctx.ellipse(s[0]-ox*0.3,yb+2,w*0.55,Math.max(2.5,w*0.10),0,0,7); gctx.fill();
+  // right side face (slightly darker grey)
+  gctx.fillStyle='#c6c6c6';
+  gctx.beginPath();
+  gctx.moveTo(x1,yt); gctx.lineTo(x1+ox,yt-oy); gctx.lineTo(x1+ox,yb-oy); gctx.lineTo(x1,yb);
+  gctx.closePath(); gctx.fill();
+  // front face (light grey)
+  gctx.fillStyle='#dddddd';
+  gctx.fillRect(x0,yt,w,h);
+  // top face (white)
+  gctx.fillStyle='#ffffff';
+  gctx.beginPath();
+  gctx.moveTo(x0,yt); gctx.lineTo(x1,yt); gctx.lineTo(x1+ox,yt-oy); gctx.lineTo(x0+ox,yt-oy);
+  gctx.closePath(); gctx.fill();
+  // thin soft outline so the block still reads on the pale ground
+  gctx.strokeStyle='rgba(90,90,90,0.25)'; gctx.lineWidth=0.8;
+  gctx.beginPath();
+  gctx.moveTo(x0,yb); gctx.lineTo(x0,yt); gctx.lineTo(x1,yt); gctx.lineTo(x1,yb); gctx.closePath(); gctx.stroke();
+  gctx.beginPath();
+  gctx.moveTo(x0,yt); gctx.lineTo(x0+ox,yt-oy); gctx.lineTo(x1+ox,yt-oy); gctx.lineTo(x1,yt); gctx.closePath(); gctx.stroke();
+}
 function drawHouseAt(s,w,hgt,roof,wall,roofAccent){
-  // Ink-wash green-landscape house (2026-11-30 ?v=65, user picked sample
-  // ④ "水墨青绿山水风" from model-sets-v64.html): green-tile white-wall
-  // house with slightly upturned eaves. One uniform style now (roof/wall
-  // args ignored). Sample h4 coords (origin at ground, up = -y): wall
-  // 28x16 (w=14, hgt=16), roof peak 10 above the wall top. Scaled by
-  // w/14, hgt/16. w = half-width, hgt = wall height; bottom sits at s[1].
-  const sx=w/14, sy=hgt/16;
-  const X=v=>s[0]+v*sx, Y=v=>s[1]+v*sy;
-  // ground shadow
-  gctx.fillStyle='rgba(60,70,55,0.14)';
-  gctx.beginPath(); gctx.ellipse(X(0),Y(2),18*sx,4*sy,0,0,7); gctx.fill();
-  // white walls with ink outline
-  gctx.fillStyle='#f5f2e8';
-  gctx.fillRect(X(-14),Y(-16),28*sx,16*sy);
-  gctx.strokeStyle='#3a3a30'; gctx.lineWidth=1.1;
-  gctx.strokeRect(X(-14),Y(-16),28*sx,16*sy);
-  // green-tile roof slab, eaves slightly upturned
-  gctx.fillStyle='#4a5a48';
-  gctx.beginPath();
-  gctx.moveTo(X(-17),Y(-16)); gctx.lineTo(X(0),Y(-26)); gctx.lineTo(X(17),Y(-16));
-  gctx.lineTo(X(14),Y(-14)); gctx.lineTo(X(-14),Y(-14)); gctx.closePath(); gctx.fill();
-  gctx.strokeStyle='#3a3a30'; gctx.lineWidth=1.0; gctx.lineJoin='round';
-  gctx.stroke();
-  // upturned eave tips
-  gctx.beginPath();
-  gctx.moveTo(X(-17),Y(-16)); gctx.quadraticCurveTo(X(-19),Y(-18),X(-20),Y(-16));
-  gctx.moveTo(X(17),Y(-16)); gctx.quadraticCurveTo(X(19),Y(-18),X(20),Y(-16));
-  gctx.stroke();
-  // roof ridge line
-  gctx.strokeStyle='#6a7a62'; gctx.globalAlpha=0.7; gctx.lineWidth=0.9;
-  gctx.beginPath(); gctx.moveTo(X(-8),Y(-21)); gctx.lineTo(X(8),Y(-21)); gctx.stroke();
-  gctx.globalAlpha=1;
-  // door + window
-  gctx.fillStyle='#5a4a3a';
-  gctx.fillRect(X(-3),Y(-8),6*sx,8*sy);
-  gctx.strokeStyle='#3a3a30'; gctx.lineWidth=0.9;
-  gctx.strokeRect(X(-3),Y(-8),6*sx,8*sy);
-  gctx.fillStyle='#dfe8dd';
-  gctx.fillRect(X(7),Y(-12),5*sx,5*sy);
-  gctx.strokeRect(X(7),Y(-12),5*sx,5*sy);
-  gctx.beginPath(); gctx.moveTo(X(9.5),Y(-12)); gctx.lineTo(X(9.5),Y(-7)); gctx.stroke();
-  // stone step
-  gctx.fillStyle='#c9c4b2';
-  gctx.fillRect(X(-8),Y(0),16*sx,2*sy);
+  // ?v=114 Claimed white 3D block (user 2026-12-02 20:34): the ink-wash
+  // green-tile house is gone — a plain white block at the same spot, same
+  // footprint width (2*w) and about the same height. Only the rendering
+  // changes; w = half-width, hgt = wall height (as before).
+  _drawWhiteBlock(s, w*2, Math.round(hgt*1.25));
 }
 function drawVillage(v){
   const n=v[2];
@@ -2985,6 +2984,64 @@ function paintBridgeDecks(){
     ctx.restore();
   }
 }
+// ---- ?v=114 route styles (user 2026-12-02 20:32 picked: boat = 5号 solid +
+// arrows, walk = 6号 gradient dashed). Both draw in plane coordinates on
+// the passed ctx (already plane-transformed). Shared by the single _route
+// (spot / toilet nav) and the tour legs (_tourDrawLegs, next script).
+// 6号 walk: gradient dashed #8ec8f2 (start) -> #1d5fa8 (end), 0.34u, dash
+// [0.85,0.6] (sample proportions), white underlay, static (the sample's
+// 6号 does not march — the gradient itself shows direction).
+// 5号 boat: solid #2f7fc4, 0.34u, white underlay, + small #1d5fa8 triangle
+// arrows along the path pointing in the direction of travel.
+function _routeStyleWalk(ctx,pts){
+  if(!pts||pts.length<2)return;
+  const a=pts[0], b=pts[pts.length-1];
+  const gr=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+  gr.addColorStop(0,'#8ec8f2'); gr.addColorStop(1,'#1d5fa8');
+  ctx.beginPath();
+  pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.55; ctx.setLineDash([]); ctx.stroke();
+  ctx.setLineDash([0.85,0.6]);
+  ctx.strokeStyle=gr; ctx.lineWidth=0.34; ctx.stroke();
+  ctx.setLineDash([]);
+}
+function _routeArrows(ctx,pts){
+  // Small blue triangles along the path, pointing in the direction of
+  // travel. Spacing ~5u, first at 3u, stop 2u before the end; a short
+  // path gets a single arrow at its middle. Arrow 1.1u long, 1.1u wide.
+  let L=0; const seg=[];
+  for(let i=0;i<pts.length-1;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(l);L+=l;}
+  if(L<1)return;
+  const targets=[];
+  if(L<6){ targets.push(L/2); }
+  else { for(let d=3;d<L-2;d+=5) targets.push(d); }
+  let si=0, acc=0;
+  for(const t of targets){
+    while(si<seg.length-1&&acc+seg[si]<t){acc+=seg[si];si++;}
+    const rem=t-acc, l=seg[si]||1;
+    const f=Math.max(0,Math.min(1,rem/l));
+    const x=pts[si][0]+(pts[si+1][0]-pts[si][0])*f;
+    const y=pts[si][1]+(pts[si+1][1]-pts[si][1])*f;
+    const ang=Math.atan2(pts[si+1][1]-pts[si][1],pts[si+1][0]-pts[si][0]);
+    const ux=Math.cos(ang), uy=Math.sin(ang), px=-uy, py=ux;
+    const hl=0.55, hw=0.55;
+    ctx.beginPath();
+    ctx.moveTo(x+ux*hl, y+uy*hl);
+    ctx.lineTo(x-ux*hl+px*hw, y-uy*hl+py*hw);
+    ctx.lineTo(x-ux*hl-px*hw, y-uy*hl-py*hw);
+    ctx.closePath();
+    ctx.fillStyle='#1d5fa8'; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.08; ctx.stroke();
+  }
+}
+function _routeStyleBoat(ctx,pts){
+  if(!pts||pts.length<2)return;
+  ctx.beginPath();
+  pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.55; ctx.setLineDash([]); ctx.stroke();
+  ctx.strokeStyle='#2f7fc4'; ctx.lineWidth=0.34; ctx.stroke();
+  _routeArrows(ctx,pts);
+}
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle='#fdfcf7'; ctx.fillRect(0,0,CW,CH);
@@ -3056,39 +3113,36 @@ function draw(){
   // a bridge now stays visible on the deck all the way to the
   // bridge-centre marker. Markers (DOM), pulse rings (__tourDraw
   // stops/pulse, __wcDraw, __spotDraw) and the blue dot stay on top.
-  // 2026-11-29: the road part uses the normal dash; the tail (last graph
-  // node -> spot) uses the dashed pattern when it crosses water (a boat
-  // leg to a dock/island spot), otherwise the normal dash. A fully dashed
-  // straight line is only drawn when there is no road route at all.
+  // ?v=114: the road part is walking (6号 gradient dashed); the tail (last
+  // graph node -> spot) is a boat leg (5号 solid + arrows) when it crosses
+  // water, otherwise walking too. A fully dashed straight line is only
+  // drawn when there is no road route at all (and is a boat leg).
+  // ?v=114 (user 2026-12-02 20:32 picked: boat = 5号 solid + arrows,
+  // walk = 6号 gradient dashed). The road part is walking, the tail is a
+  // boat leg when _route.tailBoat. A fully dashed straight line (no road
+  // route) is a boat leg (tailBoat=true). The old orange marching line
+  // (#e8542f, dashes [1.1,0.55]/[0.9,0.7]) is gone.
   if(_route.pts&&_route.pts.length>1){
-    const t0=performance.now()/1000;
-    let parts;
-    if(_route.dashed){
-      parts=[{pts:_route.pts,dash:[0.9,0.7]}];
-    } else {
-      const split=(_route.tailFrom>0)?_route.tailFrom:_route.pts.length-1;
-      parts=[
-        {pts:_route.pts.slice(0,split+1),dash:[1.1,0.55]},
-        {pts:_route.pts.slice(split),dash:_route.tailBoat?[0.9,0.7]:[1.1,0.55]},
-      ];
-    }
     ctx.save();
     ctx.lineJoin='round'; ctx.lineCap='round';
-    for(const part of parts){
-      if(part.pts.length<2) continue;
-      const dash=part.dash, off=-(t0*0.9)%(dash[0]+dash[1]);
-      ctx.beginPath();
-      part.pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
-      ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=0.55; ctx.stroke();
-      ctx.setLineDash(dash); ctx.lineDashOffset=off;
-      ctx.strokeStyle='#e8542f'; ctx.lineWidth=0.34; ctx.stroke();
-      ctx.setLineDash([]);
+    if(_route.dashed){
+      if(_route.tailBoat) _routeStyleBoat(ctx,_route.pts);
+      else _routeStyleWalk(ctx,_route.pts);
+    } else {
+      const split=(_route.tailFrom>0)?_route.tailFrom:_route.pts.length-1;
+      const roadPart=_route.pts.slice(0,split+1), tailPart=_route.pts.slice(split);
+      if(_route.tailBoat){
+        _routeStyleWalk(ctx,roadPart);
+        if(tailPart.length>1) _routeStyleBoat(ctx,tailPart);
+      } else {
+        _routeStyleWalk(ctx,_route.pts);
+      }
     }
-    // start + end dots
+    // start + end dots (end dot now deep blue to match the route)
     const st=_route.pts[0], en=_route.pts[_route.pts.length-1];
     ctx.fillStyle='#1a73e8'; ctx.beginPath(); ctx.arc(st[0],st[1],0.28,0,7); ctx.fill();
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(st[0],st[1],0.12,0,7); ctx.fill();
-    ctx.fillStyle='#e8542f'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3,0,7); ctx.fill();
+    ctx.fillStyle='#1d5fa8'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3,0,7); ctx.fill();
     ctx.restore();
   }
   if(window._tourDrawLegs)window._tourDrawLegs(ctx);
@@ -4320,9 +4374,13 @@ function tick(now){
   // restart the watch (error count reset so the cap cannot kill it again).
   // 20 s is far beyond the 2 s maximumAge / 10 s timeout, so a healthy
   // watch never trips this.
-  if(_tour&&_tourLastFixAt&&Date.now()-_tourLastFixAt>20000){_tourErrCount=0;_tourStartWatch();_tourLastFixAt=Date.now();}
-  if(_spotNav&&_spotLastFixAt&&Date.now()-_spotLastFixAt>20000){_spotErrCount=0;_spotStartWatch();_spotLastFixAt=Date.now();}
-  if(_wcNav&&_wcLastFixAt&&Date.now()-_wcLastFixAt>20000){_wcErrCount=0;_wcStartWatch();_wcLastFixAt=Date.now();}
+  // ?v=114: typeof guards — _tour/_spotNav/_wcNav are `let` in LATER
+  // <script> blocks, and tick can fire before those blocks run (the old
+  // ?v=112 startup error "_spotNav is not defined", once per load).
+  // Same pattern as the existing `typeof _spotNav` guard at line ~6066.
+  if(typeof _tour!=='undefined'&&_tour&&_tourLastFixAt&&Date.now()-_tourLastFixAt>20000){_tourErrCount=0;_tourStartWatch();_tourLastFixAt=Date.now();}
+  if(typeof _spotNav!=='undefined'&&_spotNav&&_spotLastFixAt&&Date.now()-_spotLastFixAt>20000){_spotErrCount=0;_spotStartWatch();_spotLastFixAt=Date.now();}
+  if(typeof _wcNav!=='undefined'&&_wcNav&&_wcLastFixAt&&Date.now()-_wcLastFixAt>20000){_wcErrCount=0;_wcStartWatch();_wcLastFixAt=Date.now();}
   // intro animation (?v=70): start once the base map has actually painted
   // (groundDrawn — the loading prompt hides on the same frame, so the user
   // sees west first, then the pull-back); skipped under ?selftest=1 or
@@ -5398,8 +5456,9 @@ document.getElementById('tourNextPhotoBtn').addEventListener('click',function(e)
   if(si<0)return;
   openViewer(si);
 });
-// ---- canvas overlay: walked legs solid green, current leg marching
-// dash, future legs faint dashed; current stop gets a pulsing ring.
+// ---- canvas overlay: ?v=114 — legs are 5号 (boat: solid + arrows) or
+// 6号 (walk: gradient dashed); done/current/next differ by opacity;
+// current stop gets a pulsing ring.
 // ?v=87: the tour's leg lines live UNDER the buildings (same rule as
 // _route — user 20:10), so they are drawn by _tourDrawLegs, called from
 // draw() BEFORE the top ground layer is blitted. __tourDraw keeps only
@@ -5418,24 +5477,25 @@ window._tourDrawLegs=function(ctx){
     if(li<_tour.startIdx||li>_tour.idx+1)return;
     const done=li<_tour.idx&&li>=_tour.startIdx;
     const current=li===_tour.idx;
-    const draw=function(pts,under,fill,dash,off){
-      ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
-      if(under){ctx.strokeStyle=under;ctx.lineWidth=0.55;ctx.setLineDash([]);ctx.stroke();}
-      if(dash){ctx.setLineDash(dash);ctx.lineDashOffset=off||0;}
-      ctx.strokeStyle=fill;ctx.lineWidth=0.34;ctx.stroke();ctx.setLineDash([]);
+    // ?v=114 (user 2026-12-02 20:32 picked: boat = 5号 solid + arrows,
+    // walk = 6号 gradient dashed). Mode (boat/walk) sets the style;
+    // progress (done/current/next) sets the opacity so the current leg
+    // still reads. The old greens (#2e5d43 done / #55a04a current marching
+    // / #8a9a8f next) are gone. A land leg with a boat tail splits: road
+    // part 6号, tail 5号.
+    const op=done?0.7:(current?1:0.4);
+    const drawLeg=function(pts,boat){
+      ctx.save(); ctx.globalAlpha=op;
+      if(boat) _routeStyleBoat(ctx,pts); else _routeStyleWalk(ctx,pts);
+      ctx.restore();
     };
-    if(done){
-      draw(leg.pts,'rgba(255,255,255,0.9)','#2e5d43',null,0);
-    }else if(current){
-      const off=-(now*0.9)%1.65;
-      if(leg.tailFrom>0&&leg.tailFrom<leg.pts.length-1){
-        draw(leg.pts.slice(0,leg.tailFrom+1),'rgba(255,255,255,0.9)','#55a04a',[1.1,0.55],off);
-        draw(leg.pts.slice(leg.tailFrom),'rgba(255,255,255,0.9)','#55a04a',[0.9,0.7],off);
-      }else{
-        draw(leg.pts,'rgba(255,255,255,0.9)','#55a04a',[1.1,0.55],off);
-      }
+    if(leg.boat){
+      drawLeg(leg.pts,true);
+    }else if(leg.tailFrom>0&&leg.tailFrom<leg.pts.length-1){
+      drawLeg(leg.pts.slice(0,leg.tailFrom+1),false);
+      drawLeg(leg.pts.slice(leg.tailFrom),true);
     }else{
-      draw(leg.pts,'rgba(255,255,255,0.55)','#8a9a8f',[1.1,0.55],0);
+      drawLeg(leg.pts,false);
     }
   });
   ctx.restore();

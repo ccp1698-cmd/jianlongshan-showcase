@@ -474,7 +474,7 @@ zh:{
  tourNoteNearest:'从第 {i} 站开始（离你最近 · {dist}）',
  tourNoteFallback:'未获取到位置，从第一站开始',
  tourNoteFirst:'从第 1 站开始',
- tourNoteBoat:'从第 1 站土司码头开始（坐船的起点）',
+ tourNoteBoat:'从第 1 站安平游客中心开始，在土司码头上船',
  arrivedNext:'已到站，前往下一站',
  voiceEmpty:'本机暂无中文声音，将使用默认声音',
  locating:'定位中…',locating2:'定位中…',located:'已定位 · 蓝点就是您现在的位置',
@@ -541,7 +541,7 @@ en:{
  tourNoteNearest:'Starting from stop {i} (nearest to you · {dist})',
  tourNoteFallback:'Location unavailable — starting from stop 1',
  tourNoteFirst:'Starting from stop 1',
- tourNoteBoat:'Starting from stop 1, Tusi Wharf (the boat boarding point)',
+ tourNoteBoat:'Starting from stop 1, Anping Visitor Center — board the boat at Tusi Wharf',
  arrivedNext:'Arrived — heading to the next stop',
  voiceEmpty:'No English voices on this device — using the default voice',
  locating:'Locating…',locating2:'Locating…',located:'Located · the blue dot is your position',
@@ -3641,13 +3641,15 @@ $('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show'
 // is removed. 全程游 boat leg is a single 土司码头→官田码头 sail on the
 // ?v=95 east loop (~13.3 km), displayed as 40 min (user's real boat time,
 // NOT the 6.2 km/h computed ~128 min — see TOUR_ROUTES mins override).
-// Land list 9,296 m = 139 min walk (4 km/h); full tour walks 11,312 m =
-// 170 min (incl. the 官田码头→婆皇吊桥 leg), total 40+170 = 210 min.
+// Land list 9,763 m = 146 min walk (4 km/h); full tour walks 11,611 m =
+// 174 min (incl. the 官田码头→婆皇吊桥 leg), total 40+174 = 214 min.
 // (?v=103: 川字石林 moved east — land 9,410->9,296 m, full 211->210 min;
-// the displayed "约 3.5–4 小时" / "约 2–2.5 小时" still hold.)
+// ?v=104: 安平游客中心 first on both routes — new legs 安平→土司码头
+// 299 m, 安平→婆皇吊桥 467 m, both solid; land 9,296->9,763 m = 146 min,
+// full 210->214 min; the displayed "约 3.5–4 小时" / "约 2–2.5 小时" still hold.)
 const GUIDE_ROUTES=[
- {name:'全程游',name_en:'Full Tour',time:'约 3.5–4 小时',time_en:'About 3.5–4 hours',desc:'土司码头乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 11 站到滨河步道',desc_en:'Boat about 40 min from Tusi Wharf (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 11 stops to Riverside Walk',fly:'土司码头'},
- {name:'陆路游',name_en:'Land Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'婆皇吊桥出发，徒步 11 站到滨河步道',desc_en:'Start at Pohuang Suspension Bridge, walk 11 stops to Riverside Walk',fly:'婆皇吊桥'},
+ {name:'全程游',name_en:'Full Tour',time:'约 3.5–4 小时',time_en:'About 3.5–4 hours',desc:'安平游客中心出发，走到土司码头乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 11 站到滨河步道',desc_en:'Start at Anping Visitor Center, walk to Tusi Wharf, boat about 40 min (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 11 stops to Riverside Walk',fly:'安平游客中心'},
+ {name:'陆路游',name_en:'Land Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'安平游客中心出发，徒步 12 站到滨河步道',desc_en:'Start at Anping Visitor Center, walk 12 stops to Riverside Walk',fly:'安平游客中心'},
 ];
 function guideFly(name){
   const i=D.spots.findIndex(s=>s.name===name);
@@ -3970,7 +3972,7 @@ $('#locateBtn').addEventListener('click',()=>{
 const ASST_QA=[
  {q:'🎫 门票价格',q_en:'🎫 Ticket Prices',a:'门票（以景区当日公示为准）：\n· 陆路门票约 60–80 元/人\n· 水陆全程套票约 125–160 元/人（含游船 + 徒步 + 画船表演）\n· 儿童 1.2 米以下或 6 周岁以下免门票及船票\n· 6–18 岁 / 1.2–1.5 米、老人、学生凭有效证件优惠',a_en:"Tickets (follow the park's notice on the day):\n· Land ticket about ¥60–80 per person\n· Water & land pass about ¥125–160 per person (boat + walk + painted-boat show)\n· Children under 1.2 m or under 6 free (ticket and boat)\n· Ages 6–18 / 1.2–1.5 m, seniors and students get discounts with valid ID"},
  {q:'🕗 开放时间',q_en:'🕗 Opening Hours',a:'开放时间（以景区当日公示为准）：\n· 夏令 5月1日–10月31日 8:00–17:30\n· 冬令 11月1日–次年4月30日 8:00–17:00\n· 游船 8:00 首班，每半小时一班或客满发船\n· 建议最晚 16:00 前登船',a_en:"Opening hours (follow the park's notice on the day):\n· Summer (May 1–Oct 31) 8:00–17:30\n· Winter (Nov 1–Apr 30) 8:00–17:00\n· First boat 8:00, every half hour or when full\n· Board by 16:00 at the latest"},
- {q:'🗺️ 推荐路线',q_en:'🗺️ Recommended Routes',a:'两条推荐路线：\n· 全程游（约 3.5–4 小时）：土司码头乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 11 站到滨河步道\n· 陆路游（约 2–2.5 小时）：婆皇吊桥出发，徒步 11 站到滨河步道',a_en:'Two recommended routes:\n· Full Tour (about 3.5–4 hours): boat about 40 min from Tusi Wharf (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 11 stops to Riverside Walk\n· Land Tour (about 2–2.5 hours): start at Pohuang Suspension Bridge, walk 11 stops to Riverside Walk',fly:'土司码头'},
+ {q:'🗺️ 推荐路线',q_en:'🗺️ Recommended Routes',a:'两条推荐路线：\n· 全程游（约 3.5–4 小时）：安平游客中心出发，走到土司码头乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 11 站到滨河步道\n· 陆路游（约 2–2.5 小时）：安平游客中心出发，徒步 12 站到滨河步道',a_en:'Two recommended routes:\n· Full Tour (about 3.5–4 hours): start at Anping Visitor Center, walk to Tusi Wharf, boat about 40 min (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 11 stops to Riverside Walk\n· Land Tour (about 2–2.5 hours): start at Anping Visitor Center, walk 12 stops to Riverside Walk',fly:'安平游客中心'},
  {q:'⛴ 游船怎么坐',q_en:'⛴ How to Ride the Boat',a:'游船 8:00 首班，每半小时一班或客满发船，乘船约 40–50 分钟。\n全程游：土司码头乘船（向东绕环线）→ 官田码头登岸 → 徒步 11 站到滨河步道。',a_en:'First boat 8:00, every half hour or when full, about 40–50 minutes on the water.\nFull Tour: board at Tusi Wharf (east loop) → land at Guantian Wharf → walk 11 land stops to Riverside Walk.',fly:'土司码头'},
  {q:_IC_PARK+' 停车场在哪',q_en:_IC_PARK+' Where to Park',a:'景区有 2 个停车场：\n· 停车场1：入口附近（安平游客中心旁）\n· 停车场2：东段岜零游客中心附近',a_en:'The park has 2 car parks:\n· Car park 1: near the entrance (by Anping Visitor Center)\n· Car park 2: in the east, near Baling Visitor Center',flyPlane:[45.28,29.82]},
  {q:_IC_WC+' 卫生间在哪',q_en:_IC_WC+' Where are the Toilets',a:'景区内共有 5 处卫生间 + 1 处医疗点：\n· 入口 / 安平游客中心附近 1 处\n· 咖啡攻略附近 1 处\n· 水林迷境 / 出口一带 1 处\n· 东段岜零游客中心附近 2 处，医疗点在岜零码头附近',a_en:'The park has 5 toilets + 1 medical point:\n· 1 near the entrance / Anping Visitor Center\n· 1 near Coffee House\n· 1 around Water Forest Maze / the exit\n· 2 near Baling Visitor Center in the east, medical point near Baling Wharf',fly:'安平游客中心'},
@@ -4547,25 +4549,29 @@ if(q.get('selftest')){
 // points (name/coords from DATA, no invented points).
 // ?v=102 (user 2026-12-02 12:51 + 14:33–14:43): the 3 old routes (水陆全程
 // 19 stops, 陆路八景精华 13 stops, 亲子轻松线 9 stops) are replaced by 2.
-// 全程游: one boat leg 土司码头→官田码头 on the ?v=95 east loop (forward
+// 全程游: 安平游客中心→土司码头陆路, then one boat leg 土司码头→官田码头 on the ?v=95 east loop (forward
 // ring arc, ~13.3 km — the same leg as the old route's leg 0), then the
 // 11 land stops 婆皇吊桥→滨河步道. The 8 sights along the boat leg
 // (蓬莱湾/相思阿秀/通天桥/伦岛/岜零码头/那兰岛/婆皇湾/十二官田桥水帘）
 // are look-only: they appear in the guide/assistant text only, NOT as
 // tour stops and NOT as map markers (user 14:38 "先不用标").
-// 陆路游: the same 11 land stops, land only.
+// 陆路游: 安平游客中心 first, then the same 11 land stops, land only.
 // Repeat stops are handled by index, never by point uniqueness: 瀑上圩场
 // appears twice in the land list; 官田码头 appears twice in 全程游 (boat
 // leg end + land stop 2). Leg times are computed from leg length (walk
 // 4 km/h, boat ~6.2 km/h) EXCEPT the boat leg: the user says the real
 // boat ride is about 40 min, so stop 土司码头 carries mins:40 (see
 // _tourUpdateUI) — the 6.2 km/h figure (~128 min) is wrong for this leg.
-// Land total 9,296 m = 139 min; full tour walks 11,312 m = 170 min (the
-// land list plus the 官田码头→婆皇吊桥 leg), total 40+170 = 210 min
-// (~3.5–4 h); land tour 139 min (~2–2.5 h). Both routes end at 滨河步道 (no return).
-// (?v=103: 川字石林 moved east — land 9,410->9,296 m, full 211->210 min.)
+// Land total 9,763 m = 146 min; full tour walks 11,611 m = 174 min (the
+// land list plus the 官田码头→婆皇吊桥 leg), total 40+174 = 214 min
+// (~3.5–4 h); land tour 146 min (~2–2.5 h). Both routes end at 滨河步道 (no return).
+// (?v=103: 川字石林 moved east — land 9,410->9,296 m, full 211->210 min.
+// ?v=104: 安平游客中心 first on both routes — new legs 安平→土司码头 299 m,
+// 安平→婆皇吊桥 467 m, both solid; land 9,296->9,763 m, full 210->214 min;
+// the displayed "约 3.5–4 小时" / "约 2–2.5 小时" still hold.)
 const TOUR_ROUTES=[
  {name:'全程游',name_en:'Full Tour',time:'约 3.5–4 小时',time_en:'About 3.5–4 hours',stops:[
+  {n:'安平游客中心'},
   {n:'土司码头',boat:true,mins:40},
   {n:'官田码头'},
   {n:'婆皇吊桥'},
@@ -4581,6 +4587,7 @@ const TOUR_ROUTES=[
   {n:'滨河步道'}
  ]},
  {name:'陆路游',name_en:'Land Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',stops:[
+  {n:'安平游客中心'},
   {n:'婆皇吊桥'},
   {n:'官田码头'},
   {n:'川字石林'},
@@ -5040,7 +5047,7 @@ function _tourUpdateUI(){
     // the removed routes, so the completion line is just the plain text.
     nextEl.textContent=_t('tourComplete');
     nextBtn.textContent=_t('tourEndCard');
-    barNext.disabled=true; barNext.textContent=_t('tourDone');
+    barNext.disabled=false; barNext.textContent=_t('tourDone'); // ?v=104: "已完成" is a live button now — tap it to end the tour (was disabled: a dead button at the last stop, user 2026-12-02 15:31)
   }else{
     const leg=t.legs[t.idx],ns=t.stops[t.idx+1];
     const boat=!!t.stops[t.idx].def.boat;
@@ -5076,10 +5083,11 @@ function _tourEnd(silent){
 // ---- 到了自动跳下一站 (?v=69, 2026-11-30 user) ----
 // While touring, watch the user's position; when they stay within
 // _TOUR_ARRIVE_M of the current stop for _TOUR_DWELL_MS, advance to the
-// next stop with a light "已到站，前往下一站" toast. At the last stop the
-// completion card is already showing, so nothing more fires. Manual
-// 下一站 still works and re-arms the dwell. No location / denied
-// permission: stays manual, no error.
+// next stop with a light "已到站，前往下一站" toast. ?v=104: at the last
+// stop the same 8 s dwell ends the tour (_tourEnd) — nav closes, the
+// closing line plays, back to panorama. Manual 下一站 still works and
+// re-arms the dwell. No location / denied permission: stays manual,
+// no error.
 const _TOUR_ARRIVE_M=5; // ?v=99 (user 2026-12-02 12:31: 所有点位到点 5 米才算到): 5 m around the stop (was 30 m in ?v=98, 100 m before); dwell stays 8 s. NOTE: phone GPS is typically only accurate to 5-10 m (worse under trees), so a 5 m circle may not trigger even when the user is standing on the spot — user's call, verify on site before loosening/tightening
 const _TOUR_NEAR_M=3000; // ?v=91: nearest-stop jump only within 3 km of the park — farther away the "nearest stop" is meaningless, start at stop 1
 const _TOUR_ARRIVE_U=_TOUR_ARRIVE_M/55.5; // plane units (1u ≈ 55.5 m)
@@ -5102,6 +5110,8 @@ function _tourOnPosition(px,py){
       if(_tour.idx<_tour.stops.length-1){
         showLocToast(_t('arrivedNext'));
         _tourGo(_tour.idx+1);
+      }else{
+        _tourEnd(false); // ?v=104: 8 s dwell at the LAST stop ends the tour (same rule as the other stops) — nav closes, closing line plays, back to panorama
       }
     }
   }else{
@@ -5138,7 +5148,9 @@ function _tourStopWatch(){
 // by __tour.startFrom, the probe hook). p = plane [x,y] of the user.
 function _tourStartFromPos(ri,p){
   // ?v=94 (user 2026-12-02 06:49: 土司码头是坐船的起点, 全程游都从土司码头
-  // 开始): the water-land tour always starts at stop 1 (Tusi Wharf) — no
+  // 开始) + ?v=104 (user 2026-12-02 15:34: 全程游第一个也是从安平游客中心
+  // 开始): the water-land tour always starts at stop 1 (Anping Visitor
+  // Center — the boat still boards at Tusi Wharf, stop 2) — no
   // nearest-stop jump, no 3 km threshold, even via the probe hook. 陆路游
   // keeps the ?v=91 rule below.
   if(ri===0){_tourStart(ri,0,{k:'boat'});return 0;}
@@ -5168,10 +5180,11 @@ window.__tourStart=function(ri,btn){
   _tourInvalidateSpeak();
   const go=function(startIdx,note){_tourStart(ri,startIdx,note);};
   const fallback=function(){go(0,{k:'fallback'});};
-  // ?v=94 (user 2026-12-02 06:49): water-land tour always starts at stop 1
-  // (Tusi Wharf, the boat boarding point) — skip geolocation entirely, no
-  // nearest-stop jump, no 3 km threshold. Land sights + family line keep
-  // the ?v=91 nearest-stop rule below.
+  // ?v=94 (user 2026-12-02 06:49) + ?v=104 (user 2026-12-02 15:34): the
+  // water-land tour always starts at stop 1 (Anping Visitor Center;
+  // the boat boards at Tusi Wharf, stop 2) — skip geolocation entirely, no
+  // nearest-stop jump, no 3 km threshold. 陆路游 keeps the ?v=91
+  // nearest-stop rule below.
   if(ri===0){go(0,{k:'boat'});return;}
   if(!navigator.geolocation)return fallback();
   const old=btn?btn.innerHTML:'';
@@ -5192,7 +5205,7 @@ window.__tourStart=function(ri,btn){
   {timeout:8000,maximumAge:60000});
 };
 document.getElementById('tourPrev').addEventListener('click',function(){if(_tour)_tourGo(_tour.idx-1);});
-document.getElementById('tourNext').addEventListener('click',function(){if(_tour)_tourGo(_tour.idx+1);});
+document.getElementById('tourNext').addEventListener('click',function(){if(!_tour)return;if(_tour.idx>=_tour.stops.length-1)_tourEnd(false);else _tourGo(_tour.idx+1);}); // ?v=104: at the last stop the bar's "已完成" ends the tour — same as the card's "结束游览 · 回全景" (was _tourGo, clamped to the last stop, so it did nothing)
 document.getElementById('tourEnd').addEventListener('click',function(){_tourEnd(false);});
 document.getElementById('tourCardNextBtn').addEventListener('click',function(){if(!_tour)return;if(_tour.idx>=_tour.stops.length-1)_tourEnd(false);else _tourGo(_tour.idx+1);});
 // ?v=69: speaker toggle on the tour bar (auto-announce on/off) and

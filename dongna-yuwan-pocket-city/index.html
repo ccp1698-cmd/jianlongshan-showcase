@@ -831,7 +831,7 @@ function planeToReal(x,y){
 // the map looks identical to ?v=76 but stays crisp at any zoom. The old
 // template river blue '#1ea6c8' is gone (its only use was drawProp's mirror
 // branch, replaced by the port below); the ground river is DIO_RIVER.
-const DIO_RIVER='#bfe3f2', // ?v=114 Claimed pale: soft pale blue (was bright #45b7e8)
+const DIO_RIVER='#8ec9e8', // ?v=119: river bluer (was pale #bfe3f2, ?v=114 Claimed pale); still soft, pairs with island green #a9d18c
   DIO_ISLAND='#a9d18c', // ?v=117: islands greener (was pale #dcecc9, ?v=114 Claimed pale); DIO_ISLAND_EDGE deleted — island edge stroke removed
   DIO_ROAD='#d7d7d7', DIO_ROAD_EDGE='#c6c6c6', DIO_TRAIL='#ededed',
   DIO_WOOD='#d9b47c', DIO_WOOD_EDGE='#b98f5e', DIO_BRIDGE='#f2ead8', DIO_BRIDGE_EDGE='#cfc2a4',
@@ -920,7 +920,8 @@ function _visRect(){return _visRectFor(cam.cx,cam.cy,cam.z,CW,CH);}
 // Band width: river 0.34u, islands 0.24u (tiny islets 0.20u); width varies
 // along the shore (slow 9u swell ±38%, fast 2.6u ripple ±28%), floored at
 // 0.35w, capped (river 0.60u, islands 0.32u, tiny islets 0.26u).
-const BEACH_SAND='#e9e6cf', BEACH_LIGHT='#f2efe0'; // ?v=114 Claimed pale: pale warm sand (was deep green #4a8a3e)
+// ?v=119: BEACH_SAND / BEACH_LIGHT deleted — the sand band on river banks
+// and island shores is gone (user 2026-12-02 23:26: "河岸和小岛边也去掉"), no fill uses them any more.
 function _brnd(i){ const v=Math.sin(i*127.1+311.7)*43758.5453; return v-Math.floor(v); }
 function _inPolyB(pt,poly){
   let ins=false;
@@ -1007,15 +1008,6 @@ function _beachOffset(pts,w,seed,wavStep,waveOut,wMax){
   }
   return {pts:off.map(o=>[o[0],o[1]]), mids, waves};
 }
-function _washBlobs(mids){
-  for(let i=0;i<mids.length;i++){
-    const m=mids[i], s=flat(m[0],m[1]);
-    const wdt=m[2]||0.3;
-    const r=Math.min(wdt*0.55,(0.08+0.10*_brnd(i*7+5)+wdt*0.22))*U;
-    gctx.fillStyle=(i%2)?'rgba(120,170,110,0.16)':'rgba(150,195,140,0.13)'; // ?v=114 Claimed pale (was dark green 0.30/0.22)
-    gctx.beginPath(); gctx.ellipse(s[0],s[1],r*1.6,r,0.3,0,7); gctx.fill();
-  }
-}
 function _wavelets(waves){
   gctx.strokeStyle='rgba(255,255,255,0.55)'; gctx.lineWidth=1.2; gctx.lineCap='round';
   for(let i=0;i<waves.length;i++){
@@ -1061,33 +1053,31 @@ function _getBeachCache(){
 }
 function drawRiverBeach(){
   const loop=D.riverPath[0];
-  const b=_getBeachCache().river; // cached: static KML geometry
-  // 1. sand band: fill the wavy offset ring (?v=117: green rim stroke removed — no bank edge)
-  _fillPolyPlane(b.pts, BEACH_SAND, true); // ?v=113: smooth bank
-  // 2. watercolor wash blobs along the band midline
-  _washBlobs(b.mids);
-  // 3. re-fill the river (sand survives only on land)
+  const b=_getBeachCache().river; // cached: static KML geometry — now only feeds the wavelets
+  // ?v=119 (user 2026-12-02 23:26: "河岸和小岛边也去掉！河加蓝些") — the
+  // sand band (BEACH_SAND) and the wash blobs on it are deleted; the river
+  // meets the green land directly, no pale band in between. The river fill
+  // below is unchanged (the bank step used to re-fill it over the sand).
   _fillPolyPlane(loop, DIO_RIVER, true); // ?v=113: smooth bank
   // ?v=118 (user 2026-12-02 23:19: "岸边和小岛边把阴影去掉") — the soft
   // shadow ring along the waterline (_shoreShadow, alpha 0.04/0.05/0.06)
-  // is deleted; the bank reads by its sand band alone, no shadow.
-  // 4. sparse white wavelets just off the shore
+  // is deleted; no shadow, no sand, no edge — the river reads by its blue fill alone.
+  // sparse white wavelets just off the shore
   _wavelets(b.waves);
 }
 function drawIslandBeaches(){
   for(const nm in D.islands){
     const poly=D.islands[nm];
-    const b=_getBeachCache().islands[nm]; // cached: static KML geometry
-    // 1. sand ring: fill the wavy offset ring (?v=117: green rim stroke removed — no island edge)
-    _fillPolyPlane(b.pts, BEACH_SAND, true); // ?v=113: smooth island edge
-    // 2. watercolor wash blobs along the ring midline
-    _washBlobs(b.mids);
-    // 3. re-fill the island green (sand survives only in the water)
+    const b=_getBeachCache().islands[nm]; // cached: static KML geometry — now only feeds the wavelets
+    // ?v=119 (user 2026-12-02 23:26) — the sand ring (BEACH_SAND) and the
+    // wash blobs on it are deleted; the island green meets the river
+    // directly, no pale ring in between.
+    // re-fill the island green (unchanged)
     _fillPolyPlane(poly, DIO_ISLAND, true);
     // ?v=118: island-edge soft shadow ring deleted with _shoreShadow
     // (user 23:19: no shadow on banks or islands) — the island reads
     // by its green fill alone.
-    // 4. sparse white wavelets just outside the sand ring
+    // sparse white wavelets just outside the island edge
     _wavelets(b.waves);
     // ?v=117: island edge stroke removed — the island reads as land by its green fill alone, no hard outline.
   }
@@ -1233,8 +1223,8 @@ function renderGroundInto(vctx,T){
     _smoothTraceInto(lp); // ?v=113: smooth bank
   }
   gctx.fill('evenodd');
-  // watercolor beach banks (2026-11-29, user reference photo): layered
-  // sand band + wash + soft shadow + wavelets — NOT a single stroke
+  // ?v=119: river bank — sand band, wash and shadow all deleted (?v=117–?v=119);
+  // only the white wavelets near the shore remain (see drawRiverBeach)
   drawRiverBeach();
   // Diorama: light blue streaks on the water (ref 2 riverHi), no dark depth
   _dioramaStreaks();
@@ -1248,8 +1238,8 @@ function renderGroundInto(vctx,T){
   for(const _nm in D.islands){
     flatPath(D.islands[_nm], true); gctx.fill(); // ?v=113: smooth island edge
   }
-  // island shores: watercolor sand ring around every island (same
-  // layered beach as the river banks — no island left with the old edge)
+  // ?v=119: island shores — sand ring, wash and shadow all deleted; only
+  // the white wavelets just outside the island edge remain
   drawIslandBeaches();
   // white wave ripples on the river (watercolor, GPT design): small
   // curved marks along the boat-route rings (the river centre).

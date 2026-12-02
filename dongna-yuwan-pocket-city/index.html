@@ -4329,6 +4329,17 @@ function tick(now){
     const _ft=_tourFrameTarget();
     if(Math.abs(cam.tx-_ft.cx)>0.5||Math.abs(cam.ty-_ft.cy)>0.5||Math.abs(cam.tz-_ft.z)>0.05)_tourFrameTo();
   }
+  // ?v=110: watchdogs — a nav watch can die (3-error cap: 4 consecutive
+  // timeouts under trees kill it for the rest of the tour/nav) or go quiet
+  // (dead zone, WeChat suspend) with no recovery; the anchor then freezes
+  // and the camera never follows again (probe C: _tourWatchId null after 4
+  // errors, later good fixes never arrive). If no fix has arrived for 20 s,
+  // restart the watch (error count reset so the cap cannot kill it again).
+  // 20 s is far beyond the 2 s maximumAge / 10 s timeout, so a healthy
+  // watch never trips this.
+  if(_tour&&_tourLastFixAt&&Date.now()-_tourLastFixAt>20000){_tourErrCount=0;_tourStartWatch();_tourLastFixAt=Date.now();}
+  if(_spotNav&&_spotLastFixAt&&Date.now()-_spotLastFixAt>20000){_spotErrCount=0;_spotStartWatch();_spotLastFixAt=Date.now();}
+  if(_wcNav&&_wcLastFixAt&&Date.now()-_wcLastFixAt>20000){_wcErrCount=0;_wcStartWatch();_wcLastFixAt=Date.now();}
   // intro animation (?v=70): start once the base map has actually painted
   // (groundDrawn — the loading prompt hides on the same frame, so the user
   // sees west first, then the pull-back); skipped under ?selftest=1 or
@@ -4761,6 +4772,15 @@ function _visBand(){
 // not arrived yet) do we fall back to the ?v=105 stop box. The anchor is
 // placed at the visible-band centre (see _visBand).
 function _tourFrameTarget(){
+  // ?v=110 (user 2026-12-02 18:40: 视角还是不自动跟着点位移动): the
+  // anchor must follow the DOT, not the last tour-watch fix. _tourMyPos is
+  // only fed by _tourOnPosition, but the dot also moves via ◎ 纠正位置
+  // (force fix) / auto-locate — the 500 ms tick then re-asserted the camera
+  // to the stale anchor and yanked it away from the dot (probe B: dot at
+  // 花千谷 15.23,15.55, _tourMyPos stuck at 川字石林 22.02,20.84, camera
+  // back at the stale anchor). Sync from _meTarget (the dot's accepted,
+  // drift-guarded position) whenever it exists.
+  if(typeof _meTarget!=='undefined'&&_meTarget)_tourMyPos=[_meTarget[0],_meTarget[1]];
   const st=_tour.stops[_tour.idx].spot;
   const closeZ=_tourCloseZ();
   const band=_visBand();
@@ -5060,6 +5080,7 @@ function _tourStart(ri,startIdx,note){
   document.getElementById('tourBar').style.display='block';
   document.getElementById('tourCard').style.display='block';
   document.body.classList.add('touring'); // ?v=69: spot popup above tour card
+  _tourLastFixAt=Date.now(); // ?v=110: watchdog clock starts with the tour
   _tourStartWatch(); // ?v=69: arrive-and-advance tracking
   _tourPrimeVoice(); // ?v=69: unlock system speech inside the tap gesture
   _tourGo(startIdx,true); // ?v=71: first speak the route intro, then stop 1
@@ -5181,6 +5202,7 @@ const _TOUR_NEAR_M=3000; // ?v=91: nearest-stop jump only within 3 km of the par
 const _TOUR_ARRIVE_U=_TOUR_ARRIVE_M/55.5; // plane units (1u ≈ 55.5 m)
 const _TOUR_DWELL_MS=8000;
 let _tourWatchId=null,_tourDwellSince=0;
+let _tourLastFixAt=0; // ?v=110: last tour-watch fix (Date.now) — watchdog restarts a dead/quiet watch (see tick)
 let _tourErrCount=0; // ?v=98: consecutive tour-watch errors (restart up to 3)
 function _tourOnPosition(px,py){
   if(!_tour)return;
@@ -5242,7 +5264,7 @@ function _tourStartWatch(){
   try{
     _tourWatchId=navigator.geolocation.watchPosition(function(pos){
       try{
-        _tourErrCount=0;
+        _tourErrCount=0;_tourLastFixAt=Date.now(); // ?v=110: watchdog clock
         if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude,pos.coords.accuracy);
         _meNoteGpsHeading(pos.coords); // ?v=98: heading while touring
         const p=realToPlane(pos.coords.longitude,pos.coords.latitude);
@@ -5547,6 +5569,45 @@ function _wcFrame(pts){
   else{ax=pts[0][0];ay=pts[0][1];}
   setCam(ax,ay-(band.cy-CH/2)/closeZ,closeZ,true);
 }
+// ?v=110 (user 2026-12-02 18:40: 视角还是不自动跟着点位移动): toilet nav
+// never followed — it framed the leg once at start (_wcFrame) and had no
+// position watch at all, so the camera sat fixed while the dot walked away
+// (probe E: camera frozen at 22.5,19.28 for the whole walk). Now it has the
+// same follow as spot nav: a watch feeds every fix, and the camera pans to
+// the user (same 8 s manual grace, zoom untouched). The watch stops itself
+// if the nav is cleared elsewhere (openSpot/clearRoute set _wcNav=null).
+let _wcWatchId=null,_wcErrCount=0,_wcLastFixAt=0;
+function _wcOnPosition(lon,lat){
+  if(!_wcNav)return;
+  if(Date.now()-_tourManualAt>8000){
+    const p=realToPlane(lon,lat);
+    if(!(p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53))return; // out of park — don't chase off the map
+    setCam(p[0],p[1],cam.z,true);
+  }
+}
+function _wcStartWatch(){
+  _wcStopWatch();
+  if(!navigator.geolocation)return;
+  try{
+    _wcWatchId=navigator.geolocation.watchPosition(function(pos){
+      try{
+        if(!_wcNav){_wcStopWatch();return;}
+        _wcErrCount=0;_wcLastFixAt=Date.now();
+        if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude,pos.coords.accuracy);
+        _meNoteGpsHeading(pos.coords);
+        _wcOnPosition(pos.coords.longitude,pos.coords.latitude);
+      }catch(e){}
+    },function(){
+      _wcStopWatch();
+      if(_wcNav){_wcErrCount++;if(_wcErrCount<=3)setTimeout(function(){if(_wcNav)_wcStartWatch();},2000);}
+    },
+    {enableHighAccuracy:true,timeout:10000,maximumAge:2000});
+  }catch(e){_wcWatchId=null;}
+}
+function _wcStopWatch(){
+  if(_wcWatchId!==null&&navigator.geolocation){try{navigator.geolocation.clearWatch(_wcWatchId);}catch(e){}}
+  _wcWatchId=null;
+}
 function _wcGo(idx){
   if(window.__tour)window.__tour.end();
   _spotEnd(); // ?v=72: starting toilet nav ends spot navigation
@@ -5577,6 +5638,7 @@ function _wcGo(idx){
   document.getElementById('wcPanel').classList.remove('show');
   _wcUpdateBar();
   _wcFrame(leg.pts);
+  _wcLastFixAt=Date.now();_wcStartWatch(); // ?v=110: follow the user to the toilet
   _wcUpdatePanel();
 }
 function _wcUpdateBar(){
@@ -5635,6 +5697,7 @@ function _wcUpdatePanel(){
   _wcRenderRows(info.dists);
 }
 function _wcEnd(){
+  _wcStopWatch(); // ?v=110
   clearRoute();
   _wcNav=null;
   document.getElementById('wcBar').classList.remove('show');
@@ -5788,6 +5851,7 @@ function _spotGo(idx){
   const card=document.getElementById('card');if(card)card.classList.remove('show');
   ['guide','list','nearby'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
   _spotUpdateBar();
+  _spotLastFixAt=Date.now(); // ?v=110: watchdog clock starts with the nav
   _spotStartWatch(); // ?v=73: arrive-and-announce tracking (30 m, ?v=98 was 100 m)
   _tourStopSpeak(); // ?v=73: cancel any line still speaking from the previous target (reroute)
   _tourSpeak(_t('spotGoIntro',{name:_spotName(s),dist:fmtDist(leg.lenM)})); // ?v=73: opening line for spot nav
@@ -5806,13 +5870,14 @@ function _spotEnd(){
 // arrival line and end the nav. No watch runs outside spot nav.
 let _spotWatchId=null;
 let _spotErrCount=0; // ?v=98: consecutive spot-watch errors (restart up to 3)
+let _spotLastFixAt=0; // ?v=110: last spot-watch fix — watchdog (see tick)
 function _spotStartWatch(){
   _spotStopWatch();
   if(!navigator.geolocation)return;
   try{
     _spotWatchId=navigator.geolocation.watchPosition(function(pos){
       try{
-        _spotErrCount=0;
+        _spotErrCount=0;_spotLastFixAt=Date.now(); // ?v=110: watchdog clock
         if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude,pos.coords.accuracy);
         _meNoteGpsHeading(pos.coords); // ?v=98: heading while navigating to a spot
         _spotOnPosition(pos.coords.longitude,pos.coords.latitude);

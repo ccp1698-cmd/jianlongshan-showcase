@@ -201,6 +201,12 @@ html[lang="en"] .mk span{writing-mode:horizontal-tb;text-orientation:mixed;left:
    ?v=73: 定位/附近调换 — the margin-left:auto moved to #nearbyBtn (the
    first button of the right group) so both pills still sit right. */
 #locateBtn{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 12px;font-size:12px;color:var(--green);white-space:nowrap}
+#huCompass{display:none;position:relative;width:30px;height:30px;border-radius:50%;padding:0;flex:0 0 auto} /* ?v=100: heading-up compass — only while navigating; the needle points to screen-north, tap to go back to north */
+#huCompass.show{display:block}
+#huCompass .huDial{position:absolute;inset:0;transform:rotate(var(--huNeedle,0deg))}
+#huCompass .huDial i{position:absolute;left:50%;top:2px;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:9px solid #d93025}
+#huCompass .huDial b{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:10px;line-height:1;color:var(--green)}
+#huCompass.off{opacity:.55} /* heading-up off for this nav session — tap to re-enable */
 #locateBtn:disabled{opacity:.6}
 #nearbyBtn{white-space:nowrap}
 #guideBtn{white-space:nowrap}
@@ -372,6 +378,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
   <button class="chip" id="guideBtn">📖 旅游攻略</button>
   <button class="chip" id="nearbyBtn">📍 附近景区推荐</button>
   <button class="chip" id="locateBtn">◎ 纠正位置</button>
+  <button class="chip" id="huCompass" type="button" title="回到朝北"><span class="huDial"><i></i><b>N</b></span></button>
   <button class="chip" id="langBtn" type="button" title="中英文切换"><b>中</b> | EN</button>
 </div>
 <div class="dock">
@@ -443,7 +450,7 @@ const _IC_PARK='<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">
 const I18N={
 zh:{
  title:'峒那屿湾·动态导视图',
- guideBtn:'📖 旅游攻略',locate:'◎ 定位',locateTop:'◎ 纠正位置',nearbyBtn:'📍 附近景区推荐',
+ guideBtn:'📖 旅游攻略',locate:'◎ 定位',locateTop:'◎ 纠正位置',huCompass:'回到朝北',nearbyBtn:'📍 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
  listBtn:'景点',labelBtn:'景点标注',cardPhoto:'📷 查看实景',cardNav:_IC_COMPASS+' 导航',
  viewerEmpty:'实景照片收集中，敬请期待',listTitle:'景点',
@@ -510,7 +517,7 @@ zh:{
 },
 en:{
  title:'Dongna Yuwan · Interactive Guide Map',
- guideBtn:'📖 Guide',locate:'◎ Locate',locateTop:'◎ Correct position',nearbyBtn:'📍 Nearby',
+ guideBtn:'📖 Guide',locate:'◎ Locate',locateTop:'◎ Correct position',huCompass:'Back to north',nearbyBtn:'📍 Nearby',
  dockAll:'Panorama',dockWest:'West',dockMid:'Central',dockEast:'East',
  listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:'📷 Photos',cardNav:_IC_COMPASS+' Navigate',
  viewerEmpty:'Real photos coming soon',listTitle:'Spots',
@@ -680,6 +687,7 @@ function _applyLang(){
   const set=function(id,txt){const el=document.getElementById(id);if(el)el.innerHTML=txt;};
   set('guideBtn',_t('guideBtn'));
   set('locateBtn',_t('locateTop')); // ?v=98 (user 2026-12-02 10:42): top-right button renamed 纠正位置 (Correct position) — its job is to re-fetch a fresh fix and correct the dot
+  const hb=document.getElementById('huCompass'); if(hb)hb.title=_t('huCompass'); // ?v=100: compass tooltip follows the language
   set('nearbyBtn',_t('nearbyBtn'));
   const listBtn=document.getElementById('listBtn');
   if(listBtn)listBtn.innerHTML=_t('listBtn')+' <span class="lic">☰</span>'; // ?v=74: menu icon back to plain text ☰ (voxel too small to read)
@@ -2268,11 +2276,16 @@ let groundDrawn=false; // set in renderGroundInto() once the vector ground is ac
 function updateLoading(){const el=document.getElementById('mapLoading'); if(el) el.classList.toggle('hide',groundDrawn);}
 let cacheW=0, cacheH=0; // cache size in CSS px (CW*cacheScale, CH*cacheScale)
 let cacheScale=1; // 1.6 on touch devices, 1.0 on desktop (set in resize)
-function planeTransformFor(cx,cy,z,vw,vh){
-  const a=z*DPR, d=z*DPR;
-  return {a,b:0,cc:0,d,e:DPR*vw/2-a*cx,f:DPR*vh/2-d*cy};
+function planeTransformFor(cx,cy,z,vw,vh,rot){
+  // ?v=100: rot (radians, clockwise on screen) rotates the map around
+  // the camera centre. rot=0 is the old axis-aligned form, bit-identical.
+  // The ground cache is always rendered with rot=0 (north-up); only the
+  // live view passes cam.rot — the cache blit rotates instead (see draw()).
+  const r=rot||0, c=Math.cos(r), s=Math.sin(r);
+  const a=z*DPR*c, b=z*DPR*s, cc=-z*DPR*s, d=z*DPR*c;
+  return {a,b,cc,d,e:DPR*vw/2-(a*cx+cc*cy),f:DPR*vh/2-(b*cx+d*cy)};
 }
-function planeTransform(){return planeTransformFor(cam.cx,cam.cy,cam.z,CW,CH);}
+function planeTransform(){return planeTransformFor(cam.cx,cam.cy,cam.z,CW,CH,cam.rot);}
 function resize(){
   // 2026-11-28 smoothness: on touch devices cap the backing store at 2x.
   // At DPR 3 a phone's back buffer is ~1170x2532 (~3M px) and the top
@@ -2298,7 +2311,11 @@ function resize(){
   // SwiftShader software raster) is a headless-only inversion: on a real
   // GPU phone the blit is a cheap texture op. Re-enable by setting
   // cacheScale=coarse?1.6:1.
-  cacheScale=coarse?1.6:1;
+  // ?v=100: while heading-up is on, the cache must cover the ROTATED
+  // viewport (its bounding box is the viewport diagonal) or the corners
+  // show paper. _huNeededScale() sizes it for any angle, capped so the
+  // backing store stays within 4096 px per side.
+  cacheScale=_huCacheOn?_huNeededScale():coarse?1.6:1;
   cacheW=Math.round(CW*cacheScale); cacheH=Math.round(CH*cacheScale);
   viewCache.width=Math.round(cacheW*DPR); viewCache.height=Math.round(cacheH*DPR);
   viewCacheTop.width=Math.round(cacheW*DPR); viewCacheTop.height=Math.round(cacheH*DPR);
@@ -2365,11 +2382,17 @@ function clampCentre(cx,cy,z){
   return [Math.min(hiX,Math.max(loX,cx)),Math.min(hiY,Math.max(loY,cy))];
 }
 function toScreen(px,py){
+  // ?v=100: rotation-aware — the same R(rot) as planeTransformFor, so
+  // DOM markers (positionMarkers) and the blue dot land on their rotated
+  // spots while staying upright (DOM is never rotated, only repositioned).
   const dx=px-cam.cx, dy=py-cam.cy;
-  return [dx*cam.z+CW/2,dy*cam.z+CH/2];
+  const c=Math.cos(cam.rot), s=Math.sin(cam.rot);
+  return [(c*dx-s*dy)*cam.z+CW/2,(s*dx+c*dy)*cam.z+CH/2];
 }
 function screenToPlane(sx,sy){
-  return [(sx-CW/2)/cam.z+cam.cx,(sy-CH/2)/cam.z+cam.cy];
+  const dx=(sx-CW/2)/cam.z, dy=(sy-CH/2)/cam.z;
+  const c=Math.cos(cam.rot), s=Math.sin(cam.rot);
+  return [cam.cx+c*dx+s*dy,cam.cy-s*dx+c*dy];
 }
 function spotScreen(s){return toScreen(s.x,s.y);}
 function defaultView(animate){
@@ -2398,10 +2421,14 @@ function setCam(cx,cy,z,animate){
   const zz=Math.min(MAXZOOM,Math.max(minZoom(),z));
   const _cc=clampCentre(cx,cy,zz);
   cam.tx=_cc[0]; cam.ty=_cc[1]; cam.tz=zz;
-  cam.vx=cam.vy=0; cam.rot=0; cam.trot=0; cam.vrot=0;
-  if(!animate){cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;}
+  cam.vx=cam.vy=0; cam.vrot=0;
+  // ?v=100: keep the heading-up rotation while navigating — the follow
+  // pan and the tour/spot framing all go through setCam and must not
+  // flatten the map mid-navigation. Outside navigation rot is 0 anyway.
+  if(!_huActive){cam.rot=0;cam.trot=0;}
+  if(!animate){cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz; if(!_huActive){cam.rot=0;cam.trot=0;}}
 }
-function snapCam(){cam.tx=cam.cx;cam.ty=cam.cy;cam.tz=cam.z;cam.rot=0;cam.trot=0;cam.vx=cam.vy=0;cam.vrot=0;}
+function snapCam(){cam.tx=cam.cx;cam.ty=cam.cy;cam.tz=cam.z;if(!_huActive){cam.rot=0;cam.trot=0;}cam.vx=cam.vy=0;cam.vrot=0;}
 // ---- intro animation (?v=70, 2026-12-01, user: "一点进页面视角先在西段，然后拉回全景") ----
 // On first load, once the vector ground has actually painted (groundDrawn) and the
 // loading prompt hides, the camera starts at the 西段 button view and eases
@@ -2983,9 +3010,11 @@ function draw(){
     const gc=lastGroundCam, z0=gc.z;
     const x0=gc.cx-cacheW/(2*z0), x1=gc.cx+cacheW/(2*z0);
     const y0=gc.cy-cacheH/(2*z0), y1=gc.cy+cacheH/(2*z0);
-    const sx0=(x0-cam.cx)*cam.z+CW/2, sy0=(y0-cam.cy)*cam.z+CH/2;
-    const sx1=(x1-cam.cx)*cam.z+CW/2, sy1=(y1-cam.cy)*cam.z+CH/2;
-    ctx.drawImage(viewCache,sx0,sy0,sx1-sx0,sy1-sy0);
+    // ?v=100: rotate the blit with the camera (heading-up). The cache
+    // stays north-up; at rot=0 this is exactly the old axis-aligned blit.
+    ctx.save(); ctx.translate(CW/2,CH/2); ctx.rotate(cam.rot);
+    ctx.drawImage(viewCache,(x0-cam.cx)*cam.z,(y0-cam.cy)*cam.z,(x1-x0)*cam.z,(y1-y0)*cam.z);
+    ctx.restore();
   }
   // plane -> device px transform
   const a=T.a, b=T.b, cc=T.cc, d=T.d;
@@ -3085,9 +3114,10 @@ function draw(){
     const gc=lastGroundCam, z0=gc.z;
     const x0=gc.cx-cacheW/(2*z0), x1=gc.cx+cacheW/(2*z0);
     const y0=gc.cy-cacheH/(2*z0), y1=gc.cy+cacheH/(2*z0);
-    const sx0=(x0-cam.cx)*cam.z+CW/2, sy0=(y0-cam.cy)*cam.z+CH/2;
-    const sx1=(x1-cam.cx)*cam.z+CW/2, sy1=(y1-cam.cy)*cam.z+CH/2;
-    ctx.drawImage(viewCacheTop,sx0,sy0,sx1-sx0,sy1-sy0);
+    // ?v=100: same rotated blit as the ground layer above.
+    ctx.save(); ctx.translate(CW/2,CH/2); ctx.rotate(cam.rot);
+    ctx.drawImage(viewCacheTop,(x0-cam.cx)*cam.z,(y0-cam.cy)*cam.z,(x1-x0)*cam.z,(y1-y0)*cam.z);
+    ctx.restore();
   }
   ctx.setTransform(a,b,cc,d,e,f);
   if(window.__tourDraw)window.__tourDraw(ctx);
@@ -3265,8 +3295,10 @@ function positionMarkers(){
   // animation runs, so all 46 transforms are identical to last frame —
   // skip the loop entirely (46 style writes/frame saved). The transform
   // is also cached per element, so slow motion only writes what changed.
-  const _moved=(cam.cx!==positionMarkers._cx||cam.cy!==positionMarkers._cy||cam.z!==positionMarkers._cz);
-  positionMarkers._cx=cam.cx;positionMarkers._cy=cam.cy;positionMarkers._cz=cam.z;
+  // ?v=100: rotation moves every marker too — without this the labels
+  // would stay glued to their north-up spots while the map turns.
+  const _moved=(cam.cx!==positionMarkers._cx||cam.cy!==positionMarkers._cy||cam.z!==positionMarkers._cz||cam.rot!==positionMarkers._cr);
+  positionMarkers._cx=cam.cx;positionMarkers._cy=cam.cy;positionMarkers._cz=cam.z;positionMarkers._cr=cam.rot;
   if(_moved||labelAnim.active){
   for(let i=0;i<D.spots.length;i++){
     const el=markerEls[i], s=spotScreen(D.spots[i]);
@@ -3697,6 +3729,7 @@ $('#locBtn').addEventListener('click',()=>{
 //     _mePending/_mePendingAt/_meFarCount in setMyLocation.
 let _meHeading=null; // degrees, 0 = north, clockwise; null = no data yet (cone points north)
 let _meHeadingGpsAt=0;
+let _meCompassAt=0; // ?v=100: last deviceorientation heading (compass freshness for heading-up)
 let _meDisp=null,_meTarget=null; // plane [x,y]: displayed vs latest fix (smoothing)
 let _meAccM=null; // ?v=98: latest accepted fix's coords.accuracy (m); null = unknown
 let _meLastFixOk=true; // ?v=98: false when the last fix was held as drift (follow camera skips it)
@@ -3730,7 +3763,7 @@ function _meCompassHandler(e){
   let h=null;
   if(e&&typeof e.webkitCompassHeading==='number'&&isFinite(e.webkitCompassHeading))h=e.webkitCompassHeading; // iOS Safari
   else if(e&&e.absolute&&typeof e.alpha==='number'&&isFinite(e.alpha))h=e.alpha; // Android absolute
-  if(h!==null)_meSetHeading(h);
+  if(h!==null){_meCompassAt=Date.now();_meSetHeading(h);} // ?v=100: compass freshness
 }
 function _meEnsureCompassListeners(){
   // Listeners alone need no gesture — safe to add on auto-locate too (Android
@@ -3752,6 +3785,106 @@ function _meEnsureCompass(){
     }
   }catch(e){}
 }
+// ---- 跟随方向模式 heading-up (?v=100, user 2026-12-02 13:08-13:09:
+// "能不能做得像苹果地图那样，地图随着方向而移动" + "在开启导航的时候生效") ----
+// Only while navigating (spot nav or tour): the map rotates around the
+// user so the heading points up, like Apple Maps navigation. Outside
+// navigation the map stays north-up (the 2026-11-28 rule, untouched).
+// The ground cache itself is rendered north-up; only the blit + the live
+// plane transform rotate, so the cache stays valid and cheap. DOM
+// markers/labels are positioned through the rotation-aware toScreen, so
+// they land on their (rotated) spots while staying upright on screen —
+// no per-label counter-rotation needed. (The one canvas letter, the
+// parking 'P' baked into the top cache, rotates with its tile — a
+// ground marking, not a label.)
+let _huNavOn=false;   // a navigation is running (spot nav or tour)
+let _huUserOff=false; // user tapped the compass to go north-up this nav session
+let _huActive=false;  // heading-up wanted now (_huNavOn && !_huUserOff)
+let _huEngaged=false; // actually rotating now (heading reliable)
+let _huCacheOn=false; // the ground cache is currently at rotation-covering scale
+const _HU_DEADZONE=3*Math.PI/180; // 3°: ignore compass/GPS noise below this
+const _HU_GPS_FRESH_MS=5000; // GPS heading wins while fresh (same window as the cone)
+const _HU_COMPASS_FRESH_MS=3000; // compass heading freshness
+function _huAngDiff(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
+function _huHeadingOk(){
+  const now=Date.now();
+  return (now-_meHeadingGpsAt<_HU_GPS_FRESH_MS)||(now-_meCompassAt<_HU_COMPASS_FRESH_MS);
+}
+function _huNeededScale(){
+  // the rotated viewport's bounding box is the viewport diagonal, so the
+  // cache must be diagonal/min-dimension to cover any angle; capped so
+  // the backing store stays within 4096 px per side (iOS canvas limit).
+  const diag=Math.hypot(CW,CH), mn=Math.min(CW,CH)||1;
+  const need=diag/mn*1.02;
+  const cap=Math.min(4096/(CW*DPR),4096/(CH*DPR));
+  return Math.max(1,Math.min(need,cap));
+}
+function _huSetCache(on){
+  if(_huCacheOn===on)return;
+  _huCacheOn=on;
+  resize(); // recompute cacheW/H at the new scale + invalidate the ground cache
+}
+function _huRefreshUI(){
+  const b=document.getElementById('huCompass');
+  if(!b)return;
+  b.classList.toggle('show',_huNavOn);
+  b.classList.toggle('off',!_huActive);
+  b.title=_t('huCompass');
+}
+function _huRefresh(){
+  const want=_huNavOn&&!_huUserOff;
+  if(want!==_huActive){
+    _huActive=want;
+    if(!_huActive)cam.trot=0; // damp back to north (tick)
+  }
+  _huRefreshUI();
+}
+function _huNavStart(){
+  if(_huNavOn)return;
+  _huNavOn=true; _huUserOff=false;
+  _meEnsureCompassListeners(); // ?v=100: navigation needs the compass even with no tap (auto-locate users never tap; iOS permission still only comes from a gesture — see _meEnsureCompass)
+  _huRefresh();
+}
+function _huNavEnd(){
+  if(!_huNavOn)return;
+  _huNavOn=false; _huUserOff=false;
+  _huSetCache(false); // cache back to normal scale
+  _huRefresh(); // trot -> 0, compass button hides; tick damps rot back to north
+}
+function _huUpdate(){
+  // called every frame from tick() — refreshes trot from the heading.
+  if(!_huActive){_huEngaged=false;return;}
+  // manual gesture: hold the rotation for the 8 s grace (same window
+  // the follow camera and the tour framing yield for).
+  if(Date.now()-_tourManualAt<=8000){_huEngaged=_huHeadingOk();return;}
+  if(!_huHeadingOk()){_huEngaged=false;return;} // stale heading: hold the last rotation, don't snap to north
+  _huEngaged=true;
+  if(_meHeading===null)return;
+  if(!_huCacheOn)_huSetCache(true); // first reliable heading: grow the cache so the rotated view stays covered
+  const target=-_meHeading*Math.PI/180; // heading-up: map rotation = -heading
+  if(Math.abs(_huAngDiff(target,cam.trot))>_HU_DEADZONE)cam.trot=target;
+}
+function _huSyncCone(){
+  if(!_huActive||_meHeading===null)return;
+  const me=document.getElementById('me');
+  if(!me)return;
+  // on screen the heading points at (heading + map rotation): at rot=0
+  // that's the heading itself; at rot=-heading it's straight up.
+  const a=(((_meHeading+cam.rot*180/Math.PI)%360)+360)%360;
+  me.style.setProperty('--meHead',a.toFixed(1)+'deg');
+}
+function _huSyncNeedle(){
+  const b=document.getElementById('huCompass');
+  if(!b||!_huNavOn)return;
+  // the needle points at screen-north: its rotation is the map rotation.
+  const deg=(cam.rot*180/Math.PI).toFixed(1)+'deg';
+  if(b._huNeedle!==deg){b.style.setProperty('--huNeedle',deg);b._huNeedle=deg;}
+}
+document.getElementById('huCompass').addEventListener('click',function(){
+  if(!_huNavOn)return;
+  _huUserOff=!_huUserOff; // off: back to north (trot -> 0); on: resume following the heading
+  _huRefresh();
+});
 function _meOnFollowPos(pos){
   const c=pos.coords;
   if(window.DONGNA&&window.DONGNA.setMyLocation)window.DONGNA.setMyLocation(c.longitude,c.latitude,c.accuracy);
@@ -3831,6 +3964,17 @@ window.__me={heading:function(){return _meHeading;},followOn:function(){return _
   acc:function(){return _meAccM;},lastFixOk:function(){return _meLastFixOk;},
   farCount:function(){return _meFarCount;},pending:function(){return _mePending?[_mePending[0].toFixed(2),_mePending[1].toFixed(2)]:null;},
   resume:function(){return _meResumeAt;}};
+// ?v=100 probe hooks (same pattern as __me/__tour/__spot).
+window.__hu={
+  state:function(){return {navOn:_huNavOn,active:_huActive,engaged:_huEngaged,userOff:_huUserOff,
+    heading:_meHeading,rot:+cam.rot.toFixed(4),trot:+cam.trot.toFixed(4),
+    gpsAgeMs:_meHeadingGpsAt?Date.now()-_meHeadingGpsAt:null,
+    compassAgeMs:_meCompassAt?Date.now()-_meCompassAt:null,cacheScale:cacheScale,
+    compassShown:(function(){const b=document.getElementById('huCompass');return !!b&&b.classList.contains('show');})()};},
+  setHeading:function(deg){_meHeadingGpsAt=Date.now();_meSetHeading(deg);return _meHeading;}, // probe: fresh GPS heading (as if moving)
+  setCompass:function(deg){_meCompassAt=Date.now();_meSetHeading(deg);return _meHeading;}, // probe: fresh compass heading (as if standing still)
+  toggle:function(){document.getElementById('huCompass').click();}
+};
 // 2026-11-28 23:52 (user): top-bar locate button — same ◎ 定位 look as
 // the panel button, but it also pans the map to the user. Reuses the
 // panel's setMyLocation (blue pulsing dot + "我在这儿") and the same KML
@@ -4096,7 +4240,7 @@ stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.s
     // a clamped pinch-pan left the anchor stale, deadening the return.
     pinch0.world[0]=cam.tx+rx; pinch0.world[1]=cam.ty+ry;
     cam.tz=nz;
-    cam.cx=cam.tx; cam.cy=cam.ty; cam.z=cam.tz; cam.rot=0; cam.trot=0;
+    cam.cx=cam.tx; cam.cy=cam.ty; cam.z=cam.tz; if(!_huActive){cam.rot=0;cam.trot=0;} // ?v=100: a pinch during navigation must not snap the map to north — the 8 s manual pause holds the rotation instead
   }});
 function ptrUp(e){
   const wasPan=ptrs.size===1&&downPos;
@@ -4240,9 +4384,19 @@ function tick(now){
     const dec=Math.exp(-dt*15); cam.vx*=dec; cam.vy*=dec;
     if(Math.hypot(cam.vx,cam.vy)<0.4){cam.vx=cam.vy=0;}
   }
-  // rotation is gone (2026-11-28): rot/trot/vrot are pinned at 0, no
-  // damping or inertia ever touches them again.
-  cam.rot=0; cam.trot=0; cam.vrot=0;
+  // ?v=100 heading-up (user 2026-12-02 13:08-13:09: like Apple Maps, the
+  // map turns with the heading — only while navigating): rot damps
+  // toward trot on the shortest path (a 359°->1° swing goes the short
+  // way, not the long way round); when heading-up is off, trot is 0
+  // and the map damps back to north. (2026-11-28 rotation was removed
+  // and the map was north-up only — this re-enables it ONLY during
+  // navigation; at all other times the map stays north-up as before.)
+  _huUpdate();
+  { const _dr0=cam.trot-cam.rot, _dr=Math.atan2(Math.sin(_dr0),Math.cos(_dr0));
+    const _kr=1-Math.exp(-dt/0.20); cam.rot+=_dr*_kr;
+    if(Math.abs(_dr)<0.0005)cam.rot=cam.trot; }
+  cam.vrot=0;
+  _huSyncCone(); _huSyncNeedle(); // cone + compass needle follow the swing
   // damped follow (frame-rate independent: same feel at 60 Hz and 120 Hz)
   const k=1-Math.exp(-dt/0.12);
   cam.cx+=(cam.tx-cam.cx)*k; cam.cy+=(cam.ty-cam.cy)*k; cam.z+=(cam.tz-cam.z)*k;
@@ -4250,7 +4404,8 @@ function tick(now){
   // a resize moved them or a path above missed a clamp — pull it back.
   const _dc3=clampCentre(cam.cx,cam.cy,cam.z); cam.cx=_dc3[0]; cam.cy=_dc3[1];
   if(Math.abs(cam.tx-cam.cx)<0.03&&Math.abs(cam.ty-cam.cy)<0.03&&Math.abs(cam.tz-cam.z)<0.001&&!cam.vx){
-    cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;
+    cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;
+    if(_huActive){cam.rot=cam.trot;}else{cam.rot=0;cam.trot=0;} // ?v=100: settled + navigating -> snap to the heading target, not to north
   }
   // intro animation (?v=70): start once the base map has actually painted
   // (groundDrawn — the loading prompt hides on the same frame, so the user
@@ -4291,8 +4446,11 @@ function tick(now){
     // the cache is actually oversized (otherwise the inset alone would
     // force a re-render every frame, even at rest).
     const inset=cacheScale>1?4/gc.z:0;
-    const slackX=cacheW/(2*gc.z)-CW/(2*cam.z)-inset;
-    const slackY=cacheH/(2*gc.z)-CH/(2*cam.z)-inset;
+    // ?v=100: the visible rect is the ROTATED viewport's bounding box —
+    // at rot=0 this is exactly the old axis-aligned slack.
+    const _rc=Math.abs(Math.cos(cam.rot)), _rs=Math.abs(Math.sin(cam.rot));
+    const slackX=cacheW/(2*gc.z)-(CW*_rc+CH*_rs)/(2*cam.z)-inset;
+    const slackY=cacheH/(2*gc.z)-(CW*_rs+CH*_rc)/(2*cam.z)-inset;
     const panOut=Math.abs(cam.cx-gc.cx)>slackX||Math.abs(cam.cy-gc.cy)>slackY;
     // zoom: during an active gesture (fingers down) the cache is reused
     // over a wider band (0.72..1.38) — a pinch re-renders far less often
@@ -4923,6 +5081,7 @@ function _tourStart(ri,startIdx,note){
   _tourStartWatch(); // ?v=69: arrive-and-advance tracking
   _tourPrimeVoice(); // ?v=69: unlock system speech inside the tap gesture
   _tourGo(startIdx,true); // ?v=71: first speak the route intro, then stop 1
+  _huNavStart(); // ?v=100: heading-up starts with the tour
 }
 function _tourGo(k,withIntro){
   if(!_tour)return;
@@ -4990,6 +5149,7 @@ function _tourUpdateUI(){
 }
 function _tourEnd(silent){
   if(!_tour)return;
+  _huNavEnd(); // ?v=100: heading-up ends with the tour — the map damps back to north
   _tour=null;
   _tourStopWatch(); // ?v=69: stop arrive-and-advance tracking
   _tourStopSpeak(); // ?v=69: stop any announcement
@@ -5567,6 +5727,7 @@ function _spotGo(idx){
   clearRoute();
   _route.pts=leg.pts;_route.dashed=leg.dashed;_route.lenM=leg.lenM;_route.tailFrom=leg.tailFrom;_route.tailBoat=leg.boat;_route.from=fromLabel;_route.toIdx=idx;
   _spotNav={idx:idx,leg:leg,lenM:leg.lenM,fromLabel:fromLabel,fromX:sx,fromY:sy,lastRerouteAt:Date.now()}; // ?v=98: fromX/fromY/lastRerouteAt drive re-routing in _spotOnPosition
+  _huNavStart(); // ?v=100: heading-up starts with spot navigation
   // close the popup/panels so the route is visible (esp. on phones)
   const card=document.getElementById('card');if(card)card.classList.remove('show');
   ['guide','list','nearby'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
@@ -5578,6 +5739,7 @@ function _spotGo(idx){
 }
 function _spotEnd(){
   _spotStopWatch(); // ?v=73: stop arrive-and-announce tracking
+  _huNavEnd(); // ?v=100: heading-up ends with spot navigation
   _tourStopSpeak(); // ?v=73: cancel any spot-nav line still speaking (end / takeover by tour or toilet nav)
   _spotNav=null;
   clearRoute();

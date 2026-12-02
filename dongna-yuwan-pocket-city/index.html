@@ -832,7 +832,7 @@ function planeToReal(x,y){
 // template river blue '#1ea6c8' is gone (its only use was drawProp's mirror
 // branch, replaced by the port below); the ground river is DIO_RIVER.
 const DIO_RIVER='#8ec9e8', // ?v=119: river bluer (was pale #bfe3f2, ?v=114 Claimed pale); still soft, pairs with island green #a9d18c
-  DIO_ISLAND='#a9d18c', // ?v=117: islands greener (was pale #dcecc9, ?v=114 Claimed pale); DIO_ISLAND_EDGE deleted — island edge stroke removed
+  DIO_ISLAND='#a9d18c', // ?v=117: islands greener (was pale #dcecc9, ?v=114 Claimed pale); DIO_ISLAND_EDGE deleted — island edge stroke removed. ?v=120: the 15 island fills use _islandGrad (hill gradient) instead; DIO_ISLAND stays as the ring underlay, east bank and mound props
   DIO_ROAD='#d7d7d7', DIO_ROAD_EDGE='#c6c6c6', DIO_TRAIL='#ededed',
   DIO_WOOD='#d9b47c', DIO_WOOD_EDGE='#b98f5e', DIO_BRIDGE='#f2ead8', DIO_BRIDGE_EDGE='#cfc2a4',
   DIO_LEAF='#58b368', DIO_TRUNK='#8a6a42';
@@ -1065,6 +1065,21 @@ function drawRiverBeach(){
   // sparse white wavelets just off the shore
   _wavelets(b.waves);
 }
+// ?v=120 (user 2026-12-02 23:41: "小岛用这种效果的绿", red circle on the
+// west-section hill) — the 15 islands take the hill's gradient green.
+// PIL-sampled from the user's screenshot: top bright #58b268, mid saturated
+// deep #429a4e, bottom dark #4b795c — light on top, dark at the bottom, more
+// saturated and vivid than the old flat #a9d18c. Per-island vertical linear
+// gradient over the island's own bounding box, so every island reads like
+// a small rounded hill, top-lit. Created fresh each render (cheap: 15).
+function _islandGrad(poly){
+  let y0=1e9,y1=-1e9;
+  for(const p of poly){ if(p[1]<y0)y0=p[1]; if(p[1]>y1)y1=p[1]; }
+  const t=flat(0,y0), b=flat(0,y1); // vertical in plane = vertical on screen
+  const gr=gctx.createLinearGradient(t[0],t[1],b[0],b[1]);
+  gr.addColorStop(0,'#58b268'); gr.addColorStop(0.5,'#429a4e'); gr.addColorStop(1,'#4b795c');
+  return gr;
+}
 function drawIslandBeaches(){
   for(const nm in D.islands){
     const poly=D.islands[nm];
@@ -1072,8 +1087,8 @@ function drawIslandBeaches(){
     // ?v=119 (user 2026-12-02 23:26) — the sand ring (BEACH_SAND) and the
     // wash blobs on it are deleted; the island green meets the river
     // directly, no pale ring in between.
-    // re-fill the island green (unchanged)
-    _fillPolyPlane(poly, DIO_ISLAND, true);
+    // ?v=120: re-fill the island with the hill gradient green (not flat)
+    _fillPolyPlane(poly, _islandGrad(poly), true);
     // ?v=118: island-edge soft shadow ring deleted with _shoreShadow
     // (user 23:19: no shadow on banks or islands) — the island reads
     // by its green fill alone.
@@ -1233,9 +1248,10 @@ function renderGroundInto(vctx,T){
   // 1582-pt loop), so the ring fill above is painted over by the river.
   // Fill the 15 KML3 island outlines directly, AFTER the river, so the
   // islands read as pale green land.
-  // Diorama flat: islands one solid bright green, no depth heart, no mottle
-  gctx.fillStyle=DIO_ISLAND;
+  // ?v=120: islands are no longer one flat green — each gets the hill
+  // gradient (_islandGrad: top #58b268, mid #429a4e, bottom #4b795c).
   for(const _nm in D.islands){
+    gctx.fillStyle=_islandGrad(D.islands[_nm]);
     flatPath(D.islands[_nm], true); gctx.fill(); // ?v=113: smooth island edge
   }
   // ?v=119: island shores — sand ring, wash and shadow all deleted; only

@@ -269,7 +269,10 @@ html[lang="en"] .mk span{writing-mode:horizontal-tb;text-orientation:mixed;left:
 #tourCard .tc-btns{display:flex;gap:8px}
 #tourCard #tourReplayBtn{flex:0 0 auto;padding:10px 14px;border:1.5px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font:700 14px/1 var(--sans);cursor:pointer}
 #tourCard #tourCardNextBtn{flex:1;display:block;padding:10px 0;border:none;border-radius:10px;background:var(--green);color:#fff;font:700 14px/1 var(--sans);cursor:pointer}
-.mk.tour-now i{animation:tourPulse 1.5s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(85,160,74,.85),0 0 16px 4px rgba(85,160,74,.6)}
+/* ?v=97 (2026-12-02 user picked #3): current-stop badge = minimal
+   thin-line badge (Lucide style): white disc, green outer ring, thin
+   inner ring, green number. Pulse ring kept; only the badge changes. */
+.mk.tour-now i{animation:tourPulse 1.5s ease-in-out infinite;background:#fff;color:#1b5e20;border:2px solid #2e7d32;box-shadow:inset 0 0 0 1.5px #fff,inset 0 0 0 3px rgba(46,125,50,.35),0 0 0 3px #fff,0 0 0 6px rgba(85,160,74,.85),0 0 16px 4px rgba(85,160,74,.6)}
 @keyframes tourPulse{0%,100%{transform:scale(1.4)}50%{transform:scale(1.75)}}
 .mk.tour-now span{background:#55a04a}
 /* ?v=76 (2026-12-01 user, corrected): during a tour the NEXT stop's marker
@@ -4238,6 +4241,20 @@ function _tourLandLeg(a,b){
   const B=chooseNode(b.x,b.y,R.dist);
   if(A.i<0||B.i<0||!isFinite(R.dist[B.i]))return {pts:[[a.x,a.y],[b.x,b.y]],dashed:true,boat:true,tailFrom:0,lenM:Math.hypot(b.x-a.x,b.y-a.y)*55.5};
   const rp=pathTo(R.prev,B.i);
+  // ?v=97 (2026-12-02 user: 仙家渡口“这个不用连接”): 终点在岛上且尾段
+  // 穿水时，路网根本上不了岛（伦岛 0 节点、0 条边、5 座桥全在远处，
+  // 最近的桥端 8.39u），陆路腿到此为止——尾段整个去掉，线停在最后
+  // 一个路网节点，不往岛上拉线（也不连到岛岸）。船腿从岛岸起是船
+  // 的事，与陆路无关。岛内步道的腿尾段不穿水，不受影响。
+  const lastNode=_graph.nodes[B.i];
+  if(waterLenOnSeg(lastNode[0],lastNode[1],b.x,b.y)>=0.5){
+    for(const poly of Object.values(D.islands)){
+      if(_tourPointInPoly(b.x,b.y,poly)){
+        const pts=[[a.x,a.y],...rp];
+        return {pts:pts,dashed:false,boat:false,tailFrom:-1,lenM:R.dist[B.i]+Math.hypot(a.x-_graph.nodes[A.i][0],a.y-_graph.nodes[A.i][1])*55.5};
+      }
+    }
+  }
   const pts=[[a.x,a.y],...rp,[b.x,b.y]];
   return {pts:pts,dashed:false,boat:B.boat,tailFrom:pts.length-2,lenM:R.dist[B.i]+B.tailM+Math.hypot(a.x-_graph.nodes[A.i][0],a.y-_graph.nodes[A.i][1])*55.5};
 }
@@ -4812,6 +4829,12 @@ window._tourDrawLegs=function(ctx){
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
   _tour.legs.forEach(function(leg,li){
     if(!leg.pts||leg.pts.length<2)return;
+    // ?v=97 (user: "没有这么复杂！直接从土司码头向东段行驶绕一圈直接
+    // 就去官田码头了"): only walked + current + next leg are drawn.
+    // Unwalked legs are no longer all drawn as grey dashes, so the
+    // current boat leg (leg 0, eastward ring) is one clean green line
+    // and is not buried under the last boat leg's grey return arc.
+    if(li<_tour.startIdx||li>_tour.idx+1)return;
     const done=li<_tour.idx&&li>=_tour.startIdx;
     const current=li===_tour.idx;
     const draw=function(pts,under,fill,dash,off){

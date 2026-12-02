@@ -854,9 +854,29 @@ const _cb={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9};
 const U=16; // unit-space px per plane unit (matches the old offscreen K)
 let gctx=null; // the context the ground is currently being drawn into
 function flat(x,y){return [(x-_cb.x0)*U,(y-_cb.y0)*U];}
-function flatPath(pts){
+function flatPath(pts,smooth){
   gctx.beginPath();
+  if(smooth){ _smoothTraceInto(pts); return; }
   pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
+  gctx.closePath();
+}
+// ?v=113 (user 2026-12-02 20:13: 岸边和岛边弄圆滑一些、不要有硬角):
+// trace a closed polygon as a smooth curve into the current path —
+// quadratic Bézier through edge midpoints (control point = vertex).
+// Corners round off; dense KML edges deviate by a fraction of an edge,
+// so the geography is unchanged. RENDER ONLY: the underlying polygons
+// (inWater, routing, beach cache, selftest ray-cast) are untouched.
+function _smoothTraceInto(pts){
+  const n=pts.length;
+  if(n<3){ pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);}); gctx.closePath(); return; }
+  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  let m=mid(pts[0],pts[1]); let s=flat(m[0],m[1]); gctx.moveTo(s[0],s[1]);
+  for(let i=1;i<=n;i++){
+    const p=pts[i%n], q=pts[(i+1)%n];
+    m=mid(p,q);
+    const c=flat(p[0],p[1]), e=flat(m[0],m[1]);
+    gctx.quadraticCurveTo(c[0],c[1],e[0],e[1]);
+  }
   gctx.closePath();
 }
 function strokePath(pts,color,w,dash){
@@ -893,13 +913,16 @@ function _inPolyB(pt,poly){
   }
   return ins;
 }
-function _fillPolyPlane(pts,fill){
-  gctx.fillStyle=fill; gctx.beginPath();
+function _fillPolyPlane(pts,fill,smooth){
+  gctx.fillStyle=fill;
+  if(smooth){ gctx.beginPath(); _smoothTraceInto(pts); gctx.fill(); return; }
+  gctx.beginPath();
   pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
   gctx.closePath(); gctx.fill();
 }
-function _strokePolyPlane(pts,color,wFlat){
+function _strokePolyPlane(pts,color,wFlat,smooth){
   gctx.strokeStyle=color; gctx.lineWidth=wFlat; gctx.lineJoin='round'; gctx.lineCap='round';
+  if(smooth){ gctx.beginPath(); _smoothTraceInto(pts); gctx.stroke(); return; }
   gctx.beginPath();
   pts.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
   gctx.closePath(); gctx.stroke();
@@ -993,10 +1016,10 @@ function _wavelets(waves){
     gctx.restore();
   }
 }
-function _shoreShadow(pts,w1){
-  _strokePolyPlane(pts,'rgba(16,72,86,0.05)',w1);
-  _strokePolyPlane(pts,'rgba(16,72,86,0.06)',w1*0.68);
-  _strokePolyPlane(pts,'rgba(16,72,86,0.08)',w1*0.44);
+function _shoreShadow(pts,w1,smooth){
+  _strokePolyPlane(pts,'rgba(16,72,86,0.05)',w1,smooth);
+  _strokePolyPlane(pts,'rgba(16,72,86,0.06)',w1*0.68,smooth);
+  _strokePolyPlane(pts,'rgba(16,72,86,0.08)',w1*0.44,smooth);
 }
 function _dioramaStreaks(){
   // Diorama (ref 2 riverHi): a few pale-blue streaks along the river
@@ -1033,17 +1056,14 @@ function drawRiverBeach(){
   const loop=D.riverPath[0];
   const b=_getBeachCache().river; // cached: static KML geometry
   // 1. sand band: fill the wavy offset ring, deep-green rim on its outer edge
-  _fillPolyPlane(b.pts, BEACH_SAND);
-  _strokePolyPlane(b.pts, 'rgba(122,178,94,0.9)', 1.5);
+  _fillPolyPlane(b.pts, BEACH_SAND, true); // ?v=113: smooth bank
+  _strokePolyPlane(b.pts, 'rgba(122,178,94,0.9)', 1.5, true);
   // 2. watercolor wash blobs along the band midline
   _washBlobs(b.mids);
   // 3. re-fill the river (sand survives only on land)
-  gctx.fillStyle=DIO_RIVER;
-  gctx.beginPath();
-  loop.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
-  gctx.closePath(); gctx.fill();
+  _fillPolyPlane(loop, DIO_RIVER, true); // ?v=113: smooth bank
   // 4. soft shadow ring in the water along the waterline
-  _shoreShadow(loop, 0.30*U);
+  _shoreShadow(loop, 0.30*U, true);
   // 5. sparse white wavelets just off the shore
   _wavelets(b.waves);
 }
@@ -1052,21 +1072,18 @@ function drawIslandBeaches(){
     const poly=D.islands[nm];
     const b=_getBeachCache().islands[nm]; // cached: static KML geometry
     // 1. sand ring: fill the wavy offset ring, deep-green rim on its outer edge
-    _fillPolyPlane(b.pts, BEACH_SAND);
-    _strokePolyPlane(b.pts, 'rgba(122,178,94,0.9)', 1.5);
+    _fillPolyPlane(b.pts, BEACH_SAND, true); // ?v=113: smooth island edge
+    _strokePolyPlane(b.pts, 'rgba(122,178,94,0.9)', 1.5, true);
     // 2. watercolor wash blobs along the ring midline
     _washBlobs(b.mids);
     // 3. re-fill the island green (sand survives only in the water)
-    _fillPolyPlane(poly, DIO_ISLAND);
+    _fillPolyPlane(poly, DIO_ISLAND, true);
     // 4. soft shadow ring in the water along the island edge
-    _shoreShadow(poly, 0.22*U);
+    _shoreShadow(poly, 0.22*U, true);
     // 5. sparse white wavelets just outside the sand ring
     _wavelets(b.waves);
     // crisp darker edge keeps the island reading as land against sand
-    gctx.strokeStyle=DIO_ISLAND_EDGE; gctx.lineWidth=2; gctx.lineJoin='round';
-    gctx.beginPath();
-    poly.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
-    gctx.closePath(); gctx.stroke();
+    _strokePolyPlane(poly, DIO_ISLAND_EDGE, 2, true);
   }
 }
 function drawRipples(pts){
@@ -1199,16 +1216,15 @@ function renderGroundInto(vctx,T){
   // is exactly the islands (婆皇岛 + middle islets); the river is drawn over it
   // Diorama flat: land is one solid bright green, no depth heart, no mottle
   gctx.fillStyle=DIO_ISLAND;
-  flatPath(D.ring); gctx.fill();
+  flatPath(D.ring, true); gctx.fill(); // ?v=113: smooth bank
   // east-bank green landmass (KML: north edge = new river south bank)
-  flatPath(D.eastGreen); gctx.fill();
+  flatPath(D.eastGreen, true); gctx.fill();
   // river: vector paths (merged west+east, disjoint loops, real island
   // holes) — evenodd fill, crisp at any zoom, no bitmap anywhere
   gctx.fillStyle=DIO_RIVER;
   gctx.beginPath();
   for(const lp of D.riverPath){
-    lp.forEach((p,i)=>{const s=flat(p[0],p[1]); i?gctx.lineTo(s[0],s[1]):gctx.moveTo(s[0],s[1]);});
-    gctx.closePath();
+    _smoothTraceInto(lp); // ?v=113: smooth bank
   }
   gctx.fill('evenodd');
   // watercolor beach banks (2026-11-29, user reference photo): layered
@@ -1224,7 +1240,7 @@ function renderGroundInto(vctx,T){
   // Diorama flat: islands one solid bright green, no depth heart, no mottle
   gctx.fillStyle=DIO_ISLAND;
   for(const _nm in D.islands){
-    flatPath(D.islands[_nm]); gctx.fill();
+    flatPath(D.islands[_nm], true); gctx.fill(); // ?v=113: smooth island edge
   }
   // island shores: watercolor sand ring around every island (same
   // layered beach as the river banks — no island left with the old edge)
@@ -1253,12 +1269,11 @@ function renderGroundInto(vctx,T){
     strokePath(pts,DIO_ROAD,11); // Diorama light-grey pavement
     strokePath(pts,'#ffffff',1.6,[7,6]); // white dashed centre line
   }
-  // ?v=88 (2026-12-01): 蚂拐稻田 big paddy — drawn here, BEFORE the
-  // trails/roads, so every road stays fully visible on top of the field
-  // (user 20:20: "不要压着路线"). Markers (DOM) and buildings (top
-  // layer) are above it too.
-  drawLawnField(); // ?v=93 (10): 龙碧滩南草坪, before trails so roads stay on top
-  drawMaguaiField();
+  // ?v=113 (user 2026-12-02 20:11, red circles): 龙碧滩南草坪
+  // (_LAWN_FIELD_A/B) and 蚂拐稻田 (_MGT_FIELD) REMOVED — the two
+  // ground fills are gone, the spots inside them (水林迷境 ⑨, 双鱼台,
+  // 蚂拐稻田） stay as DOM markers, roads/bridges/boats untouched.
+  // (The ?v=88 note above about the big paddy predates this removal.)
   // draw order (2026-11-28, r18 fix restored): trails FIRST, main road
   // AFTER, so the main road covers every trail end.
   // Trails: warm earth-yellow. KML2 footpaths (kml-trail-*) are narrow;
@@ -2028,34 +2043,15 @@ const _YHT_FIELD=[[21.6,18.2],[23.0,17.6],[25.0,17.7],[27.0,18.2],[28.0,19.2],[2
 // ?v=93: _SSH_FIELD — 松鼠长廊花海 (user 23:00): the flower field around 松鼠长廊;
 // drawFlower recolors it pink/white (cosmos) instead of the map-wide 7-colour mix.
 const _SSH_FIELD=[[24,13],[40,13],[40,23.5],[24,23.5]];
-// ?v=93 (10): _LAWN_FIELD — 龙碧滩南草坪 (user 23:16): the paper-white blank
-// west of the river, south of 龙碧滩 rapids, filled island-green like the
-// islands. Two polygons because a narrow water channel (x~11.3-11.7,
-// y 16.4-18.8) splits the blank: A = west strip (west channel to narrow
-// channel), B = east strip + south field (narrow channel to main river).
-// Both verified: 0 vertices / 0 interior grid pts in the river; A and B
-// do not overlap; no flowers inside. East edge stops 0.45u west of the
-// main river so the river sand band survives; west edge follows the trail.
-const _LAWN_FIELD_A=[[10.0,16.4],[11.1,16.4],[11.1,19.6],[10.0,19.6]];
-const _LAWN_FIELD_B=[[12.0,16.4],[12.56,16.4],[12.50,17.0],[12.70,17.6],[12.89,18.2],[13.02,18.8],[12.69,19.4],[12.79,20.0],[13.09,20.6],[13.11,21.2],[13.31,21.8],[13.40,22.4],[13.40,23.0],[13.25,23.0],[12.3,21.9],[11.3,20.7],[10.9,20.0],[11.1,19.6],[12.0,19.0]];
+// ?v=113 (user 2026-12-02 20:11, red circle 1): _LAWN_FIELD_A/B
+// （龙碧滩南草坪， ?v=93) REMOVED — the two polygons and drawLawnField()
+// are deleted with it; the ground there is paper-white blank again,
+// 水林迷境 ⑨ stays as a DOM marker.
 // ?v=87: _MGT_PATCH (蚂拐稻田 green patch) REMOVED — user circled it
 // 2026-12-01; drawMaguaiStripes() and its call are deleted with it.
-// ?v=93 (12): _MGT_FIELD EXPANDED to the user's new red smear (user 23:28:
-// "这个稻田按我画的区域铺满"). Red area (screenshot, matched against
-// 双鱼台 (15.11,17.38), 蚂拐稻田 (16.78,19.58), 川字石林 (18.73,20.66),
-// error ~±0.3u): x 14.76-18.16, y 16.52-20.82 — bigger than ?v=89 in every
-// direction (north to y≈16.5, east to the grey-roofed house x≈18.1, south
-// to y≈20.8 near ⑦). PENTAGON, not a quadrilateral: the red's west edge
-// has a kink (vertical x≈15.0 for y 17-18, then slanting east to (16.6,20.2));
-// 4 vertices cannot cover the west edge without the SW corner dipping into
-// the river (the river bulges east to x≈15.5 at y≈20). The kink at
-// (15.0,18.2) also keeps the 双鱼台 fisherman shack (14.96,18.65) OUTSIDE
-// the field (it sits on the river bank, west of the paddy). All vertices +
-// 167 interior grid pts on land (0 in river); 3 red edge slivers missed by
-// ≤0.13u (within tolerance). Area 7.05 -> 10.42 (x1.48). No buildings inside;
-// ⑫/⑩ markers (DOM) and the 双鱼台木亭 pav + paddy prop (top layer) draw
-// above it; roads drawn AFTER it, so they stay fully visible on top.
-const _MGT_FIELD=[[14.8,16.45],[18.2,16.85],[18.0,20.9],[16.6,20.4],[15.0,18.2]];
+// ?v=113 (user 2026-12-02 20:11, red circle 2): _MGT_FIELD
+// （蚂拐稻田， ?v=93 expanded) REMOVED — the polygon and drawMaguaiField()
+// are deleted with it; 双鱼台 and 蚂拐稻田 stay as DOM markers.
 function _inPoly(x,y,poly){
   let ins=false;
   for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -2099,22 +2095,9 @@ function drawYanghuatianField(){
   gctx.beginPath(); gctx.moveTo(a[0],a[1]); gctx.quadraticCurveTo(m[0],m[1],b[0],b[1]); gctx.stroke();
   gctx.restore();
 }
-function drawMaguaiField(){
-  // ?v=88: green version of the rice-paddy sample
-  // (work/rice-paddy-sample.png): paddy green base (#5da244) + lighter
-  // green curved furrows (#8fd07a), 13 rows over ~7u — same
-  // _drawStripedField S-curve technique as the 养花田 field.
-  _drawStripedField(_MGT_FIELD,'#5da244','#8fd07a',13);
-}
-function drawLawnField(){
-  // ?v=93 (10): 龙碧滩南草坪 — solid island green (DIO_ISLAND) + crisp
-  // darker edge (DIO_ISLAND_EDGE), like the islands. Drawn in
-  // renderGroundInto before the trails, so roads stay visible on top.
-  for(const poly of [_LAWN_FIELD_A,_LAWN_FIELD_B]){
-    _fillPolyPlane(poly, DIO_ISLAND);
-    _strokePolyPlane(poly, DIO_ISLAND_EDGE, 2);
-  }
-}
+// ?v=113: drawMaguaiField() and drawLawnField() deleted with their
+// polygons (see notes above); _drawStripedField/_fieldPath stay for
+// the 养花田 field (drawYanghuatianField).
 function drawFlamingo(x,y){
   // Pink flamingo standing in the 养花田 field (procedural — Polyfork has
   // no bird models). One leg down, the other tucked up; S-curved neck,

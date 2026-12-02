@@ -1404,16 +1404,9 @@ const _BLDG_LIST=[
 [27.66,26.43,'railingd',16], // ?v=93: 栏杆弯段 (红线 (27.18,26.17)->(29.08,27.19), 约 28deg; 斜版底板角 28.9deg, 跨长 1.037xw, 2 段) — ?v=95: 最东边一段删掉 (user 2026-12-02 07:27 红圈; 原 [28.61,26.94,'railingd',16]; 其余 7 段不动)
 [15.34,15.47,'karst',28], // ?v=93: 喀斯特石峰放花千谷 (user 23:24; Karst Limestone Peak, rotY=45deg; 宽 28, 高约 2.8u; 点位 (15.34,15.47), DATA 不动)
 ];
-// ?v=114 Claimed white 3D blocks (user 2026-12-02 20:34): these keys are
-// real buildings — draw a white block at the same anchor, width and height
-// as the sprite, instead of the textured PNG. The other _BLDG_LIST keys are
-// landscape features, not buildings (karst peak, standing stone, cave
-// mouths, viaducts, railings) — they keep their sprites.
-const _WHITE_BLOCK_KEYS={teahouse:1,courtyard:1,fisherman:1,wineinn:1,wallwatch:1,watchtower:1,thatched:1,governor:1,treehouse:1,tusihall:1};
 function drawBuildingSprite(x,y,key,w){
   const im=_BLDG_IMG[key]; if(!im||!im.complete||!im.naturalWidth) return;
   const s=flat(x,y), h=w*im.naturalHeight/im.naturalWidth;
-  if(_WHITE_BLOCK_KEYS[key]){ _drawWhiteBlock(s,w,h*0.85); return; }
   // ?v=86 (2026-12-01): shadows REMOVED (user 15:32: "把阴影去掉吧，像飞起来
   // 一样"). The ?v=84 contact ellipse is gone — every sprite building
   // now sits directly on the ground with no shadow under it. (The
@@ -1764,44 +1757,51 @@ function drawTree(t){
   drawCubeTree(cx,cyTop,R,pal);
   gctx.restore();
 }
-// ?v=114 Claimed white 3D block (user 2026-12-02 20:34): a plain geometric
-// white block — white top, light-grey sides, soft shadow, like a white
-// architectural model. No coloured roof, no texture. Drawn in ground-canvas
-// px (flat space). s = [x,y] of the base centre (bottom of the block),
-// w = full width in px, h = front-face height in px. The top is offset
-// up-right by the depth (iso 30°), so the front + right side read.
-function _drawWhiteBlock(s,w,h){
-  const d=w*0.30, ox=d*0.87, oy=d*0.5;
-  const x0=s[0]-w/2, x1=s[0]+w/2, yb=s[1], yt=s[1]-h;
-  // soft ground shadow (falls lower-left — light is from upper-right)
-  gctx.fillStyle='rgba(60,70,55,0.13)';
-  gctx.beginPath(); gctx.ellipse(s[0]-ox*0.3,yb+2,w*0.55,Math.max(2.5,w*0.10),0,0,7); gctx.fill();
-  // right side face (slightly darker grey)
-  gctx.fillStyle='#c6c6c6';
-  gctx.beginPath();
-  gctx.moveTo(x1,yt); gctx.lineTo(x1+ox,yt-oy); gctx.lineTo(x1+ox,yb-oy); gctx.lineTo(x1,yb);
-  gctx.closePath(); gctx.fill();
-  // front face (light grey)
-  gctx.fillStyle='#dddddd';
-  gctx.fillRect(x0,yt,w,h);
-  // top face (white)
-  gctx.fillStyle='#ffffff';
-  gctx.beginPath();
-  gctx.moveTo(x0,yt); gctx.lineTo(x1,yt); gctx.lineTo(x1+ox,yt-oy); gctx.lineTo(x0+ox,yt-oy);
-  gctx.closePath(); gctx.fill();
-  // thin soft outline so the block still reads on the pale ground
-  gctx.strokeStyle='rgba(90,90,90,0.25)'; gctx.lineWidth=0.8;
-  gctx.beginPath();
-  gctx.moveTo(x0,yb); gctx.lineTo(x0,yt); gctx.lineTo(x1,yt); gctx.lineTo(x1,yb); gctx.closePath(); gctx.stroke();
-  gctx.beginPath();
-  gctx.moveTo(x0,yt); gctx.lineTo(x0+ox,yt-oy); gctx.lineTo(x1+ox,yt-oy); gctx.lineTo(x1,yt); gctx.closePath(); gctx.stroke();
-}
 function drawHouseAt(s,w,hgt,roof,wall,roofAccent){
-  // ?v=114 Claimed white 3D block (user 2026-12-02 20:34): the ink-wash
-  // green-tile house is gone — a plain white block at the same spot, same
-  // footprint width (2*w) and about the same height. Only the rendering
-  // changes; w = half-width, hgt = wall height (as before).
-  _drawWhiteBlock(s, w*2, Math.round(hgt*1.25));
+  // Ink-wash green-landscape house (2026-11-30 ?v=65, user picked sample
+  // ④ "水墨青绿山水风" from model-sets-v64.html): green-tile white-wall
+  // house with slightly upturned eaves. One uniform style now (roof/wall
+  // args ignored). Sample h4 coords (origin at ground, up = -y): wall
+  // 28x16 (w=14, hgt=16), roof peak 10 above the wall top. Scaled by
+  // w/14, hgt/16. w = half-width, hgt = wall height; bottom sits at s[1].
+  const sx=w/14, sy=hgt/16;
+  const X=v=>s[0]+v*sx, Y=v=>s[1]+v*sy;
+  // ground shadow
+  gctx.fillStyle='rgba(60,70,55,0.14)';
+  gctx.beginPath(); gctx.ellipse(X(0),Y(2),18*sx,4*sy,0,0,7); gctx.fill();
+  // white walls with ink outline
+  gctx.fillStyle='#f5f2e8';
+  gctx.fillRect(X(-14),Y(-16),28*sx,16*sy);
+  gctx.strokeStyle='#3a3a30'; gctx.lineWidth=1.1;
+  gctx.strokeRect(X(-14),Y(-16),28*sx,16*sy);
+  // green-tile roof slab, eaves slightly upturned
+  gctx.fillStyle='#4a5a48';
+  gctx.beginPath();
+  gctx.moveTo(X(-17),Y(-16)); gctx.lineTo(X(0),Y(-26)); gctx.lineTo(X(17),Y(-16));
+  gctx.lineTo(X(14),Y(-14)); gctx.lineTo(X(-14),Y(-14)); gctx.closePath(); gctx.fill();
+  gctx.strokeStyle='#3a3a30'; gctx.lineWidth=1.0; gctx.lineJoin='round';
+  gctx.stroke();
+  // upturned eave tips
+  gctx.beginPath();
+  gctx.moveTo(X(-17),Y(-16)); gctx.quadraticCurveTo(X(-19),Y(-18),X(-20),Y(-16));
+  gctx.moveTo(X(17),Y(-16)); gctx.quadraticCurveTo(X(19),Y(-18),X(20),Y(-16));
+  gctx.stroke();
+  // roof ridge line
+  gctx.strokeStyle='#6a7a62'; gctx.globalAlpha=0.7; gctx.lineWidth=0.9;
+  gctx.beginPath(); gctx.moveTo(X(-8),Y(-21)); gctx.lineTo(X(8),Y(-21)); gctx.stroke();
+  gctx.globalAlpha=1;
+  // door + window
+  gctx.fillStyle='#5a4a3a';
+  gctx.fillRect(X(-3),Y(-8),6*sx,8*sy);
+  gctx.strokeStyle='#3a3a30'; gctx.lineWidth=0.9;
+  gctx.strokeRect(X(-3),Y(-8),6*sx,8*sy);
+  gctx.fillStyle='#dfe8dd';
+  gctx.fillRect(X(7),Y(-12),5*sx,5*sy);
+  gctx.strokeRect(X(7),Y(-12),5*sx,5*sy);
+  gctx.beginPath(); gctx.moveTo(X(9.5),Y(-12)); gctx.lineTo(X(9.5),Y(-7)); gctx.stroke();
+  // stone step
+  gctx.fillStyle='#c9c4b2';
+  gctx.fillRect(X(-8),Y(0),16*sx,2*sy);
 }
 function drawVillage(v){
   const n=v[2];

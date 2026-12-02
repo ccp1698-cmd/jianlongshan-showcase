@@ -4321,6 +4321,18 @@ function tick(now){
   if(Math.abs(cam.tx-cam.cx)<0.03&&Math.abs(cam.ty-cam.cy)<0.03&&Math.abs(cam.tz-cam.z)<0.001&&!cam.vx){
     cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;
   }
+  // ?v=105: keep the tour framing asserted. _tourOnPosition re-frames on
+  // every watch fix, but if the watch goes quiet (dead zone, WeChat) the
+  // camera can sit at a panorama the user pinched to, with the content in
+  // a corner, for the rest of the tour. So re-assert the frame target on a
+  // timer too — same 8 s manual grace as _tourOnPosition (a drag buys 8 s
+  // to look around), throttled to 500 ms, and only when the camera is
+  // materially off target, so it never fights a settle or a gesture.
+  if(_tour&&Date.now()-_tourManualAt>8000&&now-_tourReassertAt>500){
+    _tourReassertAt=now;
+    const _ft=_tourFrameTarget();
+    if(Math.abs(cam.tx-_ft.cx)>0.5||Math.abs(cam.ty-_ft.cy)>0.5||Math.abs(cam.tz-_ft.z)>0.05)_tourFrameTo();
+  }
   // intro animation (?v=70): start once the base map has actually painted
   // (groundDrawn — the loading prompt hides on the same frame, so the user
   // sees west first, then the pull-back); skipped under ?selftest=1 or
@@ -4685,6 +4697,10 @@ function _tourLandLeg(a,b){
 }
 function _tourLegMinutes(leg,boat){return Math.max(1,Math.round(leg.lenM/(boat?6200:4000)*60));}
 let _tour=null;
+// ?v=105 (user 2026-12-02 16:08 + 16:10): the mid/far bands below are
+// GONE — the camera is always the close-up (see _tourFrameTarget). The
+// far band is what put the whole park on screen with the content in the
+// bottom-right corner.
 // 2026-11-30 ?v=69 (user correction — replaces the fixed close-up):
 // the tour camera follows the user's distance to the current stop:
 //   near  (user↔stop span fits the close-up, ≲1 km on foot): close-up
@@ -4704,20 +4720,58 @@ const _TOUR_CLOSE_CAP=34;
 function _tourCloseZ(){return Math.min(_TOUR_CLOSE_K*fitZoom(),_TOUR_CLOSE_CAP);}
 let _tourMyPos=null; // user's latest plane position while touring (null = unknown)
 let _tourManualAt=0; // last manual drag/pinch/wheel on the stage
+let _tourReassertAt=0; // ?v=105: last tick re-assert of the tour frame
+// ?v=105: the visible map band — the screen strip not covered by the top
+// bars (tour / spot / wc), the tour card, or the bottom dock. Framing
+// centres on the BAND centre, not the full-screen centre: on a phone the
+// bar + card push the band centre well below the screen centre (in WeChat
+// ~90 px), so the old screen-centre framing read as "content in the
+// bottom-right corner" (user 2026-12-02 16:08). Measured live from the
+// DOM each call, so it follows the real bar/card heights.
+function _visBand(){
+  let top=0,bottom=CH;
+  const tb=document.getElementById('tourBar');
+  if(tb&&tb.style.display!=='none')top=Math.max(top,tb.getBoundingClientRect().bottom);
+  const sb=document.getElementById('spotBar');
+  if(sb&&sb.classList.contains('show'))top=Math.max(top,sb.getBoundingClientRect().bottom);
+  const wb=document.getElementById('wcBar');
+  if(wb&&wb.classList.contains('show'))top=Math.max(top,wb.getBoundingClientRect().bottom);
+  const card=document.getElementById('tourCard');
+  if(card&&card.style.display!=='none')bottom=Math.min(bottom,card.getBoundingClientRect().top);
+  const dock=document.querySelector('.dock');
+  if(dock)bottom=Math.min(bottom,dock.getBoundingClientRect().top);
+  if(bottom-top<80){top=0;bottom=CH;}
+  return {top:top,bottom:bottom,cy:(top+bottom)/2};
+}
+// ?v=105 (user 2026-12-02 16:08 + 16:10: 游览/导航视角调成近景，内容放
+// 屏幕中间): the tour camera is ALWAYS the close-up — no more far/mid-band
+// pull-back to panorama. The ?v=69 far band fitted a huge user↔stop box at
+// fit-all, which is exactly the user's screenshot (whole park, content in
+// the bottom-right corner). The frame anchors on the current stop + the
+// user + the NEXT stop (the old code only used user↔current, so the red
+// next-stop marker could sit outside the frame). If the three-point box
+// fits the close-up band, centre on the box; if it is too big, centre on
+// the USER at close-up (never pull back to fit everything). The anchor is
+// placed at the visible-band centre (see _visBand).
 function _tourFrameTarget(){
   const st=_tour.stops[_tour.idx].spot;
   const closeZ=_tourCloseZ();
-  let ux=st.x, uy=st.y;
-  if(_tourMyPos){
-    ux=Math.max(_cb.x0,Math.min(_cb.x1,_tourMyPos[0]));
-    uy=Math.max(_cb.y0,Math.min(_cb.y1,_tourMyPos[1]));
-  }
-  const vw=CW*0.96, vh=CH*0.62; // usable band between tour bar and card
-  const w=Math.max(Math.abs(ux-st.x)*1.25, vw/closeZ);
-  const h=Math.max(Math.abs(uy-st.y)*1.25, vh/closeZ);
-  let z=Math.min(vw/w, vh/h);
-  z=Math.max(fitZoom(),Math.min(closeZ,z));
-  return {cx:(ux+st.x)/2, cy:(uy+st.y)/2, z:z};
+  const band=_visBand();
+  const vw=CW*0.96/closeZ, vh=(band.bottom-band.top)/closeZ; // close-up band in plane units
+  const pts=[[st.x,st.y]];
+  if(_tourMyPos)pts.push([Math.max(_cb.x0,Math.min(_cb.x1,_tourMyPos[0])),Math.max(_cb.y0,Math.min(_cb.y1,_tourMyPos[1]))]);
+  if(_tour.idx+1<_tour.stops.length){const ns=_tour.stops[_tour.idx+1].spot;pts.push([ns.x,ns.y]);}
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];});
+  let ax,ay;
+  if((x1-x0)<=vw*0.92&&(y1-y0)<=vh*0.92){ax=(x0+x1)/2;ay=(y0+y1)/2;}
+  else if(_tourMyPos){ax=_tourMyPos[0];ay=_tourMyPos[1];}
+  else{ax=st.x;ay=st.y;}
+  // put the anchor at the band centre: the band centre sits
+  // (band.cy-CH/2) px below the screen centre, so shift the camera centre
+  // north by that many screen px ( /closeZ plane units). setCam clamps it
+  // to the pan limits; the shift is small and stays inside them.
+  return {cx:ax,cy:ay-(band.cy-CH/2)/closeZ,z:closeZ};
 }
 function _tourFrameTo(){
   if(!_tour)return;
@@ -5097,7 +5151,26 @@ let _tourErrCount=0; // ?v=98: consecutive tour-watch errors (restart up to 3)
 function _tourOnPosition(px,py){
   if(!_tour)return;
   _tourMyPos=[px,py];
-  // ?v=69: re-frame as the user walks (zoom glides with distance),
+  // ?v=105: the first fix at tap time can be a stale/coarse one
+  // (maximumAge 60 s) — the tour then starts at stop 1 with a "从第 1 站
+  // 开始" note even though the user is standing next to a later stop
+  // (user 2026-12-02 16:08: at 婆皇吊桥 but the tour opened at 安平游客中心）.
+  // On the FIRST watch fix after start (fresh, maximumAge 2 s), if the
+  // tour started at stop 1 via first/fallback and the fix is within 3 km
+  // of a nearer stop, jump there once and rewrite the note as nearest.
+  // Only once, only at start — later fixes never re-jump the tour.
+  if(!_tour._rejumped){
+    _tour._rejumped=true;
+    if(_tour.idx===0&&(_tour.note.k==='first'||_tour.note.k==='fallback')){
+      let best=0,bd=Infinity;
+      _tour.stops.forEach(function(s,si){const sp=s.spot;const d=Math.hypot(sp.x-px,sp.y-py);if(d<bd){bd=d;best=si;}});
+      if(best>0&&Math.round(bd*55.5)<=_TOUR_NEAR_M){
+        _tour.note={k:'nearest',idx:best,distM:Math.round(bd*55.5)};
+        _tourGo(best);
+      }
+    }
+  }
+  // ?v=69: re-frame as the user walks (centre follows user/stop/next),
   // unless they just dragged/pinched the map themselves — 8 s grace
   // to look around before the tour takes the camera back.
   if(Date.now()-_tourManualAt>8000)_tourFrameTo();
@@ -5405,12 +5478,23 @@ function _wcLeg(ax,ay,bx,by){
   return {pts:pts,dashed:false,boat:B.boat,tailFrom:pts.length-2,lenM:R.dist[B.i]+B.tailM+Math.hypot(ax-_graph.nodes[A.i][0],ay-_graph.nodes[A.i][1])*55.5};
 }
 let _wcNav=null; // {idx,leg,lenM,fromLabel}
+// ?v=105 (user 2026-12-02 16:10: 导航视角调成近景): spot / toilet nav
+// frames at the CLOSE-UP, never the fit-all panorama. The old code fitted
+// the whole leg (z down to fitZoom for a long leg — the whole park, the
+// target in a corner). Now: z is always the close-up; centre on the leg
+// bbox when it fits the close-up band, else on the leg start (the user);
+// the anchor sits at the visible-band centre (see _visBand).
 function _wcFrame(pts){
+  const closeZ=_tourCloseZ();
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];});
+  const band=_visBand();
+  const vw=CW*0.96/closeZ, vh=(band.bottom-band.top)/closeZ;
   const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1);
-  const z=Math.min(Math.max(Math.min(CW/(bw*1.35),CH/(bh*1.35)),fitZoom()),48);
-  setCam((x0+x1)/2,(y0+y1)/2,z,true);
+  let ax,ay;
+  if(bw<=vw*0.92&&bh<=vh*0.92){ax=(x0+x1)/2;ay=(y0+y1)/2;}
+  else{ax=pts[0][0];ay=pts[0][1];}
+  setCam(ax,ay-(band.cy-CH/2)/closeZ,closeZ,true);
 }
 function _wcGo(idx){
   if(window.__tour)window.__tour.end();

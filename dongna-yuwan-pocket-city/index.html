@@ -256,12 +256,22 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
    above the button on the left; on phones it goes nearly full-width. */
 #asstBtn{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600}
 #asstBtn:active{transform:scale(.96)}
+/* ?v=126 g17 (user 2026-12-03 21:24: 底部小助理和最近厕所中间放全程游/陆路游）:
+   两个 pill 居中放在同一行（bottom:66px，跟小助理/最近厕所同高），全程游
+   深绿主按钮、陆路游白底绿边；游览中隐藏（body.touring），不跟游览条打架。 */
+#tourQuickBtns{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px}
+#tourQuickBtns button{border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(38,60,53,.18);cursor:pointer}
+#tourQuickFull{background:var(--green);color:#fff;border:0}
+#tourQuickLand{background:#fdfcf7;color:var(--green);border:1.5px solid var(--green)}
+#tourQuickBtns button:active{transform:scale(.96)}
+body.touring #tourQuickBtns{display:none}
 /* ?v=126 语音搜索 (user 2026-12-03 20:29): 地图里没有文字搜索框，topbar/dock 在 390px 下都已满（实测 topbar 子项合计 370px、dock 只剩约 2px），所以用右上角浮动圆钮；top:112px 避开顶栏/导航条/提示条（导航条约 58–108px）。?v=126 g16 (user 2026-12-03 21:05: 做成圆的 + 浮窗谁都挡不住）: 圆形 60px、mic 26px 在上、“语音搜索”8px 在下，都收进圆里；z-index:60 高于全页最高层 #viewer(50），景点弹窗/导航条/游览面板/攻略页/厕所面板/小助理/toast 都盖不住它。识别中变红底 + 呼吸脉冲。 */
-#voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--green);color:#fff;border:0;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:0 2px 10px rgba(38,60,53,.25)}
+#voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 30%, #fffef9, #f5efdf 80%);color:#1e4d3a;border:2px solid #1e4d3a;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 3px rgba(30,77,58,.08), 0 4px 14px rgba(38,60,53,.30)}
 #voiceBtn:active{transform:scale(.96)}
-#voiceBtn svg{width:26px;height:26px;flex:none} /* ?v=126: mic 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的 _IC_MIC，无宽高），行内宽高保不住 */
-#voiceBtn.listening{background:#c62828;animation:voicePulse 1.2s ease-in-out infinite}
-@keyframes voicePulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.45)}50%{box-shadow:0 0 0 9px rgba(198,40,40,0)}}
+#voiceBtn svg{width:26px;height:26px;flex:none} /* ?v=126: 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的图标常量，无宽高），行内宽高保不住 */
+#voiceBtn.listening{background:radial-gradient(circle at 50% 30%, #fff7f5, #f9e9e6 80%);color:#c62828;border-color:#c62828}
+#voiceBtn.listening::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #c62828;animation:voicePing 1.2s ease-out infinite;pointer-events:none}
+@keyframes voicePing{0%{transform:scale(.88);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 @media (max-width:600px){#voiceBtn{width:60px;height:60px;font-size:8px}}
 #asst{position:fixed;left:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
 #asst.show{display:flex}
@@ -279,8 +289,46 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #asstChips button{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 10px;font-size:12px;color:var(--green)}
 @media (max-width:600px){
   #asstBtn{bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 12px;font-size:12px}
+  #tourQuickBtns{bottom:calc(62px + env(safe-area-inset-bottom));gap:6px}
+  #tourQuickBtns button{padding:9px 10px;font-size:12px}
   #asst{bottom:calc(110px + env(safe-area-inset-bottom))}
+  /* ?v=126 g17: 英文模式下四个按钮的字都长（Assistant/Nearest Toilet/
+     Full Tour/Land Tour），390px 塞不下会互相压——英文时四颗按钮都收一档；
+     g18：探针实测中间组右缘 265px 仍压住 Nearest Toilet 左缘 262px（3px），
+     中间两颗与最近厕所的横向内边距再各收 2px，留出约 5px 空隙 */
+  html[lang="en"] #asstBtn{padding:8px 10px;font-size:11px}
+  html[lang="en"] #wcBtn{padding:8px 8px;font-size:11px}
+  html[lang="en"] #tourQuickBtns button{padding:8px 6px;font-size:11px}
 }
+
+/* ---- AI 导游 (?v=126 g17, user 2026-12-03 21:37: 语音搜索改成 AI 导游）----
+   语音识别在微信里没有，旧按钮点开只剩一句“不支持”——改成聊天面板：
+   打字提问（语音输入保留在输入框旁的 mic 上，不支持时隐藏，不弹
+   “未开放”）。面板样式照 #asst 的聊天卡片，底部通栏，z-index 55
+   （在 #viewer(50)/游览条(40) 之上，浮动圆钮(60) 之下）。 */
+#aiGuide{position:fixed;left:12px;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:55;max-width:560px;margin:0 auto;max-height:58vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
+#aiGuide.show{display:flex}
+#aiGuide header{display:flex;align-items:baseline;gap:8px;padding:12px 14px;background:var(--green);color:#fff}
+#aiGuide header b{font:700 15px var(--serif);white-space:nowrap}
+#aiGuide header span{font-size:11px;opacity:.85;flex:1}
+#aiGuideX{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+#aiMsgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#aiMsgs .m{max-width:92%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#aiMsgs .m.ai{align-self:flex-start;background:#eef4ea;color:var(--ink);border:1px solid #d8e4d2}
+#aiMsgs .m.me{align-self:flex-end;background:var(--green);color:#fff}
+#aiMsgs .m.ai b{color:var(--green)}
+#aiMsgs .ai-nav{margin-top:6px;display:inline-block;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+#aiChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+#aiChips button{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 10px;font-size:12px;color:var(--green);cursor:pointer}
+.ai-input{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e5ddc8;background:#fdfcf7}
+#aiInput{flex:1;border:1.5px solid #b9cdbd;border-radius:20px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;min-width:0;background:#fff}
+#aiInput:focus{border-color:var(--green)}
+#aiMic{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--green);background:#fdfcf7;color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+#aiMic svg{width:18px;height:18px}
+#aiMic.listening{background:#f9e9e6;color:#c62828;border-color:#c62828}
+#aiMic.listening::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid #c62828;animation:voicePing 1.2s ease-out infinite;pointer-events:none}
+#aiSend{flex:none;border:0;border-radius:20px;background:var(--green);color:#fff;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+@media (max-width:600px){#aiGuide{bottom:calc(110px + env(safe-area-inset-bottom))}}
 
 /* ---- 跟随路线游览 (?v=68, 2026-11-30) ---- */
 .tourStart{display:block;width:100%;margin:2px 0 10px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--green);background:#eef5ee;color:var(--green);font:700 13px/1.4 var(--sans);cursor:pointer;text-align:center}
@@ -460,8 +508,10 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 <div id="locToast"></div>
 <div id="locCard"><b id="locCardTitle">定位不准</b><div id="locCardReason"></div><div class="locCardBtns"><button id="locCardRefresh">刷新页面</button><button id="locCardCorrect">纠正位置</button><button id="locCardOk">知道了</button></div><div id="locCardHint">走到开阔处等几秒；检查手机定位“精确位置”开了没。</div></div>
 <button id="asstBtn" aria-label="景区小助理">💬 小助理</button>
-<button id="voiceBtn" type="button" title="语音搜索" aria-label="语音搜索景点"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px"><path fill="currentColor" d="M9.875 13.125Q9 12.25 9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14t-2.125-.875M11 20v-2.075q-2.3-.325-3.937-1.95t-1.988-3.95q-.05-.425.225-.725T6 11t.713.288T7.1 12q.35 1.75 1.738 2.875T12 16q1.8 0 3.175-1.137T16.9 12q.1-.425.388-.712T18 11t.7.3t.225.725q-.35 2.275-1.975 3.925T13 17.925V20q0 .425-.288.713T12 21t-.712-.288T11 20"/></svg> 语音搜索</button>
+<div id="tourQuickBtns"><button id="tourQuickFull" type="button">全程游</button><button id="tourQuickLand" type="button">陆路游</button></div>
+<button id="voiceBtn" type="button" title="AI 导游" aria-label="AI 导游"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px"><path fill="currentColor" d="M12 2c.8 5.2 2.7 7.1 8 8-5.3.9-7.2 2.8-8 8-.8-5.2-2.7-7.1-8-8 5.3-.9 7.2-2.8 8-8z"/></svg> AI 导游</button>
 <div id="asst"><header><b id="asstTitle">🌿 景区小助理</b><span id="asstSub">点问题就有答案</span><button id="asstX" aria-label="关闭">×</button></header><div id="asstMsgs"></div><div id="asstChips"></div></div>
+<div id="aiGuide"><header><b id="aiGuideTitle">✦ AI 导游</b><span id="aiGuideSub">问我景点、路线、吃喝、厕所</span><button id="aiGuideX" aria-label="关闭">×</button></header><div id="aiMsgs"></div><div id="aiChips"></div><div class="ai-input"><input id="aiInput" type="text" placeholder="问问 AI 导游…" enterkeyhint="send" autocomplete="off"><button id="aiMic" type="button" title="语音输入" aria-label="语音输入"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9.875 13.125Q9 12.25 9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14t-2.125-.875M11 20v-2.075q-2.3-.325-3.937-1.95t-1.988-3.95q-.05-.425.225-.725T6 11t.713.288T7.1 12q.35 1.75 1.738 2.875T12 16q1.8 0 3.175-1.137T16.9 12q.1-.425.388-.712T18 11t.7.3t.225.725q-.35 2.275-1.975 3.925T13 17.925V20q0 .425-.288.713T12 21t-.712-.288T11 20"/></svg></button><button id="aiSend" type="button">发送</button></div></div>
 
 <div id="wcBar"><div class="wb-t" id="wcBarText"></div><div class="wb-btns"><button id="wcSwap">换一个</button><button id="wcBarEnd">✕ 结束导航</button></div></div>
 <div id="spotBar"><div class="wb-t" id="spotBarText"></div><div class="wb-btns"><button id="spotVoiceBtn" type="button" title="语音播报开/关"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11.975q0-2.075-1.1-3.787t-2.95-2.563q-.375-.175-.55-.537t-.05-.738q.15-.4.538-.575t.787 0Q18.1 4.85 19.55 7.063T21 11.974t-1.45 4.913t-3.875 3.287q-.4.175-.788 0t-.537-.575q-.125-.375.05-.737t.55-.538q1.85-.85 2.95-2.562t1.1-3.788M7 15H4q-.425 0-.712-.288T3 14v-4q0-.425.288-.712T4 9h3l3.3-3.3q.475-.475 1.088-.213t.612.938v11.15q0 .675-.612.938T10.3 18.3zm9.5-3q0 1.05-.475 1.988t-1.25 1.537q-.25.15-.513.013T14 15.1V8.85q0-.3.263-.437t.512.012q.775.625 1.25 1.575t.475 2"/></svg></button><button id="spotBarEnd">✕ 结束导航</button></div></div>
@@ -492,6 +542,8 @@ try{_lang=localStorage.getItem('dongna_lang')==='en'?'en':'zh';}catch(e){}
 const _IC_VOL='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11.975q0-2.075-1.1-3.787t-2.95-2.563q-.375-.175-.55-.537t-.05-.738q.15-.4.538-.575t.787 0Q18.1 4.85 19.55 7.063T21 11.974t-1.45 4.913t-3.875 3.287q-.4.175-.788 0t-.537-.575q-.125-.375.05-.737t.55-.538q1.85-.85 2.95-2.562t1.1-3.788M7 15H4q-.425 0-.712-.288T3 14v-4q0-.425.288-.712T4 9h3l3.3-3.3q.475-.475 1.088-.213t.612.938v11.15q0 .675-.612.938T10.3 18.3zm9.5-3q0 1.05-.475 1.988t-1.25 1.537q-.25.15-.513.013T14 15.1V8.85q0-.3.263-.437t.512.012q.775.625 1.25 1.575t.475 2"/></svg>';
 const _IC_VOL_OFF='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11.975q0-2.075-1.1-3.787t-2.95-2.563q-.375-.175-.55-.537t-.05-.738q.15-.4.538-.575t.787 0Q18.1 4.85 19.55 7.063T21 11.974t-1.45 4.913t-3.875 3.287q-.4.175-.788 0t-.537-.575q-.125-.375.05-.737t.55-.538q1.85-.85 2.95-2.562t1.1-3.788M7 15H4q-.425 0-.712-.288T3 14v-4q0-.425.288-.712T4 9h3l3.3-3.3q.475-.475 1.088-.213t.612.938v11.15q0 .675-.612.938T10.3 18.3zm9.5-3q0 1.05-.475 1.988t-1.25 1.537q-.25.15-.513.013T14 15.1V8.85q0-.3.263-.437t.512.012q.775.625 1.25 1.575t.475 2"/><path d="M3.5 3.5 L20.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
 const _IC_MIC='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9.875 13.125Q9 12.25 9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14t-2.125-.875M11 20v-2.075q-2.3-.325-3.937-1.95t-1.988-3.95q-.05-.425.225-.725T6 11t.713.288T7.1 12q.35 1.75 1.738 2.875T12 16q1.8 0 3.175-1.137T16.9 12q.1-.425.388-.712T18 11t.7.3t.225.725q-.35 2.275-1.975 3.925T13 17.925V20q0 .425-.288.713T12 21t-.712-.288T11 20"/></svg>';
+// ?v=126 g17 (user 2026-12-03 21:37: 语音搜索改成 AI 导游）: 浮动圆钮的星星标
+const _IC_AI='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.8 5.2 2.7 7.1 8 8-5.3.9-7.2 2.8-8 8-.8-5.2-2.7-7.1-8-8 5.3-.9 7.2-2.8 8-8z"/></svg>';
 // ?v=95 (user 2026-12-02 07:51): compass for the popup nav button — Material
 // Symbols set ② (same set as the tour icons, Apache 2.0, commercial OK).
 // currentColor so it follows the button's green text (white bg, green text).
@@ -520,11 +572,16 @@ zh:{
  guideHelp:'📞 一键求助',guideHelpSub:'点一下直接拨打 · 景区求助电话',
  asstBtn:'💬 小助理',asstTitle:'🌿 景区小助理',asstSub:'点问题就有答案',
  asstHello:'您好，我是峒那屿湾小助理 🌿<br>点下面的问题，我马上告诉您门票、时间、路线、游船、停车场、卫生间……',
- viewOnMap:'📍 在地图上看',wcBtn:_IC_WC+' 最近厕所',wcTitle:_IC_WC+' 卫生间',
+ viewOnMap:'📍 在地图上看',wcBtn:_IC_WC+' 最近厕所',wcTitle:_IC_WC+' 卫生间',tourQuickFull:'全程游',tourQuickLand:'陆路游',
  wcReloc:'◎ 重新定位',wcEnd:'✕ 结束导航',wcSwap:'换一个',
  loading:'地图加载中…',meHere:'我在这儿',notLocated:'未定位',
- voiceBtn:_IC_MIC+' 语音搜索',voiceListening:'正在听，请说出景点名…',
+ voiceBtn:_IC_AI+' AI 导游',voiceListening:'正在听，请说出景点名…',
  voiceNotFound:'没找到这个点位，换个说法试试',
+ aiGuideBtnTitle:'AI 导游',aiGuideTitle:'✦ AI 导游',aiGuideSub:'问我景点、路线、吃喝、厕所',
+ aiGuidePh:'问问 AI 导游…',aiGuideSend:'发送',
+ aiGuideHello:'您好，我是峒那屿湾 AI 导游 🌿<br>问我景点介绍、路线、走路几分钟、附近有什么、厕所在哪——我用景区地图的真实数据回答。',
+ aiGuideUnknown:'这个问题我还不知道，问问别的吧——比如某个景点的介绍，或者“附近有什么好吃的”。',
+ aiGuideNav:'导航过去',aiGuideView:'查看介绍',aiGuideTour:'开始游览',aiGuideWc:'带我去最近的厕所',
  voiceUnsupported:'当前浏览器不支持语音识别，试试在 Safari 或 Chrome 里打开',
  voiceNoSpeech:'没听到声音，再试一次',voiceNoMic:'没找到麦克风',
  voiceDenied:'麦克风权限被拒绝了，在浏览器设置里允许后重试',
@@ -596,11 +653,16 @@ en:{
  guideHelp:'📞 One-Tap Help',guideHelpSub:'Tap to call · park help line',
  asstBtn:'💬 Assistant',asstTitle:'🌿 Park Assistant',asstSub:'Tap a question for the answer',
  asstHello:"Hello, I'm the Dongna Yuwan assistant 🌿<br>Tap a question below and I'll tell you about tickets, hours, routes, boats, parking, toilets…",
- viewOnMap:'📍 View on map',wcBtn:_IC_WC+' Nearest Toilet',wcTitle:_IC_WC+' Toilets',
+ viewOnMap:'📍 View on map',wcBtn:_IC_WC+' Nearest Toilet',wcTitle:_IC_WC+' Toilets',tourQuickFull:'Full Tour',tourQuickLand:'Land Tour',
  wcReloc:'◎ Relocate',wcEnd:'✕ End Navigation',wcSwap:'Another one',
  loading:'Loading map…',meHere:"I'm here",notLocated:'Not located',
- voiceBtn:_IC_MIC+' Voice search',voiceListening:'Listening — say a spot name…',
+ voiceBtn:_IC_AI+' AI Guide',voiceListening:'Listening — say a spot name…',
  voiceNotFound:'No such spot found — try another wording',
+ aiGuideBtnTitle:'AI Guide',aiGuideTitle:'✦ AI Guide',aiGuideSub:'Ask about spots, routes, food, toilets',
+ aiGuidePh:'Ask the AI guide…',aiGuideSend:'Send',
+ aiGuideHello:'Hello, I am the Dongna Yuwan AI guide 🌿<br>Ask me about a spot, the route, walking minutes, what is nearby, or where the toilets are — I answer from the park map’s real data.',
+ aiGuideUnknown:'I don’t know that one yet — try something else, like a spot intro, or “what is good to eat nearby”.',
+ aiGuideNav:'Navigate there',aiGuideView:'View details',aiGuideTour:'Start tour',aiGuideWc:'Take me to the nearest toilet',
  voiceUnsupported:'This browser does not support voice recognition — try Safari or Chrome',
  voiceNoSpeech:'Did not hear anything — try again',voiceNoMic:'No microphone found',
  voiceDenied:'Microphone permission denied — allow it in browser settings and retry',
@@ -766,7 +828,15 @@ function _applyLang(){
   set('guideBtn',_t('guideBtn'));
   _locSyncIdleText(); // ?v=126: 纠正位置按钮内容包在 .btn-inner 里（变形闭环），直接 set 会抹掉它；定位进行中切换语言时跳过、结束后同步（见 _locSyncIdleText）
   set('nearbyBtn',_t('nearbyBtn'));
-  set('voiceBtn',_t('voiceBtn')); // ?v=126 语音搜索：按钮文字跟语言走（_t 里含 mic SVG）
+  set('tourQuickFull',_t('tourQuickFull')); // ?v=126 g17: 底部快捷游览按钮跟语言走
+  set('tourQuickLand',_t('tourQuickLand'));
+  set('voiceBtn',_t('voiceBtn')); // ?v=126 g17: 浮动圆钮已是 AI 导游入口（星星标 + AI 导游），文字跟语言走
+  const vbBtn=document.getElementById('voiceBtn'); if(vbBtn){vbBtn.title=_t('aiGuideBtnTitle');vbBtn.setAttribute('aria-label',_t('aiGuideBtnTitle'));}
+  set('aiGuideTitle',_t('aiGuideTitle'));
+  set('aiGuideSub',_t('aiGuideSub'));
+  const aiInp=document.getElementById('aiInput'); if(aiInp)aiInp.placeholder=_t('aiGuidePh');
+  set('aiSend',_t('aiGuideSend'));
+  if(typeof _aiBuildChips==='function')_aiBuildChips(); // 推荐问题跟语言走（首屏 _applyLang 时 AI 块还没跑，用 typeof 守）
   const listBtn=document.getElementById('listBtn');
   if(listBtn)listBtn.innerHTML=_t('listBtn')+' <span class="lic">☰</span>'; // ?v=74: menu icon back to plain text ☰ (voxel too small to read)
   const lbl=document.querySelector('#labelBtn .lbl');
@@ -2431,6 +2501,57 @@ function _dotInBand(){
   const mX=CW*0.15, mY=(b.bottom-b.top)*0.15;
   return s[0]>mX&&s[0]<CW-mX&&s[1]>b.top+mY&&s[1]<b.bottom-mY;
 }
+// ?v=126 g17 (user 2026-12-03 21:20: 导航目的地贴在屏幕边上）:
+// 框用户↔目的地。框得进就框两人（80% 边距——目的地离屏边至少留约 10%），
+// 框不进（z<8，超长腿，框进来就是全景）就只跟用户近景（longLeg=true）。
+// 游览腿取景和单独导航共用。
+function _frameUserDest(ux,uy,dx,dy){
+  const closeZ=_tourCloseZ();
+  const band=_visBand();
+  const x0=Math.min(ux,dx),x1=Math.max(ux,dx),y0=Math.min(uy,dy),y1=Math.max(uy,dy);
+  const bw=Math.max(x1-x0,0.01),bh=Math.max(y1-y0,0.01);
+  const fitZ=Math.max(fitZoom(),Math.min(closeZ,Math.min(CW*0.96*0.80/bw,(band.bottom-band.top)*0.80/bh)));
+  const cyShift=(band.cy-CH/2);
+  if(fitZ<8)return {cx:ux,cy:uy-cyShift/closeZ,z:closeZ,longLeg:true};
+  return {cx:(x0+x1)/2,cy:(y0+y1)/2-cyShift/fitZ,z:fitZ,longLeg:false};
+}
+// 游览版：用户位置走 _tourMyPos（先从蓝点 _meTarget 同步，见 _tourFrameTarget
+// 的 ?v=110）；没定位或定位在园外返回 null（调用方走旧的站盒子回落）。
+function _tourLegFrame(){
+  if(!_tour)return null;
+  if(typeof _meTarget!=='undefined'&&_meTarget)_tourMyPos=[_meTarget[0],_meTarget[1]];
+  if(!_tourMyPos)return null;
+  if(!(_tourMyPos[0]>-6&&_tourMyPos[0]<143&&_tourMyPos[1]>-6&&_tourMyPos[1]<53))return null;
+  const ux=Math.max(_cb.x0,Math.min(_cb.x1,_tourMyPos[0]));
+  const uy=Math.max(_cb.y0,Math.min(_cb.y1,_tourMyPos[1]));
+  const st=_tour.stops[_tour.idx].spot;
+  return _frameUserDest(ux,uy,st.x,st.y);
+}
+// ?v=126 g17: 跟随让路改成“蓝点和目的地都在带内”才让路——只看蓝点时，
+// 目的地钉在屏边、镜头还长时间不动（蓝点在带中央就不重框）。超长腿
+// （取景本来就只跟用户）不算目的地，否则永远让不出、拖开 8 秒就被抢回。
+function _tourInBand(){
+  if(!_meTarget)return false;
+  const b=_bandNow();
+  const mX=CW*0.15, mY=(b.bottom-b.top)*0.15;
+  const _in=function(s){return s[0]>mX&&s[0]<CW-mX&&s[1]>b.top+mY&&s[1]<b.bottom-mY;};
+  if(!_in(toScreen(_meTarget[0],_meTarget[1])))return false;
+  if(!_tour)return true;
+  const lf=_tourLegFrame();
+  if(!lf||lf.longLeg)return true;
+  const st=_tour.stops[_tour.idx].spot;
+  return _in(toScreen(st.x,st.y));
+}
+// 单独导航版让路：用户位置 p（已转平面坐标）、目的地 spot s。
+function _spotInBand(p,s){
+  const b=_bandNow();
+  const mX=CW*0.15, mY=(b.bottom-b.top)*0.15;
+  const _in=function(pt){return pt[0]>mX&&pt[0]<CW-mX&&pt[1]>b.top+mY&&pt[1]<b.bottom-mY;};
+  if(!_in(toScreen(p[0],p[1])))return false;
+  const f=_frameUserDest(p[0],p[1],s.x,s.y);
+  if(f.longLeg)return true;
+  return _in(toScreen(s.x,s.y));
+}
 function clampCentre(cx,cy,z){
   const _bd=_bandNow();
   const visW=CW/z, visH=(_bd.bottom-_bd.top)/z;
@@ -3486,20 +3607,18 @@ function positionMarkers(){
     }
   } else me.style.display='none';
 }
-// ---- ?v=126 COBE 磁吸视差（鼠标 + 触摸都开；从 tick() 每帧调 magStep，不另起 rAF） ----
+// ---- ?v=126 COBE 磁吸视差（只开鼠标；从 tick() 每帧调 magStep，不另起 rAF） ----
 // 中心 = 点位屏坐标 + 浮动 dy（不含磁吸偏移，否则自反馈抖动）；只取半径内最近的 2 张；
 // 弹簧 K=0.14 / DAMP=0.80；被吸住的贴纸浮动 amp 向 0 靠；指针离开且弹簧全静止满 1 秒后休眠。
-// 触摸（user 2026-12-03 19:14: 手机上也开磁吸）：按演示页 touchmove 做法，手指拖动也触发；
-// 触摸引力半径 90px、最大位移 8px（比鼠标小一档），只在手指靠近贴纸时轻轻吸，不跟拖地图抢；
-// 手指抬起（pointerup）清 ptr，贴纸弹簧归位。
-const _mag={ptr:null,awake:false,settleT:0,centers:{},touch:false};
-stage.addEventListener('pointermove',e=>{const _isT=e.pointerType&&e.pointerType!=='mouse';_mag.touch=!!_isT;_mag.ptr=[e.clientX,e.clientY];if(!_mag.awake){const _wakeR=_isT?90:120;for(let i=0;i<D.spots.length;i++){const st=_stkState[i];if(!st)continue;const c=spotScreen(D.spots[i]);if(Math.hypot(e.clientX-c[0],e.clientY-c[1])<_wakeR){_mag.awake=true;_mag.settleT=0;break;}}}},{passive:true});
+// ?v=126 g18（user 2026-12-03 21:51：手机取消磁吸）——触摸 pointermove 直接 return，
+// 不设 ptr、不唤醒；贴纸上下浮动照旧。桌面鼠标磁吸不动（半径 120px、最大位移 12px）。
+const _mag={ptr:null,awake:false,settleT:0,centers:{}};
+stage.addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;_mag.ptr=[e.clientX,e.clientY];if(!_mag.awake){for(let i=0;i<D.spots.length;i++){const st=_stkState[i];if(!st)continue;const c=spotScreen(D.spots[i]);if(Math.hypot(e.clientX-c[0],e.clientY-c[1])<120){_mag.awake=true;_mag.settleT=0;break;}}}},{passive:true});
 stage.addEventListener('pointerleave',()=>{_mag.ptr=null;});
 stage.addEventListener('pointercancel',()=>{_mag.ptr=null;});
-stage.addEventListener('pointerup',e=>{if(e.pointerType&&e.pointerType!=='mouse')_mag.ptr=null;});
 function _magStep(now){
   if(!_mag.awake)return;
-  const R=_mag.touch?90:120,MAXD=_mag.touch?8:12; // 触摸半径 90px / 位移 8px，鼠标 120px / 12px
+  const R=120,MAXD=12; // 只剩鼠标（?v=126 g18：触摸磁吸已取消，触摸半径 90px / 位移 8px 分支删除）
   const t=(now-_stkT0)/1000;
   for(let i=0;i<D.spots.length;i++){const st=_stkState[i];if(!st)continue;const s=spotScreen(D.spots[i]);const dy=5*Math.sin(2*Math.PI*t/st.period+st.phase)*st.amp;_mag.centers[i]=[s[0],s[1]+dy];}
   let near=[];
@@ -4121,6 +4240,9 @@ function showLocToast(t){
   _locToastTimer=setTimeout(()=>_locToast.classList.remove('show'),4500);
 }
 // ---- ?v=126 语音搜索 (user 2026-12-03 20:29: 语音搜景区里的点位，说完弹出那个点的导航弹窗) ----
+// ?v=126 g17 (user 2026-12-03 21:37: 语音搜索改成 AI 导游）: 浮动圆钮现在是
+// AI 导游面板入口（见 _aiToggle）；语音识别挪进面板输入框旁的 mic，匹配器
+// _voiceMatch（中/英文）留给 AI 导游理解问题用，window.__voice 照旧供探针。
 // Button: floating CIRCLE top-right (#voiceBtn), z-index 60 — above every
 // popup/panel/toast on the page (user 2026-12-03 21:05: 浮窗，谁都挡不住）.
 // the map has NO text search box (topbar/dock are full at 390px, measured),
@@ -4171,6 +4293,7 @@ function _voiceAliases(i){
 // 模糊匹配：100 精确（全名/简称），90 前缀，80 包含，70 说法里含点名；
 // 平分时简称更短、点名更短、一级点优先、序号优先。返回点位下标，-1 没找到。
 function _voiceMatch(raw){
+  if(_lang==='en')return _voiceMatchEn(raw);
   const q=_voiceCanon(_voiceStrip(raw));
   if(!q||q.length<2)return -1;
   let best=-1,bestScore=0,bestAliasLen=1e9,bestNameLen=1e9,bestLevel=9;
@@ -4190,11 +4313,100 @@ function _voiceMatch(raw){
   }
   return best;
 }
+// ?v=126 g17 (user 2026-12-03 21:29: 语音搜英文）: 英文模式跟语言开关走——
+// 识别 en-US、匹配 SPOT_EN 第一稿英文名。容错：大小写不敏感；简称能认
+// （Tusi→Tusi Wharf，Wharf/Bridge/Center 等通用尾巴可省）；dock/pier 都
+// 当 wharf（tusi dock→Tusi Wharf）；常见拼写差一两个字母也认（编辑距离
+// ≤2，60 分，低于包含分）；中英混说也认（Shuilin Maze→水林迷境，见
+// _VOICE_EN_EXTRA）。打分与中文同档：100 精确、90 前缀、80 包含、
+// 70 说法里含点名；平分时简称更短、点名更短、一级点优先。
+const _VOICE_EN_SUFFIX=[' Visitor Center',' Wharf',' Bridge',' Market',' Boardwalk',' Terrace',' Hall',' Cave',' Beach',' Island',' Islets',' Forest',' Valley',' Maze',' Park',' Paddy',' House',' Station',' Walk',' Bay',' Mountain',' Aqueduct',' Corridor',' Center'];
+const _VOICE_EN_EXTRA={'水林迷境':['Shuilin Maze','Shuilin Mijing']};
+const _VOICE_EN_CMD_PRE=['take me to','show me','navigate to','how do i get to','how to get to','i want to go to','i want to go','where is','take me','i want to','please','show','open','find','search','go','to'];
+const _VOICE_EN_CMD_SUF=['how do i get there','how to get there','in the park','scenic area','please','spot','where'];
+function _voiceEnNorm(s){
+  s=String(s||'').toLowerCase().replace(/[^a-z0-9\s']/g,' ');
+  s=s.replace(/\b(dock|docks|pier|piers)\b/g,'wharf'); // 码头：dock/pier 都当 wharf
+  let w=s.split(/\s+/).filter(Boolean);
+  const _strip=function(list,front){
+    let changed=true;
+    while(changed){
+      changed=false;
+      const sorted=[...list].sort((a,b)=>b.split(' ').length-a.split(' ').length);
+      for(const ph of sorted){
+        const pw=ph.split(' ');
+        if(w.length>pw.length){
+          const seg=front?w.slice(0,pw.length):w.slice(w.length-pw.length);
+          if(seg.join(' ')===ph){w=front?w.slice(pw.length):w.slice(0,w.length-pw.length);changed=true;break;}
+        }
+      }
+    }
+  };
+  _strip(_VOICE_EN_CMD_PRE,true);
+  _strip(_VOICE_EN_CMD_SUF,false);
+  return w.join('');
+}
+const _voiceEnAliasCache={};
+function _voiceEnAliases(i){
+  if(_voiceEnAliasCache[i])return _voiceEnAliasCache[i];
+  const sp=D.spots[i];
+  const en=(SPOT_EN[sp.name]?SPOT_EN[sp.name][0]:sp.name).toLowerCase();
+  const squ=function(t){return t.replace(/[^a-z0-9]/g,'');};
+  const list=[squ(en)];
+  for(const suf of _VOICE_EN_SUFFIX){
+    if(en.endsWith(suf.toLowerCase())&&en.length>suf.length){list.push(squ(en.slice(0,en.length-suf.length)));break;}
+  }
+  const ex=_VOICE_EN_EXTRA[sp.name]; if(ex)ex.forEach(function(a){list.push(squ(a.toLowerCase()));});
+  const out=[...new Set(list.filter(Boolean))];
+  _voiceEnAliasCache[i]=out;
+  return out;
+}
+function _voiceLev(a,b){
+  if(a===b)return 0;
+  const m=a.length,n=b.length;
+  if(!m)return n; if(!n)return m;
+  let prev=[],cur=[];
+  for(let j=0;j<=n;j++)prev[j]=j;
+  for(let i=1;i<=m;i++){
+    cur[0]=i;
+    for(let j=1;j<=n;j++){
+      const c=a[i-1]===b[j-1]?0:1;
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+c);
+    }
+    const t=prev;prev=cur;cur=t;
+  }
+  return prev[n];
+}
+function _voiceMatchEn(raw){
+  const q=_voiceEnNorm(raw);
+  if(!q||q.length<2)return -1;
+  let best=-1,bestScore=0,bestAliasLen=1e9,bestNameLen=1e9,bestLevel=9;
+  for(let i=0;i<D.spots.length;i++){
+    const sp=D.spots[i],lv=sp.level||2;
+    const en=(SPOT_EN[sp.name]?SPOT_EN[sp.name][0]:sp.name);
+    const nl=en.length;
+    for(const a of _voiceEnAliases(i)){
+      let sc=0;
+      if(q===a)sc=100;
+      else if(a.startsWith(q))sc=90;
+      else if(a.includes(q))sc=80;
+      else if(q.includes(a)&&a.length>=2)sc=70;
+      else if(a.length>=5&&q.length>=4&&_voiceLev(q,a)<=2)sc=60;
+      if(!sc)continue;
+      if(sc>bestScore||(sc===bestScore&&a.length<bestAliasLen)||(sc===bestScore&&a.length===bestAliasLen&&nl<bestNameLen)||(sc===bestScore&&a.length===bestAliasLen&&nl===bestNameLen&&lv<bestLevel)){
+        best=i;bestScore=sc;bestAliasLen=a.length;bestNameLen=nl;bestLevel=lv;
+      }
+    }
+  }
+  return best;
+}
 let _voiceRec=null,_voiceListening=false,_voiceWatchdog=null;
 function _voiceSetListening(on){
   _voiceListening=on;
   const b=document.getElementById('voiceBtn');
-  if(b)b.classList.toggle('listening',on);
+  if(b)b.classList.toggle('listening',on&&_voiceDest!=='ai'); // ?v=126 g17: 面板里语音输入时红的是面板 mic，不是浮动圆钮
+  const m=document.getElementById('aiMic');
+  if(m)m.classList.toggle('listening',on&&_voiceDest==='ai');
 }
 function _voiceHandleAlts(alts){
   for(const a of (alts||[])){
@@ -4205,17 +4417,22 @@ function _voiceHandleAlts(alts){
   return -1;
 }
 function _voiceStart(){
-  if(!_VOICE_SR){showLocToast(_t('voiceUnsupported'));return;}
+  if(!_VOICE_SR){if(_voiceDest==='ai'){_voiceDest=null;return;}showLocToast(_t('voiceUnsupported'));return;}
   if(_voiceListening){_voiceStop();return;}
   let rec;
   try{rec=new _VOICE_SR();}catch(e){showLocToast(_t('voiceUnsupported'));return;}
-  rec.lang='zh-CN';rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false;
+  rec.lang=_lang==='en'?'en-US':'zh-CN';rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false; // ?v=126 g17: 识别语言跟地图语言开关走
   _voiceRec=rec;_voiceSetListening(true);showLocToast(_t('voiceListening'));
   clearTimeout(_voiceWatchdog);
   _voiceWatchdog=setTimeout(()=>{try{rec.stop();}catch(e){}},10000); // 10 秒没结果就停，不一直占着麦克风
   rec.onresult=function(e){
     const alts=[];const res=e.results&&e.results[0];
     if(res)for(let i=0;i<res.length;i++)alts.push(res[i].transcript);
+    if(_voiceDest==='ai'){ // ?v=126 g17: AI 导游面板里的语音输入——识别结果当问题问，不开弹窗
+      _voiceDest=null;
+      if(alts.length){const inp=document.getElementById('aiInput');if(inp)inp.value=alts[0];_aiAsk(alts[0]);}
+      return;
+    }
     _voiceHandleAlts(alts);
   };
   rec.onerror=function(e){
@@ -4231,7 +4448,10 @@ function _voiceStart(){
   try{rec.start();}catch(e){_voiceSetListening(false);showLocToast(_t('voiceUnsupported'));}
 }
 function _voiceStop(){if(_voiceRec){try{_voiceRec.stop();}catch(e){}}}
-(function(){const b=document.getElementById('voiceBtn');if(b)b.addEventListener('click',_voiceStart);})();
+// ?v=126 g17 (user 2026-12-03 21:37: 语音搜索改成 AI 导游）: 浮动圆钮不再直接
+// 做语音识别（微信里没有，点开只剩一句“不支持”），改成 AI 导游面板入口；
+// 语音输入挪进面板输入框旁的 mic（_voiceStart 不变，见 _voiceDest）。
+(function(){const b=document.getElementById('voiceBtn');if(b)b.addEventListener('click',function(){_aiToggle();});})();
 // ?v=126 g16 (user 2026-12-03 21:05: 语音按钮浮窗谁都挡不住）: z-index:60 让它浮在
 // 所有弹窗之上，但游览时它会压住游览条右端的“✕ 结束”按钮（实测盖住 80%，点不到）——
 // 游览中把它挪到游览条下方 12px 处（条高随备注行/语言变，用实测 bottom，不写死），
@@ -4254,6 +4474,224 @@ try{
 }catch(e){}
 window.addEventListener('resize',function(){_voicePlace();});
 window.__voice={supported:!!_VOICE_SR,match:_voiceMatch,handle:_voiceHandleAlts,start:_voiceStart,stop:_voiceStop,isListening:function(){return _voiceListening;}};
+// ---- ?v=126 g17 AI 导游 (user 2026-12-03 21:37: 语音搜索改成 AI 导游，点进去提示未开放）----
+// 语音识别在微信里没有，旧按钮点开只剩一句“不支持”——改成 AI 导游聊天面板：
+// 打字提问；语音输入保留在面板输入框旁的 mic 上（浏览器支持 SpeechRecognition
+// 就能语音，微信里不支持就只打字，mic 按钮直接隐藏，不弹“未开放”）。
+// 回答是规则版：用地图自己的真数据（47 个点介绍/坐标、路网路线、时间、厕所）
+// 匹配回答，没接真大模型——真大模型要后端 + API key，现在没有服务器，插不
+// 进去；接线层已留好（_aiChat 下面的 LLM 占位），后端一到把 _aiAnswer 换成
+// fetch 即可，渲染走同一条管线。答不上来就认不知道，不瞎编。
+// _voiceDest: 语音识别结果去哪——null=旧的语音搜点（开弹窗），'ai'=面板里
+// 的语音输入（识别结果当问题问）。
+let _voiceDest=null;
+function _aiEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function _aiMyPos(){
+  if(typeof _meTarget!=='undefined'&&_meTarget)return _meTarget;
+  if(typeof _tourMyPos!=='undefined'&&_tourMyPos)return _tourMyPos;
+  return null;
+}
+function _aiDistM(m){return _lang==='en'?('about '+m+' m'):('约 '+m+' 米');}
+function _aiWalkText(fromPt,toSpot){
+  try{
+    const leg=_wcLeg(fromPt[0],fromPt[1],toSpot.x,toSpot.y);
+    if(leg&&!leg.dashed)return {min:Math.max(1,Math.round(leg.lenM/4000*60)),m:Math.round(leg.lenM),dashed:false};
+    return {min:null,m:Math.round(Math.hypot(toSpot.x-fromPt[0],toSpot.y-fromPt[1])*55.5),dashed:true};
+  }catch(e){return null;}
+}
+function _aiNavBtn(idx){
+  const s=D.spots[idx];
+  const label=NO_ROUTE.has(s.name)?_t('aiGuideView'):_t('aiGuideNav');
+  return '<br><button class="ai-nav" data-spot="'+idx+'">'+_aiEsc(label)+'</button>';
+}
+function _aiAnswerSpot(idx){
+  const s=D.spots[idx];
+  let html='<b>'+_aiEsc(_spotName(s))+'</b><br>'+_aiEsc(_spotText(s));
+  const mp=_aiMyPos();
+  if(mp){
+    const w=_aiWalkText(mp,s);
+    if(w){
+      if(w.dashed)html+='<br>'+(_lang==='en'?('About '+w.m+' m away as the crow flies — no road path on the map.'):('直线约 '+w.m+' 米，地图上没有直达的路。'));
+      else html+='<br>'+(_lang==='en'?('About '+w.m+' m away, about '+w.min+' min on foot from where you are.'):('距你约 '+w.m+' 米，步行约 '+w.min+' 分钟。'));
+    }
+  }
+  html+=_aiNavBtn(idx);
+  return {html:html};
+}
+function _aiAnswerFood(){
+  const names=['咖啡攻略','农文旅观光产业园'];
+  let html=_lang==='en'?'Places to eat and drink in the park:':'景区里吃喝的地方：';
+  names.forEach(function(n){
+    const i=D.spots.findIndex(function(s){return s.name===n;});
+    if(i<0)return;
+    html+='<br>· <b>'+_aiEsc(_spotName(D.spots[i]))+'</b> — '+_aiEsc(_spotText(D.spots[i]))+_aiNavBtn(i);
+  });
+  return {html:html};
+}
+function _aiAnswerFlower(){
+  const kw=_lang==='en'?'flower':'花';
+  const hits=[];
+  D.spots.forEach(function(s,i){
+    if(_spotName(s).toLowerCase().indexOf(kw)>=0||_spotText(s).toLowerCase().indexOf(kw)>=0)hits.push(i);
+  });
+  if(!hits.length)return {html:_t('aiGuideUnknown')};
+  let html=_lang==='en'?'Where the flowers are:':'花在这几处：';
+  hits.forEach(function(i){
+    html+='<br>· <b>'+_aiEsc(_spotName(D.spots[i]))+'</b> — '+_aiEsc(_spotText(D.spots[i]))+_aiNavBtn(i);
+  });
+  return {html:html};
+}
+function _aiAnswerWc(){
+  let html=_lang==='en'?'There are 5 toilets in the park.':'景区内共有 5 处卫生间。';
+  const mp=_aiMyPos();
+  if(mp){
+    try{
+      const info=_wcDistsFrom(mp[0],mp[1]);
+      if(info&&info.dists){
+        let bi=-1,bd=Infinity;
+        info.dists.forEach(function(d,i){if(d!==null&&d<bd){bd=d;bi=i;}});
+        if(bi>=0){
+          html+='<br>'+(_lang==='en'?('The nearest is '+_aiDistM(Math.round(bd))+' away by the park paths.'):('最近的一处沿景区道路 '+_aiDistM(Math.round(bd))+'。'));
+          html+='<br><button class="ai-nav" data-wc="1">'+_aiEsc(_t('aiGuideWc'))+'</button>';
+          return {html:html};
+        }
+      }
+    }catch(e){}
+  }
+  html+='<br>'+(_lang==='en'?'Tap “Nearest Toilet” at the bottom right and I will take you to the closest one.':'点右下角「最近厕所」，带你去最近的一处。');
+  return {html:html};
+}
+function _aiAnswerNearby(q){
+  let cx=null,cy=null,baseName=null;
+  const idx=_voiceMatch(q);
+  const mp=_aiMyPos();
+  if(idx>=0){cx=D.spots[idx].x;cy=D.spots[idx].y;baseName=_spotName(D.spots[idx]);}
+  else if(mp){cx=mp[0];cy=mp[1];}
+  else{const ent=D.spots.find(function(s){return s.name==='入口';});if(ent){cx=ent.x;cy=ent.y;}}
+  if(cx===null)return {html:_t('aiGuideUnknown')};
+  const hits=[];
+  D.spots.forEach(function(s,i){
+    const d=Math.hypot(s.x-cx,s.y-cy)*55.5;
+    if(d<500&&!(idx>=0&&i===idx))hits.push([d,i]);
+  });
+  hits.sort(function(a,b){return a[0]-b[0];});
+  if(!hits.length)return {html:_t('aiGuideUnknown')};
+  let html;
+  if(baseName)html=_lang==='en'?('Near '+_aiEsc(baseName)+':'):('“'+_aiEsc(baseName)+'”附近：');
+  else html=_lang==='en'?'What is near you (within about 500 m):':'你附近约 500 米内有：';
+  hits.slice(0,5).forEach(function(pair){
+    const s=D.spots[pair[1]];
+    html+='<br>· <b>'+_aiEsc(_spotName(s))+'</b>（'+_aiDistM(Math.round(pair[0]))+'）';
+  });
+  return {html:html};
+}
+function _aiAnswerTour(q){
+  const en=_lang==='en';
+  const isLand=en?/land tour/i.test(q):/陆路/.test(q);
+  let html;
+  if(isLand){
+    html=en?'Land tour — 13 stops, about 2.5–3 hours, all on foot. It starts at Anping Visitor Center.':'陆路游——13 站，约 2.5–3 小时，全程步行，从安平游客中心出发。';
+    html+='<br><button class="ai-nav" data-tour="1">'+_aiEsc(_t('aiGuideTour'))+'</button>';
+  }else{
+    html=en?'Water-land tour — 11 stops, about 2–2.5 hours. Boat from Tusi Wharf to Guantian Wharf (about 40 min), then walk. It always starts at Tusi Wharf.':'全程游——11 站，约 2–2.5 小时。土司码头乘船到官田码头（约 40 分钟），再步行。一律从土司码头开始。';
+    html+='<br><button class="ai-nav" data-tour="0">'+_aiEsc(_t('aiGuideTour'))+'</button>';
+  }
+  return {html:html};
+}
+// 意图顺序：厕所 > 吃喝 > 花 > 游览/船 > 附近 > 某个点 > 不知道。
+// “附近有什么好吃的”先撞吃喝（不走附近）；“花在哪”先撞花（不只答花千谷）。
+function _aiAnswer(raw){
+  const q=String(raw||'').trim();
+  if(!q)return {html:_t('aiGuideUnknown')};
+  const en=_lang==='en';
+  if(en?/\btoilet|wc\b/i.test(q):/厕所|卫生间|WC/i.test(q))return _aiAnswerWc();
+  if(en?/\b(food|eat|drink|restaurant|snack|coffee)\b/i.test(q):/吃|喝|美食|餐厅|咖啡|小吃/.test(q))return _aiAnswerFood();
+  if(en?/\bflower/i.test(q):/花/.test(q))return _aiAnswerFlower();
+  if(en?/\b(full tour|land tour|tour|boat)\b/i.test(q):/全程游|陆路游|游览|游船|坐船/.test(q))return _aiAnswerTour(q);
+  if(en?/\bnearby|near\b/i.test(q):/附近|周围|周边/.test(q))return _aiAnswerNearby(q);
+  const idx=_voiceMatch(q);
+  if(idx>=0)return _aiAnswerSpot(idx);
+  return {html:_t('aiGuideUnknown')};
+}
+// ---- LLM 接线层（占位）----
+// 真大模型要后端 + API key（现在没有服务器）：以后把下面的 fetch 打开——
+// 后端收 {q, lang}、回 {text, spot}，渲染走同一条 _aiAddMsg 管线；
+// 规则版 _aiAnswer 保留作离线兜底（后端挂了也还能答）。
+async function _aiChat(q){
+  // const res=await fetch(LLM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:q,lang:_lang})});
+  // const j=await res.json(); if(j&&j.text)return {html:_aiEsc(j.text)};
+  return _aiAnswer(q);
+}
+function _aiAddMsg(text,who){
+  const box=document.getElementById('aiMsgs'); if(!box)return;
+  const d=document.createElement('div');
+  d.className='m '+who;
+  if(who==='ai')d.innerHTML=text; else d.textContent=text;
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+}
+async function _aiAsk(q){
+  const query=String(q||'').trim();
+  if(!query)return;
+  _aiAddMsg(query,'me');
+  const ans=await _aiChat(query);
+  _aiAddMsg(ans.html,'ai');
+}
+function _aiBuildChips(){
+  const box=document.getElementById('aiChips'); if(!box)return;
+  box.innerHTML='';
+  const qs=_lang==='en'?['Where is Chadong?','What is good to eat nearby?','Where are the toilets?','Where are the flowers?']:['茶峒在哪？','附近有什么好吃的？','厕所在哪？','花在哪？'];
+  qs.forEach(function(q){
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=q;
+    b.addEventListener('click',function(){_aiAsk(q);});
+    box.appendChild(b);
+  });
+}
+function _aiToggle(open){
+  const p=document.getElementById('aiGuide'); if(!p)return;
+  const show=open!==undefined?open:!p.classList.contains('show');
+  p.classList.toggle('show',show);
+  if(show){
+    const box=document.getElementById('aiMsgs');
+    if(box&&!box.children.length)_aiAddMsg(_t('aiGuideHello'),'ai');
+    const chips=document.getElementById('aiChips');
+    if(chips&&!chips.children.length)_aiBuildChips();
+    const inp=document.getElementById('aiInput');
+    if(inp)inp.focus();
+  }
+}
+document.getElementById('aiGuideX').addEventListener('click',function(){_aiToggle(false);});
+document.getElementById('aiSend').addEventListener('click',function(){
+  const inp=document.getElementById('aiInput'); if(!inp)return;
+  const v=inp.value; inp.value=''; _aiAsk(v);
+});
+document.getElementById('aiInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();const v=this.value; this.value=''; _aiAsk(v);}
+});
+// 回答里的按钮：导航过去（开弹窗并飞到点位）/ 查看介绍 / 开始游览 / 去厕所。
+// 面板先关掉，不然盖住弹窗和游览条。
+document.getElementById('aiMsgs').addEventListener('click',function(e){
+  const b=e.target&&e.target.closest?e.target.closest('.ai-nav'):null;
+  if(!b)return;
+  const si=b.getAttribute('data-spot'),wc=b.getAttribute('data-wc'),tr=b.getAttribute('data-tour');
+  _aiToggle(false);
+  if(si!==null&&si!==''){const i=parseInt(si,10);try{flyToSpot(i);}catch(err){}openSpot(i);}
+  else if(wc){const w=document.getElementById('wcBtn');if(w)w.click();}
+  else if(tr!==null&&tr!==''){window.__tourStart(parseInt(tr,10),b);}
+});
+// 面板里的语音输入：浏览器支持 SpeechRecognition 就能语音；微信里没有就
+// 只打字——mic 按钮直接隐藏，不弹“未开放”。
+(function(){
+  const mic=document.getElementById('aiMic');
+  if(!mic)return;
+  if(!_VOICE_SR){mic.style.display='none';return;}
+  mic.addEventListener('click',function(){
+    _voiceDest='ai';
+    _voiceStart();
+  });
+})();
+window.__ai={ask:_aiAsk,answer:_aiAnswer,toggle:_aiToggle};
 // ---- "定位不准" card (?v=98, user 2026-12-02 10:51): when the fix stays
 // unreliable, show a small dismissible card with actions — [刷新页面]
 // really reloads, [纠正位置] forces a fresh fix, [知道了] closes it.
@@ -4432,6 +4870,10 @@ $('#asstBtn').addEventListener('click',()=>{
   p.classList.toggle('show',open);
   if(open){$('#list').classList.remove('show');$('#nearby').classList.remove('show');$('#nearbyBtn').classList.remove('on');$('#guide').classList.remove('show');$('#guideBtn').classList.remove('on');}
 });
+// ?v=126 g17 (user 2026-12-03 21:24: 底部放全程游/陆路游按钮）: 点一下直接
+// 开始对应游览，跟攻略面板里的入口同一个行为（window.__tourStart）。
+$('#tourQuickFull').addEventListener('click',function(){window.__tourStart(0,this);});
+$('#tourQuickLand').addEventListener('click',function(){window.__tourStart(1,this);});
 $('#asstX').addEventListener('click',()=>$('#asst').classList.remove('show'));
 // 2026-11-28 label switch ("加个开关" + 17:54 "标注文字按钮"): a dock
 // button toggles the text labels. ON (default): all 46 labels show at any
@@ -4743,7 +5185,7 @@ function tick(now){
     const _ft=_tourFrameTarget();
     // ?v=126 视角锁死: 蓝点还在可见带中央时不重断言（用户手动拖开看目的地，
     // 镜头 stays；蓝点走到带边再恢复跟随）。总览清除走 _tourOnPosition。
-    if(!_dotInBand()&&(Math.abs(cam.tx-_ft.cx)>0.5||Math.abs(cam.ty-_ft.cy)>0.5||Math.abs(cam.tz-_ft.z)>0.05))_tourFrameTo();
+    if(!_tourInBand()&&(Math.abs(cam.tx-_ft.cx)>0.5||Math.abs(cam.ty-_ft.cy)>0.5||Math.abs(cam.tz-_ft.z)>0.05))_tourFrameTo();
   }
   // ?v=110: watchdogs — a nav watch can die (3-error cap: 4 consecutive
   // timeouts under trees kill it for the rest of the tour/nav) or go quiet
@@ -5233,7 +5675,10 @@ function _tourFrameTarget(){
   // _tourUserInPark / _meOnFollowPos / _wcOnPosition). _tourMyPos itself
   // is left alone (the tour's tracked position; a later good fix re-syncs
   // it) — only the framing branch ignores it here.
-  const _anchorInPark=_tourMyPos&&_tourMyPos[0]>-6&&_tourMyPos[0]<143&&_tourMyPos[1]>-6&&_tourMyPos[1]<53;
+  // (the park check now lives in _tourLegFrame — a far fix returns null
+  // there and this function falls back to the station box, same as no
+  // position; _tourMyPos itself is left alone — a later good fix re-syncs
+  // it — only the framing branch ignores it here.)
   const st=_tour.stops[_tour.idx].spot;
   const closeZ=_tourCloseZ();
   // ?v=126 导航总览：总览状态下保持总览取景（_tourFrameTo/_tourOnPosition/
@@ -5244,22 +5689,22 @@ function _tourFrameTarget(){
     else if(_tourMyPos&&_navMovedFar(_tourMyPos))_navOverview=null;
     else return {cx:_navOverview.frame.cx,cy:_navOverview.frame.cy,z:_navOverview.frame.z};
   }
+  // ?v=126 g17 (user 2026-12-03 21:20: 目的地贴边）: 有定位时框用户↔目的地
+  // （_tourLegFrame：80% 边距，目的地离屏边至少留约 10%；超长腿只跟用户
+  // 近景），不再只锚用户。无定位时走下面的站盒子回落。
+  const lf=_tourLegFrame();
+  if(lf)return {cx:lf.cx,cy:lf.cy,z:lf.z};
   const band=_visBand();
   const vw=CW*0.96/closeZ, vh=(band.bottom-band.top)/closeZ; // close-up band in plane units
   let ax,ay;
-  if(_anchorInPark){
-    ax=Math.max(_cb.x0,Math.min(_cb.x1,_tourMyPos[0]));
-    ay=Math.max(_cb.y0,Math.min(_cb.y1,_tourMyPos[1]));
-  }else{
-    // No position yet: fall back to the ?v=105 box of the current +
-    // next stops so the tour still frames sensibly without GPS.
-    const pts=[[st.x,st.y]];
-    if(_tour.idx+1<_tour.stops.length){const ns=_tour.stops[_tour.idx+1].spot;pts.push([ns.x,ns.y]);}
-    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
-    pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];});
-    if((x1-x0)<=vw*0.92&&(y1-y0)<=vh*0.92){ax=(x0+x1)/2;ay=(y0+y1)/2;}
-    else{ax=st.x;ay=st.y;}
-  }
+  // No position yet: fall back to the ?v=105 box of the current +
+  // next stops so the tour still frames sensibly without GPS.
+  const pts=[[st.x,st.y]];
+  if(_tour.idx+1<_tour.stops.length){const ns=_tour.stops[_tour.idx+1].spot;pts.push([ns.x,ns.y]);}
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  pts.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];});
+  if((x1-x0)<=vw*0.92&&(y1-y0)<=vh*0.92){ax=(x0+x1)/2;ay=(y0+y1)/2;}
+  else{ax=st.x;ay=st.y;}
   // put the anchor at the band centre: the band centre sits
   // (band.cy-CH/2) px below the screen centre, so shift the camera centre
   // north by that many screen px ( /closeZ plane units). setCam clamps it
@@ -5293,6 +5738,16 @@ function _tourStartOverview(){
     else _acc([ux,uy]);
   }
   const ov=_navOverviewFrame(x0,y0,x1,y1,ax,ay); // 锚点=用户（近时）：近景以用户为中心判；远时 null：只按腿尺寸判
+  // ?v=126 g17 (user 2026-12-03 21:22/21:23: 点全程游/再点下一站都跳全景）:
+  // 船腿土司码头→官田码头约 13.3km、bbox 104×17.7u，总览 z≈3.3 接近全景——
+  // 用户点全程游是想从第 1 站近景开始；1→2 换站时有效腿仍是船腿
+  // （_tourCurrentLegIdx 按位置定——用户还在土司码头，返回 idx-1），所以
+  // 总览也没换掉。总览上限：算出的总览 z<8（约 3 公里以上、框进来就得拉到
+  // 接近全景的腿）就不设总览，直接近景（_tourFrameTarget 的腿取景接手，
+  // 船腿框不进→只跟用户近景）。船腿是唯一触发的；其他实腿（水林迷境约
+  // 2 公里，z 约 10–14）都不触发。不按 legs[idx] 重算——那会把站 8/9/10
+  // 走 inbound 腿时的长腿总览 regress 掉。
+  if(ov&&ov.z<8){_navOverview=null;return;}
   if(ov)_navOverview={x:ux!==null?ux:leg.pts[0][0],y:uy!==null?uy:leg.pts[0][1],frame:ov,stopIdx:_tour.idx};
   else _navOverview=null;
 }
@@ -5857,7 +6312,7 @@ function _tourOnPosition(px,py){
   // 总览必须照旧清掉（用户走动 >20m 后拉回近景），所以那条不设门。
   if(Date.now()-_tourManualAt>8000){
     const _ovDone=_navOverview&&_tourMyPos&&_navMovedFar(_tourMyPos);
-    if(_ovDone||!_dotInBand())_tourFrameTo();
+    if(_ovDone||!_tourInBand())_tourFrameTo();
   }
   const st=_tour.stops[_tour.idx].spot;
   const d=Math.hypot(st.x-px,st.y-py);
@@ -6730,10 +7185,13 @@ function _spotOnPosition(lon,lat){
     // edge). Bounds = the established in-map check.
     if(p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53){
       // ?v=126 导航总览：总览状态下用户走动 >20m、跟随开始跟，平滑拉回近景。
-      if(_navOverview&&_navMovedFar(p)){_navOverview=null;setCam(p[0],p[1],_tourCloseZ(),true);}
-      // ?v=126 视角锁死: 蓝点还在可见带中央时不抢镜头（用户手动拖开看路线，
-      // 镜头 stays；蓝点走到带边再恢复跟随）。总览清除那条不设门。
-      else if(!_dotInBand()) setCam(p[0],p[1],cam.z,true);
+      // ?v=126 g17 (user 2026-12-03 21:20: 目的地贴边）: 总览清掉后不再只跟
+      // 用户——框用户↔目的地（80% 边距；超长腿只跟用户近景），让路条件也
+      // 改成两者都在带内（_spotInBand）。
+      if(_navOverview&&_navMovedFar(p)){_navOverview=null;const f=_frameUserDest(p[0],p[1],s.x,s.y);setCam(f.cx,f.cy,f.z,true);}
+      // ?v=126 视角锁死: 蓝点和目的地都在可见带中央时不抢镜头（用户手动拖开
+      // 看路线，镜头 stays；任一个走到带边再恢复跟随）。总览清除那条不设门。
+      else if(!_spotInBand(p,s)){const f=_frameUserDest(p[0],p[1],s.x,s.y);setCam(f.cx,f.cy,f.z,true);}
     }
   }
 }

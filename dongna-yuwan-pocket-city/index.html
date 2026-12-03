@@ -24,7 +24,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1} /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
 .mk.dest-mk{z-index:2} /* ?v=126 (user 2026-12-03 17:29: 放大的贴纸被邻点贴纸挡住): 目的地 .mk 提到所有其他 .mk 之上——放大的贴纸不被任何贴纸盖住；目的地自己的圆点由顶层影子 #destDot（z-index:10）保住，仍看得见 */
 #markers.focus .mk:not(.dest-mk) .stk{opacity:0;scale:.8;visibility:hidden;pointer-events:none;animation-play-state:paused;transition:opacity .35s ease,scale .35s ease,filter .35s ease,visibility 0s linear .35s} /* ?v=126 导航聚焦动画 (user 2026-12-03 20:27: 贴纸消失和出现有点突兀，加动画)。淡出 350ms：opacity 1→0 + scale 1→0.8 + 光晕跟着淡；visibility 延迟 350ms 翻 hidden（淡完再藏，不挡点击）；浮动暂停（藏起来后跟 display:none 时一样不跑）。:not(.dest-mk) 让目的地贴纸不走这条（它的 scale:2 在 .stk.dest 里） */
-#markers.focus .mk.dest-mk .stk{opacity:1;visibility:visible;pointer-events:auto;animation-play-state:running;transition:opacity .35s ease,scale .45s cubic-bezier(.34,1.3,.64,1),filter .45s ease,visibility 0s} /* 目的地贴纸留着：淡入 350ms（换站时旧目的地走上面那条淡出、新目的地走这条淡入）；scale 不写——.stk.dest 的 scale:2 照旧，放大仍走原来的弹簧曲线 */
+#markers.focus .mk.dest-mk .stk{opacity:1;visibility:visible;pointer-events:none;animation-play-state:running;transition:opacity .35s ease,scale .45s cubic-bezier(.34,1.3,.64,1),filter .45s ease,visibility 0s} /* ?v=126 g26 (user 2026-12-04 00:16: 贴纸点不开了）: 目的地贴纸也不接点击 — 点穿过去，下面被盖住的圆点才能点到；淡入 350ms（换站时旧目的地走上面那条淡出、新目的地走这条淡入）；scale 不写——.stk.dest 的 scale:2 照旧，放大仍走原来的弹簧曲线 */
 #markers.focus .mk.dest-mk span.lb{display:block;--labelOp:1;--labelScale:1} /* ?v=126 导航聚焦标签 (user 2026-12-03 20:18: 聚焦时也显示目的地的文字标签，哪怕标注开关关着)。--labelOp 直接写在 span 上，盖掉从 .mk 继承的 0；display:block 盖掉 .mk span.lb 的 none。只命中 .dest-mk（当前目的地），其他点照旧；focus 一摘（导航/游览结束）自动恢复跟开关走 */
 #destDot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:10} /* ?v=126 ghost dot: 目的地圆点的顶层影子——只画圆点、不挡点击（pointer-events:none），位置/外观由 _destDotSyncPos/_destDotSyncLook 跟着目的地圆点同步，盖在所有贴纸之上（目的地 .mk 现为 z-index:2，仍保留影子做双保险） */
 #destDot i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;position:relative} /* 尺寸/底色/字号/边框/阴影由 JS 从真实圆点复制（getComputedStyle），这里只给定型 */
@@ -62,7 +62,7 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
    positionMarkers 跳过 DOM 写，所以浮动不能靠 JS 驱动；--amp 由磁吸按帧写，
    keyframes 里用 var 缩放 ±5px）；磁吸位移 + 倾斜在 .stk-f 的 transform 里；
    照片额外位移在 .stk-img 上。白边 = 外层形状比内层照片每边大 7%。 */
-.mk .stk{position:absolute;left:50%;bottom:16px;width:var(--stkw,40px);height:calc(var(--stkw,40px)*0.78);margin-left:calc(var(--stkw,40px)*-0.5);pointer-events:auto;cursor:pointer;animation:stkFloat var(--stkp,2.7s) ease-in-out infinite;animation-delay:var(--stkd,0s);transition:opacity .35s ease,scale .45s cubic-bezier(.34,1.3,.64,1),filter .45s ease,visibility 0s} /* 2026-12-03 ?v=126: 贴纸可点（pointer-events:auto + cursor:pointer；点击走 .mk 的 openSpot，见 marker 创建处）。?v=126 目的地放大发光：scale/filter 的 transition 在此（见 .stk.dest）。?v=126 聚焦动画：opacity/visibility 也走 transition（导航结束淡回时 visibility 立即翻 visible、opacity 再淡入） */
+.mk .stk{position:absolute;left:50%;bottom:16px;width:var(--stkw,40px);height:calc(var(--stkw,40px)*0.78);margin-left:calc(var(--stkw,40px)*-0.5);pointer-events:none;animation:stkFloat var(--stkp,2.7s) ease-in-out infinite;animation-delay:var(--stkd,0s);transition:opacity .35s ease,scale .45s cubic-bezier(.34,1.3,.64,1),filter .45s ease,visibility 0s} /* ?v=126 g26 (user 2026-12-04 00:16: 放大的目的地贴纸盖住附近圆点，点不到了）: 贴纸不再接点击（pointer-events:none，点穿过去 — 圆点/标签的点击照旧，只显示/放大/光晕/浮动不动）。第二推加的 pointer-events:auto + cursor:pointer 就此撤掉，JS 里 _stk 的 click 监听也一起删了（留着会成死代码，以后改 CSS 还可能悄悄复活）。?v=126 目的地放大发光：scale/filter 的 transition 在此（见 .stk.dest）。?v=126 聚焦动画：opacity/visibility 也走 transition（导航结束淡回时 visibility 立即翻 visible、opacity 再淡入） */
 @keyframes stkFloat{0%,100%{transform:translateY(calc(-5px*var(--amp,1)))}50%{transform:translateY(calc(5px*var(--amp,1)))}}
 .mk .stk-f{position:absolute;inset:0;background:#fff;filter:drop-shadow(0 2px 4px rgba(30,40,30,.28));will-change:transform}
 .mk .stk-p{position:absolute;inset:7%;overflow:hidden}
@@ -275,7 +275,7 @@ body.touring #tourQuickBtns{display:none}
 /* ?v=126 语音搜索 (user 2026-12-03 20:29): 地图里没有文字搜索框，topbar/dock 在 390px 下都已满（实测 topbar 子项合计 370px、dock 只剩约 2px），所以用右上角浮动圆钮；top:112px 避开顶栏/导航条/提示条（导航条约 58–108px）。?v=126 g16 (user 2026-12-03 21:05: 做成圆的 + 浮窗谁都挡不住）: 圆形 60px、图标 34px 在上（g19: 26→34px）、“语音搜索”8px 在下，都收进圆里；z-index:60 高于全页最高层 #viewer(50），景点弹窗/导航条/游览面板/攻略页/厕所面板/toast 都盖不住它。识别中变红底 + 呼吸脉冲。 */
 #voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 30%, #fffef9, #f5efdf 80%);color:#1e4d3a;border:2px solid #1e4d3a;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 3px rgba(30,77,58,.08), 0 4px 14px rgba(38,60,53,.30)}
 #voiceBtn:active{transform:scale(.96)}
-#voiceBtn svg{width:34px;height:auto;flex:none} /* ?v=126: 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的图标常量，无宽高），行内宽高保不住；g19: 图标 26→34px（用户 2026-12-03 22:16：AI 导游圆钮中间图标放大），圆仍 60px、字仍 8px；g23: 星星换鲸鱼，鲸鱼宽高比约 1.34:1，height:auto 不拉伸（宽 34px、高约 25px） */
+#voiceBtn svg{width:28px;height:auto;flex:none} /* ?v=126: 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的图标常量，无宽高），行内宽高保不住；g19: 图标 26→34px（用户 2026-12-03 22:16：AI 导游圆钮中间图标放大），圆仍 60px、字仍 8px；g23: 星星换鲸鱼，鲸鱼宽高比约 1.34:1，height:auto 不拉伸（宽 34px、高约 25px）；g27 (user 2026-12-04 00:22: 鲸鱼再调小一点）: 宽 34→28px（约小 18%）、高按比例约 20.8px，居中不动，圆钮本身不动 */
 #voiceBtn.listening{background:radial-gradient(circle at 50% 30%, #fff7f5, #f9e9e6 80%);color:#c62828;border-color:#c62828}
 #voiceBtn.listening::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #c62828;animation:voicePing 1.2s ease-out infinite;pointer-events:none}
 @keyframes voicePing{0%{transform:scale(.88);opacity:.9}100%{transform:scale(1.3);opacity:0}}
@@ -620,7 +620,7 @@ zh:{
  tourNoteNearest:'从第 {i} 站开始（离你最近 · {dist}）',
  tourNoteFallback:'未获取到位置，从第一站开始',
  tourNoteFirst:'从第 1 站开始',
- tourNoteBoat:'从第 1 站土司码头开始',
+ tourNoteBoat:'从第 1 站安平游客中心开始',
  arrivedNext:'已到站，前往下一站',
  voiceEmpty:'本机暂无中文声音，将使用默认声音',
  locating:'定位中…',locating2:'定位中…',located:'已定位 · 蓝点就是您现在的位置',
@@ -699,7 +699,7 @@ en:{
  tourNoteNearest:'Starting from stop {i} (nearest to you · {dist})',
  tourNoteFallback:'Location unavailable — starting from stop 1',
  tourNoteFirst:'Starting from stop 1',
- tourNoteBoat:'Starting from stop 1, Tusi Wharf',
+ tourNoteBoat:'Starting from stop 1, Anping Visitor Center',
  arrivedNext:'Arrived — heading to the next stop',
  voiceEmpty:'No English voices on this device — using the default voice',
  locating:'Locating…',locating2:'Locating…',located:'Located · the blue dot is your position',
@@ -2315,11 +2315,17 @@ function drawPeak(s){
     gctx.beginPath(); gctx.arc(fx-R*0.32,fy-th-R*0.9,R*0.58,0,7); gctx.fill();
   }
 }
-function paintBoat(c, x, y, ang){
+function paintBoat(c, x, y, ang, grey){
+  // ?v=126 g26 (user 2026-12-04 00:09: 定位飘时船也要变灰): grey=true swaps
+  // the whole palette to greys (same luminance, no colour); the caller also
+  // drops globalAlpha to 0.45. Canvas ctx.filter grayscale is NOT used —
+  // iOS Safari <18 has no Canvas filter support, palette swap works everywhere.
+  const P=grey?{hull:'#8f8f8f',stroke:'rgba(70,70,70,0.5)',deck:'#c6c6c6',cabin:'#e9e9e9',roof:'#7d7d7d',stern:'#6e6e6e',lantern:'#b8b8b8',bow:'#e2e2e2'}
+    :{hull:'#a8763e',stroke:'rgba(90,60,30,0.5)',deck:'#d2b98a',cabin:'#fdf3d8',roof:'#d95a4a',stern:'#7a5230',lantern:'#e8b923',bow:'#f7e8c8'};
   c.save(); c.translate(x,y); c.rotate(ang);
   const L=1.1, W=0.34; // half-length / half-width in plane units
   // hull: pointed bow (+x), flat stern (-x), warm wood
-  c.fillStyle='#a8763e';
+  c.fillStyle=P.hull;
   c.beginPath();
   c.moveTo(L,0);
   c.quadraticCurveTo(L*0.55,W, L*0.1,W);
@@ -2327,9 +2333,9 @@ function paintBoat(c, x, y, ang){
   c.lineTo(-L,-W*0.55); c.lineTo(-L*0.75,-W);
   c.lineTo(L*0.1,-W); c.quadraticCurveTo(L*0.55,-W, L,0);
   c.closePath(); c.fill();
-  c.strokeStyle='rgba(90,60,30,0.5)'; c.lineWidth=0.03; c.stroke();
+  c.strokeStyle=P.stroke; c.lineWidth=0.03; c.stroke();
   // deck (lighter wood, inset, flat)
-  c.fillStyle='#d2b98a';
+  c.fillStyle=P.deck;
   c.beginPath();
   c.moveTo(L*0.88,0);
   c.quadraticCurveTo(L*0.5,W*0.72, L*0.05,W*0.72);
@@ -2338,22 +2344,22 @@ function paintBoat(c, x, y, ang){
   c.lineTo(L*0.05,-W*0.72); c.quadraticCurveTo(L*0.5,-W*0.72, L*0.88,0);
   c.closePath(); c.fill();
   // cabin: cream walls + bright red roof (slightly larger, like a box lid)
-  c.fillStyle='#fdf3d8';
+  c.fillStyle=P.cabin;
   c.fillRect(-L*0.42,-W*0.52,L*0.72,W*1.04);
-  c.fillStyle='#d95a4a';
+  c.fillStyle=P.roof;
   c.fillRect(-L*0.48,-W*0.62,L*0.84,W*1.24);
   // stern deck (flat, darker) + lantern dot
-  c.fillStyle='#7a5230';
+  c.fillStyle=P.stern;
   c.fillRect(-L*0.98,-W*0.5,L*0.22,W);
-  c.fillStyle='#e8b923';
+  c.fillStyle=P.lantern;
   c.beginPath(); c.arc(-L*0.92,0,0.07,0,7); c.fill();
   // pennant flag at the stern (storybook sailboat feel)
-  c.strokeStyle='#7a5230'; c.lineWidth=0.04;
+  c.strokeStyle=P.stern; c.lineWidth=0.04;
   c.beginPath(); c.moveTo(-L*0.95,0); c.lineTo(-L*0.95,-W*0.7); c.stroke();
-  c.fillStyle='#d95a4a';
+  c.fillStyle=P.roof;
   c.beginPath(); c.moveTo(-L*0.95,-W*0.7); c.lineTo(-L*0.95+0.18,-W*0.55); c.lineTo(-L*0.95,-W*0.4); c.closePath(); c.fill();
   // bow tip
-  c.fillStyle='#f7e8c8';
+  c.fillStyle=P.bow;
   c.beginPath(); c.moveTo(L*1.02,0); c.lineTo(L*0.88,-0.09); c.lineTo(L*0.88,0.09); c.closePath(); c.fill();
   c.restore();
 }
@@ -2722,6 +2728,50 @@ function _arcAt(pts,t){
 }
 const boats=[{t:0},{t:0},{t:0},{t:0},{t:0},{t:0},{t:0},{t:0}]; // 8 moving + 3 moored = 11
 const BOAT_SPEED=0.012; // loops per second (~83 s per loop)
+// ?v=126 g27 (user 2026-12-04 00:27: 船堆在一起）: the leg arc the boats ride
+// can be far shorter than 8 boat-lengths — 百辣码头→土司码头 is only ~8u
+// once the two dock stubs are cut (leg.pts is 20.7u), so the 8 boats sat
+// 1.0u apart on it while each boat is 2.2u long: bow-to-stern pile-up on
+// the green line (the ring itself is 248.4u / 31u apart — fine; leg 0's
+// arc is 235.6u / 29.5u — fine; only the short return leg bunched; the 3
+// moored boats sit elsewhere — 26.51,24.49 west and 106.9/107.49,21.34
+// east — none near 土司码头， so they are not the cause).
+// _boatLegArc extends the arc along D.ring (the arc IS a run of ring
+// points) until 8 boats fit at >= BOAT_MIN_GAP apart; boats on the
+// extension still ride the white dashed boat-route line, none stack, and
+// the count stays 11 (8 moving + 3 moored). Long legs are already long
+// enough and come back untouched. Built once, cached on the leg.
+const BOAT_MIN_GAP=3; // u between boats (boat is 2.2u long)
+function _boatLegArc(leg){
+  const core=leg.pts.slice(1,-1);
+  const arcLen=pts=>{let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;};
+  if(arcLen(core)>=boats.length*BOAT_MIN_GAP||!core.length)return core;
+  const n=D.ring.length;
+  const ringIdx=p=>{let bi=0,bd=Infinity;for(let i=0;i<n;i++){const d=(D.ring[i][0]-p[0])*(D.ring[i][0]-p[0])+(D.ring[i][1]-p[1])*(D.ring[i][1]-p[1]);if(d<bd){bd=d;bi=i;}}return bi;};
+  const pts=core.slice();
+  let bl=arcLen(pts), back=ringIdx(core[0]), fwd=ringIdx(core[core.length-1]), guard=0;
+  // ?v=126 g27 (user 2026-12-04 00:27: 船堆在土司码头段）: extend BACKWARD
+  // first (upstream, before the leg starts), then forward only if the
+  // backward run is exhausted. The forward end of a short boat leg can sit
+  // on a hairpin (leg 9 ends at 土司码头， where the ring turns ~180° — the
+  // outgoing lane runs only ~1.8u from the incoming one, so boats past the
+  // tip look piled even at 3u arc spacing). The backward stretch is
+  // straighter, so boats there stay ~3u apart in the plane too. Boats
+  // travel forward along the arc (toward the leg), so the backward end is
+  // the approach side — the natural place for them.
+  while(bl<boats.length*BOAT_MIN_GAP&&guard++<n){
+    back=(back-1+n)%n;
+    bl+=Math.hypot(pts[0][0]-D.ring[back][0],pts[0][1]-D.ring[back][1]);
+    pts.unshift(D.ring[back]);
+  }
+  guard=0;
+  while(bl<boats.length*BOAT_MIN_GAP&&guard++<n){
+    fwd=(fwd+1)%n;
+    bl+=Math.hypot(pts[pts.length-1][0]-D.ring[fwd][0],pts[pts.length-1][1]-D.ring[fwd][1]);
+    pts.push(D.ring[fwd]);
+  }
+  return pts;
+}
 // ---- cars on the main road (D.road): 8 cars, both ways, own speeds, looped ----
 // 2026-11-28 car fix: cars run exactly on the centreline (lane 0 — the old
 // ±0.25 offset plus the narrow road put them half off the road and onto the
@@ -3283,7 +3333,7 @@ function draw(){
     if(typeof _tour!=='undefined'&&_tour&&_tour.legs&&typeof _tourCurrentLegIdx==='function'){
       const leg=_tour.legs[_tourCurrentLegIdx()];
       if(leg&&leg.boat&&leg.pts&&leg.pts.length>3){
-        if(!leg._arcPts)leg._arcPts=leg.pts.slice(1,-1);
+        if(!leg._arcPts)leg._arcPts=_boatLegArc(leg); // ?v=126 g27: short leg arcs are extended along the ring so 8 boats fit (see _boatLegArc)
         if(leg._arcPts.length>1)arcPts=leg._arcPts;
       }
     }
@@ -3304,12 +3354,16 @@ function draw(){
   // the boat hid almost entirely behind the dot). The canvas sits under
   // the DOM dot, so the dot sits on the boat and nearby spot dots stay
   // on top.
+  // ?v=126 g26 (user 2026-12-04 00:08/00:09): _meBoat() is now position-based
+  // (any water, any tour or none) — see its definition. Stale fix: the boat
+  // goes grey + 0.45 alpha, same state as the dot (mb.stale = _meStale).
   if(typeof _meBoat==='function'){
     const mb=_meBoat();
     if(mb){
       const s=40/(2.2*cam.z);
       ctx.save();ctx.translate(mb.x,mb.y);ctx.scale(s,s);
-      paintBoat(ctx,0,0,mb.ang);
+      if(mb.stale)ctx.globalAlpha=0.45;
+      paintBoat(ctx,0,0,mb.ang,!!mb.stale);
       ctx.restore();
     }
   }
@@ -3479,7 +3533,7 @@ window.DONGNA={
     if(!meLoc||(a!==null&&a<=40)){_meLastGoodAt=Date.now();_meStaleToastShown=false;}
     _mePending=null;_meFarCount=0;_meLastFixOk=true;_meAccM=a;
     meLoc={lon:+lon,lat:+lat};_meTarget=p;if(!_meDisp)_meDisp=_meTarget.slice();positionMarkers();updateDistances();return lonLatToScreen(lon,lat);},
-  clearMyLocation(){meLoc=null;_meDisp=null;_meTarget=null;_meAccM=null;_mePending=null;_meLastFixOk=true;const me=$('#me');if(me)me.style.display='none';updateDistances();},
+  clearMyLocation(){meLoc=null;_meDisp=null;_meTarget=null;_meAccM=null;_mePending=null;_meLastFixOk=true;if(typeof _meBoatOn!=='undefined'){_meBoatOn=false;_meBoatAng=null;_meBoatPos=null;} /* ?v=126 g26: clear the user-boat hysteresis too, or the next fix near water would show a boat without ever entering water */ const me=$('#me');if(me)me.style.display='none';updateDistances();},
   getMyLocation(){return meLoc?{lon:meLoc.lon,lat:meLoc.lat}:null;},
   lonLatToScreen, screenToLonLat, realToPlane, planeToReal,
 };
@@ -3796,7 +3850,7 @@ D.spots.forEach((s,i)=>{
   b.className='mk '+cls+(s.level===1?'':' lv2'); b.setAttribute('aria-label',s.name);
   b.innerHTML=s.level===1?`<i>${s.lv}</i><span class="lb">${_spotName(s)}</span>`:`<i></i><span class="lb">${_spotName(s)}</span>`; // ?v=73: label follows the language (en names, horizontal — see html[lang="en"] .mk span)
   b.addEventListener('click',e=>{e.stopPropagation();openSpot(i);});
-  // ?v=126 COBE 贴纸：非模型点加一个贴纸子节点（2026-12-03 改：贴纸可点，pointer-events:auto + click 复用 openSpot，点贴纸 = 点圆标）。
+  // ?v=126 COBE 贴纸：非模型点加一个贴纸子节点（?v=126 g26 改：贴纸不接点击，pointer-events:none，点穿过去 — 圆点/标签的点击在 .mk 上，照旧）。
   // 编号只留绿圆点（.mk i 里本来就有），贴纸上不加徽章。
   const _sh=_STK_SHAPE[s.name];
   if(_sh&&!_STK_MODEL.has(s.name)){
@@ -3811,7 +3865,7 @@ D.spots.forEach((s,i)=>{
     const _inner=_photo?`<img class="stk-img" src="${_photo}" alt="">`:`<span class="stk-ic">${_STK_ICON_SVG[_STK_ICON[s.name]]||_STK_ICON_SVG.house}</span>`;
     _stk.innerHTML=`<span class="stk-f" style="clip-path:url(#clip-${_sh})"><span class="stk-p" style="clip-path:url(#clip-${_sh});${_photo?'':'background:#a7c496'}">${_inner}</span></span>`;
     b.appendChild(_stk);
-    _stk.addEventListener('click',e=>{e.stopPropagation();openSpot(i);}); // 2026-12-03 ?v=126: 点贴纸 = 点圆标（复用 openSpot，不新写弹窗；stopPropagation 防按钮 handler 重复弹一次）
+    // ?v=126 g26 (user 2026-12-04 00:16): 贴纸的 click 监听删了 — 贴纸不再接点击（CSS 已改 pointer-events:none），点穿过去找下面的圆点；.mk 自身的 click 监听还在，点圆点/标签照常开弹窗。
     const _st={f:_stk.querySelector('.stk-f'),img:_stk.querySelector('.stk-img'),period:_period,phase:_phase,tilt:_tilt,amp:1,ox:0,oy:0,vx:0,vy:0,ex:0,ey:0,_tr:'',_ampS:''};
     _st.f.style.transform=`translate(0px,0px) rotate(${_tilt}deg)`;_st._tr=_st.f.style.transform;
     _stkState[i]=_st;
@@ -4025,7 +4079,7 @@ $('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show'
 // Nothing new is invented; ticket/hours say "以景区当日公示为准".
 // ?v=108 (user 2026-12-02 17:05): both routes re-sequenced — each ends
 // with a boat ride back 百辣码头→土司码头， then a walk 土司码头→安平游客中心.
-// 全程游 (11 stops) starts at 土司码头： boat ~40 min on the ?v=95 east loop
+// 全程游 (11 stops, ?v=126 g27 user 2026-12-04 00:30/00:32: starts at 安平游客中心， ends at 土司码头）: walk ~4 min to 土司码头， then boat ~40 min on the ?v=95 east loop
 // (user's real boat time, NOT the 6.2 km/h computed ~128 min — see
 // TOUR_ROUTES mins override), then 7 land stops to 百辣码头， return boat
 // ~11 min (1,086 m at 6.2 km/h), walk 299 m to 安平游客中心； total
@@ -4037,8 +4091,8 @@ $('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show'
 // 茶峒→瀑上圩场→龙碧滩 is now the 273 m direct leg. Old ?v=104 totals:
 // full 214 min "约 3.5–4 小时", land 146 min "约 2–2.5 小时".)
 const GUIDE_ROUTES=[
- {name:'全程游',name_en:'Full Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'土司码头出发，乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、伦岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 7 站到百辣码头 → 乘船约 11 分钟返回土司码头 → 步行到安平游客中心，全程共 11 站',desc_en:'Start at Tusi Wharf, boat about 40 min (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Lun Island again, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 7 stops to Baila Wharf → boat about 11 min back to Tusi Wharf → walk to Anping Visitor Center, 11 stops in total',fly:'土司码头'},
- {name:'陆路游',name_en:'Land Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'安平游客中心出发，徒步 9 站到百辣码头 → 乘船约 11 分钟返回土司码头 → 步行到安平游客中心，全程共 12 站',desc_en:'Start at Anping Visitor Center, walk 9 stops to Baila Wharf → boat about 11 min back to Tusi Wharf → walk to Anping Visitor Center, 12 stops in total',fly:'安平游客中心'},
+ {name:'全程游',name_en:'Full Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'安平游客中心出发，步行约 4 分钟到土司码头 → 乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、伦岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 7 站到百辣码头 → 乘船约 11 分钟返回土司码头，终点土司码头，全程共 11 站',desc_en:'Start at Anping Visitor Center, walk about 4 min to Tusi Wharf → boat about 40 min (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Lun Island again, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 7 stops to Baila Wharf → boat about 11 min back to Tusi Wharf, ending at Tusi Wharf, 11 stops in total',fly:'安平游客中心'},
+ {name:'陆路游',name_en:'Land Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'安平游客中心出发，徒步 9 站到百辣码头 → 乘船约 11 分钟返回土司码头，终点土司码头，全程共 11 站',desc_en:'Start at Anping Visitor Center, walk 9 stops to Baila Wharf → boat about 11 min back to Tusi Wharf, ending at Tusi Wharf, 11 stops in total',fly:'安平游客中心'},
 ];
 function guideFly(name){
   const i=D.spots.findIndex(s=>s.name===name);
@@ -4165,6 +4219,7 @@ function _meSmoothHeading(dt){
   // word, so there is no map-rotation target to feed). Called every frame
   // from tick().
   if(_meHeading===null||_meHeadingSm===null)return;
+  if(_meStale)return; // ?v=126 g26 (user 2026-12-04 00:09): stale fix — freeze the cone at the last trusted heading; a bad fix / compass drift must not spin it (same rule as the boat heading)
   const d=Math.atan2(Math.sin((_meHeading-_meHeadingSm)*Math.PI/180),Math.cos((_meHeading-_meHeadingSm)*Math.PI/180))*180/Math.PI; // deg, -180..180
   if(Math.abs(d)<0.001)_meHeadingSm=_meHeading;
   else{
@@ -4287,7 +4342,10 @@ window.__me={heading:function(){return _meHeadingSm;},followOn:function(){return
   target:function(){return _meTarget?[_meTarget[0].toFixed(2),_meTarget[1].toFixed(2)]:null;},
   acc:function(){return _meAccM;},lastFixOk:function(){return _meLastFixOk;},
   farCount:function(){return _meFarCount;},pending:function(){return _mePending?[_mePending[0].toFixed(2),_mePending[1].toFixed(2)]:null;},
-  resume:function(){return _meResumeAt;}};
+  resume:function(){return _meResumeAt;},
+  stale:function(){return _meStale;},
+  boat:function(){const b=(typeof _meBoat==='function')?_meBoat():null;return b?{x:+b.x.toFixed(2),y:+b.y.toFixed(2),ang:+b.ang.toFixed(3),stale:!!b.stale}:{on:false,stale:_meStale};}, // ?v=126 g26: user-boat probe
+  setLastGoodAt:function(ms){_meLastGoodAt=ms;}}; // ?v=126 g26: probe — fake the 20 s stale clock
 // 2026-11-28 23:52 (user): top-bar locate button — same ◎ 定位 look as
 // the panel button, but it also pans the map to the user. Reuses the
 // panel's setMyLocation (blue pulsing dot + "我在这儿") and the same KML
@@ -4650,10 +4708,10 @@ function _aiAnswerTour(q){
   const isLand=en?/land tour/i.test(q):/陆路/.test(q);
   let html;
   if(isLand){
-    html=en?'Land tour — 12 stops, about 2–2.5 hours, all on foot. It starts at Anping Visitor Center.':'陆路游——12 站，约 2–2.5 小时，全程步行，从安平游客中心出发。';
+    html=en?'Land tour — 11 stops, about 2–2.5 hours, all on foot. It starts at Anping Visitor Center and ends at Tusi Wharf.':'陆路游——11 站，约 2–2.5 小时，全程步行，从安平游客中心出发，终点土司码头。';
     html+='<br><button class="ai-nav" data-tour="1">'+_aiEsc(_t('aiGuideTour'))+'</button>';
   }else{
-    html=en?'Water-land tour — 11 stops, about 2–2.5 hours. Boat from Tusi Wharf to Guantian Wharf (about 40 min), then walk. It always starts at Tusi Wharf.':'全程游——11 站，约 2–2.5 小时。土司码头乘船到官田码头（约 40 分钟），再步行。一律从土司码头开始。';
+    html=en?'Water-land tour — 11 stops, about 2–2.5 hours. Start at Anping Visitor Center, walk about 4 min to Tusi Wharf, then boat to Guantian Wharf (about 40 min), then walk, ending at Tusi Wharf. It always starts at Anping Visitor Center.':'全程游——11 站，约 2–2.5 小时。安平游客中心出发，步行约 4 分钟到土司码头，再乘船到官田码头（约 40 分钟），再步行，终点土司码头。一律从安平游客中心开始。';
     html+='<br><button class="ai-nav" data-tour="0">'+_aiEsc(_t('aiGuideTour'))+'</button>';
   }
   return {html:html};
@@ -5526,12 +5584,12 @@ if(q.get('selftest')){
 // points (name/coords from DATA, no invented points).
 // ?v=108 (user 2026-12-02 17:05): both routes re-sequenced — each ends
 // with a boat ride back 百辣码头→土司码头, then a walk 土司码头→安平游客中心.
-// 全程游 (11 stops): 土司码头 boards the boat at once (stop 1), one boat
+// 全程游 (11 stops, ?v=126 g27 user 2026-12-04 00:30/00:32: 安平游客中心 first, 土司码头 is the END): 安平游客中心 (stop 1), walk ~4 min to 土司码头 (stop 2) which boards the boat at once, one boat
 // leg 土司码头→官田码头 on the ?v=95 east loop (forward ring arc, ~13.3 km
 // — the same leg as the old route's leg 0), then 7 land stops 官田码头→
 // 川字石林→花千谷→茶峒→龙碧滩→瀑上圩场→水林迷境→百辣码头 (龙碧滩
 // BEFORE 瀑上圩场, 瀑上圩场 only once, NO 婆皇吊桥, NO 滨河步道）, then
-// the return boat 百辣码头→土司码头 and the walk to 安平游客中心. The 9
+// the return boat 百辣码头→土司码头 (stop 11, the END — no walk back to 安平游客中心）. The 9
 // sights along the first boat leg (蓬莱湾/相思阿秀/通天桥/伦岛/岜零码头/
 // 那兰岛/伦岛/婆皇湾/十二官田桥水帘 — 伦岛 twice, as the user wrote them)
 // are look-only: they appear in the guide/assistant text only, NOT as
@@ -5542,8 +5600,9 @@ if(q.get('selftest')){
 // 百辣码头 (瀑上圩场 only once, AFTER 龙碧滩 — same order as 全程游's
 // land list now), then the same return boat + walk to 安平游客中心.
 // Repeat stops are handled by index, never by point uniqueness: 土司码头
-// appears twice in 全程游 (start + return); 安平游客中心 twice in 陆路游
-// (start + end); 瀑上圩场 once in 陆路游 (?v=126 g25). Leg times are computed from leg
+// appears twice in 全程游 (stop 2 + end stop 11); 安平游客中心 once in
+// each route now (start only — ?v=126 g27 user 2026-12-04 00:32: both tours
+// end at 土司码头， no return to 安平游客中心）; 瀑上圩场 once in 陆路游 (?v=126 g25). Leg times are computed from leg
 // length (walk 4 km/h, boat ~6.2 km/h) EXCEPT the first boat leg: the user
 // says the real boat ride is about 40 min, so stop 土司码头 carries mins:40
 // (see _tourUpdateUI) — the 6.2 km/h figure (~128 min) is wrong for this leg.
@@ -5551,13 +5610,14 @@ if(q.get('selftest')){
 // arc, 1,086 m / ~11 min — the backward arc is the absurd 13,670 m / 132 min
 // one; the old 19-stop route never had a 百辣→土司 leg, only 岜零→土司
 // with boatBack). No boatBack flag anywhere in these routes.
-// Full tour: walk 5,717 m = 86 min + boat 40+11 = 137 min (~2–2.5 h).
-// Land tour: walk 8,208 m = 123 min + boat 11 = 134 min (~2–2.5 h; ?v=126 g25:
+// Full tour: walk 5,451 m = 82 min + boat 40+3+11 = 54 min, total 135 min (~2–2.5 h; ?v=126 g27: was 137 min at 11 stops from 土司码头 — the new first walk 安平游客中心→土司码头 adds ~5 min, the dropped final walk 土司码头→安平游客中心 removes ~5 min).
+// Land tour: walk 7,628 m = 114 min + boat 3+11 = 14 min, total 127 min (~2–2.5 h; ?v=126 g27: was 134 min at 12 stops — the dropped final walk 土司码头→安平游客中心 removes ~5 min; ?v=126 g25:
 // was 9,640 m / 156 min — the 1,440 m detour 茶峒→瀑上圩场→龙碧滩 is now
 // the 273 m direct 茶峒→龙碧滩 leg, identical to 全程游's leg).
-// Both routes end at 安平游客中心 (the last stop; ?v=104 end flow applies).
+// Both routes end at 土司码头 (the last stop; ?v=104 end flow applies).
 const TOUR_ROUTES=[
  {name:'全程游',name_en:'Full Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',stops:[
+  {n:'安平游客中心'},
   {n:'土司码头',boat:true,mins:40},
   {n:'官田码头'},
   {n:'川字石林'},
@@ -5567,8 +5627,7 @@ const TOUR_ROUTES=[
   {n:'瀑上圩场'},
   {n:'水林迷境'},
   {n:'百辣码头',boat:true},
-  {n:'土司码头'},
-  {n:'安平游客中心'}
+  {n:'土司码头'}
  ]},
  {name:'陆路游',name_en:'Land Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',stops:[
   {n:'安平游客中心'},
@@ -5581,8 +5640,7 @@ const TOUR_ROUTES=[
   {n:'瀑上圩场'},
   {n:'水林迷境'},
   {n:'百辣码头',boat:true},
-  {n:'土司码头'},
-  {n:'安平游客中心'}
+  {n:'土司码头'}
  ]}
 ];
 function _tourSpotIdx(name){return D.spots.findIndex(s=>s.name===name);}
@@ -6220,7 +6278,7 @@ function _tourGo(k,withIntro){
   _tourUpdateUI();
   _tour._lastCurLeg=_tourCurrentLegIdx(); // ?v=126: baseline for the _tourOnPosition refresh
   if(withIntro){
-    // ?v=71: route intro first ("景区导航已开启：全程游 · 约 2–2.5 小时" — ?v=102: leg 0 boat east loop displayed 40 min per user, total 137 min),
+    // ?v=71: route intro first ("景区导航已开启：全程游 · 约 2–2.5 小时" — ?v=102: leg 1 boat east loop displayed 40 min per user, total 135 min),
     // then this stop's intro when the intro finishes. withIntro only from
     // _tourStart (first stop, incl. nearest-stop starts — the intro names
     // the route only, never the start station).
@@ -6444,10 +6502,8 @@ function _tourStopWatch(){
 // ?v=91: shared nearest-stop start (used by the geolocation tap flow and
 // by __tour.startFrom, the probe hook). p = plane [x,y] of the user.
 function _tourStartFromPos(ri,p){
-  // ?v=94 (user 2026-12-02 06:49: 土司码头是坐船的起点, 全程游都从土司码头
-  // 开始) + ?v=108 (user 2026-12-02 17:05: 全程游第 1 站就是土司码头）:
-  // the water-land tour always starts at stop 1 (Tusi Wharf — the boat
-  // boards there) — no nearest-stop jump, no 3 km threshold, even via
+  // ?v=94 (user 2026-12-02 06:49: 土司码头是坐船的起点） + ?v=108 (user 2026-12-02 17:05: 全程游第 1 站就是土司码头） + ?v=126 g27 (user 2026-12-04 00:30/00:32: 全程游第 1 站改成安平游客中心，终点土司码头）:
+  // the water-land tour always starts at stop 1 (安平游客中心） — no nearest-stop jump, no 3 km threshold, even via
   // the probe hook. 陆路游 keeps the ?v=91 rule below.
   if(ri===0){_tourStart(ri,0,{k:'boat'});return 0;}
   const r=TOUR_ROUTES[ri];
@@ -7274,16 +7330,23 @@ function _spotOnPosition(lon,lat){
   }
 }
 // ---- 乘船段“我的小船” (?v=73, 2026-12-01 user: 乘船时定位点下加一艘小船，像正坐船过去) ----
-// Painted on the canvas under the blue “我在这儿” dot (see draw()). The
-// boat shows only while the current leg is a boat leg: a tour leg.boat, or
-// the boat tail of a spot-nav leg. It follows the real GPS dot when
-// located; without GPS it rides the middle of the current (pure) boat leg
-// in a tour (spot nav has no displayed “me” position without GPS, so no
-// boat there). Size is a constant ~40 screen px (the 24 px dot sits on it
-// with bow and stern showing) whatever the zoom; heading follows the route
-// tangent. The boat
-// disappears on its own when the leg turns to land, the tour advances, or
-// the nav ends — _meBoat() reads the CURRENT leg every frame.
+// Painted on the canvas under the blue “我在这儿” dot (see draw()). Size is
+// a constant ~40 screen px (the 24 px dot sits on it with bow and stern
+// showing) whatever the zoom. The canvas sits under the DOM dot, so the dot
+// sits on the boat and nearby spot dots stay on top.
+// ?v=126 g26 (user 2026-12-04 00:08): POSITION-based, not tour-based — the
+// boat shows whenever the GPS position is on the water (any tour or none;
+// free boat ride without a tour counts too). The blue dot is NEVER hidden:
+// dot + boat together, so the user can tell “this boat is me” (user 00:08:
+// “蓝点和船都要！不然都不知道自己在船上只是一艘船”). The old ?v=73
+// behaviour (boat only on a tour/spot-nav boat leg, riding mid-leg with no
+// GPS) is replaced: no GPS position = no boat, land = no boat.
+// ?v=126 g26 (user 2026-12-04 00:09): STALE handling, same state machine as
+// the dot — the boat reads _meDisp/_meTarget, so held drift fixes never
+// move it (setMyLocation holds them before they reach _meTarget); when the
+// dot goes grey (_meStale, >20 s without a good fix) the boat goes grey too
+// (mb.stale → grey palette + 0.45 alpha at the draw site) and the heading
+// freezes at the last trusted value instead of spinning with bad fixes.
 // nearest point on a polyline (plane units): {d, ang, x, y}
 function _nearestOnPolyline(px,py,pts){
   let best=null;
@@ -7299,54 +7362,63 @@ function _nearestOnPolyline(px,py,pts){
   }
   return best;
 }
-// point at fraction f (0..1) along a polyline: [x, y, ang]
-function _polylineAt(pts,f){
-  let total=0;const seg=[];
-  for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(L);total+=L;}
-  if(!total)return [pts[0][0],pts[0][1],0];
-  let d=Math.max(0,Math.min(1,f))*total;
-  for(let i=0;i<seg.length;i++){
-    if(d<=seg[i]||i===seg.length-1){
-      const t=seg[i]?d/seg[i]:0;
-      const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*t;
-      const y=pts[i][1]+(pts[i+1][1]-pts[i][1])*t;
-      return [x,y,Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])];
-    }
-    d-=seg[i];
-  }
-  return [pts[pts.length-1][0],pts[pts.length-1][1],0];
+// min distance from a point to a polygon outline (plane units)
+function _distToPoly(px,py,poly){
+  let best=Infinity;
+  for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];const d=_distToSeg(px,py,a[0],a[1],b[0],b[1]);if(d<best)best=d;}
+  return best;
 }
+// depth of a point from the nearest water edge (plane units): 0 = in open
+// water; >0 = on land, that far from water. Islands count as land (their
+// own edge), open river counts as water (_RIVER = 1582-pt fine water
+// polygon, _ISLANDS = the 15 island outlines; inWater() already excludes
+// islands). Known edge: walking ON a bridge deck over water still counts
+// as water (the deck is not excluded — the boat route passes UNDER the
+// same decks, so excluding them would hide the boat mid-ride).
+function _meWaterDepth(x,y){
+  if(inWater(x,y))return 0;
+  for(const isl of _ISLANDS)if(_inPolyPt(x,y,isl))return _distToPoly(x,y,isl);
+  return _distToPoly(x,y,_RIVER);
+}
+let _meBoatOn=false; // hysteresis state: user boat currently shown
+let _meBoatAng=null; // plane rad, held while still / stale (never spins on bad fixes)
+let _meBoatPos=null; // last plane pos the boat heading was derived from
 function _meBoat(){
-  const NEAR=1.0; // plane units (~55 m) — close enough to count as “on the boat leg”
-  const onBoat=function(pts,px,py){
-    const n=_nearestOnPolyline(px,py,pts);
-    return (n&&n.d<NEAR)?{x:px,y:py,ang:n.ang}:null;
-  };
-  if(typeof _tour!=='undefined'&&_tour){
-    // ?v=126: same off-by-one — the boat leg is the EFFECTIVE current leg
-    // (while riding legs[0] idx is already 1, so the old code checked the
-    // land leg legs[1] and the boat marker vanished for the whole ride).
-    const leg=_tour.legs[_tourCurrentLegIdx()];
-    if(leg&&leg.boat){
-      if(leg.tailFrom===-1){
-        // pure boat leg: the whole leg is water
-        if(typeof meLoc!=='undefined'&&meLoc){const p=realToPlane(meLoc.lon,meLoc.lat);const b=onBoat(leg.pts,p[0],p[1]);if(b)return b;}
-        if(typeof _tourMyPos!=='undefined'&&_tourMyPos){const b=onBoat(leg.pts,_tourMyPos[0],_tourMyPos[1]);if(b)return b;}
-        const m=_polylineAt(leg.pts,0.5); // no GPS: ride the middle of the leg
-        return {x:m[0],y:m[1],ang:m[2]};
-      }
-      // land leg with a boat tail: only the tail is water (no GPS → no boat)
-      const tail=leg.pts.slice(leg.tailFrom);
-      if(typeof meLoc!=='undefined'&&meLoc){const p=realToPlane(meLoc.lon,meLoc.lat);const b=onBoat(tail,p[0],p[1]);if(b)return b;}
-      if(typeof _tourMyPos!=='undefined'&&_tourMyPos){const b=onBoat(tail,_tourMyPos[0],_tourMyPos[1]);if(b)return b;}
+  // Position source: the DISPLAYED dot position (_meDisp glides with the
+  // dot, so boat and dot stay glued; _meTarget as fallback). Held drift
+  // fixes never reach either, so the boat never jumps with them.
+  const p=(_meDisp&&_meDisp.slice())||(_meTarget&&_meTarget.slice())||null;
+  if(!p)return null;
+  // Hysteresis: enter at the water edge, exit only 0.5u (~28 m) inland —
+  // bank jitter (a fix landing 0.1-0.3u on land) must not flicker the boat.
+  const depth=_meWaterDepth(p[0],p[1]);
+  if(!_meBoatOn){if(depth>0)return null;_meBoatOn=true;}
+  else if(depth>0.5){_meBoatOn=false;return null;}
+  // Heading, best source first; frozen while stale. GPS heading (deg
+  // clockwise from north) -> plane rad: plane +y = south, so ang=(h-90)deg.
+  // Displacement needs a real move (>0.05u ~3 m) or the boat would spin on
+  // GPS jitter while standing still. Tour boat-leg tangent is the last
+  // fallback before holding the previous angle.
+  let ang=_meBoatAng;
+  if(!_meStale){
+    if(_meLastFixOk&&_meHeadingSm!==null&&Date.now()-_meHeadingGpsAt<5000){
+      ang=(_meHeadingSm-90)*Math.PI/180;
+    }else if(_meBoatPos){
+      const dx=p[0]-_meBoatPos[0],dy=p[1]-_meBoatPos[1];
+      if(Math.hypot(dx,dy)>0.05)ang=Math.atan2(dy,dx);
     }
-    return null;
+    if(ang===null||ang===undefined){
+      try{
+        if(typeof _tour!=='undefined'&&_tour&&_tour.legs&&typeof _tourCurrentLegIdx==='function'){
+          const leg=_tour.legs[_tourCurrentLegIdx()];
+          if(leg&&leg.boat&&leg.pts){const n=_nearestOnPolyline(p[0],p[1],leg.pts);if(n&&n.d<1.0)ang=n.ang;}
+        }
+      }catch(e){}
+    }
   }
-  if(typeof _spotNav!=='undefined'&&_spotNav&&_spotNav.leg&&_spotNav.leg.boat){
-    const tail=_spotNav.leg.pts.slice(_spotNav.leg.tailFrom);
-    if(typeof meLoc!=='undefined'&&meLoc){const p=realToPlane(meLoc.lon,meLoc.lat);const b=onBoat(tail,p[0],p[1]);if(b)return b;}
-  }
-  return null;
+  if(ang!==null&&ang!==undefined)_meBoatAng=ang;
+  _meBoatPos=[p[0],p[1]];
+  return {x:p[0],y:p[1],ang:(_meBoatAng===null||_meBoatAng===undefined?0:_meBoatAng),stale:_meStale};
 }
 function _spotLocateAndGo(idx){
   if(meLoc){_spotGo(idx);return;}

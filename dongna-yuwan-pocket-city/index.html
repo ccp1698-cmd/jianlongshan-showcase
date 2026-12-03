@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#fdfcf7">
-<title>峒那屿湾·景区智能导航</title>
+<title>峒那屿湾·景区智慧导航</title>
 <style>
 :root{--paper:#fdfcf7;--ink:#263c35;--muted:#626c60;--rust:#ac4931;--green:#1e4d3a;--gold:#e8b923;--gold2:#d4a017;--card:#fffdf6;
 --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
@@ -256,13 +256,13 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
    above the button on the left; on phones it goes nearly full-width. */
 #asstBtn{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600}
 #asstBtn:active{transform:scale(.96)}
-/* ?v=126 语音搜索 (user 2026-12-03 20:29): 地图里没有文字搜索框，topbar/dock 在 390px 下都已满（实测 topbar 子项合计 370px、dock 只剩约 2px），所以用右上角浮动 pill；top:112px 避开顶栏/导航条/提示条（导航条约 58–108px），右侧列表面板滑出时会盖住它。识别中变红底 + 呼吸脉冲。 */
-#voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:15;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(38,60,53,.25)}
+/* ?v=126 语音搜索 (user 2026-12-03 20:29): 地图里没有文字搜索框，topbar/dock 在 390px 下都已满（实测 topbar 子项合计 370px、dock 只剩约 2px），所以用右上角浮动圆钮；top:112px 避开顶栏/导航条/提示条（导航条约 58–108px）。?v=126 g16 (user 2026-12-03 21:05: 做成圆的 + 浮窗谁都挡不住）: 圆形 60px、mic 26px 在上、“语音搜索”8px 在下，都收进圆里；z-index:60 高于全页最高层 #viewer(50），景点弹窗/导航条/游览面板/攻略页/厕所面板/小助理/toast 都盖不住它。识别中变红底 + 呼吸脉冲。 */
+#voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--green);color:#fff;border:0;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:0 2px 10px rgba(38,60,53,.25)}
 #voiceBtn:active{transform:scale(.96)}
-#voiceBtn svg{width:15px;height:15px;flex:none;vertical-align:-2px} /* ?v=126: mic 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的 _IC_MIC，无宽高），行内宽高保不住 */
+#voiceBtn svg{width:26px;height:26px;flex:none} /* ?v=126: mic 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的 _IC_MIC，无宽高），行内宽高保不住 */
 #voiceBtn.listening{background:#c62828;animation:voicePulse 1.2s ease-in-out infinite}
 @keyframes voicePulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.45)}50%{box-shadow:0 0 0 9px rgba(198,40,40,0)}}
-@media (max-width:600px){#voiceBtn{padding:9px 12px;font-size:12px}}
+@media (max-width:600px){#voiceBtn{width:60px;height:60px;font-size:8px}}
 #asst{position:fixed;left:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
 #asst.show{display:flex}
 #asst header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--green);color:#fff}
@@ -508,7 +508,7 @@ const _IC_WC='<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><c
 const _IC_PARK='<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"#2b7cd3\"/><text x=\"12\" y=\"17.5\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"800\" fill=\"#fff\" font-family=\"sans-serif\">P</text></svg>';
 const I18N={
 zh:{
- title:'峒那屿湾·景区智能导航',
+ title:'峒那屿湾·景区智慧导航',
  guideBtn:'📖 旅游攻略',locate:'◎ 定位',locateTop:'◎ 纠正位置',nearbyBtn:'📍 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
  listBtn:'景点',labelBtn:'景点标注',cardPhoto:'📷 查看实景',cardNav:_IC_COMPASS+' 导航',
@@ -4121,7 +4121,8 @@ function showLocToast(t){
   _locToastTimer=setTimeout(()=>_locToast.classList.remove('show'),4500);
 }
 // ---- ?v=126 语音搜索 (user 2026-12-03 20:29: 语音搜景区里的点位，说完弹出那个点的导航弹窗) ----
-// Button: floating pill top-right (#voiceBtn), below the toast/nav-bar zone —
+// Button: floating CIRCLE top-right (#voiceBtn), z-index 60 — above every
+// popup/panel/toast on the page (user 2026-12-03 21:05: 浮窗，谁都挡不住）.
 // the map has NO text search box (topbar/dock are full at 390px, measured),
 // so the mic lives there instead of "next to the search box".
 // Web Speech API, zh-CN, single-shot (continuous=false), up to 5 alternatives
@@ -4231,6 +4232,27 @@ function _voiceStart(){
 }
 function _voiceStop(){if(_voiceRec){try{_voiceRec.stop();}catch(e){}}}
 (function(){const b=document.getElementById('voiceBtn');if(b)b.addEventListener('click',_voiceStart);})();
+// ?v=126 g16 (user 2026-12-03 21:05: 语音按钮浮窗谁都挡不住）: z-index:60 让它浮在
+// 所有弹窗之上，但游览时它会压住游览条右端的“✕ 结束”按钮（实测盖住 80%，点不到）——
+// 游览中把它挪到游览条下方 12px 处（条高随备注行/语言变，用实测 bottom，不写死），
+// 游览结束就回右上角原位。ResizeObserver 兜底（备注/语言/旋转改条高时自动跟）。
+function _voicePlace(){
+  const b=document.getElementById('voiceBtn'); if(!b)return;
+  const bar=document.getElementById('tourBar');
+  if(document.body.classList.contains('touring')&&bar&&bar.style.display!=='none'){
+    b.style.top=(bar.getBoundingClientRect().bottom+12)+'px';
+  }else{
+    b.style.top='';
+  }
+}
+try{
+  if(window.ResizeObserver){
+    const _vbRO=new ResizeObserver(function(){_voicePlace();});
+    const _vbBar=document.getElementById('tourBar');
+    if(_vbBar)_vbRO.observe(_vbBar);
+  }
+}catch(e){}
+window.addEventListener('resize',function(){_voicePlace();});
 window.__voice={supported:!!_VOICE_SR,match:_voiceMatch,handle:_voiceHandleAlts,start:_voiceStart,stop:_voiceStop,isListening:function(){return _voiceListening;}};
 // ---- "定位不准" card (?v=98, user 2026-12-02 10:51): when the fix stays
 // unreliable, show a small dismissible card with actions — [刷新页面]
@@ -5259,8 +5281,18 @@ function _tourStartOverview(){
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   const _acc=function(p){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];};
   leg.pts.forEach(_acc);
-  if(ux!==null)_acc([ux,uy]);
-  const ov=_navOverviewFrame(x0,y0,x1,y1,ux,uy); // 锚点=用户：近景以用户为中心判
+  // ?v=126 g16 (user 2026-12-03 21:00: 换站后导航一直锁全景）: 总览只框当前腿——
+  // 用户位置离腿太远时（刚进景区/定位漂移/场外），别把用户也算进包围盒，否则
+  // 包围盒横跨整张图、总览拉到全景（z≈fitZoom），且站着不动就清不掉、每换一站
+  // 又重算一个全景出来，一直锁死。离腿包围盒 >35u（约 1.9km）时只框腿本身；
+  // 腿本身塞得进近景就不总览。锚点仍记用户位置（走动 20m 清总览的判据不变）。
+  let ax=ux,ay=uy;
+  if(ux!==null){
+    const dx=Math.max(x0-ux,0,ux-x1),dy=Math.max(y0-uy,0,uy-y1);
+    if(Math.hypot(dx,dy)>35){ax=null;ay=null;}
+    else _acc([ux,uy]);
+  }
+  const ov=_navOverviewFrame(x0,y0,x1,y1,ax,ay); // 锚点=用户（近时）：近景以用户为中心判；远时 null：只按腿尺寸判
   if(ov)_navOverview={x:ux!==null?ux:leg.pts[0][0],y:uy!==null?uy:leg.pts[0][1],frame:ov,stopIdx:_tour.idx};
   else _navOverview=null;
 }
@@ -5745,6 +5777,7 @@ function _tourUpdateUI(){
   }
   document.getElementById('tourNextPhotoBtn').style.display=last?'none':'inline-block'; // ?v=71: last stop has no next stop, hide the button
   document.getElementById('tourPrev').disabled=t.idx===0;
+  if(typeof _voicePlace==='function')_voicePlace(); // ?v=126 g16: 换站可能改游览条高（备注行），语音圆钮跟下去
 }
 function _tourEnd(silent){
   if(!_tour)return;
@@ -5762,6 +5795,7 @@ function _tourEnd(silent){
   if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');});
   _destSet(-1); // ?v=126: 游览结束，目的地贴纸恢复原样
   document.getElementById('tourBar').style.display='none';
+  if(typeof _voicePlace==='function')_voicePlace(); // ?v=126 g16: 游览结束，语音圆钮回右上角原位
   document.getElementById('tourCard').style.display='none';
   const vl=document.getElementById('tourVoiceList'); if(vl)vl.style.display='none'; // ?v=71: close the voice list with the tour
   if(!silent){try{fitAll(true);}catch(e){} if(_meFollowOn&&meLoc)_meStartFollow();} // ?v=98: resume real-time follow after the tour

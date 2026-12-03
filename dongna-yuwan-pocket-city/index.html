@@ -559,7 +559,7 @@ zh:{
  aiGuidePh:'问问 AI 导游…',aiGuideSend:'发送',
  aiGuideHello:'您好，我是峒那屿湾 AI 导游 🌿<br>问我景点介绍、路线、走路几分钟、附近有什么、厕所在哪——我用景区地图的真实数据回答。',
  aiGuideUnknown:'这个问题我还不知道，问问别的吧——比如某个景点的介绍，或者“附近有什么好吃的”。',
- aiGuideNav:'导航过去',aiGuideView:'查看介绍',aiGuideTour:'开始游览',aiGuideWc:'带我去最近的厕所',aiGuideTts:'🔊 朗读',aiGuideTtsStop:'⏹ 停止',aiGuideTtsUnsupported:'当前浏览器不支持语音播报',
+ aiGuideNav:'导航过去',aiGuideView:'查看介绍',aiGuideTour:'开始游览',aiGuideWc:'带我去最近的厕所',aiGuideTts:'🔊 朗读',aiGuideTtsStop:'⏹ 停止',aiGuideTtsUnsupported:'当前浏览器不支持语音播报',aiGuideWip:'功能开发中，正在接入AI大模型，敬请期待',
  voiceUnsupported:'当前浏览器不支持语音识别，试试在 Safari 或 Chrome 里打开',
  voiceNoSpeech:'没听到声音，再试一次',voiceNoMic:'没找到麦克风',
  voiceDenied:'麦克风权限被拒绝了，在浏览器设置里允许后重试',
@@ -638,7 +638,7 @@ en:{
  aiGuidePh:'Ask the AI guide…',aiGuideSend:'Send',
  aiGuideHello:'Hello, I am the Dongna Yuwan AI guide 🌿<br>Ask me about a spot, the route, walking minutes, what is nearby, or where the toilets are — I answer from the park map’s real data.',
  aiGuideUnknown:'I don’t know that one yet — try something else, like a spot intro, or “what is good to eat nearby”.',
- aiGuideNav:'Navigate there',aiGuideView:'View details',aiGuideTour:'Start tour',aiGuideWc:'Take me to the nearest toilet',aiGuideTts:'🔊 Read aloud',aiGuideTtsStop:'⏹ Stop',aiGuideTtsUnsupported:'Voice playback is not supported in this browser',
+ aiGuideNav:'Navigate there',aiGuideView:'View details',aiGuideTour:'Start tour',aiGuideWc:'Take me to the nearest toilet',aiGuideTts:'🔊 Read aloud',aiGuideTtsStop:'⏹ Stop',aiGuideTtsUnsupported:'Voice playback is not supported in this browser',aiGuideWip:'Coming soon — AI model is being connected, stay tuned',
  voiceUnsupported:'This browser does not support voice recognition — try Safari or Chrome',
  voiceNoSpeech:'Did not hear anything — try again',voiceNoMic:'No microphone found',
  voiceDenied:'Microphone permission denied — allow it in browser settings and retry',
@@ -4718,6 +4718,7 @@ function _aiToggle(open){
   p.classList.toggle('show',show);
   if(!show){_aiStopSpeak();return;}
   if(show){
+    showLocToast(_t('aiGuideWip')); // ?v=126 g20 (user 2026-12-03 22:37: AI 导游内容有些不准，点进去先提示功能开发中）: 每次打开面板都先弹提示，再开面板；复用 showLocToast（顶部居中深绿 pill，4.5 秒自消，z-index 40，面板在底部 z-index 55，两者不挡）
     try{if(typeof _tourPrimeVoice==='function')_tourPrimeVoice();}catch(e){} // 手势里预热语音引擎，回答自动朗读才不会被 iOS 吞掉
     const box=document.getElementById('aiMsgs');
     if(box&&!box.children.length)_aiAddMsg(_t('aiGuideHello'),'ai');

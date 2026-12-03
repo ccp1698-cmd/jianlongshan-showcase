@@ -4206,10 +4206,10 @@ window.__me={heading:function(){return _meHeadingSm;},followOn:function(){return
 // lon/lat -> plane conversion (realToPlane). The panel button is untouched.
 const _locToast=$('#locToast');
 let _locToastTimer=null;
-function showLocToast(t){
+function showLocToast(t,ms){
   _locToast.textContent=t; _locToast.classList.add('show');
   clearTimeout(_locToastTimer);
-  _locToastTimer=setTimeout(()=>_locToast.classList.remove('show'),4500);
+  _locToastTimer=setTimeout(()=>_locToast.classList.remove('show'),ms||4500);
 }
 // ---- ?v=126 语音搜索 (user 2026-12-03 20:29: 语音搜景区里的点位，说完弹出那个点的导航弹窗) ----
 // ?v=126 g17 (user 2026-12-03 21:37: 语音搜索改成 AI 导游）: 浮动圆钮现在是
@@ -4715,18 +4715,10 @@ function _aiBuildChips(){
 function _aiToggle(open){
   const p=document.getElementById('aiGuide'); if(!p)return;
   const show=open!==undefined?open:!p.classList.contains('show');
-  p.classList.toggle('show',show);
-  if(!show){_aiStopSpeak();return;}
-  if(show){
-    showLocToast(_t('aiGuideWip')); // ?v=126 g20 (user 2026-12-03 22:37: AI 导游内容有些不准，点进去先提示功能开发中）: 每次打开面板都先弹提示，再开面板；复用 showLocToast（顶部居中深绿 pill，4.5 秒自消，z-index 40，面板在底部 z-index 55，两者不挡）
-    try{if(typeof _tourPrimeVoice==='function')_tourPrimeVoice();}catch(e){} // 手势里预热语音引擎，回答自动朗读才不会被 iOS 吞掉
-    const box=document.getElementById('aiMsgs');
-    if(box&&!box.children.length)_aiAddMsg(_t('aiGuideHello'),'ai');
-    const chips=document.getElementById('aiChips');
-    if(chips&&!chips.children.length)_aiBuildChips();
-    const inp=document.getElementById('aiInput');
-    if(inp)inp.focus();
-  }
+  if(!show){p.classList.remove('show');_aiStopSpeak();return;}
+  // ?v=126 g21 (user 2026-12-03 22:45/22:46: 点进去只提示不开面板；提示语停留久一点点）: 圆钮只弹提示、不打开面板；提示停 7000ms（showLocToast 默认 4500ms，只这条改长，别的 toast 不动）；面板代码全部保留（_aiChat/_aiAsk/面板 HTML 都在），以后功能做好了删掉下面这两行（toast + return）就恢复打开
+  showLocToast(_t('aiGuideWip'),7000);
+  return;
 }
 document.getElementById('aiGuideX').addEventListener('click',function(){_aiToggle(false);});
 document.getElementById('aiSend').addEventListener('click',function(){

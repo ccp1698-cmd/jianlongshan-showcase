@@ -21,7 +21,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .loadbar .loadfill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:#2e7d32;animation:lbFill 2.3s ease-in-out infinite}
 @keyframes lbFill{0%{width:0;opacity:1}62%{width:110px;opacity:1}78%{width:110px;opacity:1}100%{width:110px;opacity:0}}
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
-.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1} /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 降 0（.dest-mk） */
+.mk.dest-mk{z-index:0} /* ?v=126: 目的地 .mk 降级——放大的贴纸落到所有其他 .mk 的圆点/文字之下；目的地自己的圆点仍在同一 .mk 内以 z-index:2 盖在自己贴纸上面 */
+#destDot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:10} /* ?v=126 ghost dot: 目的地 .mk 降到 z-index:0 后，目的地自己的圆点也被邻点（z-index:1）的贴纸盖住（探针实测：双鱼台贴纸盖住花千谷⑤圆点中心）。#destDot 是目的地圆点的顶层影子——只画圆点、不挡点击（pointer-events:none），位置/外观由 _destDotSyncPos/_destDotSyncLook 跟着目的地圆点同步，盖在所有贴纸之上 */
+#destDot i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;position:relative} /* 尺寸/底色/字号/边框/阴影由 JS 从真实圆点复制（getComputedStyle），这里只给定型 */
 .mk i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fffdf6;box-shadow:0 0 0 1.5px rgba(38,60,53,.35),0 1px 4px rgba(38,60,53,.45);position:relative;z-index:2} /* 2026-12-03 ?v=126: 圆标提到贴纸上层（.stk 是定位元素会盖住 static 的圆标；红标 .tour-next i 同一个元素，一并在上） */
 .mk.major i{width:22px;height:22px;background:#2e5d43;color:#fff;font:700 11px/1 var(--sans)}
 .mk.minor i{width:14px;height:14px;background:#4a7a5c}
@@ -37,7 +40,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
    labels fade and gently grow/shrink (0.92<->1, left-to-right stagger wave)
    instead of popping. transform-origin left-center pins the strip's left
    edge to the dot while it scales. */
-.mk span.lb{position:absolute;left:26px;top:50%;transform:translateY(-50%) scale(var(--labelScale,1));transform-origin:left center;writing-mode:vertical-rl;text-orientation:upright;background:var(--green);color:#fff;font-size:10px;letter-spacing:1px;padding:7px 3px;border-radius:3px;box-shadow:0 1px 3px rgba(38,60,53,.3);display:none;white-space:nowrap;opacity:var(--labelOp,0)}
+.mk span.lb{position:absolute;z-index:3;left:26px;top:50%;transform:translateY(-50%) scale(var(--labelScale,1));transform-origin:left center;writing-mode:vertical-rl;text-orientation:upright;background:var(--green);color:#fff;font-size:10px;letter-spacing:1px;padding:7px 3px;border-radius:3px;box-shadow:0 1px 3px rgba(38,60,53,.3);display:none;white-space:nowrap;opacity:var(--labelOp,0)} /* ?v=126: 文字标注比贴纸（auto）和圆点（z-index:2）高一级 */
 /* ?v=73: English mode — marker labels show the English names, horizontal
    (writing-mode:horizontal-tb) to the right of the dot, ~9px. Vertical
    English would stack letter by letter. Chinese mode keeps the vertical
@@ -90,7 +93,8 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #locateWrap.morphing #locateBtn{position:absolute;top:0;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #locateBtn .btn-inner{display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .16s ease,transform .16s ease}
 #locateBtn .btn-inner.fading{opacity:0;transform:scale(.94)}
-#locateBtn .btn-inner.loc-tight{font-size:11px}
+#locateBtn .btn-inner.loc-tight{font-size:9px;gap:2px} /* ?v=126: 成功态收紧——11px+18px 图标在 89px 按钮里仍溢出（±83m 宽 88>87）；9px+12px 图标+gap 2px：手机 ±120m 宽 71≤75、±83m 宽 66，桌面余量更大 */
+#locateBtn .btn-inner.loc-tight svg{width:12px;height:12px}
 #locateBtn .spinner{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid rgba(30,77,58,.25);border-top-color:var(--green);animation:locSpin .8s linear infinite}
 @keyframes locSpin{to{transform:rotate(360deg)}}
 #nearbyBtn{margin-left:auto} /* ?v=73: 定位/附近调换 — the auto margin moves with the swap (was on #locateBtn) so the right group (附近/定位/中|EN) still sits right */
@@ -315,7 +319,7 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
    solid green disc, white number, white ring, soft green halo. No
    scale pulse — #2 is static; the halo is the marker. */
 .mk.tour-now i{background:#2e7d32;color:#fff;font-size:12px;border:2px solid #fff;box-shadow:0 0 0 7px rgba(46,125,50,.12)}
-.mk.tour-now span{background:#55a04a}
+.mk.tour-now span.lb{background:#55a04a} /* ?v=126: 只染文字标注条——旧规则命中 .mk 内所有 span，含贴纸三层 .stk/.stk-f/.stk-p，放大 2 倍后就是一块 240×187 的绿长方形底 */
 /* ?v=76 (2026-12-01 user, corrected): during a tour the NEXT stop's marker
    centre is red — just the centre colour, nothing else changes. The first
    (wrong) ?v=76 enlarged the current stop instead; the user said "不是这个
@@ -341,16 +345,10 @@ body.touring #card{z-index:45}
 #wcBar .wb-t b,#spotBar .wb-t b{color:var(--green)}
 #wcBar .wb-btns,#spotBar .wb-btns{display:flex;gap:8px;margin-top:8px}
 #wcBar .wb-btns button,#spotBar .wb-btns button{flex:1;border:1px solid #b9cdbd;background:#eef4ea;border-radius:12px;padding:7px 0;font-size:13px;color:var(--green)}
-#wcWrap{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;padding-left:64px} /* ?v=126: wrapper 预留球的行程（球径 40 + 间隙 20 = 60px ≤ 64px）；按钮本身不动 */
-#wcWrap:active{transform:scale(.96)} /* ?v=126: scale 从按钮移到 wrapper，球跟着一起缩 */
-#wcWrap .wc-goo{position:absolute;inset:0;filter:url(#goo-wc);pointer-events:none}
-#wcWrap .wc-bar{position:absolute;background:var(--green);border-radius:6px} /* ?v=126: gooey 桥的锚——藏在按钮左缘内侧 3px 的竖条（全胶囊形状会在白按钮外晕出 3px 绿边，所以不用整胶囊当锚） */
-#wcWrap .wc-ball{position:absolute;left:0;border-radius:50%;background:var(--green);will-change:transform}
-#wcWrap .wc-ball-label{position:absolute;left:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;pointer-events:none;will-change:transform}
-#wcWrap .wc-ball-label.sm{font-size:10px}
-#wcBtn{position:relative;z-index:1;display:flex;align-items:center;gap:6px;background:#fff;color:var(--green);border:1px solid #b9cdbd;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:none} /* ?v=74: no shadow; ?v=126: fixed 定位移到 #wcWrap 上；2026-12-03 桥修法：relative+z-index:1 让按钮盖住收起的球（.wc-goo 是定位层，按钮 static 时球会画在按钮上层、盖住“厕所”两字；桥在按钮左缘外的 gap 里，不受影响） */
+#wcWrap{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15} /* ?v=126: 液态球已撤（2026-12-03 用户：回到之前那样），padding-left:64px 球行程预留一并去掉 */
+#wcWrap:active{transform:scale(.96)}
+#wcBtn{position:relative;z-index:1;display:flex;align-items:center;gap:6px;background:#fff;color:var(--green);border:1px solid #b9cdbd;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:none} /* ?v=74: no shadow; ?v=126: fixed 定位移到 #wcWrap 上；液态球已撤（2026-12-03） */
 #wcBtn .wc-btn-inner{display:inline-flex;align-items:center;gap:6px;transition:transform .2s ease}
-#wcBtn.squeezing .wc-btn-inner{transform:scaleX(.94) translateX(2px);transform-origin:right center} /* ?v=126: 分离/融合途中按钮文字轻微压缩（参考视频），到位后恢复 */
 #wcPanel{position:fixed;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
 #wcPanel.show{display:flex}
 #wcPanel header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--green);color:#fff}
@@ -403,7 +401,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 }
 </style></head>
 <body data-mode="day">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="goo-wc" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -6" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <clipPath id="clip-circle" clipPathUnits="objectBoundingBox"><path d="M0.89,0.5 A0.39,0.5 0 0 1 0.11,0.5 A0.39,0.5 0 0 1 0.89,0.5"/></clipPath>
 <clipPath id="clip-heart" clipPathUnits="objectBoundingBox"><path d="M0.5,0.96 C-0.01,0.56 0.05,0.02 0.31,0.14 C0.44,0.21 0.5,0.35 0.5,0.35 C0.5,0.35 0.56,0.21 0.69,0.14 C0.95,0.02 1.01,0.56 0.5,0.96 Z"/></clipPath>
 <clipPath id="clip-star" clipPathUnits="objectBoundingBox"><path d="M0.445,0.1529 Q0.5,0 0.555,0.1529 Q0.61,0.3058 0.7405,0.3257 Q0.8709,0.3455 0.7745,0.4598 Q0.678,0.5742 0.7036,0.7393 Q0.7292,0.9045 0.6146,0.8223 Q0.5,0.74 0.3854,0.8223 Q0.2708,0.9045 0.2964,0.7393 Q0.322,0.5742 0.2255,0.4598 Q0.1291,0.3455 0.2595,0.3257 Q0.39,0.3058 0.445,0.1529 Z"/></clipPath>
@@ -419,7 +417,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 <clipPath id="clip-pavilion" clipPathUnits="objectBoundingBox"><path d="M0.2,0.95 L0.2,0.675 L0.025,0.51 Q0.225,0.45 0.39,0.325 L0.465,0.16 A0.035,0.0449 0 0 0 0.535,0.16 L0.61,0.325 Q0.775,0.45 0.975,0.51 L0.8,0.675 L0.8,0.95 Z L0.8,0.95 Z"/></clipPath>
 <clipPath id="clip-temple" clipPathUnits="objectBoundingBox"><path d="M0.225,0.95 L0.225,0.6 L0.025,0.525 Q0.2,0.375 0.325,0.275 L0.44,0.275 L0.5,0.15 L0.56,0.275 L0.675,0.275 Q0.8,0.375 0.975,0.525 L0.775,0.6 L0.775,0.95 Z"/></clipPath>
 </defs></svg>
-<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><b id="meAcc"></b><b id="meDir"></b><i></i><span>我在这儿</span></div></div><div id="mapLoading"><div class="loadbar" aria-hidden="true"><div class="loadfill"></div></div><span id="loadText">地图加载中…</span></div></div>
+<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><b id="meAcc"></b><b id="meDir"></b><i></i><span>我在这儿</span></div><div id="destDot" aria-hidden="true"><i></i></div></div><div id="mapLoading"><div class="loadbar" aria-hidden="true"><div class="loadfill"></div></div><span id="loadText">地图加载中…</span></div></div>
 <div class="topbar">
   <div class="ttl"><img id="logoImg" alt="峒那屿湾"></div>
   <button class="chip" id="guideBtn">📖 旅游攻略</button>
@@ -456,7 +454,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 
 <div id="wcBar"><div class="wb-t" id="wcBarText"></div><div class="wb-btns"><button id="wcSwap">换一个</button><button id="wcBarEnd">✕ 结束导航</button></div></div>
 <div id="spotBar"><div class="wb-t" id="spotBarText"></div><div class="wb-btns"><button id="spotVoiceBtn" type="button" title="语音播报开/关"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11.975q0-2.075-1.1-3.787t-2.95-2.563q-.375-.175-.55-.537t-.05-.738q.15-.4.538-.575t.787 0Q18.1 4.85 19.55 7.063T21 11.974t-1.45 4.913t-3.875 3.287q-.4.175-.788 0t-.537-.575q-.125-.375.05-.737t.55-.538q1.85-.85 2.95-2.562t1.1-3.788M7 15H4q-.425 0-.712-.288T3 14v-4q0-.425.288-.712T4 9h3l3.3-3.3q.475-.475 1.088-.213t.612.938v11.15q0 .675-.612.938T10.3 18.3zm9.5-3q0 1.05-.475 1.988t-1.25 1.537q-.25.15-.513.013T14 15.1V8.85q0-.3.263-.437t.512.012q.775.625 1.25 1.575t.475 2"/></svg></button><button id="spotBarEnd">✕ 结束导航</button></div></div>
-<span id="wcWrap"><span class="wc-goo"><span class="wc-bar" id="wcBar"></span><span class="wc-ball" id="wcBall"></span></span><button id="wcBtn" aria-label="最近厕所"><span class="wc-btn-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#2b7cd3"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="sans-serif">WC</text></svg> 最近厕所</span></button><span class="wc-ball-label" id="wcBallLabel"></span></span>
+<span id="wcWrap"><button id="wcBtn" aria-label="最近厕所"><span class="wc-btn-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#2b7cd3"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="sans-serif">WC</text></svg> 最近厕所</span></button></span>
 <div id="wcPanel"><header><b id="wcPanelTitle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#2b7cd3"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="sans-serif">WC</text></svg> 卫生间</b><button id="wcX" aria-label="关闭">×</button></header><div class="wc-head" id="wcHead">点“最近厕所”后先定位，再带你去最近的一处。</div><div class="rows" id="wcRows"></div><div class="wc-foot"><button id="wcReloc">◎ 重新定位</button><button id="wcEnd">✕ 结束导航</button></div></div>
 <div id="selftest"></div>
 <!-- 来源与许可（不可见，仅存档）：点位 KML（Google Earth 导出）+ 实测坐标（仿射校正）；名称与介绍以官方导视图为准；风格参照官方全景导视图，致敬 Pocket City（April Zhu），仅限非商业使用；白底插画示意，无底图；微缩示意模型，非实测地图 -->
@@ -765,7 +763,7 @@ function _applyLang(){
   set('asstBtn',_t('asstBtn'));
   set('asstTitle',_t('asstTitle'));
   set('asstSub',_t('asstSub'));
-  _wcSyncIdleText(); // ?v=126: 最近厕所按钮内容包在 .wc-btn-inner 里（液态球在按钮外面，wrapper 里），直接 set 会抹掉内层 span
+  _wcSyncIdleText(); // 最近厕所按钮内容包在 .wc-btn-inner 里，直接 set 会抹掉内层 span
   set('wcPanelTitle',_t('wcTitle'));
   set('wcReloc',_t('wcReloc'));
   set('wcEnd',_t('wcEnd'));
@@ -817,11 +815,10 @@ function _locSyncIdleText(){ // 纠正位置：待机才写文案；变形进行
   const inner=btn.querySelector('.btn-inner');
   if(inner)inner.textContent=_t('locateTop'); else btn.innerHTML=_t('locateTop');
 }
-function _wcSyncIdleText(){ // 最近厕所：写进 .wc-btn-inner（球在按钮外面，不受影响）；顺带重算球几何（语言变了按钮变宽）
+function _wcSyncIdleText(){ // 最近厕所：写进 .wc-btn-inner，直接 set 会抹掉内层 span
   const b=document.getElementById('wcBtn'); if(!b)return;
   const inner=b.querySelector('.wc-btn-inner');
   if(inner)inner.innerHTML=_t('wcBtn'); else b.innerHTML=_t('wcBtn');
-  if(typeof _wcBallGeom==='function'){try{_wcBallGeom();}catch(e){}}
 }
 function _setLang(l){
   _lang=(l==='en')?'en':'zh';
@@ -1359,11 +1356,13 @@ function renderGroundInto(vctx,T){
   // no pointer events, under markers/stickers. Small dark-green type.
   // NOTE: must come AFTER drawIslandBeaches — it re-fills every island
   // with flat green and would paint over the names.
+  // ?v=126 (user 2026-12-03 16:50: 岛名移到红线处，字 14px): 红线位置按截图量（红线中心相对岛屏占比 → 岛多边形 bbox 映射），覆盖网格搜索。
+  const _ISLAND_LABEL_OVR={'婆皇岛':[36.05,17.01],'蓬莱岛':[39.73,24.83],'伦岛':[74.29,23.47],'那兰岛':[114.64,16.25]};
   for(const _nm of ['蓬莱岛','伦岛','那兰岛','婆皇岛']){
     const _poly=D.islands[_nm]; if(!_poly) continue;
-    const _c=_islandLabelPos(_poly); if(!_c) continue;
+    const _c=_ISLAND_LABEL_OVR[_nm]||_islandLabelPos(_poly); if(!_c) continue;
     const _s=flat(_c[0],_c[1]);
-    gctx.fillStyle='#2e5d43'; gctx.font='600 13px sans-serif';
+    gctx.fillStyle='#2e5d43'; gctx.font='600 14px sans-serif';
     gctx.textAlign='center'; gctx.textBaseline='middle';
     gctx.fillText(_nm,_s[0],_s[1]);
   }
@@ -1528,12 +1527,15 @@ function drawBuildingSprite(x,y,key,w){
 // spans ~0.55u onto land and ~0.45u into the water — still straddling.
 const _DOCK_LIST=[
 // [x, y, angleDeg] — ?v=126 (user 2026-12-03 15:25: 5 个码头全换第二批小样 4 号“悬挑木平台＋细栏杆”):
-// angle = 岸线法线指河面，0°=正北顺时针（小样里量好的）；anchor 仍是 0.4u 岸内点，甲板跨岸
-[110.27,23.22,166], // 岜零码头
-[26.14,21.36,66],   // 官田码头
-[21.06,26.41,176],  // 桃花渡码头
-[37.60,28.07,160],  // 土司码头
-[18.54,25.85,170],  // 百辣码头
+// angle = 岸线法线指河面，0°=正北顺时针；anchor 仍是 0.4u 岸内点，甲板跨岸。
+// 2026-12-03 16:41 用户截图“码头都摆陆地上了”：小样量的角度反了（法线指陆地），
+// 实测甲板在水里岜零/桃花渡/土司/百辣 0%、官田 92%（锚点在水里）；已按河道多边形重算，
+// 角度 166→30、66→96、176→0、160→28、170→14，锚点不动，修正后甲板在水里约 44–53%（官田 93%）。
+[110.27,23.22,30], // 岜零码头
+[26.14,21.36,96],   // 官田码头
+[21.06,26.41,0],  // 桃花渡码头
+[37.60,28.07,28],  // 土司码头
+[18.54,25.85,14],  // 百辣码头
 ];
 // ?v=126: 4 号悬挑木平台＋细栏杆（第二批小样 work/dock-style-samples-v2.html §4 原样搬）:
 // 梯形甲板向水面放宽、两侧发丝细栏杆加小圆头、水端两级踏步、水面淡影。
@@ -3351,6 +3353,7 @@ function positionMarkers(){
     // ?v=126 COBE 贴纸尺寸随相机缩放：--stkw = clamp(4.125*cam.z, 28, 120) px
     if(_stkState[i]){const _ws=Math.max(28,Math.min(120,4.125*cam.z)).toFixed(1)+'px';if(el._stkw!==_ws){el.style.setProperty('--stkw',_ws);el._stkw=_ws;}}
   }
+  _destDotSyncPos(); // ?v=126: 相机动了，影子圆点跟着目的地 .mk 走（只在 _moved/labelAnim 时跑，与 marker 循环同一节拍）
   } // end if(_moved||labelAnim.active)
   const me=$('#me');
   if(meLoc){
@@ -4600,13 +4603,10 @@ window.__v126=function(){
   const wrapR=wrap?wrap.getBoundingClientRect():null;
   const wcBtn=document.getElementById('wcBtn');
   const wcR=wcBtn?wcBtn.getBoundingClientRect():null;
-  const label=document.getElementById('wcBallLabel');
-  const gapBtn=_wcBallCapLeft-(_wcBallX+_wcBallD); // 球右缘到胶囊左缘（完全分离空隙）
-  const gapBar=(_wcBallCapLeft+3)-(_wcBallX+_wcBallD); // 球右缘到 bar 左缘（桥的间隙）
   return {stickers:_stkState.filter(Boolean).length,photoStickers:photos,shapes:shapes,
     magAwake:_mag.awake,magPtr:_mag.ptr,
     locate:{phase:_locPhase,btnW:locR?+locR.width.toFixed(1):null,btnH:locR?+locR.height.toFixed(1):null,btnX:locR?+locR.x.toFixed(1):null,wrapW:wrapR?+wrapR.width.toFixed(1):null,text:locBtn?locBtn.textContent.trim():null,disabled:locBtn?locBtn.disabled:null},
-    wc:{phase:_wcBallPhase,ballX:+_wcBallX.toFixed(1),ballD:_wcBallD,home:+_wcBallHome.toFixed(1),away:_wcBallAway,gapToButton:+gapBtn.toFixed(1),gapToBar:+gapBar.toFixed(1),bridgeAlpha:_wcBridgeAlpha(),bridgeAway:_wcBridgeAlphaAt(_wcBallAway),bridgeMid:_wcBridgeAlphaAt((_wcBallHome+_wcBallAway)/2),label:label?label.textContent:null,btnW:wcR?+wcR.width.toFixed(1):null,btnH:wcR?+wcR.height.toFixed(1):null,squeezing:wcBtn?wcBtn.classList.contains('squeezing'):null}};
+    wc:{btnW:wcR?+wcR.width.toFixed(1):null,btnH:wcR?+wcR.height.toFixed(1):null}};
 };
 window.__v126Mag=function(){
   return _stkState.map((st,i)=>st?{name:D.spots[i].name,ox:+st.ox.toFixed(2),oy:+st.oy.toFixed(2),ex:+st.ex.toFixed(2),ey:+st.ey.toFixed(2),amp:+st.amp.toFixed(2)}:null).filter(Boolean).filter(o=>Math.abs(o.ox)>0.05||Math.abs(o.oy)>0.05||o.amp<0.99);
@@ -5302,6 +5302,7 @@ function _tourApplyMarkerClasses(){
     if(nidx>=0&&nidx<markerEls.length)markerEls[nidx].classList.add('tour-next');
   }
   _destTourSync(); // ?v=126: 目的地贴纸放大发光跟着“下一站”走（同一 ni 公式）
+  _destDotSyncLook(); // ?v=126: 圆点 class 刚换过（红标/绿晕可能变了），影子圆点外观跟上；目的地变了的话 _destTourSync→_destSet 里已经同步过，这里是防“目的地不变、颜色变了”的补位
 }
 // ?v=126 导航目的地贴纸放大发光（user 2026-12-03 16:16：导航时目的地是谁，谁的贴纸放大 2 倍、边缘发微光）。
 // _destSet(spotIdx): spotIdx>=0 → 该点贴纸加 .dest（CSS: scale 2 + 淡金微光）；无贴纸的点（5 桥 + 5 码头）
@@ -5309,20 +5310,48 @@ function _tourApplyMarkerClasses(){
 // _destTourSync(): 游览的目的地 = “下一站”，跟 _tourApplyMarkerClasses 同一 ni 公式；最后一站已到时
 // ni 越界，仍指当前站（人还在目的地，游览结束前不灭）。
 let _destIdx=-1;
+let _destDotEl=null; // ?v=126 ghost dot 元素缓存（#destDot）
+function _destDotSyncLook(){
+  // 影子圆点外观 = 真实目的地圆点的当前外观（文字 + 计算样式：尺寸/底色/字色/字号/边框/阴影），
+  // 这样红标（tour-next #e60012）、绿标、当前站绿晕都跟着变，不用再抄一遍 class 规则。
+  const g=_destDotEl||(_destDotEl=document.getElementById('destDot')); if(!g)return;
+  if(_destIdx<0||typeof markerEls==='undefined'||_destIdx>=markerEls.length){g.style.display='none';return;}
+  const dot=markerEls[_destIdx].querySelector('i'); if(!dot){g.style.display='none';return;}
+  const gi=g.querySelector('i'); const cs=getComputedStyle(dot);
+  gi.textContent=dot.textContent;
+  gi.style.width=cs.width; gi.style.height=cs.height;
+  gi.style.background=cs.background; gi.style.color=cs.color;
+  gi.style.fontSize=cs.fontSize; gi.style.fontWeight=cs.fontWeight; gi.style.lineHeight=cs.lineHeight;
+  gi.style.border=cs.border; gi.style.boxShadow=cs.boxShadow;
+}
+function _destDotSyncPos(){
+  // 影子圆点位置 = 目的地 .mk 的 transform（同一 translate，#destDot 与 .mk 同为 30px、margin -15px，天然对齐）。
+  // 目的地 .mk 离屏（display:none）时影子也藏起来。
+  const g=_destDotEl||(_destDotEl=document.getElementById('destDot')); if(!g)return;
+  if(_destIdx<0||typeof markerEls==='undefined'||_destIdx>=markerEls.length){g.style.display='none';return;}
+  const el=markerEls[_destIdx];
+  if(el.style.display==='none'){g.style.display='none';return;}
+  const tr=el.style.transform;
+  if(g._tr!==tr){g.style.transform=tr;g._tr=tr;}
+  if(g.style.display!=='flex')g.style.display='flex';
+}
 function _destSet(spotIdx){
-  if(spotIdx===_destIdx)return;
+  if(spotIdx===_destIdx){_destDotSyncLook();return;}
   if(typeof markerEls!=='undefined'){
     if(_destIdx>=0&&_destIdx<markerEls.length){
       const _pe=markerEls[_destIdx].querySelector('.stk'); if(_pe)_pe.classList.remove('dest');
       markerEls[_destIdx].classList.remove('dest-dot');
+      markerEls[_destIdx].classList.remove('dest-mk'); // ?v=126: 目的地 .mk 恢复 z-index:1
     }
     if(spotIdx>=0&&spotIdx<markerEls.length){
       const _ne=markerEls[spotIdx].querySelector('.stk');
       if(_ne)_ne.classList.add('dest');
       else markerEls[spotIdx].classList.add('dest-dot');
+      markerEls[spotIdx].classList.add('dest-mk'); // ?v=126: 目的地 .mk 降到 z-index:0，放大的贴纸不盖邻点圆标
     }
   }
   _destIdx=spotIdx;
+  _destDotSyncLook(); _destDotSyncPos(); // ?v=126: 影子圆点跟上新目的地（外观 + 位置）
 }
 function _destTourSync(){
   if(typeof _tour==='undefined'||!_tour){_destSet(-1);return;}
@@ -5889,7 +5918,6 @@ function _wcStopWatch(){
   _wcWatchId=null;
 }
 function _wcGo(idx){
-  _wcBallMerge(); // ?v=126: 开始导航、面板关掉，球融回
   if(window.__tour)window.__tour.end();
   _spotEnd(); // ?v=72: starting toilet nav ends spot navigation
   const ent=D.spots.find(s=>s.name==='入口');
@@ -5978,7 +6006,6 @@ function _wcUpdatePanel(){
   _wcRenderRows(info.dists);
 }
 function _wcEnd(){
-  _wcBallMerge(); // ?v=126: 结束导航，球融回
   _wcStopWatch(); // ?v=110
   clearRoute();
   _wcNav=null;
@@ -5995,7 +6022,7 @@ function _wcLocateAndGo(){
   navigator.geolocation.getCurrentPosition(pos=>{
     if(done)return;done=true;clearTimeout(timer);
     window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude,pos.coords.accuracy);
-    _wcUpdatePanel();if(_wcBallPhase==='open')_wcBallWriteLabel(); // ?v=126: 定位到了、球还开着，刷新球里距离
+    _wcUpdatePanel();
     _wcGoNearest();
   },err=>{
     if(done)return;done=true;clearTimeout(timer);
@@ -6005,151 +6032,13 @@ function _wcLocateAndGo(){
     showLocToast(_t('wcLocFail',{why:why})+wx);
   },{timeout:8000,maximumAge:60000});
 }
-// ---- ?v=126 最近厕所液态球（参考视频：球从左侧分离，完全分离后桥断开、独立成圆） ----
-// 2026-12-03 Continuity 修法（3.1 Viscoelastic Island Split）：桥太淡的解法是改时间、不是换滤镜。
-// 弹簧（K=0.14/DAMP=0.80）约 300–500ms 走完全程，球过桥区不到 1 帧，桥只是一闪；
-// 现在用定时缓动：分离 1.15s easeSpring、融合 1.1s easeIn。注意几何跟 Continuity 不一样：
-// Continuity 的球只走 23px（桥区占全程），我们的球要走约 150–190px（桥区只占靠近分离端的 23px），
-// 所以融合不能照抄它的 ease-out——ease-out 开头最快，球 40 多毫秒就冲过桥区；改用 ease-in（开头最慢），
-// 实测桥可见约 200ms（ease-out 只有约 50ms，旧弹簧约 17ms）；分离用 easeSpring（末尾最慢），桥可见约 150ms。
-// 几何也收一收：间隙 30→20px、球径 34→约 40px（按钮高的 95%，封顶 40，晕边约 1–2px 不会探出按钮外）。
-// 滤镜不用动：#goo-wc 早有 feComposite operator="atop"（胶囊和球轮廓锐利、只有桥是液态）。
-// 球收起时藏在胶囊里（右缘留 4px）；完全分离后桥自然断掉（间隙 20px > 桥上限约 12px）。
-// 距离用直线距离（总协调的决定）：球里直线、面板里路线，两处数字会对不上，已知取舍。
-let _wcBallPhase='idle',_wcBallX=0,_wcBallD=30,_wcBallHome=0,_wcBallAway=0,_wcBallCapLeft=64,_wcBallTarget=0,_wcBallRaf=null,_wcBallMergeAfter=false;
-let _wcBallAnimT0=0,_wcBallAnimFrom=0,_wcBallAnimTo=0,_wcBallAnimDur=0,_wcBallAnimEase=null;
-// cubic-bezier 求解器（Continuity math.js 同款：Newton 迭代 6 次）
-function _wcBezier(x1,y1,x2,y2){
-  const sx=t=>((1-3*x2+3*x1)*t+(3*x2-6*x1))*t*t+3*x1*t;
-  const sy=t=>((1-3*y2+3*y1)*t+(3*y2-6*y1))*t*t+3*y1*t;
-  const dx=t=>(3*(1-3*x2+3*x1)*t+2*(3*x2-6*x1))*t+3*x1;
-  return x=>{
-    if(x<=0)return 0;
-    if(x>=1)return 1;
-    let t=x;
-    for(let i=0;i<6;i++){
-      const err=sx(t)-x,d=dx(t);
-      if(Math.abs(err)<1e-5||Math.abs(d)<1e-6)break;
-      t-=err/d;
-    }
-    return sy(Math.max(0,Math.min(1,t)));
-  };
-}
-const _wcEaseSpring=_wcBezier(0.20,1.16,0.34,1); // 分离：开局极陡、末尾慢入桥区、微超调
-const _wcEaseIn=_wcBezier(0.42,0,1,1);           // 融合：开头最慢，球在桥区里待约 200ms
-function _wcBallSetTransform(){
-  const t='translateX('+_wcBallX.toFixed(2)+'px)';
-  const ball=document.getElementById('wcBall'),label=document.getElementById('wcBallLabel');
-  if(ball)ball.style.transform=t;
-  if(label)label.style.transform=t;
-}
-function _wcBallGeom(){
-  const wrap=document.getElementById('wcWrap'),btn=document.getElementById('wcBtn');
-  if(!wrap||!btn)return;
-  const H=btn.offsetHeight,W=btn.offsetWidth;
-  if(!H||!W)return;
-  _wcBallD=Math.max(30,Math.min(40,Math.round(H*0.95)));
-  _wcBallCapLeft=64;
-  _wcBallHome=_wcBallCapLeft+W-_wcBallD-4;
-  _wcBallAway=_wcBallCapLeft-_wcBallD-20; // 完全分离时间隙 20px（原来 30px）
-  const ball=document.getElementById('wcBall'),label=document.getElementById('wcBallLabel'),bar=document.getElementById('wcBar');
-  [ball,label].forEach(el=>{if(!el)return;el.style.width=_wcBallD+'px';el.style.height=_wcBallD+'px';el.style.top=((H-_wcBallD)/2)+'px';});
-  if(bar){bar.style.left=(_wcBallCapLeft+3)+'px';bar.style.top='3px';bar.style.width='12px';bar.style.height=(H-6)+'px';}
-  if(_wcBallPhase==='idle'){_wcBallX=_wcBallHome;_wcBallTarget=_wcBallHome;}
-  else if(_wcBallPhase==='open'){_wcBallX=_wcBallAway;_wcBallTarget=_wcBallAway;}
-  else if(_wcBallPhase==='separating'){_wcBallTarget=_wcBallAway;_wcBallAnimTo=_wcBallAway;}
-  else if(_wcBallPhase==='merging'){_wcBallTarget=_wcBallHome;_wcBallAnimTo=_wcBallHome;}
-  _wcBallSetTransform();
-}
-function _wcBallLoop(){
-  _wcBallRaf=null;
-  const p=Math.min(1,(performance.now()-_wcBallAnimT0)/_wcBallAnimDur);
-  const e=_wcBallAnimEase?_wcBallAnimEase(p):p;
-  _wcBallX=_wcBallAnimFrom+(_wcBallAnimTo-_wcBallAnimFrom)*e;
-  _wcBallSetTransform();
-  if(p>=1){
-    _wcBallX=_wcBallAnimTo;_wcBallSetTransform();
-    const btn=document.getElementById('wcBtn');
-    if(_wcBallPhase==='separating'){
-      _wcBallPhase='open';
-      if(btn)btn.classList.remove('squeezing');
-      _wcBallWriteLabel(); // 到位后才写距离字
-      if(_wcBallMergeAfter){_wcBallMergeAfter=false;_wcBallMerge();}
-    }else if(_wcBallPhase==='merging'){
-      _wcBallPhase='idle';
-      if(btn)btn.classList.remove('squeezing');
-      const label=document.getElementById('wcBallLabel');if(label)label.textContent='';
-    }
-    return;
-  }
-  _wcBallRaf=requestAnimationFrame(_wcBallLoop);
-}
-function _wcBallGo(target,dur,ease){
-  _wcBallAnimFrom=_wcBallX;_wcBallAnimTo=target;_wcBallTarget=target;_wcBallAnimDur=dur;_wcBallAnimEase=ease;_wcBallAnimT0=performance.now();
-  if(_wcBallRaf===null)_wcBallRaf=requestAnimationFrame(_wcBallLoop);
-}
-function _wcBallNearestM(){ // 直线距离：最近 WC 到实时定位（_meTarget 是平面坐标）
-  if(!meLoc||!_meTarget)return null;
-  let bm=Infinity;
-  for(const w of WC_LIST){const d=Math.hypot(w.x-_meTarget[0],w.y-_meTarget[1])*55.5;if(d<bm)bm=d;}
-  return isFinite(bm)?bm:null;
-}
-function _wcBallDistText(m){
-  if(m===null||m===undefined)return '';
-  return m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
-}
-function _wcBallWriteLabel(){
-  const label=document.getElementById('wcBallLabel');if(!label)return;
-  const t=_wcBallDistText(_wcBallNearestM());
-  label.textContent=t;
-  label.classList.toggle('sm',t.length>4); // 1.2km 是 5 个字符，字小一号才装得下
-}
-function _wcBallSeparate(){
-  if(_wcBallPhase!=='idle')return;
-  _wcBallPhase='separating';
-  const btn=document.getElementById('wcBtn');if(btn)btn.classList.add('squeezing');
-  _wcBallGo(_wcBallAway,1150,_wcEaseSpring); // Continuity 3.1：分离 1.15s easeSpring
-}
-function _wcBallMerge(){
-  if(_wcBallPhase==='open'){
-    _wcBallPhase='merging';
-    const btn=document.getElementById('wcBtn');if(btn)btn.classList.add('squeezing');
-    _wcBallGo(_wcBallHome,1100,_wcEaseIn); // 融合 1.1s ease-in（不是 Continuity 的 ease-out——见上面注释：我们的行程长，ease-out 会让球 40 多毫秒冲过桥区）
-  }
-  else if(_wcBallPhase==='separating'){_wcBallMergeAfter=true;} // 分离途中点按忽略，改为到位后立刻融回（球亮够 1.15s，不在半路被导航打断）
-}
-// 液态桥探针：离屏 canvas 上用同样模糊量测间隙中点的 alpha（小样同款，>109 算连着）。
-// 注意：探针的 canvas blur(10px) 与 SVG 滤镜的 stdDeviation=10 是同一个 sigma，探针数可直接对照
-// （实测：canvas blur(18px) 下 34px 圆盘中心 alpha 只有 93/255=0.36，说明 blur(Npx) 就是 sigma N）。
-// （一开始 SVG 用 18 时 34px 球被阈值吃掉整层变空——球中心 alpha 0.36 < 阈值 0.43；改 10 后球中心 0.76，稳了。）
-const _wcProbeCv=document.createElement('canvas');
-function _wcBridgeAlphaAt(ballX){
-  const wrap=document.getElementById('wcWrap');
-  const W=wrap?wrap.offsetWidth:200,H=wrap?wrap.offsetHeight:40;
-  _wcProbeCv.width=W;_wcProbeCv.height=H;
-  const c=_wcProbeCv.getContext('2d');
-  c.clearRect(0,0,W,H);
-  c.filter='blur(10px)';c.fillStyle='#000'; // 与 SVG #goo-wc 的 stdDeviation=10 一致（实测 canvas blur(Npx) 就是 sigma N）
-  c.fillRect(_wcBallCapLeft+3,3,12,H-6);
-  c.beginPath();c.arc(ballX+_wcBallD/2,H/2,_wcBallD/2,0,Math.PI*2);c.fill();
-  c.filter='none';
-  const gap=(_wcBallCapLeft+3)-(ballX+_wcBallD);
-  if(gap<=0)return 255;
-  const mx=Math.round(ballX+_wcBallD+gap/2),my=Math.round(H/2);
-  return c.getImageData(mx,my,1,1).data[3];
-}
-function _wcBridgeAlpha(){return _wcBridgeAlphaAt(_wcBallX);}
-document.getElementById('wcBtn').addEventListener('click',()=>{
-  if(_wcBallPhase==='separating'||_wcBallPhase==='merging')return; // 途中点按忽略
+document.getElementById('wcBtn').addEventListener('click',()=>{ // ?v=126: 液态球已撤（2026-12-03 用户：回到之前那样）——点一下直接开面板+定位导航，无球无桥
   const panel=document.getElementById('wcPanel');
   const show=!panel.classList.contains('show');
-  if(show){_wcBallSeparate();panel.classList.add('show');_wcLocateAndGo();}
-  else{_wcBallMerge();panel.classList.remove('show');}
+  if(show){panel.classList.add('show');_wcLocateAndGo();}
+  else{panel.classList.remove('show');}
 });
-window.addEventListener('resize',()=>{try{_wcBallGeom();}catch(e){}});
-_wcBallGeom();
 document.getElementById('wcX').addEventListener('click',()=>{
-  _wcBallMerge(); // ?v=126: 面板关掉，球融回
   document.getElementById('wcPanel').classList.remove('show');
 });
 document.getElementById('wcReloc').addEventListener('click',()=>{

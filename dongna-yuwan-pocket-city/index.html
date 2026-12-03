@@ -1248,12 +1248,14 @@ function renderGroundInto(vctx,T){
   // 龙碧滩 rapids (2026-11-29, user photo 1): whitewater over a rock
   // ledge at the 龙碧滩 bend — drawn on the river, under the boardwalk.
   drawLongbitanRapids();
-  // boat route: white dashed line + green dart arrows on the river
+  // boat route: white dashed line + dart arrows on the river
   // (2026-11-30 ?v=63: dash [14,11] + darts are sample #2 "streamlined
   // dart" from arrow-samples-v62.html, user-picked; ?v=64: user said
   // "don't adjust the dashes" — dash stays [14,11], width 3 and
   // white 0.95 unchanged; only the darts are enlarged)
-  strokePath(D.ring,'rgba(255,255,255,0.95)',3,[14,11]);
+  // ?v=125 (user 2026-12-03 11:48: "你把线调细一点，剪头用白色"):
+  // main ring line 3→2 (dash [14,11] unchanged); darts green→white.
+  strokePath(D.ring,'rgba(255,255,255,0.95)',2,[14,11]);
   drawChevrons(D.ring);
   strokePath(D.ring2,'rgba(255,255,255,0.7)',2,[6,6]);
   strokePath(D.ring3,'rgba(255,255,255,0.7)',2,[6,6]);
@@ -1586,7 +1588,7 @@ function drawChevrons(pts){
       const s=flat(a[0]+dx*t, a[1]+dy*t);
       const ang=Math.atan2(dy,dx);
       gctx.save(); gctx.translate(s[0],s[1]); gctx.rotate(ang); gctx.scale(DART,DART);
-      gctx.fillStyle='rgba(85,160,74,0.96)'; // ?v=64: green #55a04a, same as the map loading dots
+      gctx.fillStyle='rgba(255,255,255,0.95)'; // ?v=125 (user 2026-12-03 11:48: "剪头用白色"): white darts (was ?v=64 green #55a04a); soft shadow kept so the white darts still read on the blue river
       gctx.shadowColor='rgba(11,61,92,0.28)'; gctx.shadowOffsetX=0; gctx.shadowOffsetY=1.6; gctx.shadowBlur=1.6;
       gctx.beginPath();
       gctx.moveTo(-16,-1.4);
@@ -2963,7 +2965,9 @@ function draw(){
   // inside draw() is invisible to _tourDrawLegs (ReferenceError every
   // frame — caught 2026-12-03 in the ?v=125 tour probe).
   // Shared by the nav _route below and the current tour leg in
-  // _tourDrawLegs. Walked/next legs and D.ring chevrons untouched.
+  // _tourDrawLegs. Walked/next legs untouched. D.ring is NOT covered
+  // here — its ?v=125 changes (line 3→2, darts green→white) are at the
+  // boat-route draw below.
   window._pulseBand=function(ctx,pts,color,now){
     const n=pts.length; if(n<2)return;
     const cum=[0];

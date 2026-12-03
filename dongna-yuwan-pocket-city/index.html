@@ -1603,49 +1603,6 @@ function drawChevrons(pts){
     dist+=seg;
   }
 }
-// ?v=123 (user 2026-12-03 09:51 picked sample #2 "double chevron >>"
-// from route-arrow-samples.html): white double-chevron arrows along the
-// nav line (_route) and the tour's current + next legs, pointing in the
-// direction of travel. Drawn in plane coords with the camera transform
-// active (same pass as the lines, so they sit UNDER the buildings, like
-// the lines). Walked legs get none (already walked). The water ring
-// D.ring is NOT touched — it keeps its green #55a04a darts from
-// drawChevrons (?v=63 picked, ?v=64 enlarged).
-function _drawDoubleChevrons(ctx,pts,spacing){
-  if(!pts||pts.length<2)return;
-  const S=spacing||5; // plane units between chevron pairs
-  const H=0.30; // half-height of each chevron (perpendicular)
-  const L=0.42; // length of each chevron along the path
-  const GAP=0.30; // gap between the two chevrons in a pair
-  let total=0;
-  for(let i=0;i<pts.length-1;i++) total+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
-  if(total<3)return; // too short for a chevron
-  ctx.save();
-  ctx.strokeStyle='#fff'; ctx.lineWidth=0.14; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.setLineDash([]);
-  let dist=0, next=S*0.5;
-  for(let i=0;i<pts.length-1 && next<total-1.5;i++){
-    const a=pts[i], b=pts[i+1];
-    const seg=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    if(!seg) continue;
-    const dx=(b[0]-a[0])/seg, dy=(b[1]-a[1])/seg;
-    while(next<dist+seg && next<total-1.5){
-      const t=next-dist;
-      const px=a[0]+dx*t, py=a[1]+dy*t;
-      for(let k=0;k<2;k++){
-        const ox=k*(L+GAP);
-        const cx=px+dx*ox, cy=py+dy*ox;
-        ctx.beginPath();
-        ctx.moveTo(cx-dx*L-dy*H, cy-dy*L+dx*H);
-        ctx.lineTo(cx, cy);
-        ctx.lineTo(cx-dx*L+dy*H, cy-dy*L-dx*H);
-        ctx.stroke();
-      }
-      next+=S;
-    }
-    dist+=seg;
-  }
-  ctx.restore();
-}
 function drawBridge(b){
   // ?v=85: 十二官田桥 / 科圩索桥 / 文阁桥 are Polyfork sprite bridges now
   // (see _BRIDGE_SPRITE) — draw the sprite instead of the vector deck, so
@@ -3024,9 +2981,6 @@ function draw(){
       ctx.strokeStyle='#e8542f'; ctx.lineWidth=0.16; ctx.stroke();
       ctx.setLineDash([]);
     }
-    // ?v=123: white double-chevron >> arrows along the nav line, pointing
-    // in the direction of travel (sample #2, user picked 2026-12-03 09:51).
-    _drawDoubleChevrons(ctx,_route.pts,5);
     // start + end dots
     const st=_route.pts[0], en=_route.pts[_route.pts.length-1];
     ctx.fillStyle='#1a73e8'; ctx.beginPath(); ctx.arc(st[0],st[1],0.28,0,7); ctx.fill();
@@ -5389,10 +5343,8 @@ window._tourDrawLegs=function(ctx){
       }else{
         draw(leg.pts,'rgba(255,255,255,0.9)','#55a04a',[1.1,0.55],off);
       }
-      _drawDoubleChevrons(ctx,leg.pts,5); // ?v=123: white >> on the current leg
     }else{
       draw(leg.pts,'rgba(255,255,255,0.55)','#8a9a8f',[1.1,0.55],0);
-      _drawDoubleChevrons(ctx,leg.pts,5); // ?v=123: white >> on the next leg (walked legs: none)
     }
   });
   ctx.restore();

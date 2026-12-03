@@ -249,54 +249,33 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 .locCardBtns button#locCardCorrect{background:#2e7d32;color:#fff;border-color:#2e7d32}
 #locCardHint{margin-top:8px;font-size:11px;color:#80868b}
 #locToast.show{opacity:1}
-/* 2026-11-28 23:52 (user): 景区小助理 — floating button bottom-left
-   (moved from bottom-right 2026-11-29, user: "把小助理放在左边去"),
-   above the dock (dock is ~46px tall at bottom:10px, so the button sits at
-   bottom:66px); dark-green pill, 💬 + 小助理. Panel is a chat card docked
-   above the button on the left; on phones it goes nearly full-width. */
-#asstBtn{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border:0;border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600}
-#asstBtn:active{transform:scale(.96)}
 /* ?v=126 g17 (user 2026-12-03 21:24: 底部小助理和最近厕所中间放全程游/陆路游）:
-   两个 pill 居中放在同一行（bottom:66px，跟小助理/最近厕所同高），全程游
-   深绿主按钮、陆路游白底绿边；游览中隐藏（body.touring），不跟游览条打架。 */
-#tourQuickBtns{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px}
+   两个 pill 放在同一行（bottom:66px，跟最近厕所同高），全程游深绿主按钮、
+   陆路游白底绿边；游览中隐藏（body.touring），不跟游览条打架。
+   ?v=126 g19 (user 2026-12-03 22:17: 全程游/陆路游靠最左边放；小助理已删）:
+   中间组改贴左缘（left:12px），最近厕所仍在右边，中间留空。 */
+#tourQuickBtns{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px}
 #tourQuickBtns button{border-radius:24px;padding:10px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(38,60,53,.18);cursor:pointer}
 #tourQuickFull{background:var(--green);color:#fff;border:0}
 #tourQuickLand{background:#fdfcf7;color:var(--green);border:1.5px solid var(--green)}
 #tourQuickBtns button:active{transform:scale(.96)}
 body.touring #tourQuickBtns{display:none}
-/* ?v=126 语音搜索 (user 2026-12-03 20:29): 地图里没有文字搜索框，topbar/dock 在 390px 下都已满（实测 topbar 子项合计 370px、dock 只剩约 2px），所以用右上角浮动圆钮；top:112px 避开顶栏/导航条/提示条（导航条约 58–108px）。?v=126 g16 (user 2026-12-03 21:05: 做成圆的 + 浮窗谁都挡不住）: 圆形 60px、mic 26px 在上、“语音搜索”8px 在下，都收进圆里；z-index:60 高于全页最高层 #viewer(50），景点弹窗/导航条/游览面板/攻略页/厕所面板/小助理/toast 都盖不住它。识别中变红底 + 呼吸脉冲。 */
+/* ?v=126 语音搜索 (user 2026-12-03 20:29): 地图里没有文字搜索框，topbar/dock 在 390px 下都已满（实测 topbar 子项合计 370px、dock 只剩约 2px），所以用右上角浮动圆钮；top:112px 避开顶栏/导航条/提示条（导航条约 58–108px）。?v=126 g16 (user 2026-12-03 21:05: 做成圆的 + 浮窗谁都挡不住）: 圆形 60px、图标 34px 在上（g19: 26→34px）、“语音搜索”8px 在下，都收进圆里；z-index:60 高于全页最高层 #viewer(50），景点弹窗/导航条/游览面板/攻略页/厕所面板/toast 都盖不住它。识别中变红底 + 呼吸脉冲。 */
 #voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 30%, #fffef9, #f5efdf 80%);color:#1e4d3a;border:2px solid #1e4d3a;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 3px rgba(30,77,58,.08), 0 4px 14px rgba(38,60,53,.30)}
 #voiceBtn:active{transform:scale(.96)}
-#voiceBtn svg{width:26px;height:26px;flex:none} /* ?v=126: 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的图标常量，无宽高），行内宽高保不住 */
+#voiceBtn svg{width:34px;height:34px;flex:none} /* ?v=126: 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的图标常量，无宽高），行内宽高保不住；g19: 图标 26→34px（用户 2026-12-03 22:16：AI 导游圆钮中间图标放大），圆仍 60px、字仍 8px */
 #voiceBtn.listening{background:radial-gradient(circle at 50% 30%, #fff7f5, #f9e9e6 80%);color:#c62828;border-color:#c62828}
 #voiceBtn.listening::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #c62828;animation:voicePing 1.2s ease-out infinite;pointer-events:none}
 @keyframes voicePing{0%{transform:scale(.88);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 @media (max-width:600px){#voiceBtn{width:60px;height:60px;font-size:8px}}
-#asst{position:fixed;left:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
-#asst.show{display:flex}
-#asst header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--green);color:#fff}
-#asst header b{font:700 15px var(--serif)}
-#asst header span{font-size:11px;opacity:.85}
-#asst header button{margin-left:auto;font-size:20px;color:#fff;padding:2px 8px}
-#asstMsgs{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-#asstMsgs .m{max-width:92%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap}
-#asstMsgs .m.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
-#asstMsgs .m.ai{align-self:flex-start;background:#eef4ea;color:#263c35;border-bottom-left-radius:4px}
-#asstMsgs .m.ai a{color:#0b6b64;font-weight:600}
-#asstMsgs .m.ai .fly{display:inline-block;margin-top:6px;border:1px solid #b9cdbd;background:#fff;color:var(--green);border-radius:12px;padding:4px 10px;font-size:12px}
-#asstChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
-#asstChips button{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 10px;font-size:12px;color:var(--green)}
 @media (max-width:600px){
-  #asstBtn{bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 12px;font-size:12px}
   #tourQuickBtns{bottom:calc(62px + env(safe-area-inset-bottom));gap:6px}
   #tourQuickBtns button{padding:9px 10px;font-size:12px}
-  #asst{bottom:calc(110px + env(safe-area-inset-bottom))}
-  /* ?v=126 g17: 英文模式下四个按钮的字都长（Assistant/Nearest Toilet/
-     Full Tour/Land Tour），390px 塞不下会互相压——英文时四颗按钮都收一档；
+  /* ?v=126 g17: 英文模式下三个按钮的字都长（Nearest Toilet/Full Tour/
+     Land Tour），390px 下会互相压——英文时三颗按钮都收一档；
      g18：探针实测中间组右缘 265px 仍压住 Nearest Toilet 左缘 262px（3px），
-     中间两颗与最近厕所的横向内边距再各收 2px，留出约 5px 空隙 */
-  html[lang="en"] #asstBtn{padding:8px 10px;font-size:11px}
+     中间两颗与最近厕所的横向内边距再各收 2px，留出约 5px 空隙；
+     g19：小助理已删，底部只剩三颗，390px 下不再挤，收一档的规则留着当保险 */
   html[lang="en"] #wcBtn{padding:8px 8px;font-size:11px}
   html[lang="en"] #tourQuickBtns button{padding:8px 6px;font-size:11px}
 }
@@ -304,7 +283,7 @@ body.touring #tourQuickBtns{display:none}
 /* ---- AI 导游 (?v=126 g17, user 2026-12-03 21:37: 语音搜索改成 AI 导游）----
    语音识别在微信里没有，旧按钮点开只剩一句“不支持”——改成聊天面板：
    打字提问（语音输入保留在输入框旁的 mic 上，不支持时隐藏，不弹
-   “未开放”）。面板样式照 #asst 的聊天卡片，底部通栏，z-index 55
+   “未开放”）。面板样式照聊天卡片，底部通栏，z-index 55
    （在 #viewer(50)/游览条(40) 之上，浮动圆钮(60) 之下）。 */
 #aiGuide{position:fixed;left:12px;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:55;max-width:560px;margin:0 auto;max-height:58vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden}
 #aiGuide.show{display:flex}
@@ -318,6 +297,9 @@ body.touring #tourQuickBtns{display:none}
 #aiMsgs .m.me{align-self:flex-end;background:var(--green);color:#fff}
 #aiMsgs .m.ai b{color:var(--green)}
 #aiMsgs .ai-nav{margin-top:6px;display:inline-block;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+/* ?v=126 g19 (user 2026-12-03 22:23: AI 导游回答用语音播报）: 每条 AI 回答下的喇叭按钮，点一下重听、再点停；正在读时绿底白字 */
+#aiMsgs .m.ai .ai-tts{margin-top:6px;display:inline-block;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+#aiMsgs .m.ai .ai-tts.playing{background:var(--green);color:#fff}
 #aiChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
 #aiChips button{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 10px;font-size:12px;color:var(--green);cursor:pointer}
 .ai-input{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e5ddc8;background:#fdfcf7}
@@ -347,7 +329,7 @@ body.touring #tourQuickBtns{display:none}
 /* ?v=95: facility set ① WC tile + compass ② inline SVG sizes */
 #cardNavBtn svg{width:13px;height:13px;vertical-align:-2px}
 #wcBtn svg,#wcPanelTitle svg,#wcBarText svg,#parkBarText svg{width:16px;height:16px;vertical-align:-3px;flex:none} /* ?v=126: #parkBarText svg 补上——之前漏了，_IC_PARK 内联 SVG 没尺寸会按默认 300px 渲染，停车场导航时顶栏里出现巨 P（蓝底白 P 占满屏），WC 栏因有这条规则是正常的 */
-#listRows h3 svg,#asstChips button svg,.ginfo svg{width:14px;height:14px;vertical-align:-2px}
+#listRows h3 svg,.ginfo svg{width:14px;height:14px;vertical-align:-2px}
 #spotVoiceBtn svg{width:18px;height:18px;vertical-align:-3px;color:#2e7d32}
 #tourReplayBtn svg{width:15px;height:15px;vertical-align:-2px;color:#2e7d32}
 #tourVoiceList{margin-top:8px;border-top:1px solid #e5e0cd;padding-top:6px;max-height:170px;overflow-y:auto}
@@ -507,10 +489,8 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 <div id="guide"><header><b id="guideTitle">旅游攻略</b><button id="guideX" aria-label="关闭">×</button></header><div class="note" id="guideSub">门票、时间以景区当日公示为准</div><div class="rows" id="guideRows"></div><div class="guide-foot">建筑模型：Polyfork（CC BY 4.0）· polyfork.dev（含油橄榄树 Olive Tree、码头灯柱 Dock Lantern Post）</div></div>
 <div id="locToast"></div>
 <div id="locCard"><b id="locCardTitle">定位不准</b><div id="locCardReason"></div><div class="locCardBtns"><button id="locCardRefresh">刷新页面</button><button id="locCardCorrect">纠正位置</button><button id="locCardOk">知道了</button></div><div id="locCardHint">走到开阔处等几秒；检查手机定位“精确位置”开了没。</div></div>
-<button id="asstBtn" aria-label="景区小助理">💬 小助理</button>
 <div id="tourQuickBtns"><button id="tourQuickFull" type="button">全程游</button><button id="tourQuickLand" type="button">陆路游</button></div>
 <button id="voiceBtn" type="button" title="AI 导游" aria-label="AI 导游"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px"><path fill="currentColor" d="M12 2c.8 5.2 2.7 7.1 8 8-5.3.9-7.2 2.8-8 8-.8-5.2-2.7-7.1-8-8 5.3-.9 7.2-2.8 8-8z"/></svg> AI 导游</button>
-<div id="asst"><header><b id="asstTitle">🌿 景区小助理</b><span id="asstSub">点问题就有答案</span><button id="asstX" aria-label="关闭">×</button></header><div id="asstMsgs"></div><div id="asstChips"></div></div>
 <div id="aiGuide"><header><b id="aiGuideTitle">✦ AI 导游</b><span id="aiGuideSub">问我景点、路线、吃喝、厕所</span><button id="aiGuideX" aria-label="关闭">×</button></header><div id="aiMsgs"></div><div id="aiChips"></div><div class="ai-input"><input id="aiInput" type="text" placeholder="问问 AI 导游…" enterkeyhint="send" autocomplete="off"><button id="aiMic" type="button" title="语音输入" aria-label="语音输入"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9.875 13.125Q9 12.25 9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14t-2.125-.875M11 20v-2.075q-2.3-.325-3.937-1.95t-1.988-3.95q-.05-.425.225-.725T6 11t.713.288T7.1 12q.35 1.75 1.738 2.875T12 16q1.8 0 3.175-1.137T16.9 12q.1-.425.388-.712T18 11t.7.3t.225.725q-.35 2.275-1.975 3.925T13 17.925V20q0 .425-.288.713T12 21t-.712-.288T11 20"/></svg></button><button id="aiSend" type="button">发送</button></div></div>
 
 <div id="wcBar"><div class="wb-t" id="wcBarText"></div><div class="wb-btns"><button id="wcSwap">换一个</button><button id="wcBarEnd">✕ 结束导航</button></div></div>
@@ -570,8 +550,6 @@ zh:{
  guideTitle:'旅游攻略',guideNote:'门票、时间以景区当日公示为准',
  guideRoutes:'🗺️ 推荐路线',tourStart:'▶ 开始游览',guideInfo:'ℹ️ 实用信息',
  guideHelp:'📞 一键求助',guideHelpSub:'点一下直接拨打 · 景区求助电话',
- asstBtn:'💬 小助理',asstTitle:'🌿 景区小助理',asstSub:'点问题就有答案',
- asstHello:'您好，我是峒那屿湾小助理 🌿<br>点下面的问题，我马上告诉您门票、时间、路线、游船、停车场、卫生间……',
  viewOnMap:'📍 在地图上看',wcBtn:_IC_WC+' 最近厕所',wcTitle:_IC_WC+' 卫生间',tourQuickFull:'全程游',tourQuickLand:'陆路游',
  wcReloc:'◎ 重新定位',wcEnd:'✕ 结束导航',wcSwap:'换一个',
  loading:'地图加载中…',meHere:'我在这儿',notLocated:'未定位',
@@ -581,7 +559,7 @@ zh:{
  aiGuidePh:'问问 AI 导游…',aiGuideSend:'发送',
  aiGuideHello:'您好，我是峒那屿湾 AI 导游 🌿<br>问我景点介绍、路线、走路几分钟、附近有什么、厕所在哪——我用景区地图的真实数据回答。',
  aiGuideUnknown:'这个问题我还不知道，问问别的吧——比如某个景点的介绍，或者“附近有什么好吃的”。',
- aiGuideNav:'导航过去',aiGuideView:'查看介绍',aiGuideTour:'开始游览',aiGuideWc:'带我去最近的厕所',
+ aiGuideNav:'导航过去',aiGuideView:'查看介绍',aiGuideTour:'开始游览',aiGuideWc:'带我去最近的厕所',aiGuideTts:'🔊 朗读',aiGuideTtsStop:'⏹ 停止',aiGuideTtsUnsupported:'当前浏览器不支持语音播报',
  voiceUnsupported:'当前浏览器不支持语音识别，试试在 Safari 或 Chrome 里打开',
  voiceNoSpeech:'没听到声音，再试一次',voiceNoMic:'没找到麦克风',
  voiceDenied:'麦克风权限被拒绝了，在浏览器设置里允许后重试',
@@ -651,8 +629,6 @@ en:{
  guideTitle:'Travel Guide',guideNote:"Tickets and hours follow the park's notice on the day",
  guideRoutes:'🗺️ Recommended Routes',tourStart:'▶ Start Tour',guideInfo:'ℹ️ Practical Info',
  guideHelp:'📞 One-Tap Help',guideHelpSub:'Tap to call · park help line',
- asstBtn:'💬 Assistant',asstTitle:'🌿 Park Assistant',asstSub:'Tap a question for the answer',
- asstHello:"Hello, I'm the Dongna Yuwan assistant 🌿<br>Tap a question below and I'll tell you about tickets, hours, routes, boats, parking, toilets…",
  viewOnMap:'📍 View on map',wcBtn:_IC_WC+' Nearest Toilet',wcTitle:_IC_WC+' Toilets',tourQuickFull:'Full Tour',tourQuickLand:'Land Tour',
  wcReloc:'◎ Relocate',wcEnd:'✕ End Navigation',wcSwap:'Another one',
  loading:'Loading map…',meHere:"I'm here",notLocated:'Not located',
@@ -662,7 +638,7 @@ en:{
  aiGuidePh:'Ask the AI guide…',aiGuideSend:'Send',
  aiGuideHello:'Hello, I am the Dongna Yuwan AI guide 🌿<br>Ask me about a spot, the route, walking minutes, what is nearby, or where the toilets are — I answer from the park map’s real data.',
  aiGuideUnknown:'I don’t know that one yet — try something else, like a spot intro, or “what is good to eat nearby”.',
- aiGuideNav:'Navigate there',aiGuideView:'View details',aiGuideTour:'Start tour',aiGuideWc:'Take me to the nearest toilet',
+ aiGuideNav:'Navigate there',aiGuideView:'View details',aiGuideTour:'Start tour',aiGuideWc:'Take me to the nearest toilet',aiGuideTts:'🔊 Read aloud',aiGuideTtsStop:'⏹ Stop',aiGuideTtsUnsupported:'Voice playback is not supported in this browser',
  voiceUnsupported:'This browser does not support voice recognition — try Safari or Chrome',
  voiceNoSpeech:'Did not hear anything — try again',voiceNoMic:'No microphone found',
  voiceDenied:'Microphone permission denied — allow it in browser settings and retry',
@@ -862,9 +838,6 @@ function _applyLang(){
   set('nearbyNote',_t('nearbyNote'));
   set('guideTitle',_t('guideTitle'));
   set('guideSub',_t('guideNote'));
-  set('asstBtn',_t('asstBtn'));
-  set('asstTitle',_t('asstTitle'));
-  set('asstSub',_t('asstSub'));
   _wcSyncIdleText(); // 最近厕所按钮内容包在 .wc-btn-inner 里，直接 set 会抹掉内层 span
   set('wcPanelTitle',_t('wcTitle'));
   set('wcReloc',_t('wcReloc'));
@@ -883,12 +856,10 @@ function _applyLang(){
   set('tourNextPhotoBtn',_t('nextPhoto'));
   set('tourCardNextBtn',_t('tourNext'));
   // re-render everything language-dependent
-  buildList();buildGuide();nearbyRender();buildAsstChips();
+  buildList();buildGuide();nearbyRender();
   // ?v=73: marker labels follow the language — English names (horizontal)
   // in en mode, vertical Chinese strips in zh mode (CSS flips on html[lang]).
   if(typeof markerEls!=='undefined')markerEls.forEach(function(el,i){const sp=el.querySelector('span');if(sp)sp.textContent=_spotName(D.spots[i]);});
-  _asstMsgs.innerHTML='';
-  asstAdd('ai',_t('asstHello'));
   _wcUpdatePanel();_wcUpdateBar();_spotUpdateBar();
   if(document.getElementById('viewer').classList.contains('show')){
     if(_vwPhotos.length)_vwRender();
@@ -906,6 +877,7 @@ function _applyLang(){
   // stop any speech in the old language; if a tour is running, re-say
   // the current stop in the new language
   try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
+  if(typeof _aiStopSpeak==='function'){try{_aiStopSpeak();}catch(e){}} // AI 导游播报也停（只复位按钮状态和 token，音频上面已经 cancel 了）
   if(_tour)_tourSpeak(_tourAnnounceText(_tour.stops[_tour.idx]));
 }
 // ---- ?v=126 按钮内容同步（_applyLang 用；定义在这里是因为 _applyLang 在脚本很前面被定义，
@@ -3963,7 +3935,7 @@ $('#nearbyBtn').addEventListener('click',()=>{
 $('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show');$('#nearbyBtn').classList.remove('on');});
 // 2026-11-29 (user): 旅游攻略 — top-bar button next to the logo +
 // right slide-in panel (same form as 附近推荐）. Content only reuses
-// already-verified info: the 小助理 answers (ticket/hours/boat/
+// already-verified info (ticket/hours/boat/
 // parking/toilets/help phone), the 3 routes, the 12 primary spots.
 // Nothing new is invented; ticket/hours say "以景区当日公示为准".
 // ?v=108 (user 2026-12-02 17:05): both routes re-sequenced — each ends
@@ -4623,19 +4595,111 @@ async function _aiChat(q){
   return _aiAnswer(q);
 }
 function _aiAddMsg(text,who){
-  const box=document.getElementById('aiMsgs'); if(!box)return;
+  const box=document.getElementById('aiMsgs'); if(!box)return null;
   const d=document.createElement('div');
   d.className='m '+who;
   if(who==='ai')d.innerHTML=text; else d.textContent=text;
+  if(who==='ai'){ // ?v=126 g19: 每条 AI 回答带一个喇叭按钮（点一下重听、再点停）
+    const tts=_aiSpeakText(text);
+    if(tts){
+      d.appendChild(document.createElement('br'));
+      const b=document.createElement('button');
+      b.type='button'; b.className='ai-tts'; b.textContent=_t('aiGuideTts');
+      b._aiText=tts;
+      b.addEventListener('click',function(){
+        if(_aiSpeakingBtn===b&&_aiSpeaking){_aiStopSpeak();return;}
+        if(!_aiTtsSupported()){showLocToast(_t('aiGuideTtsUnsupported'));return;}
+        _aiSpeak(tts,b);
+      });
+      d.appendChild(b);
+    }
+  }
   box.appendChild(d);
   box.scrollTop=box.scrollHeight;
+  return d;
+}
+// ---- AI 导游语音播报 (?v=126 g19, user 2026-12-03 22:23: AI 导游的回答用语音播报）----
+// 每条 AI 回答出来后自动朗读；气泡上的喇叭按钮点一下重听、再点停；问新问题、
+// 关面板、切语言时停掉正在读的。复用游览播报的选声（_tourPickVoice：游客
+// 自己挑的声音，没挑就默认女声）和等声音（_tourWaitVoices：iOS/微信首次
+// 加载声音要几秒，等不到也照常读默认声，不丢句子）。只读回答正文：去掉
+// 按钮和 HTML 标签、去掉 emoji、只读前 200 字（超了在句末标点处断开）。
+// 微信里 speechSynthesis 可能没有——没有时不弹错、不卡住，自动朗读直接
+// 跳过，喇叭按钮点一下才提示“当前浏览器不支持语音播报”。
+let _aiSpeakToken=0,_aiSpeaking=false,_aiSpeakingBtn=null;
+function _aiTtsSupported(){try{return 'speechSynthesis' in window&&!!window.speechSynthesis;}catch(e){return false;}}
+function _aiSpeakText(html){
+  try{
+    const d=document.createElement('div'); d.innerHTML=String(html||'');
+    d.querySelectorAll('button').forEach(function(b){b.remove();});
+    d.querySelectorAll('br').forEach(function(b){b.replaceWith(document.createTextNode(' '));}); // <br> 在 textContent 里不产生空格，英文会粘成 ChadongA——先换成空格
+    let t=(d.textContent||'').replace(/\s+/g,' ').trim();
+    t=t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim();
+    if(t.length>200){
+      let cut=t.slice(0,200);
+      const m=cut.match(/.*[。！？；，、]/);
+      if(m&&m[0].length>120)cut=m[0];
+      t=cut;
+    }
+    return t;
+  }catch(e){return '';}
+}
+function _aiTtsSetBtn(btn,playing){
+  if(!btn)return;
+  btn.classList.toggle('playing',!!playing);
+  btn.textContent=playing?_t('aiGuideTtsStop'):_t('aiGuideTts');
+}
+function _aiStopSpeak(){
+  _aiSpeakToken++;
+  const b=_aiSpeakingBtn; _aiSpeakingBtn=null;
+  _aiTtsSetBtn(b,false);
+  _aiSpeaking=false;
+  try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
+}
+function _aiSpeak(text,btn){
+  try{
+    if(!text||!_aiTtsSupported())return false;
+    _aiStopSpeak(); // 停掉上一条正在读的
+    try{_tourSpeakToken++;}catch(e){} // 游览播报的链式播报也停——一次只读一个声音
+    _aiSpeakToken++;
+    const tok=_aiSpeakToken;
+    const go=function(){
+      if(tok!==_aiSpeakToken)return;
+      _aiSpeakNow(text,tok,btn);
+    };
+    if(!_tourVoicesReady&&!_tourVoicesLoaded()){_tourWaitVoices(go);return true;}
+    go();
+    return true;
+  }catch(e){return false;}
+}
+function _aiSpeakNow(text,tok,btn){
+  try{
+    speechSynthesis.cancel(); // 停掉正在读的（上一条 AI 回答或游览播报），一次只读一个
+    setTimeout(function(){
+      if(tok!==_aiSpeakToken)return;
+      try{
+        const u=new SpeechSynthesisUtterance(text);
+        u.lang=_lang==='en'?'en-US':'zh-CN';
+        const v=(typeof _tourPickVoice==='function')?_tourPickVoice():null;
+        if(v)u.voice=v;
+        u.onstart=function(){_aiSpeaking=true;_aiSpeakingBtn=btn;_aiTtsSetBtn(btn,true);};
+        u.onend=function(){if(tok!==_aiSpeakToken)return;_aiSpeaking=false;_aiSpeakingBtn=null;_aiTtsSetBtn(btn,false);};
+        u.onerror=function(){if(tok!==_aiSpeakToken)return;_aiSpeaking=false;_aiSpeakingBtn=null;_aiTtsSetBtn(btn,false);};
+        speechSynthesis.speak(u);
+        // 保险：200 字最多约 60 秒；90 秒还没结束就当卡住了，复位按钮状态
+        setTimeout(function(){if(tok===_aiSpeakToken&&_aiSpeaking)_aiStopSpeak();},90000);
+      }catch(e){}
+    },100); // ?v=73 同款：cancel 是异步的，同一 tick 就 speak 会被吞掉
+  }catch(e){}
 }
 async function _aiAsk(q){
   const query=String(q||'').trim();
   if(!query)return;
+  _aiStopSpeak(); // 问新问题先停掉上一条正在读的
   _aiAddMsg(query,'me');
   const ans=await _aiChat(query);
-  _aiAddMsg(ans.html,'ai');
+  const el=_aiAddMsg(ans.html,'ai');
+  if(el){const b=el.querySelector('.ai-tts'); if(b&&b._aiText)_aiSpeak(b._aiText,b);} // 回答出来自动朗读（不支持时静默跳过）
 }
 function _aiBuildChips(){
   const box=document.getElementById('aiChips'); if(!box)return;
@@ -4652,7 +4716,9 @@ function _aiToggle(open){
   const p=document.getElementById('aiGuide'); if(!p)return;
   const show=open!==undefined?open:!p.classList.contains('show');
   p.classList.toggle('show',show);
+  if(!show){_aiStopSpeak();return;}
   if(show){
+    try{if(typeof _tourPrimeVoice==='function')_tourPrimeVoice();}catch(e){} // 手势里预热语音引擎，回答自动朗读才不会被 iOS 吞掉
     const box=document.getElementById('aiMsgs');
     if(box&&!box.children.length)_aiAddMsg(_t('aiGuideHello'),'ai');
     const chips=document.getElementById('aiChips');
@@ -4691,7 +4757,7 @@ document.getElementById('aiMsgs').addEventListener('click',function(e){
     _voiceStart();
   });
 })();
-window.__ai={ask:_aiAsk,answer:_aiAnswer,toggle:_aiToggle};
+window.__ai={ask:_aiAsk,answer:_aiAnswer,toggle:_aiToggle,speak:_aiSpeak,stop:_aiStopSpeak,ttsText:_aiSpeakText,supported:_aiTtsSupported,state:function(){return {speaking:_aiSpeaking,token:_aiSpeakToken};}};
 // ---- "定位不准" card (?v=98, user 2026-12-02 10:51): when the fix stays
 // unreliable, show a small dismissible card with actions — [刷新页面]
 // really reloads, [纠正位置] forces a fresh fix, [知道了] closes it.
@@ -4801,80 +4867,10 @@ $('#locateBtn').addEventListener('click',()=>{
     _meShowLocCard(_t('locCardFail',{why:_t('why3')}));
   },22000);
 });
-// 2026-11-28 23:52 (user): 景区小助理 — bottom-right floating button +
-// chat panel. Preset questions only, no backend AI; answers are the
-// scenic area's own published info (same sources as the 智慧导览页：
-// hours/ticket/routes/boat, help phone 19978119399). Answers that name a
-// spot get a "📍 在地图上看" button that flies to it (flyToSpot +
-// openSpot, the same as tapping a list row).
-const ASST_QA=[
- {q:'🎫 门票价格',q_en:'🎫 Ticket Prices',a:'门票（以景区当日公示为准）：\n· 陆路门票约 60–80 元/人\n· 水陆全程套票约 125–160 元/人（含游船 + 徒步 + 画船表演）\n· 儿童 1.2 米以下或 6 周岁以下免门票及船票\n· 6–18 岁 / 1.2–1.5 米、老人、学生凭有效证件优惠',a_en:"Tickets (follow the park's notice on the day):\n· Land ticket about ¥60–80 per person\n· Water & land pass about ¥125–160 per person (boat + walk + painted-boat show)\n· Children under 1.2 m or under 6 free (ticket and boat)\n· Ages 6–18 / 1.2–1.5 m, seniors and students get discounts with valid ID"},
- {q:'🕗 开放时间',q_en:'🕗 Opening Hours',a:'开放时间（以景区当日公示为准）：\n· 夏令 5月1日–10月31日 8:00–17:30\n· 冬令 11月1日–次年4月30日 8:00–17:00\n· 游船 8:00 首班，每半小时一班或客满发船\n· 建议最晚 16:00 前登船',a_en:"Opening hours (follow the park's notice on the day):\n· Summer (May 1–Oct 31) 8:00–17:30\n· Winter (Nov 1–Apr 30) 8:00–17:00\n· First boat 8:00, every half hour or when full\n· Board by 16:00 at the latest"},
- {q:'🗺️ 推荐路线',q_en:'🗺️ Recommended Routes',a:'两条推荐路线：\n· 全程游（约 2–2.5 小时）：土司码头出发，乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、伦岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 7 站到百辣码头 → 乘船约 11 分钟返回土司码头 → 步行到安平游客中心\n· 陆路游（约 2.5–3 小时）：安平游客中心出发，徒步 10 站到百辣码头 → 乘船约 11 分钟返回土司码头 → 步行到安平游客中心',a_en:'Two recommended routes:\n· Full Tour (about 2–2.5 hours): start at Tusi Wharf, boat about 40 min (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Lun Island again, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 7 stops to Baila Wharf → boat about 11 min back to Tusi Wharf → walk to Anping Visitor Center\n· Land Tour (about 2.5–3 hours): start at Anping Visitor Center, walk 10 stops to Baila Wharf → boat about 11 min back to Tusi Wharf → walk to Anping Visitor Center',fly:'土司码头'},
- {q:'⛴ 游船怎么坐',q_en:'⛴ How to Ride the Boat',a:'游船 8:00 首班，每半小时一班或客满发船，乘船约 40–50 分钟。\n全程游：土司码头乘船（向东绕环线）→ 官田码头登岸 → 徒步 7 站到百辣码头 → 乘船约 11 分钟返回土司码头 → 步行到安平游客中心。',a_en:'First boat 8:00, every half hour or when full, about 40–50 minutes on the water.\nFull Tour: board at Tusi Wharf (east loop) → land at Guantian Wharf → walk 7 land stops to Baila Wharf → boat about 11 min back to Tusi Wharf → walk to Anping Visitor Center.',fly:'土司码头'},
- {q:_IC_PARK+' 停车场在哪',q_en:_IC_PARK+' Where to Park',a:'景区有 2 个停车场：\n· 停车场1：入口附近（安平游客中心旁）\n· 停车场2：东段岜零游客中心附近',a_en:'The park has 2 car parks:\n· Car park 1: near the entrance (by Anping Visitor Center)\n· Car park 2: in the east, near Baling Visitor Center',flyPlane:[45.28,29.82],parkNav:true},
- {q:_IC_WC+' 卫生间在哪',q_en:_IC_WC+' Where are the Toilets',a:'景区内共有 5 处卫生间 + 1 处医疗点：\n· 入口 / 安平游客中心附近 1 处\n· 咖啡攻略附近 1 处\n· 水林迷境 / 出口一带 1 处\n· 东段岜零游客中心附近 2 处，医疗点在岜零码头附近',a_en:'The park has 5 toilets + 1 medical point:\n· 1 near the entrance / Anping Visitor Center\n· 1 near Coffee House\n· 1 around Water Forest Maze / the exit\n· 2 near Baling Visitor Center in the east, medical point near Baling Wharf',fly:'安平游客中心'},
- {q:'📍 附近推荐',q_en:'📍 Nearby Recommendations',a:'景区附近值得顺路去的：\n· 明仕那里酒店 约 11.4 公里\n· 伏那秘境 约 16.4 公里\n· 剑龙山·登山运动区 约 49.1 公里\n· 德天瀑布 约 36.0 公里\n点右上角“附近景区推荐”可以看介绍、打电话、直接导航。',a_en:'Worth a detour nearby:\n· Ming Shi Na Li Hotel — about 11.4 km\n· Funa Secret Land — about 16.4 km\n· Jianlongshan Hiking Area — about 49.1 km\n· Detian Waterfall — about 36.0 km\nTap "Nearby" at the top right for intros, phone numbers and direct navigation.'},
- {q:'📞 一键求助',q_en:'📞 One-Tap Help',a:'需要帮助请直接拨打景区求助电话：\n<a href="tel:19978119399">📞 19978119399</a>\n（点一下就能拨打）',a_en:'Need help? Call the park help line:\n<a href="tel:19978119399">📞 19978119399</a>\n(Tap to call)'},
-];
-const _asstMsgs=$('#asstMsgs'), _asstChips=$('#asstChips');
-function _asstQ(item){return _lang==='en'?(item.q_en||item.q):item.q;}
-function _asstA(item){return _lang==='en'?(item.a_en||item.a):item.a;}
-function asstAdd(who,html){
-  const d=document.createElement('div');
-  d.className='m '+who; d.innerHTML=html;
-  _asstMsgs.appendChild(d); _asstMsgs.scrollTop=_asstMsgs.scrollHeight;
-  return d;
-}
-function asstAsk(item){
-  asstAdd('me',_asstQ(item));
-  const ans=asstAdd('ai',_asstA(item).replace(/\n/g,'<br>'));
-  if(item.fly||item.flyPlane){
-    const b=document.createElement('button');
-    b.className='fly'; b.innerHTML=_t('viewOnMap');
-    b.addEventListener('click',()=>{
-      $('#asst').classList.remove('show');
-      if(item.flyPlane){flyToPlane(item.flyPlane[0],item.flyPlane[1],Math.max(cam.z,fitZoom()*2.2));}
-      else{
-        const i=D.spots.findIndex(s=>s.name===item.fly);
-        if(i>=0){flyToSpot(i);openSpot(i);}
-      }
-    });
-    ans.appendChild(document.createElement('br'));
-    ans.appendChild(b);
-  }
-  if(item.parkNav){ // ?v=126: 停车场回答加导航按钮（之前只有“在地图上看”飞过去，没有导航）
-    const b=document.createElement('button');
-    b.className='fly'; b.innerHTML=_t('parkNavBtn');
-    b.addEventListener('click',()=>{
-      $('#asst').classList.remove('show');
-      _parkGoNearest();
-    });
-    ans.appendChild(document.createElement('br'));
-    ans.appendChild(b);
-  }
-}
-function buildAsstChips(){
-  _asstChips.innerHTML='';
-  ASST_QA.forEach(item=>{
-    const b=document.createElement('button');
-    b.innerHTML=_asstQ(item);
-    b.addEventListener('click',()=>asstAsk(item));
-    _asstChips.appendChild(b);
-  });
-}
-buildAsstChips();
-asstAdd('ai',_t('asstHello'));
-$('#asstBtn').addEventListener('click',()=>{
-  const p=$('#asst'), open=!p.classList.contains('show');
-  p.classList.toggle('show',open);
-  if(open){$('#list').classList.remove('show');$('#nearby').classList.remove('show');$('#nearbyBtn').classList.remove('on');$('#guide').classList.remove('show');$('#guideBtn').classList.remove('on');}
-});
 // ?v=126 g17 (user 2026-12-03 21:24: 底部放全程游/陆路游按钮）: 点一下直接
 // 开始对应游览，跟攻略面板里的入口同一个行为（window.__tourStart）。
 $('#tourQuickFull').addEventListener('click',function(){window.__tourStart(0,this);});
 $('#tourQuickLand').addEventListener('click',function(){window.__tourStart(1,this);});
-$('#asstX').addEventListener('click',()=>$('#asst').classList.remove('show'));
 // 2026-11-28 label switch ("加个开关" + 17:54 "标注文字按钮"): a dock
 // button toggles the text labels. ON (default): all 46 labels show at any
 // zoom (2026-11-28 22:40 — the old zoomFade/gate rules are gone). OFF: no
@@ -6958,7 +6954,7 @@ window.__wc={
 // 升到上级、看得见图标) ----
 // 之前停车场只有画布图标、没有导航入口，所以目的地高亮无从触发；这里补上最小导航：
 // _parkGo(idx) 复用 _wcLeg 路线 + _route 橙线，_parkNav 驱动 __parkDraw 金光放大图标，
-// 顶栏 #parkBar 显示目标 + 结束按钮。入口在小助理“停车场在哪”的回答里（导航到最近停车场）。
+// 顶栏 #parkBar 显示目标 + 结束按钮。?v=126 g19：小助理已删（用户 2026-12-03 22:16），其“停车场在哪”回答里的导航入口随之去掉；_parkGo/_parkGoNearest 与 __park.go/nearest 钩子仍在，暂无用户侧入口（AI 导游未接停车场导航）。
 function _parkLabel(i){return _t('parkLabel',{no:i+1});}
 function _parkUpdateBar(){
   const bar=document.getElementById('parkBar');

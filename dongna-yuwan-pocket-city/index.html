@@ -23,6 +23,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1} /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
 .mk.dest-mk{z-index:2} /* ?v=126 (user 2026-12-03 17:29: 放大的贴纸被邻点贴纸挡住): 目的地 .mk 提到所有其他 .mk 之上——放大的贴纸不被任何贴纸盖住；目的地自己的圆点由顶层影子 #destDot（z-index:10）保住，仍看得见 */
+#markers.focus .stk{display:none} /* ?v=126 导航聚焦 (user 2026-12-03 20:05: 导航到一个目的地时只显示这个目的地的贴纸，其他贴纸消失；圆点不动) */
+#markers.focus .mk.dest-mk .stk{display:block} /* 目的地贴纸（已加 .dest 放大发光）留着；无贴纸的目的地（桥/码头）没有 .stk，全部贴纸都藏、只留圆点淡金光晕 */
 #destDot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:10} /* ?v=126 ghost dot: 目的地圆点的顶层影子——只画圆点、不挡点击（pointer-events:none），位置/外观由 _destDotSyncPos/_destDotSyncLook 跟着目的地圆点同步，盖在所有贴纸之上（目的地 .mk 现为 z-index:2，仍保留影子做双保险） */
 #destDot i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;position:relative} /* 尺寸/底色/字号/边框/阴影由 JS 从真实圆点复制（getComputedStyle），这里只给定型 */
 .mk i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fffdf6;box-shadow:0 0 0 1.5px rgba(38,60,53,.35),0 1px 4px rgba(38,60,53,.45);position:relative;z-index:2} /* 2026-12-03 ?v=126: 圆标提到贴纸上层（.stk 是定位元素会盖住 static 的圆标；红标 .tour-next i 同一个元素，一并在上） */
@@ -5444,6 +5446,7 @@ function _destSet(spotIdx){
     }
   }
   _destIdx=spotIdx;
+  markersEl.classList.toggle('focus',spotIdx>=0); // ?v=126 导航聚焦 (user 2026-12-03 20:05): 有目的地 → 只留目的地贴纸（CSS #markers.focus 藏其余 .stk）；无目的地（导航/游览结束）→ 全部恢复
   _destDotSyncLook(); _destDotSyncPos(); // ?v=126: 影子圆点跟上新目的地（外观 + 位置）
 }
 function _destTourSync(){

@@ -205,6 +205,7 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
    flex:1 去掉，名字不再把按钮顶到最右，按钮紧跟名字、× 仍在最右。 */
 @keyframes photoBlink{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.72;filter:brightness(1.14)}}
 #cardPhoto{flex:none;white-space:nowrap;border:1px solid #b9cdbd;background:#eef4ea;border-radius:10px;padding:4px 9px;font-size:12px;color:var(--green);font-weight:600;animation:photoBlink 1.8s ease-in-out infinite}
+#cardPhoto svg{width:13px;height:13px;vertical-align:-2px} /* ?v=126 g35: 相机线条图标 _IC_GCAM，currentColor 跟绿字走；没尺寸的内联 SVG 会按默认 300px 渲染（见 #parkBarText 巨 P 教训） */
 #cardPhoto:active{transform:scale(.97)}
 .cardHead{display:flex;align-items:center;gap:8px;padding-right:34px}
 /* 2026-11-29 (user): 实景照片全屏看图层 — 深色背景、照片居中、点背景或
@@ -489,7 +490,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
   <span class="sep"></span>
   <button id="labelBtn" class="on"><span class="lbl">景点标注</span><span class="sw"><i></i></span></button>
 </div>
-<div id="card"><button id="cardX" aria-label="关闭">×</button><div class="cardHead"><h2 id="cardT"></h2><button id="cardPhoto">📷 查看实景</button></div><p id="cardP"></p><div class="route" id="cardR" style="display:none"><span id="cardRText"></span><button id="cardNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> 导航</button></div></div>
+<div id="card"><button id="cardX" aria-label="关闭">×</button><div class="cardHead"><h2 id="cardT"></h2><button id="cardPhoto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg> 查看实景</button></div><p id="cardP"></p><div class="route" id="cardR" style="display:none"><span id="cardRText"></span><button id="cardNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> 导航</button></div></div>
 <div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty">实景照片收集中，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div></div>
 <div id="drawerScrim"></div>
 <div id="list"><header><b id="listTitle">景点</b><span id="listCount"></span><button id="listX" aria-label="关闭">×</button></header><div class="locrow"><button id="locBtn">◎ 定位</button><span id="locMsg"></span></div><div class="rows" id="listRows"></div></div>
@@ -577,7 +578,7 @@ zh:{
  title:'峒那屿湾·景区智慧导览',
  guideBtn:_IC_GBOOK+' 旅游攻略',locate:'◎ 定位',nearbyBtn:_IC_GPIN+' 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
- listBtn:'景点',labelBtn:'景点标注',cardPhoto:'📷 查看实景',cardNav:_IC_COMPASS+' 导航',
+ listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',
  viewerEmpty:'实景照片收集中，敬请期待',listTitle:'景点',
  listCount:'共 {n} 处 · 点行可定位',nearbyTitle:'附近推荐',
  nearbyNote:'距峒那屿湾景区中心 · 直线距离（非车程）',nearbyNav:_IC_NAV+' 立即导航',
@@ -656,7 +657,7 @@ en:{
  title:'Dongna Yuwan · Smart Scenic Guide',
  guideBtn:_IC_GBOOK+' Guide',locate:'◎ Locate',nearbyBtn:_IC_GPIN+' Nearby',
  dockAll:'Panorama',dockWest:'West',dockMid:'Central',dockEast:'East',
- listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:'📷 Photos',cardNav:_IC_COMPASS+' Navigate',
+ listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',
  viewerEmpty:'Real photos coming soon',listTitle:'Spots',
  listCount:'{n} places · tap a row to locate',nearbyTitle:'Nearby',
  nearbyNote:'Straight-line distance from the centre of Dongna Yuwan (not driving distance)',nearbyNav:_IC_NAV+' Navigate',

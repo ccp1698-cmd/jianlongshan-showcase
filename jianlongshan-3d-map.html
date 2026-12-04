@@ -313,7 +313,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.68
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.69
   </div>
 </div>
 <div class="detail" id="detail" hidden>
@@ -3430,6 +3430,36 @@ function _climbShowUI(){
   if(_climb){ _climbTickUI(); if(!_climb.end) _climbTick=setInterval(_climbTickUI,1000); } // 已完成：只写一次冻结时间，不启动每秒刷新
   _climbRenderPanel(); // 面板里的进度在打开/恢复时也刷新
 }
+// v2.11.69: summit feedback — vibrate + chime on each NEW summit (user 2026-12-05 05:51). Fires ONLY inside climbOnFix right after a fresh push (peaks 1-4, the 4/4 card case too): a reload/migration never calls climbOnFix, and a peak already in _climb.done is skipped, so a stored climb or a re-walk never re-fires. iOS has no navigator.vibrate (Apple never exposed it — Safari and WeChat alike), so iPhone gets the chime only; Android gets both. No audio file: the chime is synthesised with Web Audio (3 sine notes, C5-E5-G5 ascending, ~0.5 s). The AudioContext is created/resumed ONLY inside the 开始登山 tap (a real user gesture — iOS would keep a context created at load suspended); no AudioContext is built at page load.
+let _climbAudioCtx=null;
+function _climbAudioUnlock(){
+  try{
+    var AC=(typeof window!=='undefined')?(window.AudioContext||window.webkitAudioContext):null;
+    if(!AC) return;
+    if(!_climbAudioCtx) _climbAudioCtx=new AC();
+    if(_climbAudioCtx.state==='suspended') _climbAudioCtx.resume();
+  }catch(e){}
+}
+function _climbSummitFanfare(){
+  try{ if(typeof navigator!=='undefined'&&'vibrate' in navigator) navigator.vibrate([200,100,200,100,500]); }catch(e){} // two short buzzes + one long (1.1 s total); no vibrate API on iOS — skipped silently, the chime still plays
+  try{
+    var ctx=_climbAudioCtx;
+    if(!ctx) return; // no gesture yet (e.g. a climb resumed from storage) — stay silent rather than building a context outside a gesture
+    if(ctx.state==='suspended') ctx.resume();
+    var t0=ctx.currentTime+0.02, notes=[523.25,659.25,783.99]; // C5 E5 G5 ascending, last note ends ~0.5 s in
+    for(var i=0;i<notes.length;i++){
+      (function(f,when){
+        var o=ctx.createOscillator(), g=ctx.createGain();
+        o.type='sine'; o.frequency.setValueAtTime(f,when);
+        g.gain.setValueAtTime(0.0001,when);
+        g.gain.exponentialRampToValueAtTime(0.25,when+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,when+0.22);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(when); o.stop(when+0.25);
+      })(notes[i],t0+i*0.12);
+    }
+  }catch(e){}
+}
 function climbStart(name){
   _climb={start:Date.now(),name:(name||'').trim().slice(0,12),done:[],end:0};
   _climbSave(); _climbShowUI();
@@ -3448,6 +3478,7 @@ function climbOnFix(lon,lat,acc){
     if(_climb.done.indexOf(p.id)>=0) continue;
     if(_climbDistM(lon,lat,p.lon,p.lat)<=CLIMB_R_M){
       _climb.done.push(p.id);
+      _climbSummitFanfare(); // v2.11.69: vibrate + chime on the fresh summit (peaks 1-4; the 4/4 card case too)
       if(_climb.done.length>=peaks.length){ _climb.end=Date.now(); } // 四峰登完：计时就此冻结（登顶即结束，不再“登山中”）
       _climbSave();
       _climbTickUI(); // 小组件上的已登顶 N/4 立即更新；登完四座时 chip 已是“已完成 + 冻结时间”
@@ -3549,6 +3580,7 @@ document.getElementById('climbGo').addEventListener('click',function(){
   if(!nm){ geoToast('请先填写名字'); return; } // 名字必填：没填名字不开始
   var gd=_climbGateDist(); // v2.11.64: gate re-checked at tap time (the button can be force-enabled from the console)
   if(gd===null||gd>CLIMB_GATE_M){ geoToast('请到登山入口 20 米内再开始登山'); return; }
+  _climbAudioUnlock(); // v2.11.69: unlock audio inside the 开始登山 tap (iOS needs a real gesture or the context stays suspended)
   _climbCountStart(nm); // 3-2-1 倒计时，结束才开始计时
 });
 document.getElementById('climbName').addEventListener('input',function(){

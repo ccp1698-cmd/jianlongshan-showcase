@@ -1457,7 +1457,8 @@ function renderGroundInto(vctx,T){
   drawIslandBeaches();
   // ?v=126 (user 2026-12-03 15:38: 只写蓬莱岛/伦岛/那兰岛/婆皇岛四个岛):
   // static island names — Canvas text on the ground layer, no interaction,
-  // no pointer events, under markers/stickers. Small dark-green type.
+  // no pointer events, under markers/stickers. Small white type, 10px/400
+  // (?v=126 g41, user 2026-12-04 12:20: 再小一点点、白字；was dark-green 12px/400).
   // NOTE: must come AFTER drawIslandBeaches — it re-fills every island
   // with flat green and would paint over the names.
   // ?v=126 (user 2026-12-03 16:50: 岛名移到红线处；17:28: 再小些、不加粗 → 12px/400): 红线位置按截图量（红线中心相对岛屏占比 → 岛多边形 bbox 映射），覆盖网格搜索。
@@ -1466,7 +1467,7 @@ function renderGroundInto(vctx,T){
     const _poly=D.islands[_nm]; if(!_poly) continue;
     const _c=_ISLAND_LABEL_OVR[_nm]||_islandLabelPos(_poly); if(!_c) continue;
     const _s=flat(_c[0],_c[1]);
-    gctx.fillStyle='#2e5d43'; gctx.font='400 12px sans-serif';
+    gctx.fillStyle='#ffffff'; gctx.font='400 10px sans-serif';
     gctx.textAlign='center'; gctx.textBaseline='middle';
     // ?v=126 (user 2026-12-03 17:51: 岛名切英文版也要变英文): 英文名用 SPOT_EN 第一稿
     // （蓬莱岛 Penglai Island、伦岛 Lun Island、那兰岛 Nalan Island、婆皇岛 Pohuang Island）；

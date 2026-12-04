@@ -43,7 +43,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .marker b{color:var(--rust)}
 .marker .star{color:#d4a017}
 .marker.peak{border-color:#8a9a7a}
-.marker.peak .peak-h{display:inline-block;background:#000;color:#fff;border-radius:4px;padding:1px 5px} /* v2.11.67: peak elevation badge — black bg, white text (user 2026-12-04 22:07); the number was red (.marker b rust) */
+.marker.peak .peak-h{display:inline-block;background:#000;color:#fff;font-size:.9em;border-radius:999px;padding:1px 5px} /* v2.11.67: peak elevation badge — black bg, white text (user 2026-12-04 22:07); the number was red (.marker b rust); v2.11.68: font one notch smaller (.9em) + capsule radius 999px (user 2026-12-04 22:55) */
 .marker.wp{font-size:9px;padding:2px 7px;color:#4a5a50} /* v2.10.14: L2 font one step smaller (10->9); L1 untouched */
 .marker.park{background:#dbe7f2;border-color:#7ba3c4;color:#2f4a66;font-size:9px} /* v2.10.14: parking is L2 now (was L3, 11px desktop / 10px phone) — same 9px as the other L2 labels */
 /* 标识分级（v1.7.4，v2.10.14 起只有两级）：一级（四峰/出入口/水库/访客中心）永远在最上，二级（途点/停车场/补给/卫生间/医疗）次之，谁也盖不住一级；三级已并入二级 */
@@ -313,7 +313,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.67
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.68
   </div>
 </div>
 <div class="detail" id="detail" hidden>
@@ -1631,10 +1631,10 @@ function addMarker(lon,lat,yOff,html,cls,onClick,off){
     // moves). L2 alternates -10 / +10 in creation order (waypoints in
     // trail order, then parking, then facilities — neighbours on the
     // trail are neighbours on screen, so they split apart); L1 is 0 —
-    // except the 登山入口 pill, whose off.stagPx (-36, v2.11.67) stacks it
-    // snugly above the 访客中心 pill (see the entrance call). NO leader
-    // line this time (user sketch 2026-12-04 22:00: two pills stacked,
-    // touching, never overlapping; the earlier leader line is gone).
+    // v2.11.68: the 登山入口 pill's v2.11.67 stack (-36, user sketch
+    // 2026-12-04 22:00) is reverted — it is back to _stag 0, pinned
+    // directly above its point and 83-88% hidden behind the 访客中心
+    // pill again (see the entrance call). NO leader line.
     isL2:cls.indexOf('lv2')>=0,_vis:!_hidTier,
     // v2.11.23: isPeak — the four peaks (class 'peak') keep opacity 1.0
     // at every distance; every other marker takes distOpacity().
@@ -1643,7 +1643,7 @@ function addMarker(lon,lat,yOff,html,cls,onClick,off){
     // (off.opaque) keep opacity 1.0 at every distance; the other 19
     // markers take distOpacity().
     isOpaque:_opaque,
-    _stag:(off&&off.stagPx!==undefined)?off.stagPx:(cls.indexOf('lv2')>=0?(_l2StagN++%2===0?-10:10):0),
+    _stag:cls.indexOf('lv2')>=0?(_l2StagN++%2===0?-10:10):0,
     // v2.11.6: the marker's leader line (L2 only, null for L1); the
     // endpoints are recorded on _lx1/_ly1 (pill end) and _lx2/_ly2
     // (anchor end) every frame in updateMarkers, for the tests.
@@ -1714,7 +1714,7 @@ document.getElementById('markers').appendChild(_hintEl);
 viewMarkers.entrance=addMarker(DATA.entrance.lon,DATA.entrance.lat,0.9,'登山入口','lv1',()=>{
   showDetail('登山入口','海拔约 488 m','',DATA.entrance.photo);
   flyTo(DATA.entrance.lon,DATA.entrance.lat,9);
-},{opaque:true,stagPx:-36}); // v2.11.67: 登山入口 pill lifted -36 px (up), NO leader line — 访客中心 moved to 7.1 m away in v2.11.64 and the two 56x21 pills overlapped 83-88% (probe work/render/probe_entrance_overlap.js); -36 is the minimum that clears every visible label at sizes 11/18/25/35, phone + desktop (2 px gap to the 🚻 icon above at the close-ups, 9-15 px gap to 访客中心 below), measured by work/render/measure_dy_v211_67.js. The pills stack snugly but cannot literally touch: the 🚻 icon sits in the pill's upward path, so -21 (touching 访客中心） would overlap 🚻 by ~4%. ONLY this pill is offset — the v2.10 no-stagger rule stands for everything else (user sketch 2026-12-04 22:00). Always opaque (v2.11.29).
+},{opaque:true}); // v2.11.68: entrance pill stack reverted (user 2026-12-04 22:53, replying to the v2.11.67 delivery note) — the v2.11.67 -36 px lift is gone, the pill is back to _stag 0, pinned directly above its point and 83-88% hidden behind the 访客中心 pill again, exactly as in v2.11.66; NO leader line. Always opaque (v2.11.29).
 viewMarkers.parkexit=addMarker(DATA.park_exit.lon,DATA.park_exit.lat,0.9,'园区出口','lv1',()=>{
   showDetail('园区出口','海拔约 498 m','沿息穹坡下山，即可抵达园区出口。',DATA.park_exit.photo);
   flyTo(DATA.park_exit.lon,DATA.park_exit.lat,9);
@@ -2878,9 +2878,9 @@ function updateMarkers(){
     // 错开布局") — a fixed ±10 px vertical stagger on the pill's screen
     // y (m._stag, assigned in addMarker, alternating in creation order).
     // The ANCHOR never moves (the PIN probes measure anchor + _stag);
-    // L1 keeps _stag 0, i.e. still pinned directly above its point —
-    // except the 登山入口 pill (off.stagPx -36, v2.11.67), the one L1
-    // pill the user asked to stack above 访客中心 (user sketch 2026-12-04 22:00).
+    // L1 keeps _stag 0, i.e. still pinned directly above its point.
+    // v2.11.68: the 登山入口 pill's v2.11.67 stack is reverted, so it
+    // is an ordinary L1 pill again (83-88% hidden behind 访客中心）.
     const lx0=(v3.x*0.5+0.5)*w+(m.dx||0)*s;
     // v2.11.6: ay is the anchor's screen y — the pill's bottom edge
     // sits at ay - liftPx + _stag, and the leader line runs from the

@@ -4254,7 +4254,7 @@ $('#guideX').addEventListener('click',()=>{$('#guide').classList.remove('show');
 // one-shot geolocation (no background tracking): locate once, drop the
 // "我在这儿" pin, refresh every list distance
 $('#locBtn').addEventListener('click',()=>{
-  _meEnsureCompass(); // ?v=98: gesture — iOS compass permission may be asked here
+  _meEnsureCompass(); // ?v=126 g38: no-op now — compass removed, cone is GPS-only
   const msg=$('#locMsg');
   const say=t=>{msg.textContent=t;msg.style.display=t?'block':'none';};
   if(!navigator.geolocation){say(_t('locMsgNoGeo'));return;}
@@ -4273,9 +4273,11 @@ $('#locBtn').addEventListener('click',()=>{
 // ---- “我在这儿”定位：?v=98 (user 2026-12-02 09:21/09:24/09:25/09:26/09:28, 景区实地真机) ----
 // (1) dot enlarged (CSS above: 16px -> 24px dot, 11px -> 13px label, pulse follows).
 // (2) ◎ 定位 zooms to the tour's near view (_tourCloseZ) instead of fitZoom*2.2.
-// (3) heading cone on the dot (#meDir): GPS heading while moving, compass
-//     (deviceorientation) while still; north when neither. iOS permission is
-//     requested only from a user gesture (locate / tour-start tap).
+// (3) heading cone on the dot (#meDir): GPS heading while moving; north
+//     when still. ?v=126 g38 (user 2026-12-04 11:52 "别问了，方向锥用 GPS
+//     就够了"): no compass — the iOS "想要访问动作与方向" prompt confused
+//     tourists, and GPS heading is enough; the motion/orientation
+//     permission is never requested and no orientation listener is registered.
 // (4) auto-locate once on load when already in the park (see tick()).
 // (5) real-time follow: one shared watchPosition; dot glides (plane-space
 //     easing in positionMarkers), camera pans to keep the user in view
@@ -4303,7 +4305,7 @@ $('#locBtn').addEventListener('click',()=>{
 let _meHeading=null; // degrees, 0 = north, clockwise; null = no data yet (cone points north)
 let _meHeadingGpsAt=0;
 let _meHeadingSm=null; // ?v=100: SMOOTHED heading (degrees) — the displayed cone heading; _meHeading is the raw latest reading
-const _ME_SMOOTH_TAU=0.30; // ?v=100: exponential smoothing time constant (s). GPS headings arrive ~1 Hz in steps and the compass jitters — 0.30 s eases each step into a smooth sweep and settles to ~99% in 1.5 s.
+const _ME_SMOOTH_TAU=0.30; // ?v=100: exponential smoothing time constant (s). GPS headings arrive ~1 Hz in steps — 0.30 s eases each step into a smooth sweep and settles to ~99% in 1.5 s.
 let _meDisp=null,_meTarget=null; // plane [x,y]: displayed vs latest fix (smoothing)
 let _meAccM=null; // ?v=98: latest accepted fix's coords.accuracy (m); null = unknown
 let _meLastFixOk=true; // ?v=98: false when the last fix was held as drift (follow camera skips it)
@@ -4317,7 +4319,6 @@ let _meWatchId=null,_meFollowOn=false;
 let _meErrCount=0, _meWatchSlowTimer=0; // ?v=98: consecutive follow-watch errors (restart up to 3 fast, then a 30 s slow retry so a dead zone never strands follow forever — ?v=126 g27)
 let _meResumeAt=0; // ?v=98: timestamp of last foreground return (切屏 warm-up, see setMyLocation)
 let _autoLocTried=false;
-let _meCompassReady=false;
 function _meSetHeading(deg){
   if(typeof deg!=='number'||!isFinite(deg))return;
   _meHeading=((deg%360)+360)%360;
@@ -4327,7 +4328,7 @@ function _meSetHeading(deg){
 function _meSmoothHeading(dt){
   // ?v=100 (user 2026-12-02 13:48, field: the cone "looks fake and jerky"):
   // the raw heading arrives in jumps (GPS ~1 Hz, inaccurate when walking
-  // slowly; the compass jitters) and _meSetHeading used to jump straight
+  // slowly) and _meSetHeading used to jump straight
   // to each new reading with only the 0.25 s CSS transition — which also
   // spins 359°->1° the long way round. Now the displayed heading eases
   // toward the latest reading every frame (exponential, shortest arc
@@ -4337,7 +4338,7 @@ function _meSmoothHeading(dt){
   // word, so there is no map-rotation target to feed). Called every frame
   // from tick().
   if(_meHeading===null||_meHeadingSm===null)return;
-  if(_meStale)return; // ?v=126 g26 (user 2026-12-04 00:09): stale fix — freeze the cone at the last trusted heading; a bad fix / compass drift must not spin it (same rule as the boat heading)
+  if(_meStale)return; // ?v=126 g26 (user 2026-12-04 00:09): stale fix — freeze the cone at the last trusted heading; a bad fix must not spin it (same rule as the boat heading)
   const d=Math.atan2(Math.sin((_meHeading-_meHeadingSm)*Math.PI/180),Math.cos((_meHeading-_meHeadingSm)*Math.PI/180))*180/Math.PI; // deg, -180..180
   if(Math.abs(d)<0.001)_meHeadingSm=_meHeading;
   else{
@@ -4355,32 +4356,13 @@ function _meNoteGpsHeading(c){
   _meHeadingGpsAt=Date.now();
   _meSetHeading(c.heading);
 }
-function _meCompassHandler(e){
-  if(Date.now()-_meHeadingGpsAt<5000)return; // GPS heading wins while fresh
-  let h=null;
-  if(e&&typeof e.webkitCompassHeading==='number'&&isFinite(e.webkitCompassHeading))h=e.webkitCompassHeading; // iOS Safari
-  else if(e&&e.absolute&&typeof e.alpha==='number'&&isFinite(e.alpha))h=e.alpha; // Android absolute
-  if(h!==null)_meSetHeading(h);
-}
-function _meEnsureCompassListeners(){
-  // Listeners alone need no gesture — safe to add on auto-locate too (Android
-  // then works with no tap; iOS events simply stay silent until permission
-  // is granted from a gesture). ?v=98: auto-locate users never tap, so
-  // without this the cone would never turn for them.
-  if(_meCompassReady)return;_meCompassReady=true;
-  try{window.addEventListener('deviceorientation',_meCompassHandler);}catch(e){}
-  try{window.addEventListener('deviceorientationabsolute',_meCompassHandler);}catch(e){}
-}
 function _meEnsureCompass(){
-  // iOS 13+: requestPermission MUST run inside a user gesture — call this
-  // only from tap handlers (◎ 定位 / 开始游览). Denied or no data: the cone
-  // stays pointing north, no error, no extra prompt.
-  _meEnsureCompassListeners();
-  try{
-    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-      DeviceOrientationEvent.requestPermission().then(function(){}).catch(function(){});
-    }
-  }catch(e){}
+  // ?v=126 g38 (user 2026-12-04 11:52): no-op now — the compass is gone.
+  // It used to ask iOS for motion/orientation permission here, which made
+  // iOS show "想要访问动作与方向" and confused tourists; the cone is
+  // GPS-only now (see _meNoteGpsHeading: heading while moving, north when
+  // still). Kept as a function so the three call sites (◎ 定位 / 纠正位置 /
+  // 开始游览) need no change.
 }
 function _meOnFollowPos(pos){
   const c=pos.coords;
@@ -4438,7 +4420,6 @@ function _autoLocateOnce(){
       if(!inMap)return;
       window.DONGNA.setMyLocation(pos.coords.longitude,pos.coords.latitude,pos.coords.accuracy);
       _meNoteGpsHeading(pos.coords);
-      _meEnsureCompassListeners(); // ?v=98: auto-locate has no gesture — listeners only, no permission request
       setCam(p[0],p[1],Math.max(cam.z,_tourCloseZ()),true);
       _meStartFollow();
     },function(){/* denied/timeout: silently nothing */},{enableHighAccuracy:true,timeout:10000,maximumAge:0}); // ?v=98 (user 10:40): auto-locate also takes a fresh fix — a cached one could plant the dot in the wrong place on load
@@ -5080,7 +5061,7 @@ function _locReset(){
   _locPhase='idle';
 }
 function _locForceFresh(){ // ?v=126 g27: 强制拿新鲜定位（maximumAge 0）——原来是顶栏 ◎ 纠正位置的点击处理；按钮删了，卡里的 [纠正位置] 直接调这里；进景区自动定位、实时跟随都不动
-  _meEnsureCompass(); // ?v=98: gesture — iOS compass permission may be asked here
+  _meEnsureCompass(); // ?v=126 g38: no-op now — compass removed, cone is GPS-only
   if(!navigator.geolocation){showLocToast(_t('noGeo'));return;}
   if(_locPhase!=='idle')return; // 定位中点按忽略
   _locPhase='locating';
@@ -6691,7 +6672,7 @@ function _tourStartFromPos(ri,p){
 // Start from the route stop nearest to the user's located position;
 // fall back to stop 1 when location is unavailable/denied/times out.
 window.__tourStart=function(ri,btn){
-  _meEnsureCompass(); // ?v=98: gesture — iOS compass permission may be asked here
+  _meEnsureCompass(); // ?v=126 g38: no-op now — compass removed, cone is GPS-only
   // ?v=72: unlock speech synchronously inside the tap gesture — _tourStart
   // runs later in the async geolocation callback, outside the gesture, so
   // priming there never unlocks the engine on iOS.

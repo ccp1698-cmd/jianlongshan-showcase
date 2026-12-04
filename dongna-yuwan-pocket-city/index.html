@@ -4195,11 +4195,11 @@ $('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show'
 // ?v=108 (user 2026-12-02 17:05): both routes re-sequenced — each ends
 // with a boat ride back 百辣码头→土司码头， then a walk 土司码头→安平游客中心.
 // 全程游 (11 stops, ?v=126 g27 user 2026-12-04 00:30/00:32: starts at 安平游客中心， ends at 土司码头）: walk ~3 min to 土司码头 (?v=126 g28: leg 0 now 205 m via
-// trail-28, was 306 m/5 min), then boat ~40 min on the ?v=95 east loop
+// trail-28, was 306 m/5 min), then boat ~30 min on the ?v=95 east loop
 // (user's real boat time, NOT the 6.2 km/h computed ~128 min — see
 // TOUR_ROUTES mins override), then 7 land stops to 百辣码头， return boat
 // ~11 min (1,149 m at 6.2 km/h) to 土司码头，终点土司码头； total
-// ~134 min (walk 5,350 m = 80 min + boat 40 + 3 + 11), displayed
+// ~124 min (walk 5,350 m = 80 min + boat 30 + 3 + 11), displayed
 // "约 2–2.5 小时". 陆路游 (11 stops) starts at 安平游客中心： 9 land stops to 百辣码头，
 // return boat ~11 min to 土司码头，终点土司码头； total ~119 min
 // (walk 7,019 m = 105 min + boat 3 + 11), displayed "约 2–2.5 小时".
@@ -4209,7 +4209,7 @@ $('#nearbyX').addEventListener('click',()=>{$('#nearby').classList.remove('show'
 // 茶峒→瀑上圩场→龙碧滩 is now the 273 m direct leg. Old ?v=104 totals:
 // full 214 min "约 3.5–4 小时", land 146 min "约 2–2.5 小时".)
 const GUIDE_ROUTES=[
- {name:'全程游',name_en:'Full Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'安平游客中心出发，步行约 4 分钟到土司码头 → 乘船约 40 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、伦岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 7 站到百辣码头 → 乘船约 11 分钟返回土司码头，终点土司码头，全程共 11 站',desc_en:'Start at Anping Visitor Center, walk about 4 min to Tusi Wharf → boat about 40 min (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Lun Island again, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 7 stops to Baila Wharf → boat about 11 min back to Tusi Wharf, ending at Tusi Wharf, 11 stops in total',fly:'安平游客中心'},
+ {name:'全程游',name_en:'Full Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'安平游客中心出发，步行约 4 分钟到土司码头 → 乘船约 30 分钟（向东绕环线，沿途看蓬莱湾、相思阿秀、通天桥、伦岛、岜零码头、那兰岛、伦岛、婆皇湾、十二官田桥水帘）→ 官田码头登岸 → 徒步 7 站到百辣码头 → 乘船约 11 分钟返回土司码头，终点土司码头，全程共 11 站',desc_en:'Start at Anping Visitor Center, walk about 4 min to Tusi Wharf → boat about 30 min (east loop, passing Penglai Bay, Xiangsi Axiu, Tongtian Bridge, Lun Island, Baling Wharf, Nalan Island, Lun Island again, Pohuang Bay and Twelve Guantian Bridge Water Curtain) → land at Guantian Wharf → walk 7 stops to Baila Wharf → boat about 11 min back to Tusi Wharf, ending at Tusi Wharf, 11 stops in total',fly:'安平游客中心'},
  {name:'陆路游',name_en:'Land Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',desc:'安平游客中心出发，徒步 9 站到百辣码头 → 乘船约 11 分钟返回土司码头，终点土司码头，全程共 11 站',desc_en:'Start at Anping Visitor Center, walk 9 stops to Baila Wharf → boat about 11 min back to Tusi Wharf, ending at Tusi Wharf, 11 stops in total',fly:'安平游客中心'},
 ];
 function guideFly(name){
@@ -4844,7 +4844,7 @@ function _aiAnswerTour(q){
     html=en?'Land tour — 11 stops, about 2–2.5 hours, all on foot. It starts at Anping Visitor Center and ends at Tusi Wharf.':'陆路游——11 站，约 2–2.5 小时，全程步行，从安平游客中心出发，终点土司码头。';
     html+='<br><button class="ai-nav" data-tour="1">'+_aiEsc(_t('aiGuideTour'))+'</button>';
   }else{
-    html=en?'Water-land tour — 11 stops, about 2–2.5 hours. Start at Anping Visitor Center, walk about 4 min to Tusi Wharf, then boat to Guantian Wharf (about 40 min), then walk, ending at Tusi Wharf. It always starts at Anping Visitor Center.':'全程游——11 站，约 2–2.5 小时。安平游客中心出发，步行约 4 分钟到土司码头，再乘船到官田码头（约 40 分钟），再步行，终点土司码头。一律从安平游客中心开始。';
+    html=en?'Water-land tour — 11 stops, about 2–2.5 hours. Start at Anping Visitor Center, walk about 4 min to Tusi Wharf, then boat to Guantian Wharf (about 30 min), then walk, ending at Tusi Wharf. It always starts at Anping Visitor Center.':'全程游——11 站，约 2–2.5 小时。安平游客中心出发，步行约 4 分钟到土司码头，再乘船到官田码头（约 30 分钟），再步行，终点土司码头。一律从安平游客中心开始。';
     html+='<br><button class="ai-nav" data-tour="0">'+_aiEsc(_t('aiGuideTour'))+'</button>';
   }
   return {html:html};
@@ -5693,13 +5693,13 @@ if(q.get('selftest')){
 // each route now (start only — ?v=126 g27 user 2026-12-04 00:32: both tours
 // end at 土司码头， no return to 安平游客中心）; 瀑上圩场 once in 陆路游 (?v=126 g25). Leg times are computed from leg
 // length (walk 4 km/h, boat ~6.2 km/h) EXCEPT the first boat leg: the user
-// says the real boat ride is about 40 min, so stop 土司码头 carries mins:40
+// says the real boat ride is about 30 min, so stop 土司码头 carries mins:30
 // (see _tourUpdateUI) — the 6.2 km/h figure (~128 min) is wrong for this leg.
 // The return boat leg 百辣码头→土司码头 is a plain boat:true (FORWARD ring
 // arc, 1,086 m / ~11 min — the backward arc is the absurd 13,670 m / 132 min
 // one; the old 19-stop route never had a 百辣→土司 leg, only 岜零→土司
 // with boatBack). No boatBack flag anywhere in these routes.
-// Full tour: walk 5,451 m = 82 min + boat 40+3+11 = 54 min, total 135 min (~2–2.5 h; ?v=126 g27: was 137 min at 11 stops from 土司码头 — the new first walk 安平游客中心→土司码头 adds ~5 min, the dropped final walk 土司码头→安平游客中心 removes ~5 min).
+// Full tour: walk 5,451 m = 82 min + boat 30+3+11 = 44 min, total 126 min (~2–2.5 h; ?v=126 g27: was 137 min at 11 stops from 土司码头 — the new first walk 安平游客中心→土司码头 adds ~5 min, the dropped final walk 土司码头→安平游客中心 removes ~5 min).
 // Land tour: walk 7,628 m = 114 min + boat 3+11 = 14 min, total 127 min (~2–2.5 h; ?v=126 g27: was 134 min at 12 stops — the dropped final walk 土司码头→安平游客中心 removes ~5 min; ?v=126 g25:
 // was 9,640 m / 156 min — the 1,440 m detour 茶峒→瀑上圩场→龙碧滩 is now
 // the 273 m direct 茶峒→龙碧滩 leg, identical to 全程游's leg).
@@ -5707,7 +5707,7 @@ if(q.get('selftest')){
 const TOUR_ROUTES=[
  {name:'全程游',name_en:'Full Tour',time:'约 2–2.5 小时',time_en:'About 2–2.5 hours',stops:[
   {n:'安平游客中心'},
-  {n:'土司码头',boat:true,mins:40},
+  {n:'土司码头',boat:true,mins:30},
   {n:'官田码头'},
   {n:'川字石林'},
   {n:'花千谷'},
@@ -6370,7 +6370,7 @@ function _tourGo(k,withIntro){
   _tourUpdateUI();
   _tour._lastCurLeg=_tourCurrentLegIdx(); // ?v=126: baseline for the _tourOnPosition refresh
   if(withIntro){
-    // ?v=71: route intro first ("景区导航已开启：全程游 · 约 2–2.5 小时" — ?v=102: leg 1 boat east loop displayed 40 min per user, total 135 min),
+    // ?v=71: route intro first ("景区导航已开启：全程游 · 约 2–2.5 小时" — ?v=102: leg 1 boat east loop displayed 30 min per user, total 126 min),
     // then this stop's intro when the intro finishes. withIntro only from
     // _tourStart (first stop, incl. nearest-stop starts — the intro names
     // the route only, never the start station).
@@ -6503,7 +6503,7 @@ function _tourUpdateUI(){
     const leg=t.legs[cur],ns=t.stops[ni];
     const boat=!!t.stops[cur].def.boat;
     // ?v=102: a stop may carry an explicit leg time (mins) — the 全程游
-    // boat leg's real time is 40 min (user), not the 6.2 km/h computed
+    // boat leg's real time is 30 min (user), not the 6.2 km/h computed
     // ~128 min for the 13.3 km east loop.
     const mins=t.stops[cur].def.mins||_tourLegMinutes(leg,boat);
     nextEl.textContent=_t('tourNextStop',{name:_tourStopName(ns.def),mode:boat?_t('boatMin',{m:mins}):_t('walkMin',{m:mins})});

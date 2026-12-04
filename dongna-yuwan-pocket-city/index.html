@@ -350,6 +350,7 @@ body.touring #tourQuickBtns{display:none}
 #tourBar #tourNext{background:var(--green);color:#fff}
 #tourBar #tourPrev,#tourBar #tourEnd{background:#fff;color:var(--green)}
 #tourBar #tourEnd{flex:0 0 64px}
+#tourBar.simple #tourEnd{flex:1} /* ?v=126 g36: 简洁版只剩 × 结束，拉满宽、别留 64px 小片 */
 #tourBar #tourNext:disabled{opacity:.45;cursor:default}
 #tourBar #tourPrev:disabled{opacity:.45;cursor:default}
 #tourCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:25;width:min(430px,calc(100vw - 24px));background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 30px rgba(38,60,53,.25);padding:12px 14px;font-family:var(--sans);color:var(--ink)}
@@ -361,6 +362,7 @@ body.touring #tourQuickBtns{display:none}
 #tourCard .tc-btns{display:flex;gap:8px}
 #tourCard #tourReplayBtn{flex:0 0 auto;padding:10px 14px;border:1.5px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font:700 14px/1 var(--sans);cursor:pointer}
 #tourCard #tourCardNextBtn{flex:1;display:block;padding:10px 0;border:none;border-radius:10px;background:var(--green);color:#fff;font:700 14px/1 var(--sans);cursor:pointer}
+#tourCard.simple #tourReplayBtn{flex:1} /* ?v=126 g36: 简洁版只剩重听，拉满宽 */
 /* ?v=111 (2026-12-02 user picked #2): current-stop badge = green dot
    with halo (Apple Maps style, work/current-marker-samples.html #2):
    solid green disc, white number, white ring, soft green halo. No
@@ -5847,10 +5849,12 @@ let _tour=null;
 // the map bounds so a far-away user frames the park edge toward them
 // instead of empty paper; no position → close-up on the stop. The
 // camera's own easing makes the zoom glide as the user walks closer —
-// no jumps. Close-up = the screenshot's zoom: ~16.4 CSS px/unit on the
-// user's phone (5.3x fit-all, ~26 plane units across), cap 34 (close-up
+// no jumps. Close-up = the screenshot's zoom: ~19.6 CSS px/unit on the
+// user's phone (7.0x fit-all, ~20 plane units across), cap 34 (close-up
 // stays readable; the vector ground has no raster limit any more).
-const _TOUR_CLOSE_K=5.3;
+// ?v=126 g36 (user 2026-12-04 09:18: 导航近景 z=14.83 路看不清、拉近一档):
+// 5.3 -> 7.0, mobile close-up z 14.83 -> ~19.6, ~1.5 km across -> ~1.14 km.
+const _TOUR_CLOSE_K=7.0;
 const _TOUR_CLOSE_CAP=34;
 function _tourCloseZ(){return Math.min(_TOUR_CLOSE_K*fitZoom(),_TOUR_CLOSE_CAP);}
 let _tourMyPos=null; // user's latest plane position while touring (null = unknown)
@@ -6367,6 +6371,7 @@ function _destTourSync(){
 function _tourGo(k,withIntro){
   if(!_tour)return;
   _tourDwellSince=0; // re-arm the arrive-and-advance dwell for this stop
+  _tourIdxSince=Date.now(); // ?v=126 g36: stuck clock — same idx >2 min with an in-park fix re-shows "下一站"
   _tour.idx=Math.max(0,Math.min(_tour.stops.length-1,k));
   const st=_tour.stops[_tour.idx];
   // ?v=126 换站总览 (user 2026-12-03 20:34, 全程游第 8/9/10 站截图：长腿塞不进
@@ -6406,6 +6411,50 @@ function _tourUserInPark(){
   else if(meLoc){try{p=realToPlane(meLoc.lon,meLoc.lat);}catch(e){p=null;}}
   if(!p)return true;
   return p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53;
+}
+// ?v=126 g36 (user 2026-12-04 09:17: 园内游览界面简洁版): hide the
+// prev/next buttons when the tourist is IN the park with a live GPS fix —
+// the tour auto-advances (5 m circle + 8 s dwell), so there is nothing to
+// tap. No fix, or a fix outside the park -> show them (out-of-park tourists
+// can only advance by tapping). Stuck fallback: same idx for >2 min with an
+// in-park fix (GPS never entered the 5 m circle, e.g. 百辣码头 2026-12-04)
+// -> show "下一站" again (bar + card), keep "上一站" hidden (a stuck
+// tourist only needs to go forward). At the last stop the two "下一站"
+// buttons are end buttons; hiding them is fine — × 结束 stays, and the
+// 8 s dwell auto-ends the tour. NOTE: do NOT reuse _tourUserInPark() here —
+// it defaults to in-park when there is no fix, which would hide the buttons
+// from the very tourists who need them. _tourHasInParkPos() is false
+// without a fix.
+const _TOUR_STUCK_MS=120000; // 2 min on one stop with an in-park fix = stuck
+let _tourIdxSince=0; // ms timestamp of the last idx change (stamped in _tourGo)
+let _tourNavBtnsState=''; // cached state key, avoids DOM churn on every fix
+function _tourHasInParkPos(){
+  let p=null;
+  if(_tourMyPos)p=_tourMyPos;
+  else if(meLoc){try{p=realToPlane(meLoc.lon,meLoc.lat);}catch(e){p=null;}}
+  if(!p)return false;
+  return p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53;
+}
+function _tourApplyNavBtns(){
+  if(!_tour)return;
+  const inPark=_tourHasInParkPos();
+  const stuck=inPark&&_tourIdxSince&&Date.now()-_tourIdxSince>=_TOUR_STUCK_MS;
+  const key=(inPark?'in':'out')+(stuck?'-stuck':'');
+  if(key===_tourNavBtnsState)return;
+  _tourNavBtnsState=key;
+  const bar=document.getElementById('tourBar'),card=document.getElementById('tourCard');
+  const prev=document.getElementById('tourPrev'),next=document.getElementById('tourNext'),cardNext=document.getElementById('tourCardNextBtn');
+  if(!inPark){ // no fix or out of park: all three stay
+    if(prev)prev.style.display=''; if(next)next.style.display=''; if(cardNext)cardNext.style.display='';
+  }else if(stuck){ // stuck in park: only "下一站" comes back
+    if(prev)prev.style.display='none'; if(next)next.style.display=''; if(cardNext)cardNext.style.display='';
+  }else{ // in park, auto-advancing: hide all three
+    if(prev)prev.style.display='none'; if(next)next.style.display='none'; if(cardNext)cardNext.style.display='none';
+  }
+  // simple layout: with prev/next hidden the lone × 结束 / 重听 stretch
+  // full-width instead of sitting as a stray 64 px chip.
+  if(bar)bar.classList.toggle('simple',inPark&&!stuck);
+  if(card)card.classList.toggle('simple',inPark&&!stuck);
 }
 // ?v=126 (user 2026-12-03 14:16, on site): the pulse leg / "下一站" were
 // one stop ahead. _tour.idx is the TARGET stop — it advances when the user
@@ -6481,6 +6530,7 @@ function _tourUpdateUI(){
   }
   document.getElementById('tourNextPhotoBtn').style.display=last?'none':'inline-block'; // ?v=71: last stop has no next stop, hide the button
   document.getElementById('tourPrev').disabled=t.idx===0;
+  _tourApplyNavBtns(); // ?v=126 g36: 园内简洁版 — 有园内定位时藏上下站按钮（卡住再露）
   if(typeof _voicePlace==='function')_voicePlace(); // ?v=126 g16: 换站可能改游览条高（备注行），语音圆钮跟下去
   if(typeof _wcPlace==='function')_wcPlace(); // ?v=126 g30: 换站可能改卡片高，厕所按钮跟上去
 }
@@ -6496,6 +6546,10 @@ function _tourEnd(silent){
   // ?v=72: closing line adds a pointer to the nearby-attractions panel.
   if(!silent)_tourSpeak(_t('tourEndLine'));
   _tourMyPos=null; // ?v=69: drop the tracked position with the tour
+  _tourIdxSince=0; _tourNavBtnsState=''; // ?v=126 g36: reset the simple-UI state so the next tour re-evaluates from scratch
+  ['tourPrev','tourNext','tourCardNextBtn'].forEach(function(id){const b=document.getElementById(id);if(b)b.style.display='';});
+  const _tb=document.getElementById('tourBar'),_tc=document.getElementById('tourCard');
+  if(_tb)_tb.classList.remove('simple'); if(_tc)_tc.classList.remove('simple');
   document.body.classList.remove('touring');
   if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');});
   _destSet(-1); // ?v=126: 游览结束，目的地贴纸恢复原样
@@ -6587,6 +6641,7 @@ function _tourOnPosition(px,py){
   // UI and the marker classes only when it changes.
   const _cur=_tourCurrentLegIdx();
   if(_tour._lastCurLeg!==_cur){_tour._lastCurLeg=_cur;_tourUpdateUI();_tourApplyMarkerClasses();}
+  _tourApplyNavBtns(); // ?v=126 g36: 每来一个定位都重判一次 — 卡住 2 分钟就把“下一站”露出来（不用另起计时器；_tourUpdateUI 只在腿变时跑，靠它不够）
 }
 function _tourStartWatch(){
   _tourStopWatch();

@@ -312,7 +312,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.64
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.65
   </div>
 </div>
 <div class="detail" id="detail" hidden>
@@ -1614,7 +1614,10 @@ function addMarker(lon,lat,yOff,html,cls,onClick,off){
   // opacity are written every frame in updateMarkers; L1 gets no line
   // (null). The initial opacity matches the pill's (hidden tier -> 0,
   // otherwise the distance factor).
-  const _line=cls.indexOf('lv2')>=0?document.createElementNS('http://www.w3.org/2000/svg','line'):null;
+  // v2.11.65: one L1 exception — the 登山入口 pill (off.line) also
+  // gets a line, because its _stag offset (see below) moves the pill
+  // off its anchor and the line is what ties it back to the real point.
+  const _line=(cls.indexOf('lv2')>=0||(off&&off.line))?document.createElementNS('http://www.w3.org/2000/svg','line'):null;
   if(_line){_line.style.opacity=_hidTier?'0':(_opaque?'1':String(distOpacity()));_leaderSvg.appendChild(_line);}
   markers.push({el,pos:new THREE.Vector3(x,y,z),lift:yOff,dx:(off&&off.dx)||0,dy:(off&&off.dy)||0,top:(off&&off.top)||null,
     // v2.10.9: tier classes hoisted at creation — updateMarkers used to call
@@ -1629,7 +1632,9 @@ function addMarker(lon,lat,yOff,html,cls,onClick,off){
     // the pill's screen y in updateMarkers; the anchor itself never
     // moves). L2 alternates -10 / +10 in creation order (waypoints in
     // trail order, then parking, then facilities — neighbours on the
-    // trail are neighbours on screen, so they split apart); L1 is 0.
+    // trail are neighbours on screen, so they split apart); L1 is 0 —
+    // except the 登山入口 pill, whose off.stagPx (-44, v2.11.65) lifts it
+    // off the 访客中心 pill (see the entrance call).
     isL2:cls.indexOf('lv2')>=0,_vis:!_hidTier,
     // v2.11.23: isPeak — the four peaks (class 'peak') keep opacity 1.0
     // at every distance; every other marker takes distOpacity().
@@ -1638,10 +1643,11 @@ function addMarker(lon,lat,yOff,html,cls,onClick,off){
     // (off.opaque) keep opacity 1.0 at every distance; the other 19
     // markers take distOpacity().
     isOpaque:_opaque,
-    _stag:cls.indexOf('lv2')>=0?(_l2StagN++%2===0?-10:10):0,
-    // v2.11.6: the marker's leader line (L2 only, null for L1); the
-    // endpoints are recorded on _lx1/_ly1 (pill end) and _lx2/_ly2
-    // (anchor end) every frame in updateMarkers, for the tests.
+    _stag:(off&&off.stagPx!==undefined)?off.stagPx:(cls.indexOf('lv2')>=0?(_l2StagN++%2===0?-10:10):0),
+    // v2.11.6: the marker's leader line (L2 only, null for L1 — except
+    // the 登山入口 pill, off.line, v2.11.65); the endpoints are recorded
+    // on _lx1/_ly1 (pill end) and _lx2/_ly2 (anchor end) every frame in
+    // updateMarkers, for the tests.
     _line:_line});
   return el;
 }
@@ -1709,7 +1715,7 @@ document.getElementById('markers').appendChild(_hintEl);
 viewMarkers.entrance=addMarker(DATA.entrance.lon,DATA.entrance.lat,0.9,'登山入口','lv1',()=>{
   showDetail('登山入口','海拔约 488 m','',DATA.entrance.photo);
   flyTo(DATA.entrance.lon,DATA.entrance.lat,9);
-},{opaque:true}); // v2.9.8: fan-out dx 70/dy -20 removed (tuned for the old position); always opaque (v2.11.29)
+},{opaque:true,stagPx:-44,line:true}); // v2.11.65: 登山入口 pill lifted -44 px (up) + leader line to its anchor — 访客中心 moved to 7.1 m away in v2.11.64 and the two 56x21 pills overlapped 83-88% (probe work/render/probe_entrance_overlap.js); -44 clears 访客中心 at size 11 (10 px gap to the 🚻 icon above) and at the size-35 panorama (21 px gap), measured by work/render/measure_entrance_layout.js. The line ties the pill back to the real entrance point. ONLY this pill is offset — the v2.10 no-stagger rule stands for everything else (user 2026-12-04 20:23 "错开登山入口贴纸"). Always opaque (v2.11.29).
 viewMarkers.parkexit=addMarker(DATA.park_exit.lon,DATA.park_exit.lat,0.9,'园区出口','lv1',()=>{
   showDetail('园区出口','海拔约 498 m','沿息穹坡下山，即可抵达园区出口。',DATA.park_exit.photo);
   flyTo(DATA.park_exit.lon,DATA.park_exit.lat,9);
@@ -2872,7 +2878,9 @@ function updateMarkers(){
     // 错开布局") — a fixed ±10 px vertical stagger on the pill's screen
     // y (m._stag, assigned in addMarker, alternating in creation order).
     // The ANCHOR never moves (the PIN probes measure anchor + _stag);
-    // L1 keeps _stag 0, i.e. still pinned directly above its point.
+    // L1 keeps _stag 0, i.e. still pinned directly above its point —
+    // except the 登山入口 pill (off.stagPx -44, v2.11.65), the one L1
+    // pill the user asked to stagger (user 2026-12-04 20:23).
     const lx0=(v3.x*0.5+0.5)*w+(m.dx||0)*s;
     // v2.11.6: ay is the anchor's screen y — the pill's bottom edge
     // sits at ay - liftPx + _stag, and the leader line runs from the

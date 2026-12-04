@@ -84,7 +84,9 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .dock button{flex:none;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:none;white-space:nowrap} /* v2.11.36: bottom-bar buttons borderless + shadowless (user 2026-11-29 23:33) — background/blur/text unchanged; .on gold ring also removed, active = gold text only */
 .dock button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .dock button.on{color:var(--gold)}
-/* v2.11.46: 标注模式 toggle switch in the dock (replaces 四季） — compact track + sliding knob. Default OFF since v49 (user 2026-11-30 17:52; was ON in v46-v48). Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. v49 gave the 标注模式 text a gold glow (gold text-shadow, 2 s breathe); v2.11.54 REMOVES it (user 2026-11-30 21:29 "标注模式这个字的效果取消") — the text is plain now, no animation, no text-shadow. */
+/* v2.11.70: 常驻停车场导航 pill — fixed above the dock, centred (user 2026-12-05 06:17). One tap jumps to Amap navigation to the third parking lot (DATA.parking[2], 107.040919,23.158128). Always visible: z-index 8, above the sheets (7), so it never hides when a panel opens; it sits in the band between the dock top (~50px) and the sheet bottom (70px) and overlaps the sheet's bottom edge by ~18px when a sheet is open, covering only its bottom padding. Centred and ~155px wide, so it never touches the chatfab at the right edge. Same dark-green gradient + pale text as the dock buttons, pill-shaped. */
+.parkbtn{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
+/* v2.11.46: 标注模式 toggle switch in the dock (replaces 四季） — compact track + sliding knob. Default ON (user 2026-12-05 06:17; was OFF since v49, user 2026-11-30 17:52; ON in v46-v48). Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. v49 gave the 标注模式 text a gold glow (gold text-shadow, 2 s breathe); v2.11.54 REMOVES it (user 2026-11-30 21:29 "标注模式这个字的效果取消") — the text is plain now, no animation, no text-shadow. */
 #labelSwitch{display:flex;align-items:center;gap:7px}
 #labelSwitch .sw-track{width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;flex:none}
 #labelSwitch .sw-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#f2ede0;transition:transform .25s ease}
@@ -176,6 +178,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   .sheet{bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:58vh}
   .dock{gap:4px} /* v2.11.47: gap 3->4 */
   .dock button{padding:8px 6px;font-size:11.5px}
+  .parkbtn{padding:7px 14px;font-size:12px}
   #labelSwitch{gap:5px}
   .topbar{padding:8px}
   .topbtns{gap:5px}
@@ -313,7 +316,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.69
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.70
   </div>
 </div>
 <div class="detail" id="detail" hidden>
@@ -325,12 +328,13 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <a class="navbtn" id="detailNav" hidden target="_blank" rel="noopener">🧭 导航</a>
 </div>
 <div class="dock" id="dock">
-  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="false"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-label">标注模式</span></button>
+  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="true"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-label">标注模式</span></button>
   <button data-sheet="occ"><svg viewBox="0 0 16 16"><rect x="10" y="1" width="4" height="4" fill="#e2ad59"/><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/></svg>场景</button>
   <button data-sheet="views"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ac4931"/><rect x="5" y="5" width="6" height="6" fill="#fffcf3"/><rect x="7" y="7" width="2" height="2" fill="#ac4931"/></svg>视角</button>
   <button data-sheet="legend"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" fill="#fffcf3"/><rect x="9" y="3" width="5" height="10" fill="#e6dcc4"/><rect x="7" y="3" width="2" height="10" fill="#ac4931"/><rect x="3" y="5" width="3" height="1" fill="#263c35"/><rect x="3" y="8" width="3" height="1" fill="#263c35"/><rect x="10" y="5" width="3" height="1" fill="#263c35"/><rect x="10" y="8" width="3" height="1" fill="#263c35"/></svg>图例</button>
   <button data-sheet="info"><svg viewBox="0 0 16 16"><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/><rect x="9" y="1" width="1" height="4" fill="#3b2f12"/><rect x="10" y="1" width="3" height="2" fill="#ac4931"/></svg>园区</button>
 </div>
+<button class="parkbtn" id="parkNavBtn" aria-label="导航到第三停车场">🅿️ 导航到第三停车场</button>
 <button class="chatfab" id="chatFab" aria-label="园区小助理"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#f2ede0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="dot" id="chatDot"></span></button>
 <div class="chatpanel" id="chatPanel" hidden>
   <div class="chathead">
@@ -629,9 +633,9 @@ const DISC_CX=0.94, DISC_CZ=-0.51; // four-peaks centroid, scene units
 const DISC_R=77, DISC_FEATHER=20; // overall disc radius (plate/apron) / radial fade band (scene units)
 const TERRAIN_R=61.56; // terrain fade-out radius: largest clean circle inside the DEM rectangle (east edge is the limit, 61.56 units out; W=63.44, N=66.74, S=65.72)
 const PLATE_TOP_Y=-0.05; // flat plate/apron top level — apron villages sit here, not on the DEM height
-// v2.11.46: 景点标注 toggle — replaces the 四季 dock button. Default OFF since v49 (user 2026-11-30 17:52; was ON in v46-v48, now like Dongna Yuwan). State persists in localStorage key jls-labels ('1'=on, '0'=off); no saved state -> OFF. Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF. No blinking, no grey halo. (v46: hint 3 s -> 2 s; ON = white track + black knob.)
+// v2.11.46: 景点标注 toggle — replaces the 四季 dock button. v2.11.70: default flips back to ON (user 2026-12-05 06:17 "标注模式默认打开"; was OFF since v49, user 2026-11-30 17:52; ON in v46-v48). State persists in localStorage key jls-labels ('1'=on, '0'=off); no saved state -> ON now, a saved choice still wins. Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF, so it stays quiet on a fresh open. No blinking, no grey halo. (v46: hint 3 s -> 2 s; ON = white track + black knob.)
 const LABELS_KEY='jls-labels';
-let _labelsOn=false;
+let _labelsOn=true;
 let _labelsDirty=false; // v2.11.46: set when the toggle flips, so updateMarkers runs the marker loop even when the camera has not moved (its still-skip would otherwise early-return and the tap would only take effect after a reload or a camera move)
 try{ const _lv=localStorage.getItem(LABELS_KEY); if(_lv!==null)_labelsOn=_lv==='1'; }catch(e){}
 function _labelsApply(){
@@ -2344,10 +2348,11 @@ function geoAskCompass(){
    resolves to Amap's exact POI — see BUILD-NOTES (v2.11.7
    correction: the first build wrongly made 伏那秘境
    coordinate-navigated). */
+// v2.11.70: nearby logos — 峒那屿湾 and 伏那秘境 use their real logos (user 2026-12-05 06:03 + 06:22 final call), small list-row icons; 明仕那里酒店 keeps the NiL logo (v2.11.51); 德天瀑布 keeps its water-drop emoji (no logo). Dongna = the WATERFALL mark (image-5bda5c4c.png, the logo Dongna used before — the green mountains + wave + boat lockup 3.png is NOT used this version); dark-on-white source INVERTED to white-on-transparent for the dark panel (44x36, shown 18px). Funa = calligraphy only, no FUNA SECRET / red seal (137x32, shown 16px). The logos render only in the panel row (nearbyRender <span class="nico">); the detail popup never showed an icon. Combined 3,071 bytes PNG / 4,096 b64 chars.
 const NEARBY = [
   {name:'明仕那里酒店', lon:106.9266, lat:22.7120, icon:'<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHMAAAA7BAMAAAC6ZqjUAAAAGFBMVEWVxjKVxDKVxiyVxCyWvzuWwDKWuj//AP8TVHmfAAAACHRSTlP/////////AN6DvVkAAAORSURBVHjazZe7f6M4EIAlgbdGJPG1PJyeR3y1jHm02DG4DRsM7RWy+PcPM8LGG6O9XHG/c2Mh8WlmNDOaAXX/9vcX+m/Ruvku2sh/Eb19ExWbFAZnpKvROi6yu4nKsWHi8zeoOBBneTezp6gF1Dwo0crBdHEn1sR0QDkjmQrlOXEDu51OfZAf0lS3VaIBckbbxqkCdsrJQuVXsQ2J41h3Ujt4Eog8K9E9Dns0e6QPco8qlOdaMINW2rpVoZXhrt+p98eDpShYqmKYGwYqOQ1+3KYSabcwg0yFChSirIu8GyqIRLm2alXoBvl9rDH/hlaj3Yn2pzLpNsQou243QSPvAIM8zFSoiIbDZTeFuUHgcLiHWxXKfXrJDUav6BlJVGbNLPqBzbK7k/oTW0eIT3xQoRwh52IQs0YJwtB8yBpPy1ToB0GrAUXLq7PctwH99F6V11qkgabMLUdUA7PFDi1VKCfUGLTaOCNau+YwwynKVOinTcEBG5kivTPRekDe6eKoQre2CceThPI94RGQv8O66goXe2KBQYwcr0c+CD0bVqlCT7Yp76TcOo4hDcIqPL1yvqC9cs4KhmwMeSZDaUdeVTXnhJArA4ZJGWL/NAyEby4VaG8p0WWAf4woegMX+UGqQE9aYI3rI3qigzDBcJAp0Mo2FmNWMTn66UI8EBu386jwiXtVimGZvWBB5dCVojQnrrm6KhXpMnsh9yKXHuZRbvje7SRyQE/gI76hTjuPJsTTb8sM0K0OoYT81XwvUZvYmRy/RPfgzI2By1m096mnT46fDWVJOKCv56J2Fq1tYh4na6yEO3tAEyvQZ5sfsXsKnqdrbNin0mUcG+UcKupimsgXbxxvG3CPGNkc2nCm3e87oBwaiEoztTm06RLv+Zfr7fKuAI/k1NRnGj3RnbWX+xPs9hcU+iyOLOs41yOKrf9rDd9fttqCvjj4UuJHlMeLtHuACjAiQt7rXZo0V1RUzhdyQDmkqmk4sIfIeJMmxQ7FrURru/laKvPeug2EkvXk0Dju28ZdQftmAbnhQaK1nj7qRHsshuTpWyHbN4iDESJh3xbhlwwUruP2UYHuPXpeygIWBhRfmCAM10URpxnYKuLsYS/ynnWwp8jRk08907HIujikzbVvapqZ5nT/FpeyfUF9yfVeijhups5p2m4WfYY1bmLfSJPmn382VDgdi3pSZN/64hD1NTXa/8F3jkT/Bnzibv1ZZ12IAAAAAElFTkSuQmCC" alt="那里酒店" style="height:20px;width:auto;vertical-align:middle">', grade:'', intro:'与自然共生，感受一隅方寸间的在地人文体验，开启年轻力生活方式度假！', loc:'大新县堪圩乡明仕村'},
-  {name:'峒那屿湾', lon:107.038, lat:22.713, icon:'🚢', grade:'国家 4A 级', intro:'黑水河畔水上幻境，画舫游船、婆皇岛、霞客栈道。', loc:'大新县雷平镇安平村'},
-  {name:'伏那秘境', lon:107.02, lat:22.86, icon:'🌲', grade:'', intro:'喀斯特水上森林，雨林秘境穿越，丁达尔光森林漂流。', loc:'大新县恩城乡，恩城国家自然保护区内'},
+  {name:'峒那屿湾', lon:107.038, lat:22.713, icon:'<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAkCAYAAADy19hsAAAEFElEQVR42u2YTW8cRRCGn5ode79iR44BCQSYT0XhyI1/kt/IkR+AOCAOKOJELIEgAiISIJYTe21v7NmZ4vL2qLaZ9e4SYwnJLbVmt7u6+u2q6uqqgv9Zs/TD3UtgCPQ1VGt+oPEyrCuABpgA58AGMNZaA1zfC2CqXgJbomkCrwp4KZpGvA2YafzCzFr6MoDdBT4C3tBc2mRXY+MAZlNAfwUOgW3gTeCONnR9j4E/gGc69PuiqUTjwKnmn4nnpgRwBPwMPBVw3N2S1AbAB8BnwF4GeBQkk1pPEngLONP67exQpo32gBOBeE386qRYaWEimkqAB8DvmnueAAMt4L6kuAe8p7GXAtaETmYuu8DrYf68w+R2ROdaN81oikBT62BDzW1nptj+cW1YS3Lom9SWGOe2n4AmiRYZmASyCevsEpo62G+dCWkOsEmafaksjiWGlRhElfdFky5YlQEppeK05jyASm1DPIog4ZHMoswPWGZSixIogjewjnnLpGrZYXKapoNH3Dte1kV0LeAp8IOY7oiw0uKxPMAecEvqGuh2P5AXALgnL1MGST0BHupCjYBPxWsq3hXwG/AYeKF1Pa09BH7UpW61VgKY2Rmwrz5vYO678h476jNdiiPgSzN7ILr7wMfazGUuj4HPzexAfN4BPtSFLgV8H/jKzB4tfTTMvFjhcTmWhGaZqjyz2UmHGUzN7CBosclMziXBo1VfuvRwxE2izSXXspnZU7LT2+6+0XEfWpfl7gOp+o6kX3dguOXuJ9mBWg9kZj4HWAPu7p49vSxyL2FuFg5Bh8tqgpvyS9zaLAM8B5QO34qZJSIPvy9rq9BZ4rkKr+T7F/Es+O+bXyWz6wDMDeAbwDeAbwBfXytXpEuvVZX1Zk1/HHmkaK1ex1evAthCVrylNdsKL8s1tTnS2pmiuVrf4qol3FMAlFL0vv731iwpbGhtP/AorwJwVNG54tqvgZ+UCo0VcP+VBUJNRyeEl98qME9Z9KmC9MmqZlEuCpTD7zN33wceheDcBKbK7Nw6YubUToEvQp6YeEyBKu25LOAqOzIMC4klQGNmtTbMaTdDPDxS3WEorYyB20CpsNXM7LhTne6Fu/eyjDxFbs0/4uEO6c5WNKlWMu5+oEpNX5IfAk+Ufs0JxMw8fbVns6rHKV/FJ2bq+y64q0a8f1mQhSSTqP91MTBIIGXJ48xH2pILGis2eaHPZWZb8gxNqENMdJHJygMzXc7nZnbS1taiatTeBu4Dn4jZ7IpeRFvApwmHTnWJVAx8CHwDfJ+002USQ+Bd4K5cV7WGv/UlGox5nWeJbwKffP4hcBAqUQttuBLxn0rxqzUfiFdpTSikvND+F8sAe8h2PSsIXkf+19UvBZzU1Av1teuM6oqsz5nV37EBnWftwwKsAAAAAElFTkSuQmCC" alt="峒那屿湾" style="height:18px;width:auto;vertical-align:middle">', grade:'国家 4A 级', intro:'黑水河畔水上幻境，画舫游船、婆皇岛、霞客栈道。', loc:'大新县雷平镇安平村'},
+  {name:'伏那秘境', lon:107.02, lat:22.86, icon:'<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIkAAAAgCAMAAAAR6avdAAADAFBMVEU3kllAeVxAdVo+dVk9dFlEZFUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKFUhQAAABAHRSTlP/////////AP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////jbfv0AAAA2FJREFUeNrNV4lu5SAMxIeU///jxWODDSEvfVK1KlXbHGCPx2faNRdd/3XJpq9NHH3J3PQ1KlGRRQ0RvwDZlLT5QlQHFNul39kXK21RIXnc3heJcNeZRrc8aY+DHxWlb6gx0d2Qgp9J18MpC5C1L8NCPF60AmQ800QCswy6nbNfB9sN6jIga5zvQJQnJSZENiQypAsrB4e4KEjUgYyjbDfqEGCeOZ3YkLgH7I+K381wKKql6Kd5pcVxHfgVRo7nzWPEjKXiY+HFGkPvKPBK4k5Vl2NDo5bgo52T6qrqweZhMWjvL4UlVsoDY3AOQyK5WgHAhZPu4nnQoA6LlYoOExABuSDBHshxuh2G+7GYIYEqAhI3zPGuw+ze609NTmgxC2imVoj0zaTu8Wpwc2cIjISJ6kgQ3AOznWbILUE9+Y4ENr6wP7yUDhf3qrqEfjICltnxwZ7mqsmNpfDB5ERL3uF2IjHdTOM1+ykqkaBcEhdJkLXK7BSvG0aNc6JwTVY1d9Za2AyfOtclAYDW0/zKbJhA+o5VBh2L/DVSvykYyg2yxG+2pHiia9DPQtojZCBxN2/FXvOJ/Vf4a2kRDXElmU8eUEupjkBmSwRZkfA8dslEYj7eyzPUYDfi1uzFD5Vq761IJUMRFWPJfjvD8FlFwpLlnfKIOBAF+nCIRjdxP5o8RnORbAotyszg1nYgjfb2pVy9IwjgyUhvPFckqXUcMOKA7GIEqUdthyfRq1Bhtw44kIA1Q3ILrLBeb6U9hoLBqklwhMhIBc3qjUbBDqhF6jhxOxKZiaOUtTtV8bVysjF2RZwISbYSxoXpplnB0CtRCre5oS0TFBJn9I9dVR0TdiQj0hAPsjFG50lle7oiKT1ZF1L0NhrpjTEZmYfs+TjP0GFsWLwTY8rd7NsAp7d6c4lLEO8tn4asCOiHORZ6QS3rxt46oZ6QIETUY8JzjB9nxzkpPM+xkxLJsggt9DaYR02T87C423Aao05IKgFCb58IljITgV4/CNPrcVOrdJf2OzvE548VktPMmM3qHQofkVj35kM5e/9sOiG57DPi7esgp5x2ToY3Bx2C+ETAGH0/fT1xzJsvSJ4iTw+i9eHjkE/Jt0Kx1T5YdCyFz277QYQ+qqhIvjz729/rpO36K+vvIPkH+VlezmVGru0AAAAASUVORK5CYII=" alt="伏那秘境" style="height:16px;width:auto;vertical-align:middle">', grade:'', intro:'喀斯特水上森林，雨林秘境穿越，丁达尔光森林漂流。', loc:'大新县恩城乡，恩城国家自然保护区内'},
   {name:'德天瀑布', lon:106.72278, lat:22.85583, icon:'💧', grade:'国家 5A 级', intro:'亚洲第一、世界第四大跨国瀑布，与越南板约瀑布相连，总宽 208 米。', loc:'大新县硕龙镇德天村，中越边境归春河上'},
 ];
 const JLS_CENTER = {lon:107.0365, lat:23.1550}; // 剑龙山园区中心 (no-GPS reference)
@@ -2386,6 +2391,21 @@ function nearbyNavUrl(name){
   // search resolves to Amap's exact POI. The coordinates stay,
   // used only for the distance display — see BUILD-NOTES.
   return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name);
+}
+// v2.11.70: 常驻停车场导航 — the pill button above the dock jumps to Amap
+// navigation to the THIRD parking lot (DATA.parking[2], 107.040919,23.158128 —
+// the lot by the entrance area; parking[0] 107.041132,23.156791 and P1
+// parking[1] 107.040673,23.157343 are the other two). Uses the Amap URI API
+// navigation endpoint (uri.amap.com/navigation), the same family as the
+// nearby name-search links — no route is drawn in the map itself. The coords
+// are the map's WGS-84 (GPS) values, so coordinate=wgs84 is passed (Amap
+// converts to GCJ-02 itself; passing them as gaode would land ~500 m off).
+// mode=car, no from (Amap fills the user's current position on mobile),
+// callnative=1 tries the Amap app first and falls back to the Amap web page
+// when the app is not installed.
+function parkNavUrl(){
+  const p=DATA.parking[2];
+  return 'https://uri.amap.com/navigation?to='+p.lon+','+p.lat+','+encodeURIComponent('第三停车场')+'&mode=car&src=mypage&coordinate=wgs84&callnative=1';
 }
 function nearbyOpenSpot(s){
   const ref=nearbyRef();
@@ -2459,6 +2479,9 @@ document.querySelectorAll('.sheet [data-close]').forEach(b=>b.addEventListener('
 // v2.11.46: 景点标注 toggle — tapping flips the labels; the per-frame loop (updateMarkers) fades the pills, and the hint follows the anchor pill. The switch itself never gets the sheet handler (it has no data-sheet). Sync the switch UI with the (possibly saved) state on load.
 const _swBtn=document.getElementById('labelSwitch');
 if(_swBtn){ _swBtn.addEventListener('click',()=>{ setLabels(!_labelsOn); }); _labelsApply(); }
+// the park nav pill — one tap opens Amap navigation to the third parking lot (see parkNavUrl above); window.open so the map page stays open behind it.
+const _parkBtn=document.getElementById('parkNavBtn');
+if(_parkBtn){ _parkBtn.addEventListener('click',()=>{ window.open(parkNavUrl(),'_blank'); }); }
 // v2.10.9: notes-sheet attribution used to fold by default — the 16
 // Polyfork CC BY 4.0 lines stayed in the DOM verbatim, collapsing to
 // one line + a toggle. The toggle and the full list were later
@@ -2474,7 +2497,7 @@ setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity='0'
 // v2.9.3: pinching is read by tick() — during an active pinch the view
 // tracks the fingers 1:1 (no damping), so it must live outside the block.
 let pinching=false;
-let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el fast (λ=19) while dragging, glides (λ=6.5) after release (Pocket City)
+let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el fast (λ=16) while dragging, glides (λ=5.5) after release (Pocket City)
 {
   const pts=new Map(); let pinchD=0, pinchA=null, pA=null, pB=null;
   let pinchMidX=0, pinchMidY=0; // v2.10.9: pinch midpoint at the last move — the two-finger drag pans by its delta
@@ -2612,7 +2635,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
         // the on-screen speed the same at every zoom (panorama unchanged,
         // k=1); the two-finger pan is already 1:1 at every size
         // (panByScreenFlat: 100.0 px per 100 px finger at sizes 10/15/35)
-        // and is untouched. Damping (lambda 19/6.5) and the 2 px dead
+        // and is untouched. Damping (lambda 16/5.5) and the 2 px dead
         // zone are unchanged. (First done in v2.10.13, lost in the
         // v2.10.13 rollback; v2.10.14 did not carry it over; the user
         // asked again 2026-11-26 14:59: "近景的时候滑到速度太快了".)
@@ -2975,11 +2998,12 @@ function tick(){
   const fPan=1-Math.exp(-dt*15), fZoom=1-Math.exp(-dt*26);
   // v2.10.9: Pocket City drag damping (page.js tick) — az/el (the
   // drag-controlled axes) use the original's smooth: fast while a
-  // finger is down (λ=19), glide after release (λ=6.5); the yaw delta
+  // finger is down (λ=16), glide after release (λ=5.5); the yaw delta
   // wraps to the shortest path, and a sub-0.001 rad residual snaps to
   // the goal so the view stops dead. tx/ty/tz keep λ=15 and size keeps
   // λ=26 + the 15% cap (v2.10.9 round 2) — those are not drag axes.
-  const fDrag=1-Math.exp(-dt*(dragging?19:6.5));
+  // v2.11.70: drag loosened a touch (user 2026-12-05 06:21 "滑动太紧，调松一点点") — λ 19->16 while dragging, 6.5->5.5 on the release glide (~15% softer tracking, a touch longer glide). The drag RATES (0.00628/0.00384 rad/px), the _dk size scaling, pan λ=15, zoom λ=26, pinch/wheel/twist are all untouched; the goal is unchanged so the same drag still lands on the same view — only the chase is softer, no overshoot.
+  const fDrag=1-Math.exp(-dt*(dragging?16:5.5));
   for(const k of _camKeys){
     if(k==='az'||k==='el'){
       let d=camGoal[k]-camState[k];
@@ -3027,7 +3051,7 @@ function tick(){
   // drifted on after the fingers stopped ("不顺滑"). Direct manipulation
   // must not be damped; the damping is for flyTo transitions only.
   // (v2.10.9: one-finger drag no longer snaps — it writes the goal and
-  // damps with the Pocket City λ=19/6.5; the pinch path here is unchanged.)
+  // damps with the Pocket City λ=16/5.5; the pinch path here is unchanged.)
   // (λ=26 for flyTo — its ~0.15 s settle is right for animated
   // moves; the pinch path bypasses it entirely while fingers are down,
   // and camState==camGoal when the pinch ends, so nothing drifts on.)

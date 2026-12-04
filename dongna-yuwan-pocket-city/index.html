@@ -490,7 +490,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
     <button class="zb" id="zout">－</button>
   </span>
   <span class="sep"></span>
-  <button id="labelBtn" class="on"><span class="lbl">景点标注</span><span class="sw"><i></i></span></button>
+  <button id="labelBtn"><span class="lbl">景点标注</span><span class="sw"><i></i></span></button>
 </div>
 <div id="card"><button id="cardX" aria-label="关闭">×</button><div class="cardHead"><h2 id="cardT"></h2><button id="cardPhoto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg> 查看实景</button></div><p id="cardP"></p><div class="route" id="cardR" style="display:none"><span id="cardRText"></span><button id="cardNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> 导航</button></div></div>
 <div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty">实景照片收集中，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div></div>
@@ -5123,24 +5123,24 @@ function _locForceFresh(){ // ?v=126 g27: 强制拿新鲜定位（maximumAge 0�
 $('#tourQuickFull').addEventListener('click',function(){window.__tourStart(0,this);});
 $('#tourQuickLand').addEventListener('click',function(){window.__tourStart(1,this);});
 // 2026-11-28 label switch ("加个开关" + 17:54 "标注文字按钮"): a dock
-// button toggles the text labels. ON (default): all 46 labels show at any
-// zoom (2026-11-28 22:40 — the old zoomFade/gate rules are gone). OFF: no
-// label text at any zoom — the dots
-// and number pins always stay. The button is labelled "景点标注" with a
-// toggle switch (2026-11-28 21:39: ON turns the whole button green, like the
-// section buttons, and the knob flips right on a lighter-green track — no
-// glow; OFF is a plain button with the knob flipped left on a grey track).
-// It applies immediately (positionMarkers) and is remembered in
-// localStorage (try/catch: file:// and some WebViews throw, then it just
-// defaults to ON and is not remembered).
-let labelOn=true;
-try{const v=localStorage.getItem('dongna_labels'); if(v==='0') labelOn=false;}catch(e){}
-labelAnimVal=labelOn?1:0; labelAnim.from=labelAnim.to=labelAnimVal; // no animation on load — start at the stored state
-function setLabelOn(v,save){
+// button toggles the text labels. OFF (default, 2026-12-04 ?v=126 g37 —
+// user 2026-11-29 wanted it off by default and 2026-12-04 confirmed:
+// every page load starts OFF, not remembered): no label text at any zoom —
+// the dots and number pins always stay. ON: all 46 labels show at any zoom
+// (2026-11-28 22:40 — the old zoomFade/gate rules are gone). The button is
+// labelled "景点标注" with a toggle switch (2026-11-28 21:39: ON turns the
+// whole button green, like the section buttons, and the knob flips right on
+// a lighter-green track — no glow; OFF is a plain button with the knob
+// flipped left on a grey track). It applies immediately (positionMarkers).
+// Navigation/tour focus still shows the destination's label even when the
+// switch is OFF (#markers.focus .mk.dest-mk span.lb) — that rule is
+// untouched.
+let labelOn=false;
+labelAnimVal=labelOn?1:0; labelAnim.from=labelAnim.to=labelAnimVal; // no animation on load — starts OFF
+function setLabelOn(v){
   labelOn=v;
   const b=$('#labelBtn');
   b.classList.toggle('on',v); /* 2026-11-28 21:19: no textContent here — the switch markup lives inside the button now */
-  if(save!==false){try{localStorage.setItem('dongna_labels',v?'1':'0');}catch(e){}}
   startLabelAnim(); // 2026-11-28 23:08: gentle fade+scale wave (button flips instantly)
   positionMarkers();
 }
@@ -5569,11 +5569,12 @@ if(q.get('selftest')){
       popupChecks:[],boatMoved:false,mode:document.body.dataset.mode,
       riverPaths:D.riverPath.length,riverPts:D.riverPath.reduce((a,l)=>a+l.length,0),
       rotDefaultDeg:+(defaultRot()*180/Math.PI)};
-    // 2026-11-28 22:40 (all labels always on): at the default (overview)
-    // view labelOp must be 1 (switch on by default) — the old assertion
-    // (<0.01, labels hidden at overview) belonged to the removed zoom gate.
-    // Recorded here, before the popup checks run (they do not move the
-    // camera, but the overview assertion belongs to the boot view).
+    // 2026-12-04 ?v=126 g37 (labels default OFF): at the default
+    // (overview) view labelOp must be 0 (switch off by default) — the old
+    // assertion (>0.99, labels shown at overview) belonged to the ON
+    // default, retired 2026-12-04. Recorded here, before the popup checks
+    // run (they do not move the camera, but the overview assertion belongs
+    // to the boot view).
     res.labelOp=parseFloat(markersEl.style.getPropertyValue('--labelOp')||'0');
     const idx=[0,3,5,11,17,22,31,37,43,45];
     idx.forEach(i=>{
@@ -5663,7 +5664,7 @@ if(q.get('selftest')){
         // improved 65 -> 57 m mean); 61 m sits inside the GPS accuracy
         // envelope and nothing user-facing round-trips through it
         // (navigation uses the stored KML lon/lat directly).
-        &&res.precision.max<60&&res.roundTripMaxM<80&&res.labelOp>0.99;
+        &&res.precision.max<60&&res.roundTripMaxM<80&&res.labelOp<0.01;
       const el=$('#selftest'); el.style.display='block'; el.textContent='SELFTEST '+JSON.stringify(res);
       document.title='SELFTEST '+(res.pass?'PASS':'FAIL');
     },1600);

@@ -331,6 +331,7 @@ body.touring #tourQuickBtns{display:none}
 #listRows h3 svg,.ginfo svg{width:14px;height:14px;vertical-align:-2px}
 /* ?v=126 g22: 攻略面板线条图标——深绿，跟导航栏 UI 图标同款；求助按钮里跟白字走 */
 #guide h3 svg{width:14px;height:14px;vertical-align:-2px;color:var(--green)}
+.tourStart svg{width:14px;height:14px;vertical-align:-2px} /* ?v=126 g33: 开始游览按钮里的 _IC_GPLAY 线条三角，currentColor 跟按钮绿字走；没尺寸的内联 SVG 会按默认 300px 渲染（见 #parkBarText 巨 P 教训） */
 #guide .ginfo svg{color:var(--green)}
 #guide .gfly svg{width:13px;height:13px;vertical-align:-2px}
 #guide .ghelp svg{width:16px;height:16px;vertical-align:-3px}
@@ -558,6 +559,8 @@ const _IC_GBOOK='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><pa
 const _IC_GCAM='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>';
 const _IC_GFOOD='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>';
 const _IC_GFAC='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>';
+// ?v=126 g33 (user 2026-12-04 08:44: 攻略面板“开始游览/Start Tour”按钮的 ▶️ 换线条图标）: Material Icons play_arrow 三角原文（Apache 2.0），currentColor，纯三角、跟 ▶️ 同形、不用圆框（按钮本身已有绿边框，再加圆框会 double）；深绿由按钮字色走 var(--green)
+const _IC_GPLAY='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
 // ?v=126 g24 (user 2026-12-03 23:21: 附近推荐面板 4 个立即导航按钮的罗盘 emoji 换线条导航箭头）: Material Icons navigation 箭头原文（Apache 2.0），currentColor，绿按钮白字就是白色
 const _IC_NAV='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z"/></svg>';
 // ?v=126 g24 (user 2026-12-03 23:24/23:26/23:30/23:31/23:32: 附近推荐地名前 emoji 换真实 Logo）
@@ -579,7 +582,7 @@ zh:{
  listCount:'共 {n} 处 · 点行可定位',nearbyTitle:'附近推荐',
  nearbyNote:'距峒那屿湾景区中心 · 直线距离（非车程）',nearbyNav:_IC_NAV+' 立即导航',
  guideTitle:'旅游攻略',guideNote:'门票、时间以景区当日公示为准',
- guideRoutes:_IC_GMAP+' 推荐路线',tourStart:'▶ 开始游览',guideInfo:_IC_GINFO+' 实用信息',
+ guideRoutes:_IC_GMAP+' 推荐路线',tourStart:_IC_GPLAY+' 开始游览',guideInfo:_IC_GINFO+' 实用信息',
  guideHelp:_IC_GCALL+' 一键求助',guideHelpSub:'点一下直接拨打 · 景区求助电话',
  viewOnMap:_IC_GPIN+' 在地图上看',wcBtn:_IC_WC+' 附近厕所',wcTitle:_IC_WC+' 卫生间',tourQuickFull:'全程游',tourQuickLand:'陆路游',
  wcReloc:'◎ 重新定位',wcEnd:'✕ 结束导航',wcSwap:'换一个',
@@ -658,7 +661,7 @@ en:{
  listCount:'{n} places · tap a row to locate',nearbyTitle:'Nearby',
  nearbyNote:'Straight-line distance from the centre of Dongna Yuwan (not driving distance)',nearbyNav:_IC_NAV+' Navigate',
  guideTitle:'Travel Guide',guideNote:"Tickets and hours follow the park's notice on the day",
- guideRoutes:_IC_GMAP+' Recommended Routes',tourStart:'▶ Start Tour',guideInfo:_IC_GINFO+' Practical Info',
+ guideRoutes:_IC_GMAP+' Recommended Routes',tourStart:_IC_GPLAY+' Start Tour',guideInfo:_IC_GINFO+' Practical Info',
  guideHelp:_IC_GCALL+' One-Tap Help',guideHelpSub:'Tap to call · park help line',
  viewOnMap:_IC_GPIN+' View on map',wcBtn:_IC_WC+' Nearby Toilets',wcTitle:_IC_WC+' Toilets',tourQuickFull:'Full Tour',tourQuickLand:'Land Tour',
  wcReloc:'◎ Relocate',wcEnd:'✕ End Navigation',wcSwap:'Another one',

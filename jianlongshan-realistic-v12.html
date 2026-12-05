@@ -137,14 +137,20 @@ let ready = false;
 // 允许的杠杆（任务给定）：半径可拉到 4500–5500 米、FOV 可放到 44°–46°，让地形
 // 近缘收住、下面留一点背景边距；φ 不许超过 66°（再低标签会飘天上），不许回 9500 米航拍。
 // 瞄准点 750 米（实测标定值，见上），自动居中继续没有；↑/↓ 微调按钮已删，瞄准点固定。
-// v12 锁死范围（度/米）：theta 255–275，phi 56–66，radius 3500–5500
-// （默认半径 4000；锁死上限放宽到任务允许的 5500，不动 φ 上限、不回 9500）。
+// v12 转动范围 = 正式版 v2.11.75 照搬（用户 2026-12-05 纠正“转动改成跟正式版一模一样”）：
+// 正式版：az 不夹取（360° 自由转）、el 夹 [0.10, 1.29] rad、下拖 el 增大；
+// size 夹 [5, 85]、滚轮指数 k=exp(dy·0.0012)（dy 夹 ±150）；tick 最短角差回绕 az、
+// λ16 拖动 / 5.5 滑行、<0.001 rad 贴合；size λ26 + 每帧 15% 上限。
+// 换算到 v12（θ = 180°−az、φ = 90°−el、半径 = size×4000/35，size 35 = 全景 = 半径 4000 米）：
+// θ 不锁死（wrap 到 0–2π）、φ 夹 [90°−1.29rad, 90°−0.10rad] = [16.09°, 84.27°]、
+// 半径夹 [5×4000/35, 85×4000/35] = [571, 9714] 米。默认仍是 θ265° φ64° r4000。
 const LOCK = {
-  thetaMin: 255 * Math.PI / 180, thetaMax: 275 * Math.PI / 180,
-  phiMin: 56 * Math.PI / 180, phiMax: 66 * Math.PI / 180, // v12：回到 v9 的 56–66（上限 66° 是实测线：φ70° 标签飘天上，φ64° 标签贴山脊）
-  rMin: 3500, rMax: 5500, // v12：3500–5500（v9 的 3500–4500 放宽到任务允许的 5500 上限；默认仍是 4000，不回 9500）
+  phiMin: Math.PI / 2 - 1.29, phiMax: Math.PI / 2 - 0.10, // 正式版 el [0.10, 1.29] rad → φ = 90°−el = [16.09°, 84.27°]（旧 v12 的 56–66° 是标签时代的实测线，标签已删，按正式版放宽）
+  rMin: 5 * 4000 / 35, rMax: 85 * 4000 / 35, // 正式版 size [5, 85] → 半径 = size×4000/35 = [571, 9714] 米（旧 v12 的 3500–5500 作废）
 };
-const clampTheta = (t) => Math.max(LOCK.thetaMin, Math.min(LOCK.thetaMax, t));
+// θ 不夹取、只回绕到 0–2π：转满一圈回到起点，数值 wrap，不跳变。
+// 注意回绕后帧循环必须取最短角差（见 frame()），否则 359°→1° 会反向转满一圈。
+const wrapTheta = (t) => { const T = 2 * Math.PI; return ((t % T) + T) % T; };
 const clampPhi = (p) => Math.max(LOCK.phiMin, Math.min(LOCK.phiMax, p));
 const clampR = (r) => Math.max(LOCK.rMin, Math.min(LOCK.rMax, r));
   // 瞄准点高度固定 750 m（v12 标定值）；↑/↓ 微调按钮已删，瞄准点不再可调，
@@ -247,7 +253,7 @@ async function build() {
   // v12：只有一个取景，没有可切的视图——低角度就是默认，别的视图按钮和 __setView 都不留，
   // 只有一个取景，没有可切的视图，也就没有能把画面拖坏的按钮。
   const pointers = new Map();
-  let pinchD = 0;
+  let pinchD = 0, pinchA = null; // v12：捏合距 + 双指扭转基线角（正式版 twist 同款，见 pointermove）
   let dragging = false; // v12 滑动对齐正式版：单指拖动进行中——frame() 用 λ=16 快跟，松手后 λ=5.5 滑行
   let dragBase = null; // v12：拖动起点基线 {x,y,theta,phi}（正式版 v2.10.9 Pocket City resetTouch）——目标由起点 + 总位移算出，半路接住滑行中的拖动不跳变
   // v12 拖动速率 = 正式版（0.00628 / 0.00384 rad/px），再按 _dk 缩放：
@@ -269,6 +275,7 @@ async function build() {
       dragging = false; dragBase = null; // 第二根手指落下：拖动变捏合
       const [a, b] = [...pointers.values()];
       pinchD = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchA = Math.atan2(b.y - a.y, b.x - a.x); // 正式版 twist：记扭转基线角
       // 正式版 v2.10.7：捏合开始时把目标同步到当前渲染值，否则 tick 的 snap
       // 会把画面跳向一个还没走完的旧目标（“起手跳变”）
       ctrl.tTheta = ctrl.theta; ctrl.tPhi = ctrl.phi; ctrl.tRadius = ctrl.radius;
@@ -292,7 +299,7 @@ async function build() {
         // 与正式版相反——用户真机上试了手感不一样，根子就是这两处符号。
         // 这里取正式版的反号：右拖 → θ 增大（视图顺时针转，与正式版同向），
         // 下拖 → φ 减小（相机升高、更俯视，与正式版 el 增大同向）。
-        ctrl.tTheta = clampTheta(dragBase.theta + tdx * 0.00628 * dk);
+        ctrl.tTheta = wrapTheta(dragBase.theta + tdx * 0.00628 * dk); // θ 不锁死：转满 360°，数值 wrap 到 0–2π
         ctrl.tPhi = clampPhi(dragBase.phi - tdy * 0.00384 * dk);
       }
     } else if (pointers.size === 2) {
@@ -302,12 +309,17 @@ async function build() {
         ctrl.tRadius = clampR(ctrl.tRadius * pinchD / d); // v12 锁死：半径见 LOCK
         ctrl.radius = ctrl.tRadius; // 正式版 v2.9.3：捏合进行中 1:1 跟手，不阻尼
       }
+      // 正式版 twist（v2.11.75 捏合分支）：双指扭转改 az，az += Δa；θ = 180°−az，故 θ −= Δa
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      if (pinchA !== null) ctrl.tTheta = wrapTheta(ctrl.tTheta - (ang - pinchA));
+      pinchA = ang;
+      ctrl.theta = ctrl.tTheta; // 正式版 tick 捏合中 state=goal：扭转 1:1 跟手，不阻尼
       pinchD = d;
     }
   });
   const endPointer = (e) => {
     const wasPinching = pointers.size === 2;
-    pointers.delete(e.pointerId); pinchD = 0;
+    pointers.delete(e.pointerId); pinchD = 0; pinchA = null;
     if (wasPinching) {
       // 正式版 v2.10.7：松手停死——状态贴合目标，收手后不漂移
       ctrl.radius = ctrl.tRadius; ctrl.theta = ctrl.tTheta; ctrl.phi = ctrl.tPhi;
@@ -325,7 +337,11 @@ async function build() {
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    ctrl.tRadius = clampR(ctrl.tRadius * (1 + Math.sign(e.deltaY) * 0.12)); // v12 锁死：半径见 LOCK
+    // 正式版 v2.11.75 滚轮：指数缩放 k=exp(dy·0.0012)，dy 夹 ±150（v2.7.1；
+    // 原来 v12 是固定 12%/次，与正式版“快 Flick 一大步”手感不一样）。
+    // 正式版还有“朝光标缩放”的 panByScreen 锚点——v12 没有 pan（瞄准点固定），那半句不适用。
+    const dy = Math.max(-150, Math.min(150, e.deltaY));
+    ctrl.tRadius = clampR(ctrl.tRadius * Math.exp(dy * 0.0012)); // v12 锁死：半径见 LOCK
   }, { passive: false });
 
   function resize() {
@@ -361,6 +377,8 @@ async function build() {
     const fDrag = 1 - Math.exp(-dt * (dragging ? 16 : 5.5));
     const fZoom = 1 - Math.exp(-dt * 26);
     let dTh = ctrl.tTheta - ctrl.theta;
+    // θ 已解锁、会 wrap：取最短角差，否则 359°→1° 时帧循环会反向转满一圈
+    dTh = ((dTh + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     ctrl.theta = Math.abs(dTh) < 0.001 ? ctrl.tTheta : ctrl.theta + dTh * fDrag;
     let dPh = ctrl.tPhi - ctrl.phi;
     ctrl.phi = Math.abs(dPh) < 0.001 ? ctrl.tPhi : ctrl.phi + dPh * fDrag;
@@ -378,13 +396,13 @@ async function build() {
     sun: { date: '2026-12-04 15:00 CST', elev: 34.8, az: 216.6 },
     tex: { core: 'Esri World Imagery z18 (4096px)', outer: 'Esri World Imagery z17 (2048px)' },
     peaks: P.peaks.length,
-    camera: { version: 'v12', band: isPortrait() ? 'portrait' : 'desktop', target: { lon: 107.036669, lat: 23.155127, aimH: 750 }, locked: { thetaDeg: [255, 275], phiDeg: [56, 66], radiusM: [3500, 5500] }, fov: camera.fov, default: defaultView() },
+    camera: { version: 'v12', band: isPortrait() ? 'portrait' : 'desktop', target: { lon: 107.036669, lat: 23.155127, aimH: 750 }, locked: { thetaDeg: [0, 360], phiDeg: [16.09, 84.27], radiusM: [571, 9714] }, fov: camera.fov, default: defaultView() },
     // 探针扫半径/角度用：直接落位（走同一道夹取），不走缓动——无头 SwiftShader
     // 帧率低，缓动 1.8 秒落不稳，扫参数的截图会量错
     setView: (o) => {
       if (o.radius != null) ctrl.radius = ctrl.tRadius = clampR(o.radius);
       if (o.phi != null) ctrl.phi = ctrl.tPhi = clampPhi(o.phi * Math.PI / 180);
-      if (o.theta != null) ctrl.theta = ctrl.tTheta = clampTheta(o.theta * Math.PI / 180);
+      if (o.theta != null) ctrl.theta = ctrl.tTheta = wrapTheta(o.theta * Math.PI / 180);
     },
     // 滑动探针用：原始相机状态（未四舍五入），测拖动跟手 lag 与松手滑行
     ctrlState: () => ({ theta: ctrl.theta, phi: ctrl.phi, radius: ctrl.radius, tTheta: ctrl.tTheta, tPhi: ctrl.tPhi, tRadius: ctrl.tRadius, dragging }),

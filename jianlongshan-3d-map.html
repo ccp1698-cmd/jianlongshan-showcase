@@ -316,7 +316,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.72
+    地形：SRTM / Terrarium DEM · 山路：© OpenStreetMap contributors (ODbL) · 树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.73
   </div>
 </div>
 <div class="detail" id="detail" hidden>
@@ -328,7 +328,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <a class="navbtn" id="detailNav" hidden target="_blank" rel="noopener">🧭 导航</a>
 </div>
 <div class="dock" id="dock">
-  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="true"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-label">标注模式</span></button>
+  <button id="labelSwitch" class="label-switch" role="switch" aria-checked="true"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-label">显示标注</span></button>
   <button data-sheet="occ"><svg viewBox="0 0 16 16"><rect x="10" y="1" width="4" height="4" fill="#e2ad59"/><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/></svg>场景</button>
   <button data-sheet="views"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ac4931"/><rect x="5" y="5" width="6" height="6" fill="#fffcf3"/><rect x="7" y="7" width="2" height="2" fill="#ac4931"/></svg>视角</button>
   <button data-sheet="legend"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" fill="#fffcf3"/><rect x="9" y="3" width="5" height="10" fill="#e6dcc4"/><rect x="7" y="3" width="2" height="10" fill="#ac4931"/><rect x="3" y="5" width="3" height="1" fill="#263c35"/><rect x="3" y="8" width="3" height="1" fill="#263c35"/><rect x="10" y="5" width="3" height="1" fill="#263c35"/><rect x="10" y="8" width="3" height="1" fill="#263c35"/></svg>图例</button>
@@ -2812,7 +2812,10 @@ function updateMarkers(){
   // v2.11.71: the skip now also covers a one-finger drag — the frame probe
   // measured the refresh spiking to ~66 ms during a drag (the drag jank),
   // while the ambient loops cost only ~1 ms, so they are left alone.
-  if(_occDirty&&!pinching&&!dragging&&(Date.now()-_occAt>=100||!_moved)){refreshOcclusion();_occDirty=false;_refreshed=true;}
+  // v2.11.73: REVERTED — user 2026-12-05 09:59 reported the drag feels broken
+  // on their real phone; the frozen label fade mid-drag is the most visible
+  // side effect of this skip, so the refresh runs during drag again (v2.11.70).
+  if(_occDirty&&!pinching&&(Date.now()-_occAt>=100||!_moved)){refreshOcclusion();_occDirty=false;_refreshed=true;}
   if(!_moved&&!_refreshed&&!_labelsDirty)return; // v2.11.46: a toggle flip forces the loop even when the camera is still (otherwise the tap would not hide/show the pills until the next camera move)
   _labelsDirty=false;
   if(_moved)_mkSnap={w,h,tx:_cs.tx,ty:_cs.ty,tz:_cs.tz,az:_cs.az,el:_cs.el,size:_cs.size};
@@ -3017,7 +3020,8 @@ function tick(){
   // λ=26 + the 15% cap (v2.10.9 round 2) — those are not drag axes.
   // v2.11.70: drag loosened a touch (user 2026-12-05 06:21 "滑动太紧，调松一点点") — λ 19->16 while dragging, 6.5->5.5 on the release glide (~15% softer tracking, a touch longer glide). The drag RATES (0.00628/0.00384 rad/px), the _dk size scaling, pan λ=15, zoom λ=26, pinch/wheel/twist are all untouched; the goal is unchanged so the same drag still lands on the same view — only the chase is softer, no overshoot.
   // v2.11.71: one more small step (user 2026-12-05, v2.11.70 still not smooth enough) — λ 16->14 while dragging, 5.5->5.0 on the release glide (~12% softer). Same guarantee as above: goal and rates untouched, same drag lands on the same view.
-  const fDrag=1-Math.exp(-dt*(dragging?14:5));
+  // v2.11.73: REVERTED to λ 16 / glide 5.5 (v2.11.70 behavior) — user 2026-12-05 09:59 tested v2.11.72 on their real phone: "滑动有问题" / "实在不行就用回之前的". No definite safe fix keeps the v2.11.71 change, so both drag changes go back.
+  const fDrag=1-Math.exp(-dt*(dragging?16:5.5));
   for(const k of _camKeys){
     if(k==='az'||k==='el'){
       let d=camGoal[k]-camState[k];

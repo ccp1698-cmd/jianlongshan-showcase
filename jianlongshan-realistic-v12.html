@@ -344,6 +344,296 @@ async function build() {
     ctrl.tRadius = clampR(ctrl.tRadius * Math.exp(dy * 0.0012)); // v12 锁死：半径见 LOCK
   }, { passive: false });
 
+  // ---------- FPV 穿越机飞越（v12-fpv 小样新增；v12 其余一字不动） ----------
+  // 航线 v4（2026-12-05，用户定：不用那么复杂，就围着主体山形环绕）：
+  //   干净椭圆轨道围着四峰一脊主山体匀速转圈，相机始终朝向山体中心，山体一直在画面正中间。
+  //   轨道：椭圆贴山脊形状（山脊南北长 566m、东西窄 ~200m），南北半轴 1050m、东西 780m；
+  //   缓起伏：半径调制 ±5%（775–1061m）、相机绝对高 810±25m（785–835m），垂直速度 ±8.6m/s，
+  //   别太平、也别大起大落；无俯冲、无贴脊掠过、无掉头。验算见 orbit-design-v4-fpv.mjs：
+  //   周长 5795m / 20.0s / 平均 289.8m/s；最小 AGL 120.5m（西南侧脚下地形 665m 处）；
+  //   视线落点最近 630m、<120m 贴墙 0 个。v3 沿脊俯冲环线已废弃（用户嫌复杂）。
+  //   v4.1：南北半轴 820→1050——v4 截图复核：东西向侧看山脊构图尚可，南北端向顺脊看时
+  //   近端峰顶（归元/初瞰）只有 ~540m 远、糊满下半幅，山脊反被顶到 40% 高处；拉远后近端距相机 ~770m。
+  // 相机高度：绝对高（不跟地形走，起伏只来自 ±25m 正弦），每帧另有 +40m 硬保底（正常不触发）。
+  // 视角：始终对着主山体中心固定瞄准点（107.036669,23.155127，高 670m——v2 实测最优：
+  //   瞄 715 会被 rim 峰挡、瞄 760 山被压到底缘；670 的射线落到迎面山坡 ~610m，正好是山体视觉中心）。
+  // 压坡 = -atan(v·ω/g)，1 秒窗口航向变化率，τ0.8s 平滑，v4.1 不压坡（夹 0°）：
+  //   稳稳绕圈时角速度恒定，未夹取需求值约 84°；v4 夹 ±5.7° 时整圈恒压满，
+  //   截图里地平线全程斜 5.7°、构图不干净——环绕轨道不要压坡，地平线保持水平。
+  // 速度：匀速 289.8m/s，一圈 20.0s。实话：25–35m/s 飞 5795m 要 166–232s，
+  //   一圈 20s 与巡航 25–35m/s 仍不可能同时成立，以用户能看见的“一圈 20s + 绕山”为准。
+  // 方位：θ=0 北，增大 → 东 → 南 → 西（顺时针绕山）；北 t=0s / 东 t=5s / 南 t=10s / 西 t=15s。
+  // 轨道参数（与 orbit-design-v4-fpv.mjs 同源）：
+  const FPV_C = { lon: 107.036669, lat: 23.155127 }; // 主山体中心（四峰包围盒中心）
+  const FPV_TGT = { lon: 107.036669, lat: 23.155127, y: 670 }; // 固定瞄准点：山体中心高
+  const FPV_A_NS = 1050, FPV_B_EW = 780; // 椭圆半轴（m）：南北 / 东西
+  const FPV_Y0 = 810, FPV_DY = 25; // 相机绝对高（m）：810 ± 25
+  const FPV_RMOD = 0.05; // 半径调制 ±5%
+  const FPV_LAP_S = 20.0; // 一圈时长（s）
+  // 轨道锚点（8 个，[lon, lat, 绝对高 m, 速度 m/s]；密集采样由参数公式直接生成，锚点仅供探针 waypoints 显示）
+  const FPV_WP = [
+    [107.036669, 23.164586, 826.1, 289.8], // A0 θ=0° 北
+    [107.042327, 23.16215, 834.9, 289.8], // A1 θ=45° 东北
+    [107.04429, 23.155127, 829.1, 289.8], // A2 θ=90° 东
+    [107.041788, 23.148773, 812.1, 289.8], // A3 θ=135° 东南
+    [107.036669, 23.145668, 793.9, 289.8], // A4 θ=180° 南
+    [107.031011, 23.148104, 785.1, 289.8], // A5 θ=225° 西南
+    [107.029048, 23.155127, 790.9, 289.8], // A6 θ=270° 西
+    [107.03155, 23.161481, 807.9, 289.8], // A7 θ=315° 西北
+  ];
+  const FPV = (() => {
+    // DEM 双线性采样（绝对高程 m；与地形网格同一组 dem.h）
+    function groundH(lon, lat) {
+      const fx = (lon - dem.lon0) / (dem.lon1 - dem.lon0) * (dem.cols - 1);
+      const fz = (dem.lat1 - lat) / (dem.lat1 - dem.lat0) * (dem.rows - 1);
+      const c0 = Math.max(0, Math.min(dem.cols - 2, Math.floor(fx)));
+      const r0 = Math.max(0, Math.min(dem.rows - 2, Math.floor(fz)));
+      const tx = Math.max(0, Math.min(1, fx - c0)), tz = Math.max(0, Math.min(1, fz - r0));
+      const v = (r, c) => dem.h[r * dem.cols + c] / 10 + dem.h0;
+      return (v(r0, c0) * (1 - tx) + v(r0, c0 + 1) * tx) * (1 - tz)
+        + (v(r0 + 1, c0) * (1 - tx) + v(r0 + 1, c0 + 1) * tx) * tz;
+    }
+    // v4 参数化椭圆轨道：θ=0 北，增大 → 东 → 南 → 西；直接采样 720 点，不走航点样条
+    function orbitPt(th) {
+      const rScale = 1 + FPV_RMOD * Math.sin(2 * th);
+      return {
+        lon: FPV_C.lon + FPV_B_EW * rScale * Math.sin(th) / KX,
+        lat: FPV_C.lat + FPV_A_NS * rScale * Math.cos(th) / KZ,
+        y: FPV_Y0 + FPV_DY * Math.sin(th + 0.7),
+      };
+    }
+    const N = 720, pts = [];
+    for (let i = 0; i < N; i++) {
+      const o = orbitPt(i / N * 2 * Math.PI);
+      pts.push({ lon: o.lon, lat: o.lat, y: o.y, spd: 0, seg: Math.floor(i / N * 4) });
+    }
+    const segLen = (a, b) => Math.hypot((b.lon - a.lon) * KX, (a.lat - b.lat) * KZ);
+    let s = 0; pts[0].s = 0;
+    for (let i = 1; i < pts.length; i++) { s += segLen(pts[i - 1], pts[i]); pts[i].s = s; }
+    const total = s + segLen(pts[pts.length - 1], pts[0]);
+    const SPD = total / FPV_LAP_S; // 匀速：周长 / 20s
+    for (let i = 0; i < N; i++) pts[i].spd = SPD;
+    let T = 0; pts[0].t = 0;
+    for (let i = 1; i < pts.length; i++) { T += (pts[i].s - pts[i - 1].s) / SPD; pts[i].t = T; }
+    T += (total - pts[pts.length - 1].s) / SPD;
+    pts.push({ lon: pts[0].lon, lat: pts[0].lat, y: pts[0].y, spd: SPD, seg: 0, s: total, t: T }); // 闭合插值副本
+    function at(sv, key) {
+      sv = ((sv % total) + total) % total;
+      let lo = 0, hi2 = pts.length - 1;
+      while (lo < hi2 - 1) { const m = (lo + hi2) >> 1; if (pts[m].s <= sv) lo = m; else hi2 = m; }
+      const a = pts[lo], b = pts[lo + 1];
+      const f = b.s > a.s ? (sv - a.s) / (b.s - a.s) : 0;
+      return { a, b, f };
+    }
+    // v4 高度：轨道采样点的绝对高就是相机高（810±25m 正弦缓起伏，不跟地形走）
+    function posAt(sv) {
+      const { a, b, f } = at(sv);
+      const lon = a.lon + (b.lon - a.lon) * f, lat = a.lat + (b.lat - a.lat) * f;
+      const y = a.y + (b.y - a.y) * f;
+      return { lon, lat, y, spd: a.spd + (b.spd - a.spd) * f, seg: a.seg };
+    }
+    function timeAt(sv) { const { a, b, f } = at(sv); return a.t + (b.t - a.t) * f; }
+    function sAtTime(tv) {
+      tv = ((tv % T) + T) % T;
+      let lo = 0, hi2 = pts.length - 1;
+      while (lo < hi2 - 1) { const m = (lo + hi2) >> 1; if (pts[m].t <= tv) lo = m; else hi2 = m; }
+      const a = pts[lo], b = pts[lo + 1];
+      const f = b.t > a.t ? (tv - a.t) / (b.t - a.t) : 0;
+      return a.s + (b.s - a.s) * f;
+    }
+    function headingAt(sv) {
+      const a = posAt(sv), b = posAt(sv + Math.max(8, a.spd) * 0.8);
+      return Math.atan2((b.lon - a.lon) * KX, (b.lat - a.lat) * KZ);
+    }
+    // v4 瞄准点：固定山体中心（FPV_TGT），相机全程朝向它，山体一直在画面正中间。
+    // 纯视角方向（无 EMA）：相机→山体中心点的方向；vz 仍为 1s 窗口垂直速度（供参考）。
+    function lookDirAt(sv) {
+      const c = posAt(sv), v = Math.max(8, c.spd);
+      const dx = (FPV_TGT.lon - c.lon) * KX, dz = (c.lat - FPV_TGT.lat) * KZ, dy = FPV_TGT.y - c.y;
+      const L = Math.hypot(dx, dy, dz) || 1;
+      const vz = (posAt(sv + v * 0.5).y - posAt(sv - v * 0.5).y) / 1.0;
+      return { dx: dx / L, dy: dy / L, dz: dz / L, vz };
+    }
+    return { groundH, posAt, timeAt, sAtTime, headingAt, lookDirAt, total, duration: T, pts };
+  })();
+
+  // ---------- FPV 状态 + 接管/续飞 ----------
+  let fpvActive = true, fpvPaused = false, fpvS = 0;
+  let fpvBlendT = 0, fpvBlendDur = 2.5, fpvBlendFrom = null;
+  let fpvRollSm = 0, fpvRollShown = 0, fpvMinAgl = 1e9, fpvMaxRoll = 0, fpvClampHits = 0;
+  let fpvDirSm = new THREE.Vector3(0, 0, -1); // 视角方向平滑（EMA）
+  let lastUser = performance.now();
+  let fpvLastT = performance.now(), fpvFpsEma = 60, fpvLowT = 0, fpvPrLevel = 0;
+  const FPV_PR = [0, 1.5, 1.25, 1]; // 0 = 保持 v12 初始像素比
+  const _fpvPos = new THREE.Vector3(), _fpvLook = new THREE.Vector3();
+  const _wrapAng = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+  function fpvRoll(dt) {
+    const p = FPV.posAt(fpvS);
+    const v = Math.max(8, p.spd);
+    const dh = _wrapAng(FPV.headingAt(fpvS + v * 0.5) - FPV.headingAt(fpvS - v * 0.5));
+    const demand = -Math.atan(v * (dh / 1.0) / 9.8); // 左转压左（正 roll），右转压右
+    fpvRollSm += (demand - fpvRollSm) * (1 - Math.exp(-dt / 0.8));
+    const roll = 0; // v4.1：环绕轨道不压坡（原夹 ±5.7° 时地平线整圈斜 5.7°，构图不干净）；fpvRollSm 照算，探针 maxRoll 恒为 0
+    fpvRollShown = roll;
+    if (Math.abs(roll) > fpvMaxRoll) fpvMaxRoll = Math.abs(roll);
+    return roll;
+  }
+  // 视角方向：始终对着山体中心（固定瞄准点），EMA 平滑（τ0.3s）
+  function fpvLookDir(dt) {
+    const d = FPV.lookDirAt(fpvS);
+    const k = 1 - Math.exp(-dt / 0.3);
+    fpvDirSm.x += (d.dx - fpvDirSm.x) * k;
+    fpvDirSm.y += (d.dy - fpvDirSm.y) * k;
+    fpvDirSm.z += (d.dz - fpvDirSm.z) * k;
+    fpvDirSm.normalize();
+    return fpvDirSm;
+  }
+  function fpvApplyPose(dt) {
+    const p = FPV.posAt(fpvS);
+    let wy = p.y - ORG.h0;
+    const g = FPV.groundH(p.lon, p.lat) - ORG.h0;
+    if (wy < g + 40) { wy = g + 40; fpvClampHits++; } // 硬保底，正常不触发
+    const agl = wy - g;
+    if (agl < fpvMinAgl) fpvMinAgl = agl;
+    const dir = fpvLookDir(dt);
+    _fpvPos.set(toX(p.lon), wy, toZ(p.lat));
+    _fpvLook.copy(_fpvPos).addScaledVector(dir, 300);
+    camera.position.copy(_fpvPos);
+    camera.lookAt(_fpvLook);
+    camera.rotateZ(fpvRoll(dt));
+    const tgtQ = camera.quaternion.clone();
+    if (fpvBlendT < 1 && fpvBlendFrom) {
+      const e = fpvBlendT * fpvBlendT * (3 - 2 * fpvBlendT);
+      camera.position.lerpVectors(fpvBlendFrom.pos, _fpvPos, e);
+      camera.quaternion.slerpQuaternions(fpvBlendFrom.quat, tgtQ, e);
+    }
+  }
+  // 每帧：飞行中返回 true（本帧由 FPV 摆相机）；手动模式返回 false（走 v12 轨道阻尼）
+  function fpvTick(dt) {
+    const now = performance.now();
+    const instFps = 1000 / Math.max(1, now - fpvLastT); fpvLastT = now;
+    fpvFpsEma += (instFps - fpvFpsEma) * 0.03;
+    if (fpvActive) {
+      // 帧率自适应：EMA fps < 26 持续 2s → 降一档像素比（只降不升，防抖荡）
+      if (fpvFpsEma < 26) {
+        fpvLowT += dt;
+        if (fpvLowT > 2 && fpvPrLevel < 3) {
+          fpvPrLevel++; renderer.setPixelRatio(FPV_PR[fpvPrLevel]); resize(); fpvLowT = 0;
+        }
+      } else fpvLowT = 0;
+      if (!fpvPaused) fpvS = (fpvS + FPV.posAt(fpvS).spd * dt) % FPV.total;
+      if (fpvBlendT < 1) fpvBlendT = Math.min(1, fpvBlendT + dt / fpvBlendDur);
+      fpvApplyPose(dt);
+      return true;
+    }
+    // 手动模式：10 秒无人操作且无手指在屏上 → 从断点最近处续飞（不跳回起点）
+    if (pointers.size === 0 && !dragging && now - lastUser > 10000) {
+      let best = 0, bd = 1e18;
+      for (let i = 0; i < FPV.pts.length; i++) {
+        const q = FPV.pts[i];
+        const dx = toX(q.lon) - camera.position.x, dz = toZ(q.lat) - camera.position.z;
+        const d = dx * dx + dz * dz;
+        if (d < bd) { bd = d; best = i; }
+      }
+      fpvS = FPV.pts[best].s;
+      fpvBlendFrom = { pos: camera.position.clone(), quat: camera.quaternion.clone() };
+      fpvBlendT = 0; fpvBlendDur = 1.2;
+      fpvActive = true; fpvPaused = false;
+      fpvApplyPose(dt);
+      return true;
+    }
+    return false;
+  }
+  // 接管手动：把轨道控制同步到当前 FPV 相机姿态（瞄准点 = 前方 600m，
+  // φ 只夹目标不夹当前值，下一帧 easing 过去，不跳变；滚轮缩放意图保留）
+  function fpvTakeover(e, isWheel) {
+    lastUser = performance.now();
+    if (!fpvActive && fpvBlendT >= 1) return;
+    const fwd = new THREE.Vector3();
+    camera.getWorldDirection(fwd);
+    const look = camera.position.clone().addScaledVector(fwd, 600);
+    ctrl.target.copy(look);
+    const off = camera.position.clone().sub(look);
+    const r = off.length();
+    ctrl.radius = r;
+    ctrl.phi = Math.acos(Math.max(-1, Math.min(1, off.y / r)));
+    ctrl.theta = Math.atan2(off.x, -off.z);
+    ctrl.tRadius = r; ctrl.tTheta = wrapTheta(ctrl.theta); ctrl.tPhi = clampPhi(ctrl.phi);
+    if (isWheel && e) {
+      const dy = Math.max(-150, Math.min(150, e.deltaY));
+      ctrl.tRadius = clampR(r * Math.exp(dy * 0.0012));
+    }
+    fpvActive = false; fpvBlendT = 1; fpvBlendFrom = null;
+    if (dragging && dragBase && e && e.clientX !== undefined) {
+      dragBase = { x: e.clientX, y: e.clientY, theta: ctrl.tTheta, phi: ctrl.tPhi };
+    }
+  }
+  canvas.addEventListener('pointerdown', (e) => fpvTakeover(e, false));
+  canvas.addEventListener('pointerup', () => { lastUser = performance.now(); });
+  canvas.addEventListener('pointercancel', () => { lastUser = performance.now(); });
+  canvas.addEventListener('wheel', (e) => fpvTakeover(e, true));
+  // 探针（window.__fpv）：setTime/pause 仅供验证截图用，生产逻辑不依赖它们
+  window.__fpv = {
+    state: () => {
+      const lon = ORG.lon + camera.position.x / KX, lat = ORG.lat - camera.position.z / KZ;
+      return {
+        active: fpvActive, paused: fpvPaused, s: fpvS, t: FPV.timeAt(fpvS),
+        duration: FPV.duration, length: FPV.total, speed: FPV.posAt(fpvS).spd,
+        agl: (camera.position.y + ORG.h0) - FPV.groundH(lon, lat),
+        rollDeg: fpvRollShown * 180 / Math.PI, fov: camera.fov, fps: fpvFpsEma,
+        pixelRatio: renderer.getPixelRatio(),
+        minAgl: fpvMinAgl === 1e9 ? null : fpvMinAgl,
+        maxRollDeg: fpvMaxRoll * 180 / Math.PI, clampHits: fpvClampHits,
+        cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+      };
+    },
+    setTime: (t) => {
+      if (!fpvActive) { // 手动模式下跳时间：先混入航线
+        fpvBlendFrom = { pos: camera.position.clone(), quat: camera.quaternion.clone() };
+        fpvBlendT = 0; fpvBlendDur = 1.2;
+      } else fpvBlendT = 1;
+      fpvActive = true; fpvPaused = true;
+      fpvS = FPV.sAtTime(((t % FPV.duration) + FPV.duration) % FPV.duration);
+      fpvRoll(10); // 静态取景：压坡与视角直接贴到当前值，不等 EMA 慢慢爬
+      fpvLookDir(10);
+      fpvApplyPose(0.016);
+    },
+    pause: (b) => { if (!fpvActive) return; fpvPaused = !!b; if (b) fpvBlendT = 1; },
+    resume: () => { fpvPaused = false; fpvActive = true; fpvBlendT = 1; fpvBlendFrom = null; },
+    idleSkip: () => { lastUser = performance.now() - 11000; }, // 探针用：跳过 10 秒等待
+    groundH: (lon, lat) => FPV.groundH(lon, lat),
+    rayCheck: () => {
+      let min = 1e9, minAt = null, under120 = 0, n = 0;
+      for (let s2 = 0; s2 < FPV.total; s2 += 5) {
+        const c = FPV.posAt(s2), d = FPV.lookDirAt(s2);
+        const x0 = toX(c.lon), y0 = c.y - ORG.h0, z0 = toZ(c.lat);
+        let hit = null;
+        for (let r = 10; r <= 600; r += 10) {
+          const x = x0 + d.dx * r, y = y0 + d.dy * r, z = z0 + d.dz * r;
+          if (y + ORG.h0 < FPV.groundH(ORG.lon + x / KX, ORG.lat - z / KZ)) { hit = r; break; }
+        }
+        n++;
+        if (hit !== null) { if (hit < 120) under120++; if (hit < min) { min = hit; minAt = { s: s2.toFixed(0), lon: c.lon.toFixed(4), lat: c.lat.toFixed(4), spd: c.spd.toFixed(0) }; } }
+      }
+      return { min, minAt, under120, n };
+    },
+    sampleLoop: (step) => {
+      const out = [];
+      for (let s2 = 0; s2 < FPV.total; s2 += step || 5) {
+        const p = FPV.posAt(s2);
+        out.push({ s: s2, lon: p.lon, lat: p.lat, y: p.y, agl: p.y - FPV.groundH(p.lon, p.lat), spd: p.spd });
+      }
+      return out;
+    },
+    waypoints: FPV_WP,
+  };
+  // 开机：先摆到 v12 默认取景（θ265° φ64° r4000），再 2.5s 混入航线起点
+  applyCam();
+  fpvLookDir(10); fpvRoll(10); // 视角与压坡先贴合航线起点，不从默认方向慢慢转过来
+  fpvBlendFrom = { pos: camera.position.clone(), quat: camera.quaternion.clone() };
+  fpvBlendT = 0; fpvBlendDur = 2.5;
+
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
@@ -374,6 +664,11 @@ async function build() {
   function frame() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, clock.getDelta());
+    // FPV：速度越快视野越宽（40°→50°，v2 速度区间 188–262m/s）；接管手动后 easing 回 40°
+    const fovTgt = fpvActive ? 40 + Math.max(0, Math.min(1, (FPV.posAt(fpvS).spd - 130) / 170)) * 10 : 40;
+    if (Math.abs(camera.fov - fovTgt) > 0.05) { camera.fov += (fovTgt - camera.fov) * (1 - Math.exp(-dt * 2)); camera.updateProjectionMatrix(); }
+    // FPV 飞越接管本帧（飞行中 / 混入中 / 断点续飞）：直接摆相机，不走轨道阻尼
+    if (fpvTick(dt)) { renderer.render(scene, camera); return; }
     const fDrag = 1 - Math.exp(-dt * (dragging ? 16 : 5.5));
     const fZoom = 1 - Math.exp(-dt * 26);
     let dTh = ctrl.tTheta - ctrl.theta;

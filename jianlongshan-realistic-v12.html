@@ -18,6 +18,10 @@
      附带解释了 v7 用户说的“电脑看正常、手机看偏下”：桌面 DPR 1 时
      buffer = 视口、无此 bug；手机 DPR 3（被 cap 到 2）必中招。 */
   #topbar{position:fixed;top:10px;left:10px;z-index:5;background:rgba(255,252,243,.93);border:1px solid #b9bfa9;border-radius:12px;padding:8px 12px;max-width:78vw;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  /* 返回3D导视图：左上角已被顶栏占了，放右上角——天空区域，不挡山体；
+     与底部三个按钮同一套样式（米白底 + 绿字 + 圆角 pill），字 13px 看得清 */
+  #bBack{position:fixed;top:10px;right:10px;z-index:6;border:1px solid #8a9a7a;background:rgba(255,252,243,.94);color:#263c35;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
+  #bBack:active{background:#2e5d43;color:#fff}
   #topbar b{font-size:15px;color:#263c35}
   #topbar span{display:block;font-size:11px;color:#5a6b5f;margin-top:2px;line-height:1.5}
   #btns{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw}
@@ -32,8 +36,6 @@
     #foot{left:8px;right:8px;bottom:168px;max-width:none;font-size:9px}
     #btns button{padding:8px 11px;font-size:12px}
   }
-  .peak{position:fixed;z-index:3;transform:translate(-50%,-100%);background:rgba(255,252,243,.94);border:1px solid #8a9a7a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:#263c35;white-space:nowrap;pointer-events:none;box-shadow:0 1px 5px rgba(0,0,0,.25)}
-  .peak i{font-style:normal;color:#ac4931;margin-left:4px}
   #loading{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;color:#263c35;background:#cfe0ec;font-size:14px}
 </style>
 </head>
@@ -41,13 +43,13 @@
 <canvas id="c"></canvas>
 <div id="loading">地形加载中…</div>
 <div id="topbar"><b>剑龙山 · 写实小样</b><span>Tourello 风格：真实 DEM 地形 + Esri 卫星贴皮 + 真实太阳光影<br>已锁定取景，拖动只微调 · 滚轮/捏合缩放<br>↑↓ 微调山体位置 · 回到正中间恢复默认低角度</span></div>
+<button id="bBack">← 返回3D导视图</button>
 <div id="btns">
   <button id="bUp">↑ 山体上移</button>
   <button id="bDown">↓ 山体下移</button>
   <button id="bCentre">回到正中间</button>
 </div>
 <div id="foot">DEM：136×144 真实网格（高程 472–724m）· 卫星：Esri World Imagery z18 核心 / z17 外围<br>太阳：2026-12-04 15:00 北京时间，高度角 34.8°，方位角 216.6°（西南）· 小样，仅供看效果<br><span id="dbg">调试信息加载中…</span></div>
-<div id="labels"></div>
 <script>console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation' );
 /**
  * @license
@@ -64,17 +66,6 @@ const KX = Math.cos(ORG.lat * Math.PI / 180) * 111320, KZ = 111000;
 const toX = (lon) => (lon - ORG.lon) * KX;
 const toZ = (lat) => (ORG.lat - lat) * KZ;
 const dem = P.dem;
-function demAt(lon, lat) {
-  const fx = ((lon - dem.lon0) / (dem.lon1 - dem.lon0)) * (dem.cols - 1);
-  const fy = ((dem.lat1 - lat) / (dem.lat1 - dem.lat0)) * (dem.rows - 1);
-  const cx = Math.min(Math.max(fx, 0), dem.cols - 1), cy = Math.min(Math.max(fy, 0), dem.rows - 1);
-  const x0 = Math.floor(cx), y0 = Math.floor(cy);
-  const x1 = Math.min(x0 + 1, dem.cols - 1), y1 = Math.min(y0 + 1, dem.rows - 1);
-  const tx = cx - x0, ty = cy - y0;
-  const v = (c, r) => dem.h[r * dem.cols + c] / 10 + dem.h0;
-  return ((v(x0, y0) * (1 - tx) + v(x1, y0) * tx) * (1 - ty)
-        + (v(x0, y1) * (1 - tx) + v(x1, y1) * tx) * ty);
-}
 const world = new THREE.Group();
 const EXAG = 1.0; // v10：竖向夸张按钮已删，固定 ×1.0
 world.scale.y = EXAG;
@@ -144,8 +135,6 @@ function tileLat(y, z) {
   return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
 }
 
-const labelsBox = document.getElementById('labels');
-const peakAnchors = [];
 let ready = false;
 
 // ---------- v12：低角度要回来（画布修补必须在） ----------
@@ -220,40 +209,6 @@ async function build() {
     world.add(m);
   }
   scene.add(world);
-
-  // hiking loop as a flat ribbon hugging the terrain (+3 m)
-  const loopPts = P.loop.map((p) => {
-    const h = demAt(p[0], p[1]);
-    return { x: toX(p[0]), y: h - ORG.h0 + 3, z: toZ(p[1]), lon: p[0], lat: p[1] };
-  });
-  const rib = [], ribIdx = [];
-  for (let i = 0; i < loopPts.length; i++) {
-    const a = loopPts[Math.max(0, i - 1)], b = loopPts[i], c2 = loopPts[Math.min(loopPts.length - 1, i + 1)];
-    let dx = c2.x - a.x, dz = c2.z - a.z;
-    const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len;
-    const w = 4; // half-width 4 m
-    rib.push(b.x - dz * w, b.y, b.z + dx * w, b.x + dz * w, b.y, b.z - dx * w);
-    if (i > 0) { const k = (i - 1) * 2; ribIdx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
-  }
-  const ribGeo = new THREE.BufferGeometry();
-  ribGeo.setAttribute('position', new THREE.Float32BufferAttribute(rib, 3));
-  ribGeo.setIndex(ribIdx); ribGeo.computeVertexNormals();
-  const ribbon = new THREE.Mesh(ribGeo, new THREE.MeshBasicMaterial({ color: 0xff5a1f, side: THREE.DoubleSide }));
-  world.add(ribbon);
-
-  // peak dots + HTML labels (map heights 640/725/730/725)
-  const dotGeo = new THREE.SphereGeometry(9, 12, 8);
-  const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  for (const p of P.peaks) {
-    const dot = new THREE.Mesh(dotGeo, dotMat);
-    dot.position.set(toX(p.lon), p.gridH - ORG.h0 + 6, toZ(p.lat));
-    world.add(dot);
-    const el2 = document.createElement('div');
-    el2.className = 'peak';
-    el2.innerHTML = p.num + '号峰 ' + p.short + '<i>' + p.mapH + 'm</i>';
-    labelsBox.appendChild(el2);
-    peakAnchors.push({ el: el2, pos: new THREE.Vector3(toX(p.lon), p.gridH - ORG.h0 + 6, toZ(p.lat)) }); // v8：标签贴峰顶（+6m 与圆点同高），不再往上飘 42 米；低角度下标签跟着山脊走，不飘天上
-  }
 
   // ---------- camera + custom orbit controls ----------
   // 四峰中心 lon 107.036669, lat 23.155127；瞄准高度 v6 起为山体视觉中心 600 米，
@@ -349,6 +304,8 @@ async function build() {
   }
   document.getElementById('bUp').onclick = () => nudge(-1);   // 山体上移 = 瞄准点下移
   document.getElementById('bDown').onclick = () => nudge(1);  // 山体下移 = 瞄准点上移
+  // 返回3D导视图：同标签页跳回正式版（location.href，微信里也能用）
+  document.getElementById('bBack').onclick = () => { location.href = 'https://ccp1698-cmd.github.io/jianlongshan-showcase/jianlongshan-3d-map.html'; };
   // v12 “回到正中间”：立刻回到默认低角度（θ265° φ64° r4000、手动偏移清零），
   // 瞬间落位，不迭代、不等。不是 v7/v8 的“一键居中重跑自动居中”。
   document.getElementById('bCentre').onclick = () => {
@@ -367,36 +324,69 @@ async function build() {
   // 只有一个取景，没有可切的视图，也就没有能把画面拖坏的按钮。
   const pointers = new Map();
   let pinchD = 0;
+  let dragging = false; // v12 滑动对齐正式版：单指拖动进行中——frame() 用 λ=16 快跟，松手后 λ=5.5 滑行
+  let dragBase = null; // v12：拖动起点基线 {x,y,theta,phi}（正式版 v2.10.9 Pocket City resetTouch）——目标由起点 + 总位移算出，半路接住滑行中的拖动不跳变
+  // v12 拖动速率 = 正式版（0.00628 / 0.00384 rad/px），再按 _dk 缩放：
+  // 正式版 _dk = max(size/35 * min(1, size/12), 0.15)，size 35 是全景默认值；
+  // v12 半径 4000 米对应正式版 size 35，所以 _dk = max(r/4000 * min(1, r/1371), 0.15)。
+  // 默认 r4000 时 _dk=1，速率与正式版全景完全一致；拉远拉近时屏上速度保持一致。
+  function dragK() {
+    const r = ctrl.tRadius;
+    return Math.max(r / 4000 * Math.min(1, r / 1371), 0.15);
+  }
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragBase = { x: e.clientX, y: e.clientY, theta: ctrl.tTheta, phi: ctrl.tPhi };
+      dragging = true;
+    }
     if (pointers.size === 2) {
+      dragging = false; dragBase = null; // 第二根手指落下：拖动变捏合
       const [a, b] = [...pointers.values()];
       pinchD = Math.hypot(a.x - b.x, a.y - b.y);
+      // 正式版 v2.10.7：捏合开始时把目标同步到当前渲染值，否则 tick 的 snap
+      // 会把画面跳向一个还没走完的旧目标（“起手跳变”）
+      ctrl.tTheta = ctrl.theta; ctrl.tPhi = ctrl.phi; ctrl.tRadius = ctrl.radius;
     }
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId);
-    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 1) {
-      ctrl.tTheta = clampTheta(ctrl.tTheta - dx * 0.005); // v12 锁死：θ 只能在 255°–275° 之间微调
-      // v5：拖动俯角方向反过来。原来是 tPhi - dy*0.004：手指往下拖（dy 为正）→ φ 变小 →
-      // 相机升到头顶变俯视，和用户“往下拉想拉低视角”的直觉正好反了——用户每次打开先拖
-      // 一下想拉低，结果拖成了俯视，再截图说“还是一样”。现在 dy 为正 → φ 增大 → 相机放低、
-      // 视角变低更侧看；往上拖 → φ 变小 → 更俯视。左右旋转方向不动。
-      // v12 锁死：φ 只能在 56°–66° 之间。往上拖也不许到斜看/俯瞰（v8 真机 φ6° 的平铺卫星图
-      // 就是这么拖出来的），往下拖也不许超过 66°（再低就是标签飘天上的低角度，v9 实测的线）。
-      ctrl.tPhi = clampPhi(ctrl.tPhi + dy * 0.004);
+    if (pointers.size === 1 && dragBase) {
+      const tdx = e.clientX - dragBase.x, tdy = e.clientY - dragBase.y;
+      if (Math.hypot(tdx, tdy) > 2) { // 2 px 死区：轻点不转视角（正式版同款）
+        const dk = dragK();
+        ctrl.tTheta = clampTheta(dragBase.theta - tdx * 0.00628 * dk); // 右拖 → θ 减小（正式版同向）
+        // v5 方向：手指往下拖（dy 为正）→ φ 增大 → 相机放低、视角变低；往上拖 → 更俯视
+        ctrl.tPhi = clampPhi(dragBase.phi + tdy * 0.00384 * dk);
+      }
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinchD > 0) ctrl.tRadius = clampR(ctrl.tRadius * pinchD / d); // v12 锁死：半径见 LOCK
+      if (pinchD > 0) {
+        ctrl.tRadius = clampR(ctrl.tRadius * pinchD / d); // v12 锁死：半径见 LOCK
+        ctrl.radius = ctrl.tRadius; // 正式版 v2.9.3：捏合进行中 1:1 跟手，不阻尼
+      }
       pinchD = d;
     }
   });
-  const endPointer = (e) => { pointers.delete(e.pointerId); pinchD = 0; }; // v12：停手后什么也不做——没有自动居中可跑
+  const endPointer = (e) => {
+    const wasPinching = pointers.size === 2;
+    pointers.delete(e.pointerId); pinchD = 0;
+    if (wasPinching) {
+      // 正式版 v2.10.7：松手停死——状态贴合目标，收手后不漂移
+      ctrl.radius = ctrl.tRadius; ctrl.theta = ctrl.tTheta; ctrl.phi = ctrl.tPhi;
+    }
+    if (pointers.size === 1) {
+      // 捏合后剩一根手指：它变成拖动，从当前位置和目标重取基线（正式版 resetTouch）
+      const rp = [...pointers.values()][0];
+      dragBase = { x: rp.x, y: rp.y, theta: ctrl.tTheta, phi: ctrl.tPhi };
+      dragging = true;
+    } else {
+      dragging = false; dragBase = null;
+    }
+  }; // v12：单指松手后什么也不做——没有自动居中可跑，frame() 的 λ=5.5 滑行把剩余路走完
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', (e) => {
@@ -422,64 +412,29 @@ async function build() {
   });
   resize();
 
-  // ---------- render loop + label projection ----------
-  const v = new THREE.Vector3();
-  function projectLabels() {
-    const w = window.innerWidth, h = window.innerHeight;
-    const boxes = [];
-    for (const a of peakAnchors) {
-      v.copy(a.pos);
-      v.applyMatrix4(world.matrixWorld); // group scale.y applied once here
-      v.project(camera);
-      if (v.z > 1 || v.z < -1) { a.el.style.display = 'none'; continue; }
-      const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
-      if (x < -50 || x > w + 50 || y < -20 || y > h + 20) { a.el.style.display = 'none'; continue; }
-      // pill bottom sits at (y-8); box centre = y-8-h/2; cy0 = 未错位前的中心
-      const bw = a.el.offsetWidth || 120, bh = a.el.offsetHeight || 24;
-      boxes.push({ a, x, cy: y - 8 - bh / 2, cy0: y - 8 - bh / 2, bw, bh });
-    }
-    // v4 防重叠：对称推开（上下都可以挪），不再只往下推。重叠的一对各挪一半，
-    // 多轮迭代直到无重叠；整摞标签随后按锚点均值居中，顶栏/按钮只做硬卡。
-    boxes.sort((p, q) => p.cy - q.cy);
-    for (let pass = 0; pass < 6; pass++) {
-      let moved = false;
-      for (let i = 1; i < boxes.length; i++) {
-        const prev = boxes[i - 1], cur = boxes[i];
-        const gap = (cur.cy - cur.bh / 2) - (prev.cy + prev.bh / 2);
-        if (gap < 4) {
-          const push = (4 - gap) / 2;
-          prev.cy -= push; cur.cy += push; moved = true;
-        }
-      }
-      if (!moved) break;
-    }
-    // 再把整摞标签的中心对回四峰锚点的屏上均值（即主体中心），而不是只往下推：
-    // 转视角、开夸张后标签组也不会一头沉到下缘；上下限卡在顶栏下沿与按钮上沿之间。
-    if (boxes.length === 0) return;
-    const anchorMeanY = boxes.reduce((s, b) => s + b.cy0, 0) / boxes.length;
-    const stackTop = Math.min(...boxes.map((b) => b.cy - b.bh / 2));
-    const stackBot = Math.max(...boxes.map((b) => b.cy + b.bh / 2));
-    const stackC = (stackTop + stackBot) / 2;
-    const topLim = (document.getElementById('topbar').getBoundingClientRect().bottom || 0) + 6;
-    const botLim = (document.getElementById('btns').getBoundingClientRect().top || h) - 6;
-    let shift = anchorMeanY - stackC;
-    shift = Math.min(Math.max(shift, topLim - stackTop), botLim - stackBot);
-    for (const b of boxes) {
-      b.cy += shift;
-      const cx = Math.min(Math.max(b.x, b.bw / 2 + 4), w - b.bw / 2 - 4);
-      b.a.el.style.display = '';
-      b.a.el.style.left = cx + 'px';
-      b.a.el.style.top = (b.cy + b.bh / 2) + 'px';
-    }
-  }
+  // ---------- render loop ----------
+  // v12 滑动对齐正式版 v2.11.74（用户 2026-12-05 定“滑动要和正式版一样”）：
+  // 正式版 tick() 是帧率无关的指数阻尼 f = 1-exp(-dt·λ)，dt 夹 ≤0.05s；
+  // 拖动轴（az/el）拖动时 λ=16、松手后滑行 λ=5.5，残差 <0.001 rad 直接贴合目标；
+  // 缩放（size）λ=26 + 每帧 15% 步长上限。原来这里是固定 0.12/帧的 lerp——
+  // 60fps 时约 λ=7.7、30fps 时约 λ=3.9，帧率一变手感就变，松手后也没有滑行。
+  // 现在照正式版的公式走：同样一拖，落点和停下来的感觉与正式版一致。
+  // 拖动轴 = θ/φ（v12 单指拖动转视角，和正式版单指拖动转 az/el 是同一手势）；
+  // 半径 = 缩放轴（捏合/滚轮），走正式版的 λ=26 + 15% 上限。
+  const clock = new THREE.Clock();
   function frame() {
     requestAnimationFrame(frame);
-    ctrl.radius += (ctrl.tRadius - ctrl.radius) * 0.12;
-    ctrl.theta += (ctrl.tTheta - ctrl.theta) * 0.12;
-    ctrl.phi += (ctrl.tPhi - ctrl.phi) * 0.12;
+    const dt = Math.min(0.05, clock.getDelta());
+    const fDrag = 1 - Math.exp(-dt * (dragging ? 16 : 5.5));
+    const fZoom = 1 - Math.exp(-dt * 26);
+    let dTh = ctrl.tTheta - ctrl.theta;
+    ctrl.theta = Math.abs(dTh) < 0.001 ? ctrl.tTheta : ctrl.theta + dTh * fDrag;
+    let dPh = ctrl.tPhi - ctrl.phi;
+    ctrl.phi = Math.abs(dPh) < 0.001 ? ctrl.tPhi : ctrl.phi + dPh * fDrag;
+    const dz = (ctrl.tRadius - ctrl.radius) * fZoom, cap = 0.15 * ctrl.radius;
+    ctrl.radius += Math.max(-cap, Math.min(cap, dz));
     applyCam();
     renderer.render(scene, camera);
-    projectLabels();
     updateDbg(); // v5：每帧刷 live 调试行，拖动改了 φ 立刻能在页脚看到
   }
   document.getElementById('loading').remove();
@@ -491,7 +446,7 @@ async function build() {
     dem: { cols: dem.cols, rows: dem.rows, hMin: 472.4, hMax: 723.6 },
     sun: { date: '2026-12-04 15:00 CST', elev: 34.8, az: 216.6 },
     tex: { core: 'Esri World Imagery z18 (4096px)', outer: 'Esri World Imagery z17 (2048px)' },
-    peaks: P.peaks.length, loopPts: P.loop.length,
+    peaks: P.peaks.length,
     camera: { version: 'v12', band: isPortrait() ? 'portrait' : 'desktop', target: { lon: 107.036669, lat: 23.155127, aimH: 750 }, locked: { thetaDeg: [255, 275], phiDeg: [56, 66], radiusM: [3500, 5500], manualShiftPct: [-15, 15] }, fov: camera.fov, default: defaultView() },
     // 探针扫半径/角度用：直接落位（走同一道夹取），不走缓动——无头 SwiftShader
     // 帧率低，缓动 1.8 秒落不稳，扫参数的截图会量错
@@ -500,6 +455,8 @@ async function build() {
       if (o.phi != null) ctrl.phi = ctrl.tPhi = clampPhi(o.phi * Math.PI / 180);
       if (o.theta != null) ctrl.theta = ctrl.tTheta = clampTheta(o.theta * Math.PI / 180);
     },
+    // 滑动探针用：原始相机状态（未四舍五入），测拖动跟手 lag 与松手滑行
+    ctrlState: () => ({ theta: ctrl.theta, phi: ctrl.phi, radius: ctrl.radius, tTheta: ctrl.tTheta, tPhi: ctrl.tPhi, tRadius: ctrl.tRadius, dragging }),
   };
   // v12：开机就是默认低角度，不自动居中——没有什么可居中的，相机已经锁死了。
 }

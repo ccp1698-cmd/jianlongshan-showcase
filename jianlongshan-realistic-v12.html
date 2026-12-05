@@ -17,39 +17,17 @@
      不是 φ。显式 width/height:100% 后画布 = 视口，渲染图完整可见。
      附带解释了 v7 用户说的“电脑看正常、手机看偏下”：桌面 DPR 1 时
      buffer = 视口、无此 bug；手机 DPR 3（被 cap 到 2）必中招。 */
-  #topbar{position:fixed;top:10px;left:10px;z-index:5;background:rgba(255,252,243,.93);border:1px solid #b9bfa9;border-radius:12px;padding:8px 12px;max-width:78vw;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-  /* 返回3D导视图：左上角已被顶栏占了，放右上角——天空区域，不挡山体；
-     与底部三个按钮同一套样式（米白底 + 绿字 + 圆角 pill），字 13px 看得清 */
+  /* 页面上唯一的控件：返回按钮放右上角——天空区域，不挡山体；
+     米白底 + 绿字 + 圆角 pill，字 13px 看得清 */
   #bBack{position:fixed;top:10px;right:10px;z-index:6;border:1px solid #8a9a7a;background:rgba(255,252,243,.94);color:#263c35;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
   #bBack:active{background:#2e5d43;color:#fff}
-  #topbar b{font-size:15px;color:#263c35}
-  #topbar span{display:block;font-size:11px;color:#5a6b5f;margin-top:2px;line-height:1.5}
-  #btns{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw}
-  #btns button{border:1px solid #8a9a7a;background:rgba(255,252,243,.94);color:#263c35;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
-  #btns button.on{background:#2e5d43;color:#fff;border-color:#2e5d43}
-  #btns .brk{flex-basis:100%;height:0}
-  #foot{position:fixed;right:10px;bottom:88px;z-index:4;font-size:10px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);text-align:right;line-height:1.5;max-width:46vw}
-  #dbg{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#ffe9a8;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-  @media (max-width:760px){
-    #topbar{max-width:calc(100vw - 20px)}
-    #topbar span{font-size:10px}
-    #foot{left:8px;right:8px;bottom:168px;max-width:none;font-size:9px}
-    #btns button{padding:8px 11px;font-size:12px}
-  }
   #loading{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;color:#263c35;background:#cfe0ec;font-size:14px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="loading">地形加载中…</div>
-<div id="topbar"><b>剑龙山 · 写实小样</b><span>Tourello 风格：真实 DEM 地形 + Esri 卫星贴皮 + 真实太阳光影<br>已锁定取景，拖动只微调 · 滚轮/捏合缩放<br>↑↓ 微调山体位置 · 回到正中间恢复默认低角度</span></div>
 <button id="bBack">← 返回3D导视图</button>
-<div id="btns">
-  <button id="bUp">↑ 山体上移</button>
-  <button id="bDown">↓ 山体下移</button>
-  <button id="bCentre">回到正中间</button>
-</div>
-<div id="foot">DEM：136×144 真实网格（高程 472–724m）· 卫星：Esri World Imagery z18 核心 / z17 外围<br>太阳：2026-12-04 15:00 北京时间，高度角 34.8°，方位角 216.6°（西南）· 小样，仅供看效果<br><span id="dbg">调试信息加载中…</span></div>
 <script>console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation' );
 /**
  * @license
@@ -158,7 +136,7 @@ let ready = false;
 // φ56 中心 55.8% 但天空只剩 11.6%，FOV 放大只会让山更小——都不取。
 // 允许的杠杆（任务给定）：半径可拉到 4500–5500 米、FOV 可放到 44°–46°，让地形
 // 近缘收住、下面留一点背景边距；φ 不许超过 66°（再低标签会飘天上），不许回 9500 米航拍。
-// 瞄准点 750 米（实测标定值，见上），自动居中继续没有；↑/↓ 仍是弱杠杆，只做微调。
+// 瞄准点 750 米（实测标定值，见上），自动居中继续没有；↑/↓ 微调按钮已删，瞄准点固定。
 // v12 锁死范围（度/米）：theta 255–275，phi 56–66，radius 3500–5500
 // （默认半径 4000；锁死上限放宽到任务允许的 5500，不动 φ 上限、不回 9500）。
 const LOCK = {
@@ -169,9 +147,8 @@ const LOCK = {
 const clampTheta = (t) => Math.max(LOCK.thetaMin, Math.min(LOCK.thetaMax, t));
 const clampPhi = (p) => Math.max(LOCK.phiMin, Math.min(LOCK.phiMax, p));
 const clampR = (r) => Math.max(LOCK.rMin, Math.min(LOCK.rMax, r));
-let aimManual = 0; // 米：只给 ↑/↓ 手动调，夹在 ±1330 米（= 累计偏移 ±15%）；没有任何自动逻辑碰它
-let manualShiftPct = 0; // %：手动累积的屏占比偏移（↑为负，每点 ±3%，夹 ±15%）
-const AIM_MANUAL_MAX = 450; // v12：回到 v9 的 450。r4000 + FOV40° 时可见高度约 2912 米，每点 3% 约 87 米，5 点约 437 米，夹 ±450 米（= 累计偏移 ±15%）
+  // 瞄准点高度固定 750 m（v12 标定值）；↑/↓ 微调按钮已删，瞄准点不再可调，
+  // 没有自动居中，没有手动偏移。
 
 async function build() {
   const coreTex = await loadTex(P.coreTex);
@@ -225,7 +202,7 @@ async function build() {
   const BASE_TARGET = { x: toX(107.036669), y: 750 - ORG.h0, z: toZ(23.155127) };
   // v12 取景：只剩一个角度——全平台统一从正西偏北一点看（theta 265°），
   // 南北向山脊横在画面中间、四个标签左右排开；theta 再也不由 isPortrait() 决定，
-  // isPortrait() 只剩调试显示。默认高角度斜看 φ48° r9500，FOV 50°。
+  // isPortrait() 只剩探针 band 显示。默认低角度 φ64° r4000，FOV 40°。
   const THETA_OBLIQUE = 265;
   const isPortrait = () => window.innerWidth / window.innerHeight < 0.8;
   // v12：只有一个取景——默认 θ265° φ64° r4000，FOV 40°。
@@ -235,39 +212,12 @@ async function build() {
   function defaultView() {
     return { radius: 4000, theta: THETA_OBLIQUE, phi: 64 };
   }
-  // v5 调试行：显示每帧实际的 ctrl 值（live θ/φ/r），不再只显示 intended 值——
-  // v4 真机截图的教训：页脚写着 intended φ56°，但用户当时其实在俯瞰
-  // （top θ200° r10000 φ12°），只看角度数字根本分不清是不是被拖动改了。
-  // 字符串不变时不重复写 DOM，避免每帧都触发排版。
-  let _lastDbg = '';
-  function updateDbg() {
-    const el3 = document.getElementById('dbg');
-    if (!el3) return;
-    const w = window.innerWidth, h = window.innerHeight;
-    const dv = defaultView();
-    const th = (typeof ctrl !== 'undefined') ? Math.round(((ctrl.theta * 180 / Math.PI) % 360 + 360) % 360) : dv.theta;
-    const ph = (typeof ctrl !== 'undefined') ? Math.round(ctrl.phi * 180 / Math.PI) : dv.phi;
-    const rr = (typeof ctrl !== 'undefined') ? Math.round(ctrl.radius) : dv.radius;
-    const manTxt = manualShiftPct ? ' · 手动' + (manualShiftPct >= 0 ? '+' : '') + manualShiftPct + '%' : '';
-    const s2 = 'v12 · 低角度 · live θ' + th + '° φ' + ph + '° r' + rr
-      + ' · FOV' + camera.fov + '° · ' + w + '×' + h
-      + ' · ' + (isPortrait() ? 'portrait' : 'desktop')
-      + ' · DPR ' + (window.devicePixelRatio || 1)
-      + ' · 已锁定 · 低角度' + manTxt;
-    if (s2 !== _lastDbg) { _lastDbg = s2; el3.textContent = s2; }
-    if (window.__tourello && window.__tourello.camera) {
-      window.__tourello.camera.default = defaultView();
-      window.__tourello.camera.band = isPortrait() ? 'portrait' : 'desktop';
-      window.__tourello.camera.live = { view: 'high', theta: th, phi: ph, radius: rr };
-      window.__tourello.manual = { shiftPct: manualShiftPct, aimManual };
-    }
-  }
-  // 瞄准点高度 = 750 m + aimManual（只给 ↑/↓ 手动调，夹 ±450 米）。没有自动居中，没有 aimAuto。
-  // v12 标定实测（430×819 DPR3）：aim 600 米标签组 43.9% / 跨度 21.0–100%；
-  // aim 750 米标签组 48.5% / 跨度 23.8–100% / 天空 23.8%；aim -437 米（↑ 点满）
-  // 标签组 29.3% / 跨度 12.4–100%。灵敏度约：标签 3.3 个百分点 / 100 米，
-  // 天际线 2.0 个百分点 / 100 米，跨度中心 1.0 个百分点 / 100 米。
-  function targetFor() { return new THREE.Vector3(BASE_TARGET.x, (BASE_TARGET.y + aimManual) * EXAG, BASE_TARGET.z); }
+  // （v5 的页脚 live 调试行已删：用户定页面上除了返回按钮什么都不留，
+  // 调试信息、顶栏、页脚一并拿掉；探针改走 window.__tourello.ctrlState()。）
+  // 瞄准点高度 = 750 m（v12 标定实测：aim 600 米标签组 43.9% / 跨度 21.0–100%；
+  // aim 750 米标签组 48.5% / 跨度 23.8–100% / 天空 23.8%）。↑/↓ 微调按钮已删，
+  // 瞄准点固定不动，没有自动居中，没有手动偏移。
+  function targetFor() { return new THREE.Vector3(BASE_TARGET.x, BASE_TARGET.y * EXAG, BASE_TARGET.z); }
   const v0 = defaultView(); // v12：开机就是默认低角度 θ265° φ64° r4000
   const ctrl = {
     target: targetFor(), radius: v0.radius, theta: v0.theta * Math.PI / 180, phi: v0.phi * Math.PI / 180,
@@ -290,36 +240,10 @@ async function build() {
   // "未收敛 · 瞄准-1500m · 手动-30% · 目标20%" 就是它失控的证据：
   // 用户一拖就把它拖出好取景，闭环再怎么追也追不回来。
   // 现在取景只靠锁死的相机参数 + 手动微调（夹 ±15%）。
-  function applyAim() { ctrl.target.copy(targetFor()); }
-  // v12 手动微调：每点约 3% 屏高（0.03 × 可见高度，r4000 + FOV40° 时约 87 米）；
-  // manualShiftPct 累积夹在 ±15%，aimManual 夹在 ±1330 米，超过就停住——
-  // v8 攒到 -30% / 瞄准 -1500 米的失控不许再发生。点完只刷新页脚，不触发任何自动逻辑。
-  function visibleHeightM() { return 2 * ctrl.radius * Math.tan(camera.fov * Math.PI / 360); }
-  function nudge(dir) {
-    const stepM = dir * 0.03 * visibleHeightM();
-    aimManual = Math.max(-AIM_MANUAL_MAX, Math.min(AIM_MANUAL_MAX, aimManual + stepM));
-    manualShiftPct = Math.max(-15, Math.min(15, manualShiftPct + dir * 3));
-    applyAim();
-    updateDbg();
-  }
-  document.getElementById('bUp').onclick = () => nudge(-1);   // 山体上移 = 瞄准点下移
-  document.getElementById('bDown').onclick = () => nudge(1);  // 山体下移 = 瞄准点上移
-  // 返回3D导视图：同标签页跳回正式版（location.href，微信里也能用）
+  // 返回3D导视图：同标签页跳回正式版（location.href，微信里也能用）。
+  // 页面上唯一的按钮；↑/↓/回到正中间、nudge/applyAim/snapView/visibleHeightM
+  // 已随按钮一起删掉，不留死代码。
   document.getElementById('bBack').onclick = () => { location.href = 'https://ccp1698-cmd.github.io/jianlongshan-showcase/jianlongshan-3d-map.html'; };
-  // v12 “回到正中间”：立刻回到默认低角度（θ265° φ64° r4000、手动偏移清零），
-  // 瞬间落位，不迭代、不等。不是 v7/v8 的“一键居中重跑自动居中”。
-  document.getElementById('bCentre').onclick = () => {
-    aimManual = 0; manualShiftPct = 0;
-    snapView();
-  };
-  function snapView() {
-    const v = defaultView();
-    ctrl.target.copy(targetFor());
-    ctrl.radius = ctrl.tRadius = v.radius;
-    ctrl.theta = ctrl.tTheta = v.theta * Math.PI / 180;
-    ctrl.phi = ctrl.tPhi = v.phi * Math.PI / 180;
-    updateDbg();
-  }
   // v12：只有一个取景，没有可切的视图——低角度就是默认，别的视图按钮和 __setView 都不留，
   // 只有一个取景，没有可切的视图，也就没有能把画面拖坏的按钮。
   const pointers = new Map();
@@ -357,9 +281,19 @@ async function build() {
       const tdx = e.clientX - dragBase.x, tdy = e.clientY - dragBase.y;
       if (Math.hypot(tdx, tdy) > 2) { // 2 px 死区：轻点不转视角（正式版同款）
         const dk = dragK();
-        ctrl.tTheta = clampTheta(dragBase.theta - tdx * 0.00628 * dk); // 右拖 → θ 减小（正式版同向）
-        // v5 方向：手指往下拖（dy 为正）→ φ 增大 → 相机放低、视角变低；往上拖 → 更俯视
-        ctrl.tPhi = clampPhi(dragBase.phi + tdy * 0.00384 * dk);
+        // v12 最终版方向——跟正式版一致（用户 2026-12-05 定“滑动要和正式版一样”）：
+        // 正式版 tick/拖动的 λ（16/5.5）、速率（0.00628/0.00384 rad/px）、_dk、
+        // 基线+总位移、2px 死区、dt 积分，v12 之前就全对上了，差的不是这些。
+        // 真正的差异是两个轴的符号——v12 的 θ 是离北顺时针角、φ 是离顶极角，
+        // 正式版的 az 是 180°−θ、el 是离地高度角；同一相机位置 az=180°−θ，
+        // 所以照抄正式版的“−tdx / +tdy”会让两个轴都镜像：
+        // 右拖时正式版视图顺时针转、v12 逆时针转；下拖时正式版相机升高（更俯视）、
+        // v12 相机放低。v5 的“下拖放低视角”是当时为“视角拉不下去”临时翻的方向，
+        // 与正式版相反——用户真机上试了手感不一样，根子就是这两处符号。
+        // 这里取正式版的反号：右拖 → θ 增大（视图顺时针转，与正式版同向），
+        // 下拖 → φ 减小（相机升高、更俯视，与正式版 el 增大同向）。
+        ctrl.tTheta = clampTheta(dragBase.theta + tdx * 0.00628 * dk);
+        ctrl.tPhi = clampPhi(dragBase.phi - tdy * 0.00384 * dk);
       }
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
@@ -400,7 +334,6 @@ async function build() {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     // v12：只改画布尺寸和宽高比，不碰用户拖好的角度、不 snap、不自动居中。
     // 半径/角度与宽高比无关（取景固定 r4000），转屏也不重置取景。
-    updateDbg();
   }
   window.addEventListener('resize', resize);
   // v8：iOS 微信/Safari 顶栏收起有时只动 visualViewport、不动 window.resize，补一个监听，用同一道 20px 门槛。
@@ -435,11 +368,9 @@ async function build() {
     ctrl.radius += Math.max(-cap, Math.min(cap, dz));
     applyCam();
     renderer.render(scene, camera);
-    updateDbg(); // v5：每帧刷 live 调试行，拖动改了 φ 立刻能在页脚看到
   }
   document.getElementById('loading').remove();
   frame();
-  updateDbg();
   ready = true;
   window.__ready = true;
   window.__tourello = {
@@ -447,7 +378,7 @@ async function build() {
     sun: { date: '2026-12-04 15:00 CST', elev: 34.8, az: 216.6 },
     tex: { core: 'Esri World Imagery z18 (4096px)', outer: 'Esri World Imagery z17 (2048px)' },
     peaks: P.peaks.length,
-    camera: { version: 'v12', band: isPortrait() ? 'portrait' : 'desktop', target: { lon: 107.036669, lat: 23.155127, aimH: 750 }, locked: { thetaDeg: [255, 275], phiDeg: [56, 66], radiusM: [3500, 5500], manualShiftPct: [-15, 15] }, fov: camera.fov, default: defaultView() },
+    camera: { version: 'v12', band: isPortrait() ? 'portrait' : 'desktop', target: { lon: 107.036669, lat: 23.155127, aimH: 750 }, locked: { thetaDeg: [255, 275], phiDeg: [56, 66], radiusM: [3500, 5500] }, fov: camera.fov, default: defaultView() },
     // 探针扫半径/角度用：直接落位（走同一道夹取），不走缓动——无头 SwiftShader
     // 帧率低，缓动 1.8 秒落不稳，扫参数的截图会量错
     setView: (o) => {

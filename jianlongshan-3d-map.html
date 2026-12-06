@@ -75,7 +75,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .hint{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:4;pointer-events:none;transition:opacity 1s}
 .hint span{background:rgba(18,24,18,.66);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 12px;font-size:11px;color:#d8e2cc;white-space:nowrap}
 /* GPS toast + precision note */
-.toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9;pointer-events:none;background:rgba(18,24,18,.88);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#f2ede0;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:45; /* v2.11.79: above the gallery backdrop */pointer-events:none;background:rgba(18,24,18,.88);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#f2ede0;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .toast[hidden]{display:none}
 .locnote{position:fixed;left:12px;top:56px;z-index:6;pointer-events:none;background:rgba(18,24,18,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;font-size:11px;color:#d8e2cc;white-space:nowrap}
 .locnote[hidden]{display:none}
@@ -141,12 +141,20 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .detail p[hidden]{display:none}
 .detail .x{position:absolute;top:8px;right:10px;font-size:16px;color:#000}
 /* v2.11.78: peak photo gallery — 3x2 thumbnail grid inside the detail popup */
-.detail .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+/* v2.11.79: peak gallery popup is a centered modal; the six photos are prints */
+.detail-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:36}
+.detail-backdrop[hidden]{display:none}
+.detail.gallery-mode{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(540px,92vw);max-height:86vh;overflow:auto;background:rgba(18,24,18,.82);z-index:37}
+@media (max-width:760px){.detail.gallery-mode{width:min(340px,88vw)}}
+.detail .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:2px 0 12px}
 .detail .gallery[hidden]{display:none}
-.detail .gallery .slot{aspect-ratio:4/3;border-radius:8px;overflow:hidden;position:relative;background:#2a3a28;border:1.5px dashed #8a9a86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9fb09a;cursor:pointer;padding:0}
-.detail .gallery .slot img{width:100%;height:100%;object-fit:cover;display:block}
-.detail .gallery .slot svg{width:20px;height:20px;opacity:.85}
-.detail .gallery .slot .ph-tx{font-size:10px;line-height:1}
+.detail .gallery .slot{display:block;width:100%;background:#fff;border:0;border-radius:3px;box-shadow:0 4px 12px rgba(0,0,0,.35);padding:6px 6px 18px;cursor:pointer;transform:rotate(var(--rot,0deg));animation:galFloat 3.6s ease-in-out infinite;animation-delay:var(--dly,0s);will-change:transform}
+.detail .gallery .slot-in{aspect-ratio:4/3;width:100%;background:#2a3a28;border:1.5px dashed #8a9a86;border-radius:2px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9fb09a}
+.detail .gallery .slot-in img{width:100%;height:100%;object-fit:cover;display:block}
+.detail .gallery .slot-in svg{width:20px;height:20px;opacity:.85}
+.detail .gallery .slot-in .ph-tx{font-size:10px;line-height:1}
+@keyframes galFloat{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-4px) rotate(var(--rot,0deg))}}
+@media (prefers-reduced-motion:reduce){.detail .gallery .slot{animation:none}}
 /* v2.11.78: lightbox for the peak gallery */
 .lightbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center}
 .lightbox[hidden]{display:none}
@@ -332,9 +340,10 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.78
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.79
   </div>
 </div>
+<div class="detail-backdrop" id="detailBackdrop" hidden></div>
 <div class="detail" id="detail" hidden>
   <div class="photo" id="detailPhoto" hidden><img id="detailPhotoImg" alt=""></div>
   <div class="gallery" id="detailGallery" hidden></div>
@@ -2050,14 +2059,19 @@ function showDetail(title,meta,body,photo,nav,gallery){
   const _bd=document.getElementById('detailBody');_bd.textContent=body;_bd.hidden=!body; // empty body hides the element, so no gap is left where the text was
   const ph=document.getElementById('detailPhoto'), img=document.getElementById('detailPhotoImg');
   const gl=document.getElementById('detailGallery');
+  const dt=document.getElementById('detail'), bd=document.getElementById('detailBackdrop');
   if(Array.isArray(gallery)&&gallery.length){ // v2.11.78: peaks show a 6-slot photo gallery instead of the single photo
     if(ph){ph.hidden=true;if(img)img.removeAttribute('src');}
     _renderGallery(gallery);
     if(gl)gl.hidden=false;
+    if(dt)dt.classList.add('gallery-mode'); // v2.11.79: centered modal
+    if(bd)bd.hidden=false;
   }else{
     if(gl)gl.hidden=true;
     const src=photo?(typeof PHOTOS!=='undefined'&&PHOTOS[photo]?PHOTOS[photo]:photo):null;
     if(ph&&img){if(src){img.src=src;ph.hidden=false;}else{ph.hidden=true;img.removeAttribute('src');}}
+    if(dt)dt.classList.remove('gallery-mode');
+    if(bd)bd.hidden=true;
   }
   // v2.10.2: optional external-navigation button (nearby scenic areas only;
   // internal spots pass nothing and the button stays hidden).
@@ -2066,25 +2080,33 @@ function showDetail(title,meta,body,photo,nav,gallery){
   document.getElementById('detail').hidden=false;
   _detailXAdapt();
 }
-document.getElementById('detailX').addEventListener('click',()=>{document.getElementById('detail').hidden=true;});
+document.getElementById('detailX').addEventListener('click',()=>{document.getElementById('detail').hidden=true;_detailGalleryOff();});
+function _detailGalleryOff(){const dt=document.getElementById('detail');if(dt)dt.classList.remove('gallery-mode');const bd=document.getElementById('detailBackdrop');if(bd)bd.hidden=true;} // v2.11.79
+document.getElementById('detailBackdrop').addEventListener('click',()=>{document.getElementById('detail').hidden=true;_detailGalleryOff();}); // v2.11.79: tap the dimmed backdrop to close
 /* v2.11.78: peak photo gallery + lightbox (photos arrive later; empty slots show a placeholder) */
 const _GALLERY_PH_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="#9fb09a"><circle cx="17" cy="6" r="2.2"/><path d="M2 19 L8 7 L12 14 L15 9 L22 19 Z"/></svg>';
 let _lbGallery=[], _lbIdx=0;
+const _GALLERY_ROTS=[-3,2.5,-2,3,-2.5,2]; // v2.11.79: prints laid out with a slight tilt each
+const _GALLERY_DLYS=['0s','0.4s','0.8s','1.2s','1.6s','2s']; // v2.11.79: staggered float, exact strings (no float-point artefacts)
 function _renderGallery(gallery){
   const gl=document.getElementById('detailGallery'); if(!gl)return;
   gl.innerHTML='';
   gallery.forEach((key,i)=>{
     const b=document.createElement('button');
     b.className='slot'; b.type='button';
+    b.style.setProperty('--rot',(_GALLERY_ROTS[i%_GALLERY_ROTS.length]||0)+'deg');
+    b.style.setProperty('--dly',_GALLERY_DLYS[i%_GALLERY_DLYS.length]);
+    const w=document.createElement('div'); w.className='slot-in';
     const src=key&&typeof PHOTOS!=='undefined'&&PHOTOS[key]?PHOTOS[key]:null;
     if(src){
       const im=document.createElement('img'); im.src=src; im.alt='';
-      b.appendChild(im);
+      w.appendChild(im);
       b.addEventListener('click',()=>{lbOpen(gallery,i);});
     }else{
-      b.innerHTML=_GALLERY_PH_SVG+'<span class="ph-tx">待上传</span>';
+      w.innerHTML=_GALLERY_PH_SVG+'<span class="ph-tx">待上传</span>';
       b.addEventListener('click',()=>{geoToast('照片待上传，敬请期待');});
     }
+    b.appendChild(w);
     gl.appendChild(b);
   });
 }
@@ -2518,7 +2540,7 @@ function nearbyRender(){
 function openNearby(){
   nearbyRender();
   closeSheets();
-  document.getElementById('detail').hidden=true;
+  document.getElementById('detail').hidden=true;_detailGalleryOff();
   document.getElementById('sheet-nearby').hidden=false;
   document.getElementById('titleNearbyBtn').classList.add('on');
 }
@@ -2556,7 +2578,7 @@ document.querySelectorAll('#dock button[data-sheet]').forEach(b=>b.addEventListe
   const sh=document.getElementById('sheet-'+b.dataset.sheet);
   const wasOpen=!sh.hidden;
   closeSheets();
-  document.getElementById('detail').hidden=true;
+  document.getElementById('detail').hidden=true;_detailGalleryOff();
   if(!wasOpen){sh.hidden=false;b.classList.add('on');}
 }));
 document.getElementById('realisticBtn').addEventListener('click',()=>{window.open('https://ccp1698-cmd.github.io/jianlongshan-showcase/jianlongshan-realistic-v12.html','_blank');}); // v2.11.75: realistic-model dock button
@@ -3395,7 +3417,7 @@ function askText(q) {
 }
 function openChat() {
   chatPanel.hidden = false;
-  document.getElementById('detail').hidden = true;
+  document.getElementById('detail').hidden = true;_detailGalleryOff();
   closeSheets();
   const dot = document.getElementById('chatDot');
   if (dot) dot.style.display = 'none';

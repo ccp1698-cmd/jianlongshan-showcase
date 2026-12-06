@@ -145,7 +145,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .detail-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:36}
 .detail-backdrop[hidden]{display:none}
 .detail.gallery-mode{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(540px,92vw);max-height:86vh;overflow:auto;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0;box-shadow:none;z-index:37}
-.detail.gallery-mode h3,.detail.gallery-mode .micro,.detail.gallery-mode p{text-shadow:0 1px 4px rgba(0,0,0,.55)} /* v2.11.80: text now sits on the dimmed map; keep it readable */
+.detail.gallery-mode h3,.detail.gallery-mode .micro,.detail.gallery-mode p{display:none} /* v2.11.81: user circled the caption — gallery shows only the six photos */
 @media (max-width:760px){.detail.gallery-mode{width:min(340px,88vw)}}
 .detail .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin:6px 0 12px} /* v2.11.80: loose collage — breathing room, stagger via --dy */
 .detail .gallery[hidden]{display:none}
@@ -341,7 +341,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.80
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.81
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2067,6 +2067,7 @@ function showDetail(title,meta,body,photo,nav,gallery){
     if(gl)gl.hidden=false;
     if(dt)dt.classList.add('gallery-mode'); // v2.11.79: centered modal
     if(bd)bd.hidden=false;
+    document.getElementById('detailTitle').textContent='';document.getElementById('detailMeta').textContent='';_bd.textContent='';_bd.hidden=true; // v2.11.81: no caption — name/height/desc removed from the gallery
   }else{
     if(gl)gl.hidden=true;
     const src=photo?(typeof PHOTOS!=='undefined'&&PHOTOS[photo]?PHOTOS[photo]:photo):null;

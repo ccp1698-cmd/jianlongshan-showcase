@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#fdfcf7">
 <title>峒那屿湾·景区智慧导览</title>
 <style>
-:root{--paper:#fdfcf7;--ink:#263c35;--muted:#626c60;--rust:#ac4931;--green:#00A86B;--gold:#e8b923;--gold2:#d4a017;--card:#fffdf6;
+:root{--paper:#fdfcf7;--ink:#263c35;--muted:#626c60;--rust:#ac4931;--green:#1e4d3a;--gold:#e8b923;--gold2:#d4a017;--card:#fffdf6;
 --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -24,8 +24,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
 /* ?v=127-osmroad (user 2026-12-06: 贴纸全部先去掉；后纠正“只去掉贴纸，圆点要留着”): 只藏贴纸 .stk（COBE 贴纸那块），绿圆点 .mk i 照常显示、能点；文字标签 .mk span.lb 不动（跟景点标注开关走，默认关着）。#me 蓝点和 #destDot 目的地影子是 #markers 的直接子节点、不在 .mk 里，照常显示。恢复贴纸只删这一行。 */
 #markers .mk .stk{display:none!important}
-/* ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮；后纠正“只在导航时出现”): 功能按钮，不算贴纸——它是 #markers 的直接子节点、.mk 的兄弟，不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它。跟着点位走（positionMarkers 每帧定位，CSS margin 再往右 12px、垂直居中，不盖点位本身）。显隐只跟导航状态走（_rbSyncTour）：平时 47 个全藏，导航/游览时只显当前站+下一站（最多两个）；visibility 藏时摸不到。纸色底+深绿字，配 Atlas。 */
-#markers .rb{position:absolute;left:0;top:0;margin:-10px 0 0 12px;pointer-events:auto;z-index:1;display:flex;align-items:center;gap:2px;background:rgba(255,253,246,.94);color:#2e5d43;border:1px solid #cfc8b4;border-radius:999px;padding:3px 7px;font:600 10px/1.4 var(--sans);white-space:nowrap;box-shadow:0 1px 3px rgba(38,60,53,.25);cursor:pointer;opacity:var(--rbOp,0);visibility:hidden}
+/* ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮；后纠正“只在导航时出现”，再纠正“放点位左边、别被文字标注挡住”): 功能按钮，不算贴纸——它是 #markers 的直接子节点、.mk 的兄弟，不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它。跟着点位走（positionMarkers 每帧定位，JS 再往左放：右缘离点位 12px，避开右侧竖排文字标注；CSS margin 只留垂直居中，不盖点位本身）。显隐只跟导航状态走（_rbSyncTour）：平时 47 个全藏，导航/游览时只显当前站+下一站（最多两个）；visibility 藏时摸不到。纸色底+深绿字，配 Atlas。 */
+#markers .rb{position:absolute;left:0;top:0;margin:-10px 0 0 0;pointer-events:auto;z-index:1;display:flex;align-items:center;gap:2px;background:rgba(255,253,246,.94);color:#2e5d43;border:1px solid #cfc8b4;border-radius:999px;padding:3px 7px;font:600 10px/1.4 var(--sans);white-space:nowrap;box-shadow:0 1px 3px rgba(38,60,53,.25);cursor:pointer;opacity:var(--rbOp,0);visibility:hidden}
 #markers .rb svg{width:11px;height:11px;flex:none}
 #markers .rb:active{scale:.94}
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1} /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
@@ -265,7 +265,7 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #tourQuickBtns button:active{transform:scale(.96)}
 body.touring #tourQuickBtns{display:none}
 /* ?v=126 语音搜索 (user 2026-12-03 20:29): 地图里没有文字搜索框，topbar/dock 在 390px 下都已满（实测 topbar 子项合计 370px、dock 只剩约 2px），所以用右上角浮动圆钮；top:112px 避开顶栏/导航条/提示条（导航条约 58–108px）。?v=126 g16 (user 2026-12-03 21:05: 做成圆的 + 浮窗谁都挡不住）: 圆形 60px、图标 34px 在上（g19: 26→34px）、“语音搜索”8px 在下，都收进圆里；z-index:60 高于全页最高层 #viewer(50），景点弹窗/导航条/游览面板/攻略页/厕所面板/toast 都盖不住它。识别中变红底 + 呼吸脉冲。 */
-#voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 30%, #fffef9, #f5efdf 80%);color:#00A86B;border:2px solid #00A86B;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 3px rgba(0,168,107,.08), 0 4px 14px rgba(38,60,53,.30)}
+#voiceBtn{position:fixed;top:calc(112px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 30%, #fffef9, #f5efdf 80%);color:#1e4d3a;border:2px solid #1e4d3a;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 3px rgba(30,77,58,.08), 0 4px 14px rgba(38,60,53,.30)}
 #voiceBtn:active{transform:scale(.96)}
 #voiceBtn svg{width:28px;height:auto;flex:none} /* ?v=126: 图标尺寸走 CSS——语言切换会重写按钮 innerHTML（_t('voiceBtn') 用已有的图标常量，无宽高），行内宽高保不住；g19: 图标 26→34px（用户 2026-12-03 22:16：AI 导游圆钮中间图标放大），圆仍 60px、字仍 8px；g23: 星星换鲸鱼，鲸鱼宽高比约 1.34:1，height:auto 不拉伸（宽 34px、高约 25px）；g27 (user 2026-12-04 00:22: 鲸鱼再调小一点）: 宽 34→28px（约小 18%）、高按比例约 20.8px，居中不动，圆钮本身不动 */
 #voiceBtn.listening{background:radial-gradient(circle at 50% 30%, #fff7f5, #f9e9e6 80%);color:#c62828;border-color:#c62828}
@@ -321,7 +321,7 @@ body.touring #tourQuickBtns{display:none}
 /* ---- 跟随路线游览 (?v=68, 2026-11-30) ---- */
 .tourStart{display:block;width:100%;margin:2px 0 10px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--green);background:#eef5ee;color:var(--green);font:700 13px/1.4 var(--sans);cursor:pointer;text-align:center}
 .tourStart:disabled{opacity:.6;cursor:wait}
-#tourBar{position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(560px,calc(100vw - 16px));background:var(--card);border:1px solid #ddd6c0;border-radius:14px;box-shadow:0 6px 24px rgba(38,60,53,.25);padding:9px 12px 10px;font-family:var(--sans);color:var(--ink)}
+#tourBar{position:fixed;top:calc(48px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(560px,calc(100vw - 16px));background:var(--card);border:1px solid #ddd6c0;border-radius:14px;box-shadow:0 6px 24px rgba(38,60,53,.25);padding:9px 12px 10px;font-family:var(--sans);color:var(--ink)} /* ?v=127-osmroad (user 2026-12-06: 游览顶栏往上挪一点，离上面那排更近）: top 58px -> 48px，约 10px；别再提，会盖住顶栏按钮 */
 #tourBar .tb-r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--muted)}
 #tourBar .tb-r1 b{color:var(--green);font-size:13px}
 #tourBar .tb-r1 .tb-count{font-weight:700;color:var(--ink);white-space:nowrap}
@@ -335,7 +335,7 @@ body.touring #tourQuickBtns{display:none}
 /* ?v=95: facility set ① WC tile + compass ② inline SVG sizes */
 #cardNavBtn svg{width:13px;height:13px;vertical-align:-2px}
 #wcBtn svg,#wcPanelTitle svg,#wcBarText svg,#parkBarText svg{width:16px;height:16px;vertical-align:-3px;flex:none} /* ?v=126: #parkBarText svg 补上——之前漏了，_IC_PARK 内联 SVG 没尺寸会按默认 300px 渲染，停车场导航时顶栏里出现巨 P（蓝底白 P 占满屏），WC 栏因有这条规则是正常的 */
-#spotBarText svg{width:16px;height:16px;vertical-align:-3px;flex:none;color:var(--green)} /* ?v=126 g28 (user 2026-12-04 01:32: “正在去”条开头的 🧭 罗盘换线条图标）: _IC_COMPASS 内联 SVG，currentColor 走翠绿 var(--green)=#00A86B；尺寸走这条规则（没尺寸会按默认 300px 渲染，见上条巨 P 教训） */
+#spotBarText svg{width:16px;height:16px;vertical-align:-3px;flex:none;color:var(--green)} /* ?v=126 g28 (user 2026-12-04 01:32: “正在去”条开头的 🧭 罗盘换线条图标）: _IC_COMPASS 内联 SVG，currentColor 走 var(--green)=#1e4d3a；尺寸走这条规则（没尺寸会按默认 300px 渲染，见上条巨 P 教训） */
 #listRows h3 svg,.ginfo svg{width:14px;height:14px;vertical-align:-2px}
 /* ?v=126 g22: 攻略面板线条图标——深绿，跟导航栏 UI 图标同款；求助按钮里跟白字走 */
 #guide h3 svg{width:14px;height:14px;vertical-align:-2px;color:var(--green)}
@@ -375,7 +375,7 @@ body.touring #tourQuickBtns{display:none}
    solid green disc, white number, white ring, soft green halo. No
    scale pulse — #2 is static; the halo is the marker. */
 .mk.tour-now i{background:#2e7d32;color:#fff;font-size:12px;border:2px solid #fff;box-shadow:0 0 0 7px rgba(46,125,50,.12)}
-.mk.tour-now span.lb{background:#00A86B} /* ?v=126: 只染文字标注条——旧规则命中 .mk 内所有 span，含贴纸三层 .stk/.stk-f/.stk-p，放大 2 倍后就是一块 240×187 的绿长方形底 */
+.mk.tour-now span.lb{background:#55a04a} /* ?v=126: 只染文字标注条——旧规则命中 .mk 内所有 span，含贴纸三层 .stk/.stk-f/.stk-p，放大 2 倍后就是一块 240×187 的绿长方形底 */
 /* ?v=76 (2026-12-01 user, corrected): during a tour the NEXT stop's marker
    centre is red — just the centre colour, nothing else changes. The first
    (wrong) ?v=76 enlarged the current stop instead; the user said "不是这个
@@ -509,7 +509,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 <div id="locCard"><b id="locCardTitle">定位不准</b><div id="locCardReason"></div><div class="locCardBtns"><button id="locCardRefresh">刷新页面</button><button id="locCardCorrect">纠正位置</button><button id="locCardOk">知道了</button></div><div id="locCardHint">走到开阔处等几秒；检查手机定位“精确位置”开了没。</div></div>
 <div id="tourQuickBtns"><button id="tourQuickFull" type="button">全程游</button><button id="tourQuickLand" type="button">陆路游</button></div>
 <span id="wcWrap"><button id="wcBtn" aria-label="附近厕所"><span class="wc-btn-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2b7cd3"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="sans-serif">WC</text></svg> 附近厕所</span></button></span>
-<button id="voiceBtn" type="button" title="AI 导游" aria-label="AI 导游"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 58.8 43.8" width="15" height="15" style="vertical-align:-2px"><path fill="#00A86B" d="M55.6128,3.4712c-.5953-.2917-.8517.2642-1.1998.5466-.1191.0911-.2198.2095-.3206.3188-.8701.9292-1.8867,1.5398-3.2148,1.4668-1.9417-.1094-3.5995.5012-5.065,1.9863-.3114-1.8313-1.3463-2.9248-2.9217-3.6262-.8242-.3645-1.6577-.729-2.2348-1.5217-.403-.5647-.5129-1.1934-.7144-1.813-.1283-.3735-.2565-.7563-.687-.8201-.4671-.0728-.6503.3188-.8335.647-.7327,1.3394-1.0166,2.8154-.9892,4.3096.0641,3.3621,1.4838,6.0406,4.3047,7.9449.3206.2187.403.4372.3023.7563-.1924.656-.4214,1.2937-.6228,1.9497-.1283.4192-.3207.5103-.7694.3279-1.5479-.6467-2.8852-1.6035-4.0667-2.7605-2.0058-1.9407-3.8193-4.0818-6.0815-5.7583-.5312-.3918-1.0625-.7561-1.6121-1.1025-2.3081-2.2412.3023-4.0818.9068-4.3003.6319-.2278.2198-1.0115-1.8227-1.0022-2.0425.009-3.9109.6924-6.2922,1.6035-.348.1367-.7145.2368-1.09.3188-2.1615-.4099-4.4055-.5012-6.7502-.2368-4.4147.4919-7.9408,2.5784-10.5328,6.1409C.1914,13.1289-.5413,17.9941.3563,23.0691c.9434,5.3481,3.6727,9.7761,7.8676,13.2385,4.3506,3.5896,9.3606,5.3481,15.0758,5.011,3.4713-.2004,7.3364-.665,11.6961-4.355,1.099.5467,2.2531.7652,4.1674.9292,1.4746.1367,2.8943-.0728,3.9933-.3005,1.7219-.3645,1.6029-1.959.9801-2.2505-5.0466-2.3506-3.9385-1.394-4.9459-2.1685,2.5645-3.0339,6.4297-6.1865,7.9409-16.4001.119-.8108.0183-1.3211,0-1.9771-.0092-.4008.0824-.5556.5404-.6013,1.2639-.1458,2.4912-.4919,3.6178-1.1115,3.2698-1.7857,4.5886-4.7195,4.9-8.2364.0459-.5376-.0091-1.0935-.577-1.3757ZM27.119,35.123c-4.8909-3.8447-7.263-5.1113-8.2431-5.0566-.9159.0547-.751,1.1025-.5496,1.7859.2107.6741.4855,1.1389.8701,1.731.2656.3918.4489.9748-.2655,1.4123-1.5754.9749-4.314-.3281-4.4423-.3918-3.1872-1.877-5.8525-4.3553-7.7302-7.7444-1.8135-3.262-2.8667-6.7605-3.0408-10.4961-.0458-.9019.2198-1.221,1.1174-1.3848,1.1815-.2187,2.3997-.2644,3.5812-.0913,4.9918.729,9.2415,2.9612,12.8043,6.4963,2.0333,2.0135,3.572,4.419,5.1566,6.7696,1.6852,2.4963,3.4987,4.8745,5.8068,6.8242.8151.6833,1.4654,1.2026,2.0882,1.5854-1.8775.2095-5.01.2552-7.1532-1.4397ZM29.4637,20.0442c0-.4009.3206-.7197.7237-.7197.0916,0,.174.018.2473.0453.1008.0366.1924.0913.2656.1731.1283.1277.2015.3098.2015.5012,0,.4009-.3205.7197-.7234.7197s-.7145-.3188-.7145-.7197ZM36.7452,23.7798c-.4671.1914-.9342.3552-1.383.3735-.6961.0364-1.4563-.2461-1.8684-.5923-.6411-.5376-1.0991-.8381-1.2914-1.7766-.0825-.4009-.0367-1.0205.0367-1.3757.1648-.7654-.0184-1.2573-.5587-1.7039-.4397-.3645-.9984-.4646-1.6121-.4646-.229,0-.4395-.1003-.5953-.1823-.2565-.1275-.467-.4464-.2656-.8382.0641-.1274.3756-.4373.4489-.4919.8335-.4739,1.7952-.3189,2.6836.0364.8244.3371,1.4472.9567,2.3447,1.8313.9159,1.0568,1.0807,1.3486,1.6028,2.1411.4123.6196.7878,1.2573,1.0442,1.9863.1557.4556-.0458.8291-.5862,1.0569Z"/></svg> AI 导游</button>
+<button id="voiceBtn" type="button" title="AI 导游" aria-label="AI 导游"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 58.8 43.8" width="15" height="15" style="vertical-align:-2px"><path fill="#1e4d3a" d="M55.6128,3.4712c-.5953-.2917-.8517.2642-1.1998.5466-.1191.0911-.2198.2095-.3206.3188-.8701.9292-1.8867,1.5398-3.2148,1.4668-1.9417-.1094-3.5995.5012-5.065,1.9863-.3114-1.8313-1.3463-2.9248-2.9217-3.6262-.8242-.3645-1.6577-.729-2.2348-1.5217-.403-.5647-.5129-1.1934-.7144-1.813-.1283-.3735-.2565-.7563-.687-.8201-.4671-.0728-.6503.3188-.8335.647-.7327,1.3394-1.0166,2.8154-.9892,4.3096.0641,3.3621,1.4838,6.0406,4.3047,7.9449.3206.2187.403.4372.3023.7563-.1924.656-.4214,1.2937-.6228,1.9497-.1283.4192-.3207.5103-.7694.3279-1.5479-.6467-2.8852-1.6035-4.0667-2.7605-2.0058-1.9407-3.8193-4.0818-6.0815-5.7583-.5312-.3918-1.0625-.7561-1.6121-1.1025-2.3081-2.2412.3023-4.0818.9068-4.3003.6319-.2278.2198-1.0115-1.8227-1.0022-2.0425.009-3.9109.6924-6.2922,1.6035-.348.1367-.7145.2368-1.09.3188-2.1615-.4099-4.4055-.5012-6.7502-.2368-4.4147.4919-7.9408,2.5784-10.5328,6.1409C.1914,13.1289-.5413,17.9941.3563,23.0691c.9434,5.3481,3.6727,9.7761,7.8676,13.2385,4.3506,3.5896,9.3606,5.3481,15.0758,5.011,3.4713-.2004,7.3364-.665,11.6961-4.355,1.099.5467,2.2531.7652,4.1674.9292,1.4746.1367,2.8943-.0728,3.9933-.3005,1.7219-.3645,1.6029-1.959.9801-2.2505-5.0466-2.3506-3.9385-1.394-4.9459-2.1685,2.5645-3.0339,6.4297-6.1865,7.9409-16.4001.119-.8108.0183-1.3211,0-1.9771-.0092-.4008.0824-.5556.5404-.6013,1.2639-.1458,2.4912-.4919,3.6178-1.1115,3.2698-1.7857,4.5886-4.7195,4.9-8.2364.0459-.5376-.0091-1.0935-.577-1.3757ZM27.119,35.123c-4.8909-3.8447-7.263-5.1113-8.2431-5.0566-.9159.0547-.751,1.1025-.5496,1.7859.2107.6741.4855,1.1389.8701,1.731.2656.3918.4489.9748-.2655,1.4123-1.5754.9749-4.314-.3281-4.4423-.3918-3.1872-1.877-5.8525-4.3553-7.7302-7.7444-1.8135-3.262-2.8667-6.7605-3.0408-10.4961-.0458-.9019.2198-1.221,1.1174-1.3848,1.1815-.2187,2.3997-.2644,3.5812-.0913,4.9918.729,9.2415,2.9612,12.8043,6.4963,2.0333,2.0135,3.572,4.419,5.1566,6.7696,1.6852,2.4963,3.4987,4.8745,5.8068,6.8242.8151.6833,1.4654,1.2026,2.0882,1.5854-1.8775.2095-5.01.2552-7.1532-1.4397ZM29.4637,20.0442c0-.4009.3206-.7197.7237-.7197.0916,0,.174.018.2473.0453.1008.0366.1924.0913.2656.1731.1283.1277.2015.3098.2015.5012,0,.4009-.3205.7197-.7234.7197s-.7145-.3188-.7145-.7197ZM36.7452,23.7798c-.4671.1914-.9342.3552-1.383.3735-.6961.0364-1.4563-.2461-1.8684-.5923-.6411-.5376-1.0991-.8381-1.2914-1.7766-.0825-.4009-.0367-1.0205.0367-1.3757.1648-.7654-.0184-1.2573-.5587-1.7039-.4397-.3645-.9984-.4646-1.6121-.4646-.229,0-.4395-.1003-.5953-.1823-.2565-.1275-.467-.4464-.2656-.8382.0641-.1274.3756-.4373.4489-.4919.8335-.4739,1.7952-.3189,2.6836.0364.8244.3371,1.4472.9567,2.3447,1.8313.9159,1.0568,1.0807,1.3486,1.6028,2.1411.4123.6196.7878,1.2573,1.0442,1.9863.1557.4556-.0458.8291-.5862,1.0569Z"/></svg> AI 导游</button>
 <div id="aiGuide"><header><b id="aiGuideTitle">✦ AI 导游</b><span id="aiGuideSub">问我景点、路线、吃喝、厕所</span><button id="aiGuideX" aria-label="关闭">×</button></header><div id="aiMsgs"></div><div id="aiChips"></div><div class="ai-input"><input id="aiInput" type="text" placeholder="问问 AI 导游…" enterkeyhint="send" autocomplete="off"><button id="aiMic" type="button" title="语音输入" aria-label="语音输入"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9.875 13.125Q9 12.25 9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14t-2.125-.875M11 20v-2.075q-2.3-.325-3.937-1.95t-1.988-3.95q-.05-.425.225-.725T6 11t.713.288T7.1 12q.35 1.75 1.738 2.875T12 16q1.8 0 3.175-1.137T16.9 12q.1-.425.388-.712T18 11t.7.3t.225.725q-.35 2.275-1.975 3.925T13 17.925V20q0 .425-.288.713T12 21t-.712-.288T11 20"/></svg></button><button id="aiSend" type="button">发送</button></div></div>
 
 <div id="wcBar"><div class="wb-t" id="wcBarText"></div><div class="wb-btns"><button id="wcSwap">换一个</button><button id="wcBarEnd">✕ 结束导航</button></div></div>
@@ -545,8 +545,8 @@ try{_lang=localStorage.getItem('dongna_lang')==='en'?'en':'zh';}catch(e){}
 const _IC_VOL='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11.975q0-2.075-1.1-3.787t-2.95-2.563q-.375-.175-.55-.537t-.05-.738q.15-.4.538-.575t.787 0Q18.1 4.85 19.55 7.063T21 11.974t-1.45 4.913t-3.875 3.287q-.4.175-.788 0t-.537-.575q-.125-.375.05-.737t.55-.538q1.85-.85 2.95-2.562t1.1-3.788M7 15H4q-.425 0-.712-.288T3 14v-4q0-.425.288-.712T4 9h3l3.3-3.3q.475-.475 1.088-.213t.612.938v11.15q0 .675-.612.938T10.3 18.3zm9.5-3q0 1.05-.475 1.988t-1.25 1.537q-.25.15-.513.013T14 15.1V8.85q0-.3.263-.437t.512.012q.775.625 1.25 1.575t.475 2"/></svg>';
 const _IC_VOL_OFF='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11.975q0-2.075-1.1-3.787t-2.95-2.563q-.375-.175-.55-.537t-.05-.738q.15-.4.538-.575t.787 0Q18.1 4.85 19.55 7.063T21 11.974t-1.45 4.913t-3.875 3.287q-.4.175-.788 0t-.537-.575q-.125-.375.05-.737t.55-.538q1.85-.85 2.95-2.562t1.1-3.788M7 15H4q-.425 0-.712-.288T3 14v-4q0-.425.288-.712T4 9h3l3.3-3.3q.475-.475 1.088-.213t.612.938v11.15q0 .675-.612.938T10.3 18.3zm9.5-3q0 1.05-.475 1.988t-1.25 1.537q-.25.15-.513.013T14 15.1V8.85q0-.3.263-.437t.512.012q.775.625 1.25 1.575t.475 2"/><path d="M3.5 3.5 L20.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
 const _IC_MIC='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9.875 13.125Q9 12.25 9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14t-2.125-.875M11 20v-2.075q-2.3-.325-3.937-1.95t-1.988-3.95q-.05-.425.225-.725T6 11t.713.288T7.1 12q.35 1.75 1.738 2.875T12 16q1.8 0 3.175-1.137T16.9 12q.1-.425.388-.712T18 11t.7.3t.225.725q-.35 2.275-1.975 3.925T13 17.925V20q0 .425-.288.713T12 21t-.712-.288T11 20"/></svg>';
-// ?v=126 g23 (user 2026-12-03 23:12: AI 导游圆钮图标换 DeepSeek 鲸鱼）: 只取官方 Logo 的鲸鱼图形、不要 deepseek 文字（圆钮里放不下，字已有“AI 导游”）；鲸鱼包围盒约 56.8×41.7，viewBox 各留约 1 单位边；g24 (user 2026-12-03 23:19: 蓝鲸鱼改成字体的绿色）: fill 从官方蓝 #4d6bfe 改成跟“AI 导游”文字一样的绿 #00A86B（#voiceBtn 的 color 值；2026-12-06 翠绿）；fill 写死（不用 currentColor，免得识别中按钮字色变红 #c62828 把鲸鱼染红；识别中红盘是浅粉底 #fff7f5/#f9e9e6，翠绿鲸鱼照样看得清，不用改白）
-const _IC_DS='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 58.8 43.8"><path fill="#00A86B" d="M55.6128,3.4712c-.5953-.2917-.8517.2642-1.1998.5466-.1191.0911-.2198.2095-.3206.3188-.8701.9292-1.8867,1.5398-3.2148,1.4668-1.9417-.1094-3.5995.5012-5.065,1.9863-.3114-1.8313-1.3463-2.9248-2.9217-3.6262-.8242-.3645-1.6577-.729-2.2348-1.5217-.403-.5647-.5129-1.1934-.7144-1.813-.1283-.3735-.2565-.7563-.687-.8201-.4671-.0728-.6503.3188-.8335.647-.7327,1.3394-1.0166,2.8154-.9892,4.3096.0641,3.3621,1.4838,6.0406,4.3047,7.9449.3206.2187.403.4372.3023.7563-.1924.656-.4214,1.2937-.6228,1.9497-.1283.4192-.3207.5103-.7694.3279-1.5479-.6467-2.8852-1.6035-4.0667-2.7605-2.0058-1.9407-3.8193-4.0818-6.0815-5.7583-.5312-.3918-1.0625-.7561-1.6121-1.1025-2.3081-2.2412.3023-4.0818.9068-4.3003.6319-.2278.2198-1.0115-1.8227-1.0022-2.0425.009-3.9109.6924-6.2922,1.6035-.348.1367-.7145.2368-1.09.3188-2.1615-.4099-4.4055-.5012-6.7502-.2368-4.4147.4919-7.9408,2.5784-10.5328,6.1409C.1914,13.1289-.5413,17.9941.3563,23.0691c.9434,5.3481,3.6727,9.7761,7.8676,13.2385,4.3506,3.5896,9.3606,5.3481,15.0758,5.011,3.4713-.2004,7.3364-.665,11.6961-4.355,1.099.5467,2.2531.7652,4.1674.9292,1.4746.1367,2.8943-.0728,3.9933-.3005,1.7219-.3645,1.6029-1.959.9801-2.2505-5.0466-2.3506-3.9385-1.394-4.9459-2.1685,2.5645-3.0339,6.4297-6.1865,7.9409-16.4001.119-.8108.0183-1.3211,0-1.9771-.0092-.4008.0824-.5556.5404-.6013,1.2639-.1458,2.4912-.4919,3.6178-1.1115,3.2698-1.7857,4.5886-4.7195,4.9-8.2364.0459-.5376-.0091-1.0935-.577-1.3757ZM27.119,35.123c-4.8909-3.8447-7.263-5.1113-8.2431-5.0566-.9159.0547-.751,1.1025-.5496,1.7859.2107.6741.4855,1.1389.8701,1.731.2656.3918.4489.9748-.2655,1.4123-1.5754.9749-4.314-.3281-4.4423-.3918-3.1872-1.877-5.8525-4.3553-7.7302-7.7444-1.8135-3.262-2.8667-6.7605-3.0408-10.4961-.0458-.9019.2198-1.221,1.1174-1.3848,1.1815-.2187,2.3997-.2644,3.5812-.0913,4.9918.729,9.2415,2.9612,12.8043,6.4963,2.0333,2.0135,3.572,4.419,5.1566,6.7696,1.6852,2.4963,3.4987,4.8745,5.8068,6.8242.8151.6833,1.4654,1.2026,2.0882,1.5854-1.8775.2095-5.01.2552-7.1532-1.4397ZM29.4637,20.0442c0-.4009.3206-.7197.7237-.7197.0916,0,.174.018.2473.0453.1008.0366.1924.0913.2656.1731.1283.1277.2015.3098.2015.5012,0,.4009-.3205.7197-.7234.7197s-.7145-.3188-.7145-.7197ZM36.7452,23.7798c-.4671.1914-.9342.3552-1.383.3735-.6961.0364-1.4563-.2461-1.8684-.5923-.6411-.5376-1.0991-.8381-1.2914-1.7766-.0825-.4009-.0367-1.0205.0367-1.3757.1648-.7654-.0184-1.2573-.5587-1.7039-.4397-.3645-.9984-.4646-1.6121-.4646-.229,0-.4395-.1003-.5953-.1823-.2565-.1275-.467-.4464-.2656-.8382.0641-.1274.3756-.4373.4489-.4919.8335-.4739,1.7952-.3189,2.6836.0364.8244.3371,1.4472.9567,2.3447,1.8313.9159,1.0568,1.0807,1.3486,1.6028,2.1411.4123.6196.7878,1.2573,1.0442,1.9863.1557.4556-.0458.8291-.5862,1.0569Z"/></svg>';
+// ?v=126 g23 (user 2026-12-03 23:12: AI 导游圆钮图标换 DeepSeek 鲸鱼）: 只取官方 Logo 的鲸鱼图形、不要 deepseek 文字（圆钮里放不下，字已有“AI 导游”）；鲸鱼包围盒约 56.8×41.7，viewBox 各留约 1 单位边；g24 (user 2026-12-03 23:19: 蓝鲸鱼改成字体的绿色）: fill 从官方蓝 #4d6bfe 改成跟“AI 导游”文字一样的绿 #1e4d3a（#voiceBtn 的 color 值）；fill 写死（不用 currentColor，免得识别中按钮字色变红 #c62828 把鲸鱼染红；识别中红盘是浅粉底 #fff7f5/#f9e9e6，深绿鲸鱼照样看得清，不用改白）
+const _IC_DS='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 58.8 43.8"><path fill="#1e4d3a" d="M55.6128,3.4712c-.5953-.2917-.8517.2642-1.1998.5466-.1191.0911-.2198.2095-.3206.3188-.8701.9292-1.8867,1.5398-3.2148,1.4668-1.9417-.1094-3.5995.5012-5.065,1.9863-.3114-1.8313-1.3463-2.9248-2.9217-3.6262-.8242-.3645-1.6577-.729-2.2348-1.5217-.403-.5647-.5129-1.1934-.7144-1.813-.1283-.3735-.2565-.7563-.687-.8201-.4671-.0728-.6503.3188-.8335.647-.7327,1.3394-1.0166,2.8154-.9892,4.3096.0641,3.3621,1.4838,6.0406,4.3047,7.9449.3206.2187.403.4372.3023.7563-.1924.656-.4214,1.2937-.6228,1.9497-.1283.4192-.3207.5103-.7694.3279-1.5479-.6467-2.8852-1.6035-4.0667-2.7605-2.0058-1.9407-3.8193-4.0818-6.0815-5.7583-.5312-.3918-1.0625-.7561-1.6121-1.1025-2.3081-2.2412.3023-4.0818.9068-4.3003.6319-.2278.2198-1.0115-1.8227-1.0022-2.0425.009-3.9109.6924-6.2922,1.6035-.348.1367-.7145.2368-1.09.3188-2.1615-.4099-4.4055-.5012-6.7502-.2368-4.4147.4919-7.9408,2.5784-10.5328,6.1409C.1914,13.1289-.5413,17.9941.3563,23.0691c.9434,5.3481,3.6727,9.7761,7.8676,13.2385,4.3506,3.5896,9.3606,5.3481,15.0758,5.011,3.4713-.2004,7.3364-.665,11.6961-4.355,1.099.5467,2.2531.7652,4.1674.9292,1.4746.1367,2.8943-.0728,3.9933-.3005,1.7219-.3645,1.6029-1.959.9801-2.2505-5.0466-2.3506-3.9385-1.394-4.9459-2.1685,2.5645-3.0339,6.4297-6.1865,7.9409-16.4001.119-.8108.0183-1.3211,0-1.9771-.0092-.4008.0824-.5556.5404-.6013,1.2639-.1458,2.4912-.4919,3.6178-1.1115,3.2698-1.7857,4.5886-4.7195,4.9-8.2364.0459-.5376-.0091-1.0935-.577-1.3757ZM27.119,35.123c-4.8909-3.8447-7.263-5.1113-8.2431-5.0566-.9159.0547-.751,1.1025-.5496,1.7859.2107.6741.4855,1.1389.8701,1.731.2656.3918.4489.9748-.2655,1.4123-1.5754.9749-4.314-.3281-4.4423-.3918-3.1872-1.877-5.8525-4.3553-7.7302-7.7444-1.8135-3.262-2.8667-6.7605-3.0408-10.4961-.0458-.9019.2198-1.221,1.1174-1.3848,1.1815-.2187,2.3997-.2644,3.5812-.0913,4.9918.729,9.2415,2.9612,12.8043,6.4963,2.0333,2.0135,3.572,4.419,5.1566,6.7696,1.6852,2.4963,3.4987,4.8745,5.8068,6.8242.8151.6833,1.4654,1.2026,2.0882,1.5854-1.8775.2095-5.01.2552-7.1532-1.4397ZM29.4637,20.0442c0-.4009.3206-.7197.7237-.7197.0916,0,.174.018.2473.0453.1008.0366.1924.0913.2656.1731.1283.1277.2015.3098.2015.5012,0,.4009-.3205.7197-.7234.7197s-.7145-.3188-.7145-.7197ZM36.7452,23.7798c-.4671.1914-.9342.3552-1.383.3735-.6961.0364-1.4563-.2461-1.8684-.5923-.6411-.5376-1.0991-.8381-1.2914-1.7766-.0825-.4009-.0367-1.0205.0367-1.3757.1648-.7654-.0184-1.2573-.5587-1.7039-.4397-.3645-.9984-.4646-1.6121-.4646-.229,0-.4395-.1003-.5953-.1823-.2565-.1275-.467-.4464-.2656-.8382.0641-.1274.3756-.4373.4489-.4919.8335-.4739,1.7952-.3189,2.6836.0364.8244.3371,1.4472.9567,2.3447,1.8313.9159,1.0568,1.0807,1.3486,1.6028,2.1411.4123.6196.7878,1.2573,1.0442,1.9863.1557.4556-.0458.8291-.5862,1.0569Z"/></svg>';
 // ?v=95 (user 2026-12-02 07:51): compass for the popup nav button — Material
 // Symbols set ② (same set as the tour icons, Apache 2.0, commercial OK).
 // currentColor so it follows the button's green text (white bg, green text).
@@ -1018,8 +1018,8 @@ function planeToReal(x,y){
 // template river blue '#1ea6c8' is gone (its only use was drawProp's mirror
 // branch, replaced by the port below); the ground river is DIO_RIVER.
 const DIO_RIVER='#D3ECEA', // ?v=127 Atlas: EveryCityMap Atlas palette (user 2026-12-06: Atlas 风格用到正式版) — river fill; stroke #789A9D added in renderGroundInto; was #8ec9e8
-  DIO_ISLAND='#00A86B', // ?v=127-osmroad (user 2026-12-06: 陆地的绿也改成岛的翠绿，两个一样）— land the same emerald as the islands; was Atlas grass #CDD2B4
-  DIO_ISLAND_FLAT='#00A86B', // ?v=127-osmroad (user 2026-12-06: 小岛用翠绿）— the 15 islands, same emerald as the land; was Atlas park #B8BE9D
+  DIO_ISLAND='#8CC3B4', // ?v=127-osmroad (user 2026-12-06: 陆地用比岛浅一档的同色系 #8CC3B4）— land lighter #8CC3B4 than islands #54A795; was Atlas grass #CDD2B4
+  DIO_ISLAND_FLAT='#54A795', // ?v=127-osmroad (user 2026-12-06: 小岛用色卡 #54A795）— the 15 islands #54A795, darker than land #8CC3B4; was Atlas park #B8BE9D
   DIO_ROAD='#57534C', DIO_ROAD_EDGE='#37332F', DIO_TRAIL='#98938B', // ?v=127 Atlas roads: secondary #57534C, primary #37332F, minor #98938B; was pale #d7d7d7/#c6c6c6/#ededed
   DIO_WOOD='#d9b47c', DIO_WOOD_EDGE='#b98f5e', DIO_BRIDGE='#f2ead8', DIO_BRIDGE_EDGE='#cfc2a4',
   DIO_LEAF='#58b368', DIO_TRUNK='#8a6a42';
@@ -1259,7 +1259,7 @@ function drawIslandBeaches(){
     // ?v=119 (user 2026-12-02 23:26) — the sand ring (BEACH_SAND) and the
     // wash blobs on it are deleted; the island green meets the river
     // directly, no pale ring in between.
-    // ?v=121: re-fill the island with one flat green (DIO_ISLAND_FLAT, now emerald #00A86B per user 2026-12-06), no gradient
+    // ?v=121: re-fill the island with one flat green (DIO_ISLAND_FLAT, now #54A795 per user 2026-12-06 (colour card)), no gradient
     _fillPolyPlane(poly, DIO_ISLAND_FLAT, true);
     // ?v=118: island-edge soft shadow ring deleted with _shoreShadow
     // (user 23:19: no shadow on banks or islands) — the island reads
@@ -1439,10 +1439,10 @@ function renderGroundInto(vctx,T){
   // point, route or island name is ever drawn).
   if(D.osmAtlas){
     const _oa=D.osmAtlas;
-    // ?v=127-osmroad (user 2026-12-06: 整块陆地一片统一的翠绿，岛和陆地一个颜色，靠河隔开）— farmland/scrub/wood all the same emerald #00A86B as the land; river #D3ECEA stays the divider.
-    for(const _p of (_oa.farmland||[])) _fillPolyPlane(_p,'#00A86B',true);
-    for(const _p of (_oa.scrub||[])) _fillPolyPlane(_p,'#00A86B',true);
-    for(const _p of (_oa.wood||[])) _fillPolyPlane(_p,'#00A86B',true);
+    // ?v=127-osmroad (user 2026-12-06: 陆地比岛浅一档同色系，岛 #54A795、陆地 #8CC3B4，靠河隔开）— farmland/scrub/wood all #8CC3B4, lighter than islands; river #D3ECEA stays the divider.
+    for(const _p of (_oa.farmland||[])) _fillPolyPlane(_p,'#8CC3B4',true);
+    for(const _p of (_oa.scrub||[])) _fillPolyPlane(_p,'#8CC3B4',true);
+    for(const _p of (_oa.wood||[])) _fillPolyPlane(_p,'#8CC3B4',true);
     for(const _p of (_oa.water||[])) _fillPolyPlane(_p,'#D3ECEA',true);
     for(const _p of (_oa.stream||[])) strokePath(_p,'#789A9D',2);
     for(const _p of (_oa.river||[])) strokePath(_p,'#789A9D',3);
@@ -1485,7 +1485,7 @@ function renderGroundInto(vctx,T){
   // 1582-pt loop), so the ring fill above is painted over by the river.
   // Fill the 15 KML3 island outlines directly, AFTER the river, so the
   // islands read as pale green land.
-  // ?v=121: islands are one flat green (DIO_ISLAND_FLAT, now emerald #00A86B per user 2026-12-06), no gradient.
+  // ?v=121: islands are one flat green (DIO_ISLAND_FLAT, now #54A795 per user 2026-12-06 (colour card)), no gradient.
   for(const _nm in D.islands){
     gctx.fillStyle=DIO_ISLAND_FLAT;
     flatPath(D.islands[_nm], true); gctx.fill(); // ?v=113: smooth island edge
@@ -1881,6 +1881,9 @@ function renderGroundTopInto(tctx,T,vis){
   // building feet) go with it; they were only used by the flower loop.
   // ?v=127-osmroad: 贴纸全关 — 树/村/道具/建筑/码头+灯柱/停车都不画（feats 清空；底图在另一层照常画）。
   if(STICKERS_OFF) feats.length=0;
+  // ?v=127-osmroad: 建筑恢复（user 2026-12-06: 建筑不要去掉）—— 建筑精灵 + 建筑类道具在清空之后再推回来，只恢复建筑；树/村/其他道具/船/码头/停车继续藏着。
+  for(const b of _BLDG_LIST) if(inView(b[0],b[1])) feats.push({d:b[1],f:()=>drawBuildingSprite(b[0],b[1],b[2],b[3])});
+  for(const p of D.props) if(inView(p[0],p[1])&&['house','house2','hall','pav','gate','corr','market'].includes(p[2])) feats.push({d:p[1],f:()=>drawProp(p)});
   // peaks: only 千层红山 + 依娜山 (kind 'peak', Diorama flat green domes,
   // 2026-11-29 user reference). The 10 small cone hills stay gone. The live
   // numbered pins + labels sit on top.
@@ -3818,11 +3821,12 @@ function positionMarkers(){
     el.style.display='flex';
     const _tr=`translate(${s[0]}px,${s[1]}px)`;
     if(el._tr!==_tr){el.style.transform=_tr;el._tr=_tr;}
-    // ?v=127-osmroad: “实景”按钮跟着点位走（同屏坐标，CSS margin 再往右 12px）。显隐不跟缩放走（旧 _stkOpV 淡入逻辑已删），只跟导航状态走——_rbSyncTour 在 _tourUpdateUI/_tourEnd 里更新 --rbOp/visibility（平时全藏，导航时只显当前站+下一站）。这里只跟点位走位 + 离屏藏 display。
+    // ?v=127-osmroad: “实景”按钮跟着点位走（同屏坐标，JS 再往左放：右缘离点位 12px，避开右侧竖排文字标注；CSS margin 只留垂直居中）。显隐不跟缩放走（旧 _stkOpV 淡入逻辑已删），只跟导航状态走——_rbSyncTour 在 _tourUpdateUI/_tourEnd 里更新 --rbOp/visibility（平时全藏，导航时只显当前站+下一站）。这里只跟点位走位 + 离屏藏 display。
     const _rb=el._rb;
     if(_rb){
       _rb.style.display='flex';
-      if(_rb._tr!==_tr){_rb.style.transform=_tr;_rb._tr=_tr;}
+      const _trB=`translate(${s[0]-_rb.offsetWidth-12}px,${s[1]}px)`;
+      if(_rb._tr!==_trB){_rb.style.transform=_trB;_rb._tr=_trB;}
     }
     // per-label animated opacity + scale (idle: the final value, 1 or 0).
     // Cached on the element so idle frames do no redundant style writes.
@@ -6873,7 +6877,7 @@ document.getElementById('tourNextPhotoBtn').addEventListener('click',function(e)
 // ?v=123 (user 2026-12-03 10:03: 航线的线调小一点): thinned again ~27% —
 // underlay 0.36→0.26, main line 0.22→0.16, all three legs; >> chevrons unchanged.
 // ?v=125 (user 2026-12-03 11:35 picked nav-line sample 5 · 脉冲光带):
-// current leg = _pulseBand() 翠绿 #00A86B (2026-12-06); walked (#c9c9c9) / next
+// current leg = _pulseBand() #55a04a; walked (#c9c9c9) / next
 // (#8a9a8f) legs unchanged.
 // ---- canvas overlay: walked legs solid green, current leg marching
 // dash, future legs faint dashed; current stop gets a pulsing ring.
@@ -6906,8 +6910,8 @@ window._tourDrawLegs=function(ctx){
       draw(leg.pts,'rgba(255,255,255,0.9)','#c9c9c9',null,0);
     }else if(current){
       // ?v=125: current leg is the same pulse light band as the nav line,
-      // 翠绿 #00A86B (2026-12-06, tour colour coding kept); walked/next legs unchanged.
-      _pulseBand(ctx,leg.pts,'#00A86B',now);
+      // #55a04a (tour colour coding kept); walked/next legs unchanged.
+      _pulseBand(ctx,leg.pts,'#55a04a',now);
     }else{
       draw(leg.pts,'rgba(255,255,255,0.55)','#8a9a8f',[1.1,0.55],0);
     }
@@ -6921,13 +6925,13 @@ window.__tourDraw=function(ctx){
   _tour.stops.forEach(function(st,i){
     const done=i<_tour.idx&&i>=_tour.startIdx;
     ctx.beginPath();ctx.arc(st.spot.x,st.spot.y,0.26,0,7);
-    ctx.fillStyle=done?'#00A86B':'#fff';ctx.fill();
-    ctx.lineWidth=0.12;ctx.strokeStyle='#00A86B';ctx.stroke();
+    ctx.fillStyle=done?'#55a04a':'#fff';ctx.fill();
+    ctx.lineWidth=0.12;ctx.strokeStyle='#2e5d43';ctx.stroke();
   });
   const cur=_tour.stops[_tour.idx].spot;
   const pr=0.55+0.22*Math.sin(now*3);
   ctx.beginPath();ctx.arc(cur.x,cur.y,pr,0,7);
-  ctx.strokeStyle='rgba(0,168,107,'+(0.75-0.25*Math.sin(now*3))+')';ctx.lineWidth=0.16;ctx.stroke();
+  ctx.strokeStyle='rgba(85,160,74,'+(0.75-0.25*Math.sin(now*3))+')';ctx.lineWidth=0.16;ctx.stroke();
   ctx.restore();
 };
 window.__tour={

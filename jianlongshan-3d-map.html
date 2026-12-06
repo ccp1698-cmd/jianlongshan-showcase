@@ -146,7 +146,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .detail-backdrop[hidden]{display:none}
 .detail.gallery-mode{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(540px,92vw);max-height:86vh;overflow:auto;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0;box-shadow:none;z-index:37}
 .detail.gallery-mode h3,.detail.gallery-mode .micro,.detail.gallery-mode p{display:none} /* v2.11.81: user circled the caption — gallery shows only the six photos */
-.detail.gallery-mode .x{position:static;display:block;width:40px;height:40px;line-height:40px;text-align:center;margin:24px auto 0;padding:0;font-size:22px;color:#fff;background:transparent;border:0} /* v2.11.82: X below the photos, centered (user 2026-12-06 21:17, second screenshot: red circle below the bottom row, "这里的圈") */
+.detail.gallery-mode .x{position:static;display:block;width:40px;height:40px;line-height:40px;text-align:center;margin:24px auto 0;padding:0;font-size:22px;color:#222;background:#fff;border:0;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)} /* v2.11.82: X below the photos, centered; v2.11.83: white circle button, dark X (user 2026-12-06 23:06 "X加个白圈" — white X on the light-grey peak label was unreadable) */
 @media (max-width:760px){.detail.gallery-mode{width:min(340px,88vw)}}
 .detail .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin:6px 0 12px} /* v2.11.80: loose collage — breathing room, stagger via --dy */
 .detail .gallery[hidden]{display:none}
@@ -342,7 +342,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.82
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.83
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2023,7 +2023,7 @@ function flyTo(lon,lat,size,az,el,viewId){
 function _detailXAdapt(){
   var x=document.getElementById('detailX'), d=document.getElementById('detail');
   if(!x||!d) return;
-  if(d.classList.contains('gallery-mode')){x.style.color='#fff';return;} // v2.11.82: gallery X is white on the dimmed map
+  if(d.classList.contains('gallery-mode')){x.style.color='#222';return;} // v2.11.83: gallery X is dark on its white circle
   var set=function(lum){ x.style.color=lum<0.5?'#fff':'#000'; };
   var ph=document.getElementById('detailPhoto'), img=document.getElementById('detailPhotoImg');
   if(ph&&!ph.hidden&&img&&img.src){

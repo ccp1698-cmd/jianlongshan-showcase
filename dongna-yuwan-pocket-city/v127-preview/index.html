@@ -1022,8 +1022,8 @@ function planeToReal(x,y){
 // template river blue '#1ea6c8' is gone (its only use was drawProp's mirror
 // branch, replaced by the port below); the ground river is DIO_RIVER.
 const DIO_RIVER='#D3ECEA', // ?v=127 Atlas: EveryCityMap Atlas palette (user 2026-12-06: Atlas 风格用到正式版) — river fill; stroke #789A9D added in renderGroundInto; was #8ec9e8
-  DIO_ISLAND='#8CC3B4', // ?v=127-osmroad (user 2026-12-06: 陆地用比岛浅一档的同色系 #8CC3B4）— land lighter #8CC3B4 than islands #409D4D; was Atlas grass #CDD2B4
-  DIO_ISLAND_FLAT='#409D4D', // ?v=127-osmroad (user 2026-12-06: 小岛用色卡 #409D4D）— the 15 islands #409D4D, darker than land #8CC3B4; was Atlas park #B8BE9D
+  DIO_ISLAND='#8CC3B4', // ?v=127-osmroad (user 2026-12-06: 陆地用比岛浅一档的同色系 #8CC3B4）— land lighter #8CC3B4 than islands #58B268; was Atlas grass #CDD2B4
+  DIO_ISLAND_FLAT='#58B268', // ?v=127-osmroad (user 2026-12-06: 小岛用色卡 #58B268）— the 15 islands #58B268, darker than land #8CC3B4; was Atlas park #B8BE9D
   DIO_ROAD='#57534C', DIO_ROAD_EDGE='#37332F', DIO_TRAIL='#98938B', // ?v=127 Atlas roads: secondary #57534C, primary #37332F, minor #98938B; was pale #d7d7d7/#c6c6c6/#ededed
   DIO_WOOD='#d9b47c', DIO_WOOD_EDGE='#b98f5e', DIO_BRIDGE='#f2ead8', DIO_BRIDGE_EDGE='#cfc2a4',
   DIO_LEAF='#58b368', DIO_TRUNK='#8a6a42';
@@ -1263,7 +1263,7 @@ function drawIslandBeaches(){
     // ?v=119 (user 2026-12-02 23:26) — the sand ring (BEACH_SAND) and the
     // wash blobs on it are deleted; the island green meets the river
     // directly, no pale ring in between.
-    // ?v=121: re-fill the island with one flat green (DIO_ISLAND_FLAT, now #409D4D per user 2026-12-06 (colour card)), no gradient
+    // ?v=121: re-fill the island with one flat green (DIO_ISLAND_FLAT, now #58B268 per user 2026-12-06 (colour card)), no gradient
     _fillPolyPlane(poly, DIO_ISLAND_FLAT, true);
     // ?v=118: island-edge soft shadow ring deleted with _shoreShadow
     // (user 23:19: no shadow on banks or islands) — the island reads
@@ -1443,7 +1443,7 @@ function renderGroundInto(vctx,T){
   // point, route or island name is ever drawn).
   if(D.osmAtlas){
     const _oa=D.osmAtlas;
-    // ?v=127-osmroad (user 2026-12-06: 陆地比岛浅一档同色系，岛 #409D4D、陆地 #8CC3B4，靠河隔开）— farmland/scrub/wood all #8CC3B4, lighter than islands; river #D3ECEA stays the divider.
+    // ?v=127-osmroad (user 2026-12-06: 陆地比岛浅一档同色系，岛 #58B268、陆地 #8CC3B4，靠河隔开）— farmland/scrub/wood all #8CC3B4, lighter than islands; river #D3ECEA stays the divider.
     for(const _p of (_oa.farmland||[])) _fillPolyPlane(_p,'#8CC3B4',true);
     for(const _p of (_oa.scrub||[])) _fillPolyPlane(_p,'#8CC3B4',true);
     for(const _p of (_oa.wood||[])) _fillPolyPlane(_p,'#8CC3B4',true);
@@ -1489,7 +1489,7 @@ function renderGroundInto(vctx,T){
   // 1582-pt loop), so the ring fill above is painted over by the river.
   // Fill the 15 KML3 island outlines directly, AFTER the river, so the
   // islands read as pale green land.
-  // ?v=121: islands are one flat green (DIO_ISLAND_FLAT, now #409D4D per user 2026-12-06 (colour card)), no gradient.
+  // ?v=121: islands are one flat green (DIO_ISLAND_FLAT, now #58B268 per user 2026-12-06 (colour card)), no gradient.
   for(const _nm in D.islands){
     gctx.fillStyle=DIO_ISLAND_FLAT;
     flatPath(D.islands[_nm], true); gctx.fill(); // ?v=113: smooth island edge

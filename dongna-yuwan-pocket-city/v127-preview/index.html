@@ -22,8 +22,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .loadbar .loadfill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:#2e7d32;animation:lbFill 2.3s ease-in-out infinite}
 @keyframes lbFill{0%{width:0;opacity:1}62%{width:110px;opacity:1}78%{width:110px;opacity:1}100%{width:110px;opacity:0}}
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
-/* ?v=127-osmroad (user 2026-12-06: 贴纸全部先去掉): 47 个景点标记 .mk 全藏（编号钉/绿圆点/贴纸/标签都在 .mk 里）。只藏 .mk——#me 蓝点和 #destDot 目的地影子是 #markers 的直接子节点、不在 .mk 里，照常显示。DOM/DATA 保留（冒烟仍数 47 个 marker、弹窗/寻路照常），恢复只删这一行。 */
-#markers .mk{display:none!important}
+/* ?v=127-osmroad (user 2026-12-06: 贴纸全部先去掉；后纠正“只去掉贴纸，圆点要留着”): 只藏贴纸 .stk（COBE 贴纸那块），绿圆点 .mk i 照常显示、能点；文字标签 .mk span.lb 不动（跟景点标注开关走，默认关着）。#me 蓝点和 #destDot 目的地影子是 #markers 的直接子节点、不在 .mk 里，照常显示。恢复贴纸只删这一行。 */
+#markers .mk .stk{display:none!important}
+/* ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮): 功能按钮，不算贴纸——它是 #markers 的直接子节点、.mk 的兄弟，不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它。跟着点位走（positionMarkers 每帧定位，CSS margin 再往右 12px、垂直居中，不盖点位本身）。全景下随缩放淡入（r 2.3→3.5，和旧贴纸同一阈值，47 个全显会重叠）；淡出时 visibility 一并藏，摸不到。纸色底+深绿字，配 Atlas。 */
+#markers .rb{position:absolute;left:0;top:0;margin:-10px 0 0 12px;pointer-events:auto;z-index:1;display:flex;align-items:center;gap:2px;background:rgba(255,253,246,.94);color:#2e5d43;border:1px solid #cfc8b4;border-radius:999px;padding:3px 7px;font:600 10px/1.4 var(--sans);white-space:nowrap;box-shadow:0 1px 3px rgba(38,60,53,.25);cursor:pointer;opacity:var(--rbOp,0);visibility:hidden}
+#markers .rb svg{width:11px;height:11px;flex:none}
+#markers .rb:active{scale:.94}
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1} /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
 .mk.dest-mk{z-index:2} /* ?v=126 (user 2026-12-03 17:29: 放大的贴纸被邻点贴纸挡住): 目的地 .mk 提到所有其他 .mk 之上——放大的贴纸不被任何贴纸盖住；目的地自己的圆点由顶层影子 #destDot（z-index:10）保住，仍看得见 */
 #markers.focus .mk:not(.dest-mk) .stk{opacity:0;scale:.8;visibility:hidden;pointer-events:none;animation-play-state:paused;transition:opacity .35s ease,scale .35s ease,filter .35s ease,visibility 0s linear .35s} /* ?v=126 导航聚焦动画 (user 2026-12-03 20:27: 贴纸消失和出现有点突兀，加动画)。淡出 350ms：opacity 1→0 + scale 1→0.8 + 光晕跟着淡；visibility 延迟 350ms 翻 hidden（淡完再藏，不挡点击）；浮动暂停（藏起来后跟 display:none 时一样不跑）。:not(.dest-mk) 让目的地贴纸不走这条（它的 scale:2 在 .stk.dest 里） */
@@ -471,7 +475,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 <clipPath id="clip-pavilion" clipPathUnits="objectBoundingBox"><path d="M0.2,0.95 L0.2,0.675 L0.025,0.51 Q0.225,0.45 0.39,0.325 L0.465,0.16 A0.035,0.0449 0 0 0 0.535,0.16 L0.61,0.325 Q0.775,0.45 0.975,0.51 L0.8,0.675 L0.8,0.95 Z L0.8,0.95 Z"/></clipPath>
 <clipPath id="clip-temple" clipPathUnits="objectBoundingBox"><path d="M0.225,0.95 L0.225,0.6 L0.025,0.525 Q0.2,0.375 0.325,0.275 L0.44,0.275 L0.5,0.15 L0.56,0.275 L0.675,0.275 Q0.8,0.375 0.975,0.525 L0.775,0.6 L0.775,0.95 Z"/></clipPath>
 </defs></svg>
-<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><b id="meAcc"></b><b id="meDir"></b><i></i><span>我在这儿</span></div><div id="destDot" aria-hidden="true"><i></i></div></div><div id="mapLoading"><div class="loadbar" aria-hidden="true"><div class="loadfill"></div></div><span id="loadText">地图加载中…</span></div></div>
+<div id="stage"><canvas id="cv"></canvas><div id="markers"><div id="me"><b id="meAcc"></b><b id="meDir"></b><i></i><span>我在这儿</span></div><div id="destDot" aria-hidden="true"><i></i></div></div><div id="mapLoading"><span id="loadText">地图加载中…</span><div class="loadbar" aria-hidden="true"><div class="loadfill"></div></div></div></div>
 <div class="topbar">
   <div class="ttl"><img id="logoImg" alt="峒那屿湾"></div>
   <button class="chip" id="guideBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg> 旅游攻略</button>
@@ -496,7 +500,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
   <button id="labelBtn"><span class="lbl">景点标注</span><span class="sw"><i></i></span></button>
 </div>
 <div id="card"><button id="cardX" aria-label="关闭">×</button><div class="cardHead"><h2 id="cardT"></h2><button id="cardPhoto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg> 查看实景</button></div><p id="cardP"></p><div class="route" id="cardR" style="display:none"><span id="cardRText"></span><button id="cardNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> 导航</button></div></div>
-<div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty">实景照片收集中，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div></div>
+<div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty">实景照片待上传，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div></div>
 <div id="drawerScrim"></div>
 <div id="list"><header><b id="listTitle">景点</b><span id="listCount"></span><button id="listX" aria-label="关闭">×</button></header><div class="locrow"><button id="locBtn">◎ 定位</button><span id="locMsg"></span></div><div class="rows" id="listRows"></div></div>
 <div id="nearby"><header><b id="nearbyTitle">附近推荐</b><button id="nearbyX" aria-label="关闭">×</button></header><div class="note" id="nearbyNote">距峒那屿湾景区中心 · 直线距离（非车程）</div><div class="rows" id="nearbyRows"></div></div>
@@ -588,8 +592,8 @@ zh:{
  title:'峒那屿湾·景区智慧导览',
  guideBtn:_IC_GBOOK+' 旅游攻略',locate:'◎ 定位',nearbyBtn:_IC_GPIN+' 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
- listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',
- viewerEmpty:'实景照片收集中，敬请期待',listTitle:'景点',
+ listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',realBtn:'实景',
+ viewerEmpty:'实景照片待上传，敬请期待',listTitle:'景点',
  listCount:'共 {n} 处 · 点行可定位',nearbyTitle:'附近推荐',
  nearbyNote:'距峒那屿湾景区中心 · 直线距离（非车程）',nearbyNav:_IC_NAV+' 立即导航',
  guideTitle:'旅游攻略',guideNote:'门票、时间以景区当日公示为准',
@@ -667,7 +671,7 @@ en:{
  title:'Dongna Yuwan · Smart Scenic Guide',
  guideBtn:_IC_GBOOK+' Guide',locate:'◎ Locate',nearbyBtn:_IC_GPIN+' Nearby',
  dockAll:'Panorama',dockWest:'West',dockMid:'Central',dockEast:'East',
- listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',
+ listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',realBtn:'Photos',
  viewerEmpty:'Real photos coming soon',listTitle:'Spots',
  listCount:'{n} places · tap a row to locate',nearbyTitle:'Nearby',
  nearbyNote:'Straight-line distance from the centre of Dongna Yuwan (not driving distance)',nearbyNav:_IC_NAV+' Navigate',
@@ -904,6 +908,8 @@ function _applyLang(){
   // ?v=73: marker labels follow the language — English names (horizontal)
   // in en mode, vertical Chinese strips in zh mode (CSS flips on html[lang]).
   if(typeof markerEls!=='undefined')markerEls.forEach(function(el,i){const sp=el.querySelector('span');if(sp)sp.textContent=_spotName(D.spots[i]);});
+  // ?v=127-osmroad: “实景”按钮文字跟语言走（实景/Photos）
+  if(typeof rbEls!=='undefined')rbEls.forEach(function(rb){const sp=rb.querySelector('span');if(sp)sp.textContent=_t('realBtn');});
   _wcUpdatePanel();_wcUpdateBar();_spotUpdateBar();
   if(document.getElementById('viewer').classList.contains('show')){
     if(_vwPhotos.length)_vwRender();
@@ -3797,10 +3803,19 @@ function positionMarkers(){
     const el=markerEls[i], s=spotScreen(D.spots[i]);
     // all 46 spots have a dot (18:14 revert of the 17:56 no-dot rule), so
     // no marker hides at overview zoom — only off-screen markers hide.
-    if(s[0]<-40||s[0]>CW+40||s[1]<-40||s[1]>CH+40){el.style.display='none';continue;}
+    if(s[0]<-40||s[0]>CW+40||s[1]<-40||s[1]>CH+40){el.style.display='none';const _rb0=el._rb;if(_rb0)_rb0.style.display='none';continue;}
     el.style.display='flex';
     const _tr=`translate(${s[0]}px,${s[1]}px)`;
     if(el._tr!==_tr){el.style.transform=_tr;el._tr=_tr;}
+    // ?v=127-osmroad: “实景”按钮跟着点位走（同屏坐标，CSS margin 再往右 12px）；淡入阈值和旧贴纸一样（_stkOpV，r 2.3→3.5），淡出时 visibility 藏、摸不到。
+    const _rb=el._rb;
+    if(_rb){
+      _rb.style.display='flex';
+      if(_rb._tr!==_tr){_rb.style.transform=_tr;_rb._tr=_tr;}
+      if(_rb._rbOp!==_stkOpV){_rb.style.setProperty('--rbOp',_stkOpV);_rb._rbOp=_stkOpV;}
+      const _rbVis=parseFloat(_stkOpV)>0?'visible':'hidden';
+      if(_rb._rbVis!==_rbVis){_rb.style.visibility=_rbVis;_rb._rbVis=_rbVis;}
+    }
     // per-label animated opacity + scale (idle: the final value, 1 or 0).
     // Cached on the element so idle frames do no redundant style writes.
     let v=labelAnim.to;
@@ -3987,6 +4002,7 @@ function _stkHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))
 const _stkT0=performance.now();
 const _stkState=[]; // 每点一个：{f:stk-f, img, period, phase, tilt, amp, ox,oy,vx,vy, ex,ey} 或 null（模型点）
 const markerEls=[];
+const rbEls=[]; // ?v=127-osmroad: 每点一个“实景”按钮（.rb），#markers 的直接子节点
 D.spots.forEach((s,i)=>{
   const b=document.createElement('button');
   // 2026-11-28 23:14: peaks (千层红山/依娜山） take the same green round
@@ -4026,6 +4042,12 @@ D.spots.forEach((s,i)=>{
     const _fz0=fitZoom()||0;const _so0=(_fz0>0?Math.max(0,Math.min(1,((cam.z/_fz0)-2.3)/1.2)):0).toFixed(3);b.style.setProperty('--stkOp',_so0);b._stkOp=_so0;
   }else _stkState[i]=null;
   markersEl.appendChild(b); markerEls.push(b);
+  // ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮): .mk 的兄弟节点（不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它）；点它直接开这点的实景查看器（复用 openViewer，有照片翻页、没照片看“待上传”）。
+  const rb=document.createElement('button');
+  rb.className='rb'; rb.type='button'; rb.setAttribute('aria-label',_t('realBtn')+' · '+s.name);
+  rb.innerHTML=_IC_GCAM+'<span>'+_t('realBtn')+'</span>';
+  rb.addEventListener('click',e=>{e.stopPropagation();openViewer(i);});
+  markersEl.appendChild(rb); rbEls.push(rb); b._rb=rb;
 });
 $('#listBtn').innerHTML=_t('listBtn')+' <span class="lic">☰</span>'; /* 2026-11-28 21:19: the "46" count is now a list icon (was textContent '景点 46'); ?v=74: back to plain text ☰ */
 $('#listCount').textContent=_t('listCount',{n:D.spots.length});
@@ -4091,7 +4113,7 @@ function openSpot(i){
   }
   // 2026-11-29 12:10 (user): 实景照片 — "查看实景"按钮每个弹窗都显示
   // （右上角，名字同一行、× 左边）；有照片的点点开看照片，没照片的点
-  // 点开看图层显示"实景照片收集中，敬请期待"。
+  // 点开看图层显示"实景照片待上传，敬请期待"。
   const cp=$('#cardPhoto');
   cp.style.display='inline-block'; cp.dataset.spot=i;
   closeViewer();
@@ -4139,7 +4161,7 @@ function closeViewer(){$('#viewer').classList.remove('show');}
 $('#cardPhoto').addEventListener('click',e=>{e.stopPropagation();openViewer();});
 // 2026-11-29 (user): 弹窗整张可点进实景 — 点弹窗任意地方都打开看图层，
 // 和"查看实景"按钮一样；没照片的点同样走 openViewer()，看图层里显示
-// "实景照片收集中，敬请期待"。例外：右上角 × 还是关闭（它自己的 handler
+// "实景照片待上传，敬请期待"。例外：右上角 × 还是关闭（它自己的 handler
 // 不 stopPropagation，所以这里用 closest 拦住）；#cardR 路线行和任何链接
 // (a) 还是走导航，不触发看图。按钮本身的 handler 带 stopPropagation，
 // 不会冒泡到这里；这里也用 closest('#cardPhoto') 兜底。
@@ -5586,7 +5608,7 @@ window.__v126Mag=function(){
 // ---- self test (?selftest=1) ----
 if(q.get('selftest')){
   setTimeout(()=>{
-    const res={spots:D.spots.length,markers:markerEls.length,errors,groundDrawn,loadingHidden:!!(document.getElementById('mapLoading')||{}).classList&&document.getElementById('mapLoading').classList.contains('hide'),
+    const res={spots:D.spots.length,markers:markerEls.length,realBtns:rbEls.length,errors,groundDrawn,loadingHidden:!!(document.getElementById('mapLoading')||{}).classList&&document.getElementById('mapLoading').classList.contains('hide'),
       popupChecks:[],boatMoved:false,mode:document.body.dataset.mode,
       riverPaths:D.riverPath.length,riverPts:D.riverPath.reduce((a,l)=>a+l.length,0),
       rotDefaultDeg:+(defaultRot()*180/Math.PI)};
@@ -5676,7 +5698,7 @@ if(q.get('selftest')){
       const b1=ringAt(boats[0].t).slice();
       res.boatMoved=Math.hypot(b1[0]-b0[0],b1[1]-b0[1])>0.01;
       res.carsMoved=cars.some((c,i)=>Math.abs(c.d-_car0[i])>0.01);
-      res.pass=res.markers===res.spots&&res.popupChecks.every(c=>c[2]===true)&&res.errors.length===0
+      res.pass=res.markers===res.spots&&res.realBtns===res.spots&&res.popupChecks.every(c=>c[2]===true)&&res.errors.length===0
         &&res.riverPaths>0&&_cov===D.ring.length&&res.carsMoved
         // 2026-11-28 KML2 refit: the round-trip (fwd vs the separately
         // fitted inverse IDW table) is 61 m max with 42 control points —

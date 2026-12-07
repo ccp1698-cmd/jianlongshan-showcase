@@ -3632,11 +3632,13 @@ function draw(){
     else if(arcPts){const j=i-nLeg,m=boats.length-nLeg;b.t=(j/m+now*BOAT_SPEED)%1;const r=ringAt(b.t),r2=ringAt(b.t+0.004);p=r;ang=Math.atan2(r2[1]-r[1],r2[0]-r[0]);}
     else{b.t=(i/boats.length+now*BOAT_SPEED)%1;const r=ringAt(b.t),r2=ringAt(b.t+0.004);p=r;ang=Math.atan2(r2[1]-r[1],r2[0]-r[0]);}
     window.__boatPos.push({x:p[0],y:p[1],leg:onLeg});
-    // ?v=127-osmroad: 贴纸全关 — 画舫不画（位置照常算，冒烟的 boatMoved 照常验）。
-    if(!STICKERS_OFF) paintBoat(ctx,p[0],p[1],ang);
+    // ?v=127 formal (user 2026-12-07: 把水上的船恢复到之前那样): 画舫不是贴纸，
+    // STICKERS_OFF 只关 COBE 贴纸，船照常画（?v=126 的样子：8 艘沿船环走）。
+    paintBoat(ctx,p[0],p[1],ang);
   });
   // moored boats (static, on the water — painted live, above the ground)
-  if(!STICKERS_OFF) for(const m of D.moored) paintBoat(ctx,m[0],m[1],m[2]||0);
+  // ?v=127 formal (user 2026-12-07: 船恢复): 3 艘停泊画舫照常画，不跟贴纸开关走。
+  for(const m of D.moored) paintBoat(ctx,m[0],m[1],m[2]||0);
   // ?v=73: “我的小船” — on a boat leg, the user's own painted boat rides
   // under the blue dot (same paintBoat style: warm wood hull, red cabin
   // roof, stern flag). Constant ~40 screen px long: the 16 px dot sits on

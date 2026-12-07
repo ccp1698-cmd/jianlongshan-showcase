@@ -165,14 +165,15 @@ a{color:#9fc6a8;text-underline-offset:2px}
 @keyframes galFloat{0%,100%{transform:translateY(var(--dy,0px)) rotate(var(--rot,0deg))}50%{transform:translateY(calc(var(--dy,0px) - 4px)) rotate(var(--rot,0deg))}}
 @media (prefers-reduced-motion:reduce){.detail .gallery .slot{animation:none}}
 /* v2.11.78: lightbox for the peak gallery */
-.lightbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center}
+.lightbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;touch-action:pan-y}
 .lightbox[hidden]{display:none}
-.lightbox img{max-width:92vw;max-height:80vh;object-fit:contain;border-radius:10px}
-.lightbox .lb-x{position:absolute;top:14px;right:16px;font-size:26px;line-height:1;color:#f2ede0;padding:6px 10px}
-.lightbox .lb-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:40px;line-height:1;color:#f2ede0;padding:10px 14px}
+.lightbox img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:92vw;max-height:80vh;object-fit:contain;border-radius:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.lightbox img.lb-anim{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.lightbox .lb-x{position:absolute;top:14px;right:16px;font-size:26px;line-height:1;color:#f2ede0;padding:6px 10px;z-index:2}
+.lightbox .lb-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:40px;line-height:1;color:#f2ede0;padding:10px 14px;z-index:2}
 .lightbox .lb-prev{left:6px}
 .lightbox .lb-next{right:6px}
-.lightbox .lb-count{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:#f2ede0;font-size:13px;font-weight:700;background:rgba(0,0,0,.45);border-radius:999px;padding:4px 12px} /* v2.10.7: black — the pale X was invisible on bright photos (ref-popup-x-black.jpg); sheets/chat X stay #d8e2cc on their dark top bars */
+.lightbox .lb-count{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:#f2ede0;font-size:13px;font-weight:700;background:rgba(0,0,0,.45);border-radius:999px;padding:4px 12px;z-index:2} /* v2.10.7: black — the pale X was invisible on bright photos (ref-popup-x-black.jpg); sheets/chat X stay #d8e2cc on their dark top bars */
 /* v2.7: 园区小助理 chat assistant (same pattern as 峒那屿湾) — v2.11.54 restyle (user 2026-11-30 21:19 "这个园区小助理的界面改成像其他弹窗一样的风格", corrected 21:21 "不用锦标题，白色标题就好了"): same dark-green + gold style as the .sheet popups — dark panel, WHITE title (not gold), pale X, light subtitle; dark greeting bubble, dark chips, dark input, gold 发送 button. Position/size/radius, avatar, greeting text, all 11 topics, input and send behaviour unchanged. */
 .chatfab{position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:8;width:52px;height:52px;border-radius:50%;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2ede0;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.30)}
 .chatfab .dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid rgba(26,32,26,.88);animation:chatdot-blink 1.4s ease-in-out infinite}
@@ -254,19 +255,11 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .heropanel .hero-x{position:absolute;top:8px;right:10px;font-size:20px;color:#263c35;padding:4px 10px;border-radius:8px} /* v2.11.48: X back to v2.11.46 absolute (user 2026-11-30 14:42: the v2.11.47 .hero-xrow left the top empty) */
 .heropanel .hero-sec{border-top:1px solid rgba(38,60,53,.15);padding:10px 2px 2px;margin-top:10px}
 .heropanel .hero-sec-t{font-size:14px;font-weight:700;margin-bottom:8px}
-.heropanel .hero-count{color:#2e7d32}
 .heropanel .climbname{border-color:rgba(38,60,53,.35);background:#fff;color:#263c35;margin:0 0 10px}
 .heropanel .hero-name-hint{font-size:11px;line-height:1.5;color:#8a7a4a;margin:-6px 0 8px}
 .heropanel .hero-gate-hint{font-size:11px;line-height:1.5;color:#8a7a4a;margin-top:6px;text-align:center}
 .heropanel .climbname::placeholder{color:#8a9a8e}
 .heropanel .hero-timer{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;padding:6px 0}
-.heropanel .hero-peaks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px} /* v2.11.38: progress is a 2x2 grid (user 2026-11-30 00:25) — two peaks per row (row 1: 初脊峰 + 剑板峰; row 2: 天柱峰 + 归元峰); header stays above; each cell keeps its checkmark, name and height */
-.heropanel .hero-peaks li{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 2px}
-.heropanel .hero-peaks .mk{width:20px;height:20px;border-radius:50%;border:1.5px solid #9aa89d;color:#9aa89d;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
-.heropanel .hero-peaks li.done .mk{background:#2e7d32;border-color:#2e7d32;color:#fff}
-.heropanel .hero-peaks .h{margin-left:auto;color:#6d7d72;font-size:12.5px}
-.heropanel .hero-dist{margin-top:8px;font-size:13px;color:#43544a;text-align:center} /* v2.11.57: 英雄榜加一个成绩“全程公里数” (user 2026-12-01 19:01) — 数字用进度同绿 #2e7d32，行在进度格子下面 */
-.heropanel .hero-dist b{color:#2e7d32}
 .heropanel .hero-rules{font-size:13px;line-height:1.7;color:#43544a}
 .heropanel .hero-rule2{color:#e60012} /* v47: rule 2 in red */
 .heropanel .hero-reward{margin-top:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#fff7d6,#ffe9a8);border:1px solid #e8b923;color:#7a5b00;font-size:13px;font-weight:700;line-height:1.6;text-align:center} /* v2.11.39: reward font 14px -> 13px (user 2026-11-30 07:25) */
@@ -371,7 +364,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.87
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.88
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -388,6 +381,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <button class="lb-x" id="lbX" aria-label="关闭">✕</button>
   <button class="lb-arrow lb-prev" id="lbPrev" aria-label="上一张">‹</button>
   <img id="lbImg" alt="">
+  <img id="lbImg2" alt="" hidden>
   <button class="lb-arrow lb-next" id="lbNext" aria-label="下一张">›</button>
   <div class="lb-count" id="lbCount"></div>
 </div>
@@ -434,16 +428,6 @@ a{color:#9fc6a8;text-underline-offset:2px}
       <div class="hero-gate-hint">需在登山入口 20 米内才能开始</div>
     </div>
     <div class="hero-timer" id="heroTimer" hidden><span id="heroTimerLbl">登山中</span> <span id="heroTimerTxt">00:00:00</span></div>
-  </div>
-  <div class="hero-sec">
-    <div class="hero-sec-t">登山的进度 <span class="hero-count" id="heroCount">0/4</span></div>
-    <ul class="hero-peaks" id="heroPeaks">
-      <li data-peak="chuji"><span class="mk">○</span>初脊峰<span class="h">640 m</span></li>
-      <li data-peak="jianban"><span class="mk">○</span>剑板峰<span class="h">725 m</span></li>
-      <li data-peak="tianzhu"><span class="mk">○</span>天柱峰<span class="h">730 m</span></li>
-      <li data-peak="guiyuan"><span class="mk">○</span>归元峰<span class="h">725 m</span></li>
-    </ul>
-    <div class="hero-dist">全程 <b><span id="heroDistKm"></span> 公里</b></div> <!-- v2.11.57: 全程公里数，数字由引擎从 DATA.trails 现算填入 (2.23 km)，不在这里写死 -->
     <button class="climbgo hero-viewcard" id="heroViewCard" hidden>查看我的登顶卡</button>
   </div>
   <div class="hero-sec">
@@ -2166,26 +2150,166 @@ function _renderGallery(gallery){
     gl.appendChild(b);
   });
 }
-function lbOpen(gallery,idx){_lbGallery=gallery;_lbIdx=idx;lbShow();const lb=document.getElementById('lightbox');if(lb)lb.hidden=false;}
+var _lbAnim=false,_lbDrag=null,_lbDragged=false;
+function lbOpen(gallery,idx){
+  _lbGallery=gallery;_lbIdx=idx;_lbAnim=false;_lbDrag=null;
+  const img=document.getElementById('lbImg'),img2=document.getElementById('lbImg2');
+  if(img){img.classList.remove('lb-anim');img.style.transform='';}
+  if(img2){img2.classList.remove('lb-anim');img2.hidden=true;}
+  lbShow();const lb=document.getElementById('lightbox');if(lb)lb.hidden=false;
+}
 function lbShow(){
   const img=document.getElementById('lbImg'); if(!img)return;
   const key=_lbGallery[_lbIdx];
   img.src=(key&&typeof PHOTOS!=='undefined'&&PHOTOS[key])?PHOTOS[key]:'';
   const c=document.getElementById('lbCount'); if(c)c.textContent=(_lbIdx+1)+' / '+_lbGallery.length;
 }
-function lbStep(d){
-  if(!_lbGallery.length)return;
+function _lbUrlAt(i){const k=_lbGallery[i];return (k&&typeof PHOTOS!=='undefined'&&PHOTOS[k])?PHOTOS[k]:'';}
+function _lbTargetIdx(d){
+  if(!_lbGallery.length)return -1;
+  let i=_lbIdx;
   for(let n=0;n<_lbGallery.length;n++){
-    _lbIdx=(_lbIdx+d+_lbGallery.length)%_lbGallery.length;
-    const k=_lbGallery[_lbIdx];
-    if(k&&typeof PHOTOS!=='undefined'&&PHOTOS[k]){lbShow();return;}
+    i=(i+d+_lbGallery.length)%_lbGallery.length;
+    if(_lbUrlAt(i))return i;
   }
+  return -1;
 }
-function lbClose(){const lb=document.getElementById('lightbox');if(lb)lb.hidden=true;}
-document.getElementById('lbX').addEventListener('click',lbClose);
-document.getElementById('lbPrev').addEventListener('click',e=>{e.stopPropagation();lbStep(-1);});
-document.getElementById('lbNext').addEventListener('click',e=>{e.stopPropagation();lbStep(1);});
-document.getElementById('lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')lbClose();});
+function _lbW(){const img=document.getElementById('lbImg');return (img&&img.clientWidth>0)?img.clientWidth:Math.round(window.innerWidth*0.92);}
+function _lbImgT(dx){return 'translate(-50%,-50%) translateX('+dx+'px)';}
+function _lbFinishSlide(target){
+  _lbIdx=target;
+  const img=document.getElementById('lbImg'),img2=document.getElementById('lbImg2');
+  if(img)img.classList.remove('lb-anim');
+  if(img2){img2.classList.remove('lb-anim');img2.hidden=true;}
+  lbShow();
+  if(img)img.style.transform='';
+  _lbAnim=false;
+}
+function _lbAnimateTo(target,d,fromDx){
+  const img=document.getElementById('lbImg'),img2=document.getElementById('lbImg2');
+  if(!img||!img2)return false;
+  const url=_lbUrlAt(target);
+  if(!url)return false;
+  const w=_lbW();
+  _lbAnim=true;
+  img2.src=url;
+  img2.hidden=false;
+  img2.classList.remove('lb-anim');
+  img2.style.transform=_lbImgT(fromDx+d*w);
+  img.classList.remove('lb-anim');
+  img.style.transform=_lbImgT(fromDx);
+  void img.offsetWidth;
+  let done=false;
+  const finish=()=>{if(done)return;done=true;_lbFinishSlide(target);};
+  img.classList.add('lb-anim'); img2.classList.add('lb-anim');
+  img.style.transform=_lbImgT(-d*w);
+  img2.style.transform=_lbImgT(0);
+  img.addEventListener('transitionend',finish,{once:true});
+  setTimeout(finish,380);
+  return true;
+}
+function _lbSnapBack(d){
+  const img=document.getElementById('lbImg'),img2=document.getElementById('lbImg2');
+  if(!img||!img2){_lbAnim=false;return;}
+  const w=_lbW();
+  _lbAnim=true;
+  let done=false;
+  const finish=()=>{if(done)return;done=true;img.classList.remove('lb-anim');img2.classList.remove('lb-anim');img2.hidden=true;img.style.transform='';_lbAnim=false;};
+  img.classList.add('lb-anim'); img2.classList.add('lb-anim');
+  img.style.transform=_lbImgT(0);
+  img2.style.transform=_lbImgT(d*w);
+  img.addEventListener('transitionend',finish,{once:true});
+  setTimeout(finish,380);
+}
+function lbStep(d){
+  if(_lbAnim||!_lbGallery.length)return;
+  const t=_lbTargetIdx(d);
+  if(t<0||t===_lbIdx)return;
+  _lbAnimateTo(t,d,0);
+}
+function lbClose(){
+  const lb=document.getElementById('lightbox');if(lb)lb.hidden=true;
+  const img=document.getElementById('lbImg'),img2=document.getElementById('lbImg2');
+  if(img){img.classList.remove('lb-anim');img.style.transform='';}
+  if(img2){img2.classList.remove('lb-anim');img2.hidden=true;}
+  _lbAnim=false;_lbDrag=null;
+}
+function _lbSwallow(){if(_lbDragged){_lbDragged=false;return true;}return false;}
+function _lbDragStart(x,y){
+  if(_lbAnim)return false;
+  _lbDrag={x0:x,y0:y,dx:0,dy:0,dir:0,target:-1,d:0,w:0};
+  return true;
+}
+function _lbDragMove(x,y){
+  const g=_lbDrag; if(!g)return false;
+  g.dx=x-g.x0; g.dy=y-g.y0;
+  if(g.dir===0){
+    if(Math.abs(g.dx)>12&&Math.abs(g.dx)>Math.abs(g.dy)){
+      g.dir=1;
+      g.d=g.dx<0?1:-1;
+      g.target=_lbTargetIdx(g.d);
+      if(g.target<0||g.target===_lbIdx){g.dir=2;return false;}
+      g.w=_lbW();
+      const img2=document.getElementById('lbImg2'),img=document.getElementById('lbImg');
+      img2.src=_lbUrlAt(g.target);
+      img2.hidden=false;
+      img2.classList.remove('lb-anim');
+      img2.style.transform=_lbImgT(g.dx+g.d*g.w);
+      img.classList.remove('lb-anim');
+      img.style.transform=_lbImgT(g.dx);
+    }else if(Math.abs(g.dy)>12&&Math.abs(g.dy)>Math.abs(g.dx)){
+      g.dir=2;
+    }
+    return g.dir===1;
+  }
+  if(g.dir===1){
+    const img=document.getElementById('lbImg'),img2=document.getElementById('lbImg2');
+    img.style.transform=_lbImgT(g.dx);
+    if(img2)img2.style.transform=_lbImgT(g.dx+g.d*g.w);
+    return true;
+  }
+  return false;
+}
+function _lbDragEnd(){
+  const g=_lbDrag; _lbDrag=null;
+  if(!g||g.dir!==1)return;
+  if(Math.abs(g.dx)>10)_lbDragged=true;
+  if(Math.abs(g.dx)>60){_lbAnimateTo(g.target,g.d,g.dx);}
+  else{_lbSnapBack(g.d);}
+}
+document.getElementById('lbX').addEventListener('click',e=>{if(_lbSwallow())return;e.stopPropagation();lbClose();});
+document.getElementById('lbPrev').addEventListener('click',e=>{if(_lbSwallow())return;e.stopPropagation();lbStep(-1);});
+document.getElementById('lbNext').addEventListener('click',e=>{if(_lbSwallow())return;e.stopPropagation();lbStep(1);});
+document.getElementById('lightbox').addEventListener('click',e=>{if(_lbSwallow())return;if(e.target.id==='lightbox')lbClose();});
+document.getElementById('lightbox').addEventListener('touchstart',e=>{
+  _lbDragged=false;
+  if(e.target.closest('button')){e.stopPropagation();return;}
+  if(!_lbDragStart(e.touches[0].clientX,e.touches[0].clientY))return;
+  e.stopPropagation();
+},{passive:true});
+document.getElementById('lightbox').addEventListener('touchmove',e=>{
+  if(!_lbDrag)return;
+  if(_lbDragMove(e.touches[0].clientX,e.touches[0].clientY))e.preventDefault();
+  e.stopPropagation();
+},{passive:false});
+document.getElementById('lightbox').addEventListener('touchend',e=>{if(_lbDrag){_lbDragEnd();}e.stopPropagation();});
+document.getElementById('lightbox').addEventListener('touchcancel',e=>{if(_lbDrag){_lbDragEnd();}e.stopPropagation();});
+document.getElementById('lightbox').addEventListener('mousedown',e=>{
+  _lbDragged=false;
+  if(e.target.closest('button')){e.stopPropagation();return;}
+  if(!_lbDragStart(e.clientX,e.clientY))return;
+  e.stopPropagation();
+  e.preventDefault();
+  const mv=ev=>{_lbDragMove(ev.clientX,ev.clientY);ev.stopPropagation();};
+  const up=ev=>{
+    document.removeEventListener('mousemove',mv);
+    document.removeEventListener('mouseup',up);
+    if(_lbDrag){_lbDragEnd();}
+    ev.stopPropagation();
+  };
+  document.addEventListener('mousemove',mv);
+  document.addEventListener('mouseup',up);
+});
 document.getElementById('resetBtn').addEventListener('click',()=>{stopLocate();const p=panoView();flyTo(p.lon,p.lat,p.size,p.az,p.el,'all');}); // v2.10.3: ⌂ flies to the panorama (same landing as 全景); still stops GPS tracking; flyTo cancels the intro, it never replays it
 let autoRot=false;
 document.getElementById('rotBtn').addEventListener('click',e=>{
@@ -3595,21 +3719,9 @@ function _climbRenderPanel(){
   if(tt&&_climb) tt.textContent=_climbFmt((_climb.end||Date.now())-_climb.start);
   var tl=document.getElementById('heroTimerLbl');
   if(tl&&_climb) tl.textContent=_climb.end?'已完成':'登山中';
-  var c=document.getElementById('heroCount');
-  if(c) c.textContent=(_climb?_climb.done.length:0)+'/4';
-  var dk=document.getElementById('heroDistKm');
-  if(dk) dk.textContent=((DATA.trails||[]).reduce(function(s,t){return s+(t.length_m||0);},0)/1000).toFixed(2); // v2.11.57: 英雄榜加一个成绩“全程公里数” (user 2026-12-01 19:01) — 从 DATA.trails 的 length_m 现算 (1036+889+308=2233 m -> 2.23 km)，不写死，路线改了数字跟着变；卡片本身不动
   var wp=document.getElementById('climbWidgetProg');
   if(wp) wp.innerHTML='已登顶 <span class="cw-num">'+(_climb?_climb.done.length:0)+'</span>/4'; // 小组件顶部的进度（登山前 0/4），只有登顶数是红色（与开始登山按钮同红）；v2.11.39: 已登 → 已登顶 (user 2026-11-30 07:26)
   var peaks=_climbPeaks();
-  peaks.forEach(function(p){
-    var li=document.querySelector('#heroPeaks li[data-peak="'+p.id+'"]');
-    if(!li) return;
-    var done=_climb&&_climb.done.indexOf(p.id)>=0;
-    li.classList.toggle('done',done);
-    var mk=li.querySelector('.mk');
-    if(mk) mk.textContent=done?'✓':'○';
-  });
   var vc=document.getElementById('heroViewCard');
   if(vc) vc.hidden=!(_climb&&_climb.done.length>=peaks.length); // 四峰登完才出现“查看我的登顶卡”
   var go=document.getElementById('climbGo'), nm=document.getElementById('climbName');

@@ -265,16 +265,37 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .heropanel .hero-reward{margin-top:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#fff7d6,#ffe9a8);border:1px solid #e8b923;color:#7a5b00;font-size:13px;font-weight:700;line-height:1.6;text-align:center} /* v2.11.39: reward font 14px -> 13px (user 2026-11-30 07:25) */
 .heropanel .hero-viewcard{margin-top:10px}
 .climbgo[hidden]{display:none} /* .climbgo sets display:block, which overrides the UA [hidden] rule — without this, 查看我的登顶卡 showed before 4/4 even with hidden set */
-.hero{position:fixed;inset:0;z-index:10;background:rgba(10,14,10,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.hero{position:fixed;inset:0;z-index:10;background:radial-gradient(120% 90% at 50% 42%,#16101f 0%,#0a0a0e 55%,#050506 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
 .hero[hidden]{display:none}
 .countdown{position:fixed;inset:0;z-index:11;background:rgba(10,14,10,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
 .countdown[hidden]{display:none}
 .countdown .cd-num{font:700 120px/1 Georgia,serif;color:#f2ede0;text-shadow:0 4px 24px rgba(0,0,0,.5)}
 .countdown .cd-cancel{background:var(--gold);color:#263c35;border:0;border-radius:999px;padding:11px 28px;font-size:15px;font-weight:700}
-.hero img{width:min(86vw,360px);height:auto;max-height:calc(100vh - 180px);max-height:calc(100dvh - 180px);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.55);display:block}
+.hero img{width:min(86vw,360px);height:auto;max-height:calc(100vh - 270px);max-height:calc(100dvh - 270px);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.55);display:block}
 .hero .row{display:flex;gap:10px}
 .hero .save{background:var(--gold);color:#263c35;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:700;text-decoration:none;display:inline-block}
 .hero .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;font-size:26px;color:#f2ede0;padding:6px 12px}
+/* v2.11.84: hero card unlock (Ballogy-style, user approved 2026-12-07 "就用这个效果") */
+.hero .hero-glow,.hero .hero-rays,.hero .hero-flash{position:absolute;left:50%;top:50%;pointer-events:none}
+.hero .hero-glow{width:560px;height:560px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(179,136,255,.30) 0%,rgba(232,185,35,.16) 40%,transparent 68%);opacity:.2;animation:heroBreathe 2.8s ease-in-out infinite}
+@keyframes heroBreathe{0%,100%{opacity:.2}50%{opacity:.36}}
+.hero.lit .hero-glow{animation:none;opacity:.8;transition:opacity .5s ease}
+.hero .hero-rays{width:680px;height:680px;transform:translate(-50%,-50%) scale(.55);border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.22) 0deg 5deg,transparent 5deg 17deg,rgba(179,136,255,.14) 17deg 20deg,transparent 20deg 32deg);-webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.5) 45%,transparent 68%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.5) 45%,transparent 68%);opacity:0;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.3,1.2)}
+.hero.lit .hero-rays{opacity:.7;transform:translate(-50%,-50%) scale(1.12);animation:heroSpin 50s linear infinite}
+@keyframes heroSpin{to{transform:translate(-50%,-50%) scale(1.12) rotate(360deg)}}
+.hero .hero-flash{width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(255,220,140,.45) 35%,transparent 65%);opacity:0}
+.hero .hero-flash.go{animation:heroFlash .5s ease-out forwards}
+@keyframes heroFlash{0%{opacity:.95;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+.hero img{filter:grayscale(1) brightness(.42) contrast(.92);transform:scale(.94);transition:filter .38s ease,transform .45s cubic-bezier(.2,.9,.3,1.25),box-shadow .5s ease}
+.hero.lit img{filter:none;transform:scale(1);box-shadow:0 16px 48px rgba(0,0,0,.6),0 0 44px rgba(232,185,35,.28),0 0 90px rgba(179,136,255,.18)}
+.hero .hero-eyebrow{font-size:13px;font-weight:600;letter-spacing:.75em;text-indent:.75em;color:#c9b8ff;opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease,letter-spacing .5s ease}
+.hero.lit .hero-eyebrow{opacity:1;transform:translateY(0);letter-spacing:.5em;text-indent:.5em;transition-delay:.25s}
+.hero .hero-big{font-size:30px;font-weight:800;letter-spacing:.06em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6);opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease}
+.hero.lit .hero-big{opacity:1;transform:translateY(0);transition-delay:.45s}
+.hero .save{opacity:0;transition:opacity .5s ease}
+.hero.lit .save{opacity:1;transition-delay:.7s}
+#heroFx{position:fixed;inset:0;z-index:11;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.hero .hero-glow{animation:none}.hero.lit .hero-rays{animation:none}.hero img{transition:filter .2s ease,transform .2s ease}}
 </style></head>
 <body>
 <canvas id="scene"></canvas>
@@ -342,7 +363,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.83
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.84
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -430,9 +451,15 @@ a{color:#9fc6a8;text-underline-offset:2px}
 </div>
 <div class="hero" id="heroOverlay" hidden>
   <button class="x" id="heroX" aria-label="关闭">✕</button>
+  <div class="hero-glow"></div>
+  <div class="hero-rays"></div>
+  <div class="hero-flash" id="heroFlash"></div>
+  <div class="hero-eyebrow">成就解锁</div>
   <img id="heroImg" alt="剑龙山英雄榜登顶卡片">
+  <div class="hero-big">四峰全登顶</div>
   <div class="row"><a class="save" id="heroSave" download="剑龙山英雄榜.png">💾 保存图片</a></div>
 </div>
+<canvas id="heroFx"></canvas>
 <div class="countdown" id="climbCountdown" hidden><div class="cd-num" id="climbCdNum">3</div><button class="cd-cancel" id="climbCdCancel">取消</button></div>
 <script>console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation' );
 /**
@@ -3671,6 +3698,100 @@ function _climbDrawCard(ms){
   g.shadowBlur=0; g.shadowOffsetY=0;
   return cv;
 }
+// v2.11.84: hero card unlock (Ballogy-style, user approved 2026-12-07 "就用这个效果") — dark stage, card lights up, confetti + radial rays, eyebrow above, big title below. Plays every time the card opens (4th-summit auto-pop and "查看我的登顶卡"); no sample-only button, the trigger is the climb itself.
+var _heroFx=document.getElementById('heroFx'), _heroFxg=_heroFx?_heroFx.getContext('2d'):null;
+var _heroParts=[], _heroFxRunning=false, _heroRafId=null, _heroTimers=[];
+var _HERO_PALETTE=['#ff9f43','#ff6b9d','#4da3ff','#4ade80','#ffd93d','#b388ff','#e8b923','#ff5e57'];
+var _HERO_REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.__heroUnlock={burstCount:0};
+function _heroSizeFx(){
+  if(!_heroFx||!_heroFxg) return;
+  var dpr=window.devicePixelRatio||1;
+  _heroFx.width=Math.round(window.innerWidth*dpr);
+  _heroFx.height=Math.round(window.innerHeight*dpr);
+  _heroFxg.setTransform(dpr,0,0,dpr,0,0);
+}
+_heroSizeFx();
+window.addEventListener('resize',_heroSizeFx);
+function _heroBurst(){
+  if(_HERO_REDUCED||!_heroFxg) return;
+  var img=document.getElementById('heroImg');
+  if(!img) return;
+  var r=img.getBoundingClientRect();
+  var cx=r.left+r.width/2, cy=r.top+r.height/2;
+  var i,a,sp;
+  for(i=0;i<130;i++){
+    a=Math.random()*Math.PI*2; sp=3+Math.random()*8;
+    _heroParts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.5,w:5+Math.random()*7,h:4+Math.random()*6,c:_HERO_PALETTE[i%_HERO_PALETTE.length],rot:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,life:1,decay:0.004+Math.random()*0.006,circ:Math.random()<0.3,ph:Math.random()*Math.PI*2,fl:0.5+Math.random()*1.2});
+  }
+  for(i=0;i<26;i++){
+    a=Math.random()*Math.PI*2; sp=6+Math.random()*9;
+    _heroParts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,glow:true,r:1.5+Math.random()*2,life:1,decay:0.02+Math.random()*0.02});
+  }
+  window.__heroUnlock.burstCount++;
+  if(!_heroFxRunning){ _heroFxRunning=true; _heroRafId=requestAnimationFrame(_heroTick); }
+}
+function _heroTick(){
+  if(!_heroFxg) return;
+  _heroFxg.clearRect(0,0,window.innerWidth,window.innerHeight);
+  var now=Date.now();
+  _heroParts=_heroParts.filter(function(p){ return p.life>0; });
+  for(var i=0;i<_heroParts.length;i++){
+    var p=_heroParts[i];
+    p.vy+=0.14; p.vx*=0.985; p.vy*=0.992;
+    if(!p.glow){ p.x+=p.vx+Math.sin(now/160*p.fl+p.ph)*0.7; p.rot+=p.vr; } else { p.x+=p.vx; }
+    p.y+=p.vy; p.life-=p.decay;
+    var al=Math.max(0,Math.min(1,p.life*1.6));
+    if(p.glow){
+      _heroFxg.globalCompositeOperation='lighter';
+      _heroFxg.globalAlpha=al; _heroFxg.fillStyle='#ffe9a8';
+      _heroFxg.beginPath(); _heroFxg.arc(p.x,p.y,p.r,0,7); _heroFxg.fill();
+      _heroFxg.globalCompositeOperation='source-over';
+    } else {
+      _heroFxg.globalAlpha=al; _heroFxg.fillStyle=p.c;
+      _heroFxg.save(); _heroFxg.translate(p.x,p.y); _heroFxg.rotate(p.rot);
+      if(p.circ){ _heroFxg.beginPath(); _heroFxg.arc(0,0,p.w/2,0,7); _heroFxg.fill(); }
+      else _heroFxg.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      _heroFxg.restore();
+    }
+  }
+  _heroFxg.globalAlpha=1;
+  if(_heroParts.length){ _heroRafId=requestAnimationFrame(_heroTick); }
+  else { _heroFxRunning=false; _heroFxg.clearRect(0,0,window.innerWidth,window.innerHeight); }
+}
+function _heroUnlockPlay(){
+  var ov=document.getElementById('heroOverlay');
+  if(!ov) return;
+  var i;
+  for(i=0;i<_heroTimers.length;i++) clearTimeout(_heroTimers[i]);
+  _heroTimers=[];
+  _heroParts=[];
+  if(_heroRafId) cancelAnimationFrame(_heroRafId);
+  _heroFxRunning=false;
+  if(_heroFxg) _heroFxg.clearRect(0,0,window.innerWidth,window.innerHeight);
+  ov.classList.remove('lit');
+  var fl=document.getElementById('heroFlash');
+  if(fl) fl.classList.remove('go');
+  void ov.offsetWidth;
+  _heroTimers.push(setTimeout(function(){
+    ov.classList.add('lit');
+    if(fl){ fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
+    _heroBurst();
+  },900));
+}
+function _heroUnlockStop(){
+  var i;
+  for(i=0;i<_heroTimers.length;i++) clearTimeout(_heroTimers[i]);
+  _heroTimers=[];
+  _heroParts=[];
+  if(_heroRafId) cancelAnimationFrame(_heroRafId);
+  _heroFxRunning=false;
+  if(_heroFxg) _heroFxg.clearRect(0,0,window.innerWidth,window.innerHeight);
+  var ov=document.getElementById('heroOverlay');
+  if(ov) ov.classList.remove('lit');
+  var fl=document.getElementById('heroFlash');
+  if(fl) fl.classList.remove('go');
+}
 function _climbShowCard(ms){
   var cv=_climbDrawCard(ms);
   var url=cv.toDataURL('image/png');
@@ -3680,6 +3801,7 @@ function _climbShowCard(ms){
   if(a){ a.href=url; a.download='剑龙山英雄榜-四峰全登顶-'+(_climb&&_climb.name?_climb.name:'')+'.png'; }
   var ov=document.getElementById('heroOverlay');
   if(ov) ov.hidden=false;
+  _heroUnlockPlay(); // v2.11.84: unlock animation every time the card opens
 }
 // v2.11.64: 3-2-1 countdown — after tapping 开始登山 (gate passed), big numbers 3, 2, 1 one per second, then 出发！ and the climb starts (start = the moment the countdown ENDS, so the elapsed timer starts at 00:00:00). Tapping the overlay or 取消 aborts with no climb started; the hero panel stays open behind the overlay.
 let _climbCdTimer=null, _climbCdName='';
@@ -3751,9 +3873,10 @@ document.getElementById('climbEndBtn').addEventListener('click',function(){
 });
 document.getElementById('heroX').addEventListener('click',function(){
   document.getElementById('heroOverlay').hidden=true;
+  _heroUnlockStop(); // v2.11.84: stop the unlock timeline + confetti so a reopen replays cleanly
 });
 document.getElementById('heroOverlay').addEventListener('click',function(e){
-  if(e.target===this) this.hidden=true; // 点空白处关卡（计时继续）
+  if(e.target===this){ this.hidden=true; _heroUnlockStop(); } // 点空白处关卡（计时继续）
 });
 /* 刷新后恢复进行中的登山（localStorage）：计时 chip 回来，GPS 判定也续上 */
 _climb=_climbLoad();

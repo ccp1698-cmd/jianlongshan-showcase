@@ -222,9 +222,6 @@
  #toiletBtn:active{background:#1d4d2b}
  #cardNextInfo{font-size:13px;line-height:1.6;color:#f2e9d0;margin-top:6px}
  #cardNextInfo b{color:#ffd34d}
- .cardrow{display:flex;gap:8px;margin-top:10px}
- #cardHelp{flex:1;text-align:center;color:#ffd34d;border:1px solid #6b5a1e;border-radius:999px;padding:9px 4px;font-size:13px;font-weight:700;text-decoration:none;background:rgba(7,22,14,.6)}
- #cardHere{flex:1;background:#1d4d2b;color:#d8f3c0;border:1px solid #6b5a1e;border-radius:999px;padding:9px 4px;font-size:13px;font-weight:700;cursor:pointer}
  .lbl .starttag{font-size:10px;background:#ffe9a8;color:#7a5c00;border-radius:8px;padding:1px 5px;margin-left:4px;white-space:nowrap}
  .route-row{cursor:pointer}
  .route-row.focus{background:rgba(232,201,106,.14);border-radius:6px}
@@ -294,7 +291,6 @@
     <p id="cardNote"></p>
     <div class="tagline" id="cardTag"></div>
     <div id="cardNextInfo"></div>
-    <div class="cardrow"><a id="cardHelp" href="tel:19978119866">☎ 救援 19978119866</a><button id="cardHere">📍 我在这里</button></div>
     <div class="cardbtns"><button class="go" id="cardNext">下一站 →</button><button class="back" id="cardBack">回营地</button></div>
   </div>
   <div id="list">
@@ -518,9 +514,13 @@ D.routes.forEach(r=>{
   segs.forEach(seg=>{
     ribbonFromLonLat(seg, wO, 0.05, m.outline, routeWide);
     ribbonFromLonLat(seg, wC, 0.08, m.core, routeWide);
-    // landed bird view (narrow): outline 10 m, core 6 m
-    ribbonFromLonLat(seg, 0.05, 0.05, m.outline, routeNarrow);
-    ribbonFromLonLat(seg, 0.03, 0.08, m.core, routeNarrow);
+    // landed bird view (narrow): outline 16 m, core 10 m — the old 10/6 m
+    // pair was ~5/3 px at the 650 m landing zoom and, at 0.25 focus dim,
+    // invisible next to the spot labels (user 2026-12-07: 标注旁边没有路线).
+    // At 650 m up a 16 m ribbon still reads as a trail, not a highway (the
+    // old highway problem was 14 m at 80 m up).
+    ribbonFromLonLat(seg, 0.08, 0.05, m.outline, routeNarrow);
+    ribbonFromLonLat(seg, 0.05, 0.08, m.core, routeNarrow);
   });
 });
 let routeOn=true;
@@ -1069,11 +1069,19 @@ D.routes.forEach(r=>{
 // first-time tourist is not drowned in 11 bright lines. Tap any legend row
 // to focus that route; tap again (or '全部 11 条') to restore all.
 let routeFocus='rec';
+let _rfMode=null; // last mode applyRouteFocus() was applied for (see updateOverlay)
 function applyRouteFocus(){
   const rec=['trek','trail_south'];
+  // 2026-12-07 (landed view: labels with no route next to them): the
+  // shuttle road is the only route near the west spots (0-155 m), and it was
+  // dimmed to 0.25 — a 6 m core at 0.25 opacity on dark green is invisible.
+  // In the landed bird view the dim floor is 0.7 so every route stays
+  // readable next to its labels; the overview keeps 0.25 so the
+  // tourist-first recommended-line focus still reads.
+  const _floor=(mode==='eye')?0.7:0.25;
   D.routes.forEach(r=>{
     const m=routeMatsByKey[r.key]; if(!m) return;
-    const on=routeFocus==null?1:(routeFocus==='rec'?(rec.includes(r.key)?1:0.25):(r.key===routeFocus?1:0.25));
+    const on=routeFocus==null?1:(routeFocus==='rec'?(rec.includes(r.key)?1:_floor):(r.key===routeFocus?1:_floor));
     m.outline.opacity=on; m.outline.transparent=true; m.core.opacity=on; m.core.transparent=true;
   });
   document.querySelectorAll('#routeRows .route-row').forEach(el=>{
@@ -1092,7 +1100,11 @@ const _allRow=document.createElement('div'); _allRow.className='route-row'; _all
 _allRow.innerHTML='<span class="sw" style="background:#f5f0dc"></span><span class="nm">全部 11 条路线</span>';
 _allRow.addEventListener('click', ()=>{ routeFocus=null; applyRouteFocus(); });
 $('routeRows').appendChild(_allRow);
-applyRouteFocus();
+// NOTE: no standalone applyRouteFocus() call here — `let mode` is declared
+// below (line ~1171), and applyRouteFocus() now reads mode for the eye-mode
+// dim floor, so calling it here would throw a TDZ error. The first
+// updateOverlay() frame applies it via the mode-change hook instead,
+// before the first render, so the initial opacities are identical.
 const ZMIN=6, ZMAX=260; // overview zoom range (world units); pulled-back defaults (78/196) need headroom to zoom back out
 function zoomStep(f) { if (mode === 'overview') distT = clamp(distT * f, ZMIN, ZMAX); else if (mode === 'eye') moveEye(f < 1 ? 0.18 : -0.18); }
 $('zoomIn').addEventListener('click', () => zoomStep(0.8));
@@ -1146,11 +1158,6 @@ $('cardX').addEventListener('click', () => $('card').classList.remove('show'));
 ['card', 'list'].forEach(id => { const el = $(id); if (el) el.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') _ovKey = ''; }); });
 $('cardNext').addEventListener('click', () => { const b=flightTarget||curStation; if (b) goStation(b.n === 11 ? 1 : b.n + 1); });
 $('cardBack').addEventListener('click', goOverview);
- $('cardHere').addEventListener('click', ()=>{
-  const t = curStation ? {lon:curStation.lon, lat:curStation.lat, label:'营地 '+curStation.n+' · '+curStation.name}
-    : (curSpot ? {lon:curSpot.lon, lat:curSpot.lat, label:curSpot.label} : null);
-  if (t) setManualPin(t.lon, t.lat, t.label); else locFlashHint('先点一个营地或点位', 3000);
-});
 $('goBtn').addEventListener('click', () => goStation(curStation ? curStation.n : 1));
 
 // ---------- camera: overview orbit + per-station eye views (fixed controls) ----------
@@ -1315,6 +1322,11 @@ const _leaderCur = new Map(); // label el -> leader line current (lerped) endpoi
 let _lastLeaderSvg = null, _lastLeaderN = -1; // label placement counts (2026-12-07): names shown / names dropped / badges dropped / leader lines drawn
 function updateOverlay() {
   updateRouteVis();
+  // Route-focus dim floor follows the mode (2026-12-07): landing switches
+  // mode to 'eye', and applyRouteFocus() only runs on legend clicks, so
+  // without this the 0.25 overview dim would stick through the whole landed
+  // view. Re-applying on every mode change keeps the floor correct.
+  if (mode !== _rfMode) { _rfMode = mode; applyRouteFocus(); }
   // ---------- label smoothing (2026-12-07): glide + fade, never snap ----------
   // The solver below still computes exact target boxes every camera change
   // (the 0-overlap guarantee is unchanged); only the DISPLAY is lerped:
@@ -1326,6 +1338,22 @@ function updateOverlay() {
   const _dt = Math.min(0.1, (_now - _lastOvT) / 1000 || 0.016); _lastOvT = _now;
   const _anim = (el) => { let a = el._an; if (!a) { a = el._an = { x: 0, y: 0, tx: 0, ty: 0, op: 0, top: 0, wx: null, wy: null, wop: null }; _animEls.add(el); } return a; };
   const _setTgt = (el, x, y, show) => { const a = _anim(el); if (show) { a.tx = x; a.ty = y; if (a.top === 0) { a.x = x; a.y = y; a.op = 0; } a.top = 1; } else { a.top = 0; } };
+
+  // ---------- flight freeze (2026-12-07): labels never chase the camera ----------
+  // During a flight the solver used to re-run every frame (the FOV glide
+  // changes the _key) with _tier forced to 2, so all 35 labels lit up and
+  // leader lines chased the camera — on the user's phone: 11 pills + 28
+  // spots mid-flight, leader lines to 200 px, label jumps to 334 px/frame.
+  // During a flight there are NO labels at all: the flight banner + station
+  // chip already say where the flight is going. The solver is skipped while
+  // mode==='flight' (see the _dom gate below); the apply step still runs, so
+  // the labels fade out in ~200 ms. On landing the solver runs fresh and
+  // only the nearby labels fade in at their settled positions.
+  if (mode === 'flight') {
+    stations.forEach(s => _setTgt(s.el, 0, 0, false));
+    spots.forEach(sp => _setTgt(sp.el, 0, 0, false));
+    _leaderTgt.clear();
+  }
 
   // Overlay DOM writes are throttled: getBoundingClientRect() every frame
   // forces layout, and rewriting 11 labels + the scale bar every frame costs
@@ -1339,7 +1367,7 @@ function updateOverlay() {
   // under it, because the camera had stopped moving so _dom never re-ran.
   const _key = mode + '|' + W + 'x' + H + '|' + az.toFixed(4) + '|' + polar.toFixed(4) + '|' + dist.toFixed(2) + '|' + eyeYaw.toFixed(4) + '|' + eyePitch.toFixed(4) + '|' + camera.fov.toFixed(1) + '|' + labelsOn + '|' + routeOn + '|' + TARGET.x.toFixed(3) + '|' + TARGET.z.toFixed(3) + '|' + ['card', 'routePanel', 'list'].map(id => { const el = $(id); return (el && el.classList.contains('show')) ? '1' : '0'; }).join('');
   const _dom = _key !== _ovKey; _ovKey = _key;
-  if (_dom) {
+  if (_dom && mode !== 'flight') { // flight freeze: solver skipped mid-flight (see above)
   // ---------- labels (2026-12-07): main stations at overview, spots on zoom-in ----------
   // Tap-to-zoom model (supersedes "all 35 names at overview"): the overview
   // shows ONLY the 11 station pills (the 主标注）. Spot badges + names appear

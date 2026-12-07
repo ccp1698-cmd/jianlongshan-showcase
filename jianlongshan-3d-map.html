@@ -91,7 +91,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .dock button{flex:none;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:none;white-space:nowrap} /* v2.11.36: bottom-bar buttons borderless + shadowless (user 2026-11-29 23:33) — background/blur/text unchanged; .on gold ring also removed, active = gold text only */
 .dock button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .dock button.on{color:var(--gold)}
-/* v2.11.70: 常驻停车场导航 pill — fixed above the dock, centred (user 2026-12-05 06:17). One tap jumps to Amap navigation to the third parking lot (DATA.parking[2], 107.040919,23.158128). Always visible: z-index 8, above the sheets (7), so it never hides when a panel opens; it sits in the band between the dock top (~50px) and the sheet bottom (70px) and overlaps the sheet's bottom edge by ~18px when a sheet is open, covering only its bottom padding. Centred and ~155px wide, so it never touches the chatfab at the right edge. Same dark-green gradient + pale text as the dock buttons, pill-shaped. */
+/* v2.11.70: 常驻停车场导航 pill — fixed above the dock, centred (user 2026-12-05 06:17). One tap jumps to Amap navigation to the parking lot the user field-verified on 2026-12-07 (107.043155,23.155022; the red-circled P in their Amap screenshot). Always visible: z-index 8, above the sheets (7), so it never hides when a panel opens; it sits in the band between the dock top (~50px) and the sheet bottom (70px) and overlaps the sheet's bottom edge by ~18px when a sheet is open, covering only its bottom padding. Centred and ~155px wide, so it never touches the chatfab at the right edge. Same dark-green gradient + pale text as the dock buttons, pill-shaped. */
 .parkbtn{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}.parkbtn svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
 /* v2.11.46: 标注模式 toggle switch in the dock (replaces 四季） — compact track + sliding knob. Default ON (user 2026-12-05 06:17; was OFF since v49, user 2026-11-30 17:52; ON in v46-v48). Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. v49 gave the 标注模式 text a gold glow (gold text-shadow, 2 s breathe); v2.11.54 REMOVES it (user 2026-11-30 21:29 "标注模式这个字的效果取消") — the text is plain now, no animation, no text-shadow. */
 #labelSwitch{display:flex;align-items:center;gap:7px}
@@ -371,7 +371,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.85
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.86
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2546,9 +2546,10 @@ function nearbyNavUrl(name){
   return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name);
 }
 // v2.11.70: 常驻停车场导航 — the pill button above the dock jumps to Amap
-// navigation to the THIRD parking lot (DATA.parking[2], 107.040919,23.158128 —
-// the lot by the entrance area; parking[0] 107.041132,23.156791 and P1
-// parking[1] 107.040673,23.157343 are the other two). Uses the Amap URI API
+// navigation to the parking lot the user field-verified on 2026-12-07
+// (107.043155,23.155022 — the red-circled P in their Amap screenshot; the
+// user was standing there). NOT DATA.parking[2] (the third parking lot),
+// which stays on the map as a parking marker. Uses the Amap URI API
 // navigation endpoint (uri.amap.com/navigation), the same family as the
 // nearby name-search links — no route is drawn in the map itself. The coords
 // are the map's WGS-84 (GPS) values, so coordinate=wgs84 is passed (Amap
@@ -2557,8 +2558,8 @@ function nearbyNavUrl(name){
 // callnative=1 tries the Amap app first and falls back to the Amap web page
 // when the app is not installed.
 function parkNavUrl(){
-  const p=DATA.parking[2];
-  return 'https://uri.amap.com/navigation?to='+p.lon+','+p.lat+','+encodeURIComponent('第三停车场')+'&mode=car&src=mypage&coordinate=wgs84&callnative=1';
+  // v2.11.86: fixed target (not DATA.parking[2]) — see comment above.
+  return 'https://uri.amap.com/navigation?to=107.043155,23.155022,'+encodeURIComponent('停车场')+'&mode=car&src=mypage&coordinate=wgs84&callnative=1';
 }
 // v2.11.71: the park nav pill shows only OUTSIDE the scenic area — inside
 // GEO_BBOX the user is already here (no need to navigate to the lot), outside

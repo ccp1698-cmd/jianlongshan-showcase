@@ -325,8 +325,8 @@ body.touring #tourQuickBtns{display:none}
 #aiMsgs .m.ai .ai-tts.playing{background:var(--green);color:#fff}
 #aiChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
 #aiChips button{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 10px;font-size:12px;color:var(--green);cursor:pointer}
-#aiTours{display:flex;gap:10px;padding:0 12px 12px} /* ?v=127-osmroad push 53 (user 2026-12-07 22:00: 全程游/陆路游加在语音助理弹窗里面，chips 下面那块空地方，并排两个按钮；22:0x 修正：不用大一档，改下按钮色）: 弹窗里新增的明显入口——尺寸正常、实底绿、白字加粗；右下角两颗也改同色（见 #tourQuickFull/Land) */
-#aiTours button{flex:1;background:var(--green);color:#fff;border:1.5px solid var(--green);border-radius:12px;padding:10px 8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(38,60,53,.25)} /* push 53 修正 (user 2026-12-07: “不用大一档，改下按钮色”): 不做大，尺寸正常，只改色——深绿底白字，跟“下一站”“发送”主按钮一个样式 */
+#aiTours{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px} /* ?v=127-osmroad push 54 (user 2026-12-07 22:40: “不是说了吗？不改成大一档。和其它一样就行，换个底色就好”): push 53 把弹窗里全程游/陆路游做成了全宽大方块，返工——改回跟上面建议 chips 一模一样的大小形状（药丸形、同高、同字号、同内边距），只换底色：深绿底白字 */
+#aiTours button{border:1px solid var(--green);background:var(--green);border-radius:14px;padding:5px 10px;font-size:12px;color:#fff;cursor:pointer} /* push 54: 与 #aiChips button 同尺寸同形状，只改底色——深绿底 #1e4d3a 白字；不做大、不全宽、不加粗、不加阴影 */
 #aiTours button:active{transform:scale(.97)}
 .ai-input{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e5ddc8;background:#fdfcf7}
 #aiInput{flex:1;border:1.5px solid #b9cdbd;border-radius:20px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;min-width:0;background:#fff}

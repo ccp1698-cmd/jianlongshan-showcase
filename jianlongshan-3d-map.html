@@ -92,8 +92,6 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .dock button{flex:none;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:none;white-space:nowrap} /* v2.11.36: bottom-bar buttons borderless + shadowless (user 2026-11-29 23:33) — background/blur/text unchanged; .on gold ring also removed, active = gold text only */
 .dock button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .dock button.on{color:var(--gold)}
-/* v2.11.70: 常驻停车场导航 pill — fixed above the dock, centred (user 2026-12-05 06:17). One tap jumps to Amap navigation to the parking lot the user field-measured on 2026-12-08 (107.040897,23.158186 — standing in the P2 lot; supersedes the 2026-12-07 Amap-screenshot measurement). Always visible: z-index 8, above the sheets (7), so it never hides when a panel opens; it sits in the band between the dock top (~50px) and the sheet bottom (70px) and overlaps the sheet's bottom edge by ~18px when a sheet is open, covering only its bottom padding. Centred and ~155px wide, so it never touches the chatfab at the right edge. Same dark-green gradient + pale text as the dock buttons, pill-shaped. */
-.parkbtn{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}.parkbtn svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
 /* v2.11.46: 标注模式 toggle switch in the dock (replaces 四季） — compact track + sliding knob. Default ON (user 2026-12-05 06:17; was OFF since v49, user 2026-11-30 17:52; ON in v46-v48). Knob hint (slide 8px toward ON and back every 2 s) plays ONLY while OFF; no blinking, no grey halo. ON = white track + black knob; OFF = grey track + off-white knob. v49 gave the 标注模式 text a gold glow (gold text-shadow, 2 s breathe); v2.11.54 REMOVES it (user 2026-11-30 21:29 "标注模式这个字的效果取消") — the text is plain now, no animation, no text-shadow. */
 #labelSwitch{display:flex;align-items:center;gap:7px}
 #labelSwitch .sw-track{width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;flex:none}
@@ -213,7 +211,6 @@ a{color:#9fc6a8;text-underline-offset:2px}
   .sheet{bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:58vh}
   .dock{gap:4px} /* v2.11.47: gap 3->4 */
   .dock button{padding:8px 6px;font-size:11.5px}
-  .parkbtn{padding:7px 14px;font-size:12px}
   #labelSwitch{gap:5px}
   .topbar{padding:8px}
   .topbtns{gap:5px}
@@ -395,7 +392,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.93
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.94
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -424,7 +421,6 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <button data-sheet="info"><svg viewBox="0 0 16 16"><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/><rect x="9" y="1" width="1" height="4" fill="#3b2f12"/><rect x="10" y="1" width="3" height="2" fill="#ac4931"/></svg>园区</button>
   <button id="realisticBtn"><svg viewBox="0 0 16 16"><rect x="11" y="1" width="3" height="3" fill="#e2ad59"/><path d="M1 14 L5.5 5 L8 10 L10 7 L15 14 Z" fill="#8ab673"/></svg>3D实景</button>
 </div>
-<button class="parkbtn" id="parkNavBtn" aria-label="导航到剑龙山停车场"><svg viewBox="0 0 24 24" width="15" height="15" fill="#f2ede0" aria-hidden="true"><path d="M12 2 L19 21 L12 17 L5 21 Z" transform="rotate(45 12 12)"/></svg>导航到剑龙山停车场</button>
 <button class="chatfab" id="chatFab" aria-label="园区小助理"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#f2ede0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="dot" id="chatDot"></span></button>
 <div class="chatpanel" id="chatPanel" hidden>
   <div class="chathead">
@@ -463,7 +459,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   </div>
   <div class="hero-sec">
     <div class="hero-sec-t">规则说明</div>
-    <div class="hero-rules">1. 点开始登山开始计时，登完四座峰（初脊、剑板、天柱、归元）才出一张卡，卡片上是四峰全登顶和总登山时间；靠 GPS 判定，走到峰顶 5 米内算登顶。<br><span class="hero-rule2">2. 每座峰顶都要打开页面让 GPS 记上：页面关着路过的峰不算数。</span><br><span style="color:#000;font-weight:700;font-size:8px;white-space:nowrap">登山入口（80米内）可（填写名字-开始登山）-到达每座峰顶时需打开页面让系统记录！</span></div> <!-- v2.11.39: rule 2 second half deleted (user 2026-11-30 07:28); v47: 开着->打开 (user 2026-11-30 14:13), rule 2 red (user 2026-11-30 14:14) -->
+    <div class="hero-rules">1. 点开始登山开始计时，登完四座峰（初脊、剑板、天柱、归元）才出一张卡，卡片上是四峰全登顶和总登山时间；靠 GPS 判定，走到峰顶 5 米内算登顶。<br><span class="hero-rule2">2. 每座峰顶都要打开页面让 GPS 记上：页面关着路过的峰不算数。</span><br><span style="color:#000;font-weight:700;font-size:9px;white-space:nowrap">登山入口（80米内）可（填写名字-开始登山）-到达每座峰顶时需打开页面让系统记录！</span></div> <!-- v2.11.39: rule 2 second half deleted (user 2026-11-30 07:28); v47: 开着->打开 (user 2026-11-30 14:13), rule 2 red (user 2026-11-30 14:14) -->
   </div>
 </div>
 <div class="sheet" id="sheet-climb-end" hidden>
@@ -2469,10 +2465,10 @@ function onGeoPos(pos){
     if(!_of) return; // suspect jump held — the next fix confirms or drops it
     if(!_geoWasOut) geoToast('当前位置不在地图范围内'); // toast on ENTERING the out state (from in, or from unknown on a fresh page); silent while staying out
     if(_geoWasIn){ const _pv=panoView(); flyTo(_pv.lon,_pv.lat,_pv.size,_pv.az,_pv.el,'all'); } // in->out transition: fly back to the panorama once (same landing as ⌂/房子); _hfOn stays ON — re-entry resumes by itself
-    _geoWasIn=false; _geoWasOut=true; parkNavSetVisible(true);
+    _geoWasIn=false; _geoWasOut=true;
     if(geoDot)geoDot.visible=false; if(geoAcc)geoAcc.visible=false; if(geoAccRing)geoAccRing.visible=false; // confirmed out: no blue dot
     return; } // v2.11.64: out-of-bbox fix is discarded AND clears the gate (no valid position — the button must never allow a start while the map says out of range) // v2.11.64: out-of-bbox fix is discarded AND clears the gate (no valid position — the button must never allow a start while the map says out of range)
-  _geoWasIn=true; _geoWasOut=false; parkNavSetVisible(false); // v2.11.71: inside the scenic area the pill hides (already here)
+  _geoWasIn=true; _geoWasOut=false;
   geoMakeDot();
   _geoLastLiveAt=Date.now(); // v2.11.89: signal-alive timestamp (in-range fix arrived)
   // v2.11.58: heading from the GPS fix wins while moving (heading!=null AND speed>0.5 m/s); standing still the compass takes over (geoOnOrient); a fix with no usable heading clears the GPS heading so the compass (or north) shows instead of a stale direction.
@@ -2793,31 +2789,6 @@ function nearbyNavUrl(name){
   // used only for the distance display — see BUILD-NOTES.
   return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name);
 }
-// v2.11.70: 常驻停车场导航 — the pill button above the dock jumps to Amap
-// navigation to the parking lot the user field-measured on 2026-12-08
-// (107.040897,23.158186 — standing in the P2 lot; supersedes the 2026-12-07
-// Amap-screenshot measurement). NOT DATA.parking[2] (the third parking lot),
-// which stays on the map as a parking marker. Uses the Amap URI API
-// navigation endpoint (uri.amap.com/navigation), the same family as the
-// nearby name-search links — no route is drawn in the map itself. The coords
-// are the map's WGS-84 (GPS) values, so coordinate=wgs84 is passed (Amap
-// converts to GCJ-02 itself; passing them as gaode would land ~500 m off).
-// mode=car, no from (Amap fills the user's current position on mobile),
-// callnative=1 tries the Amap app first and falls back to the Amap web page
-// when the app is not installed.
-function parkNavUrl(){
-  // v2.11.89: fixed target (moved from the 2026-12-07 measurement; not DATA.parking[2]) — see comment above.
-  return 'https://uri.amap.com/navigation?to=107.040853,23.158198,'+encodeURIComponent('停车场')+'&mode=car&src=mypage&coordinate=wgs84&callnative=1';
-}
-// v2.11.71: the park nav pill shows only OUTSIDE the scenic area — inside
-// GEO_BBOX the user is already here (no need to navigate to the lot), outside
-// it shows so they can navigate in. No fix yet = visible by default (the
-// markup has no hidden attribute); onGeoPos flips it live on every fix as
-// the user walks in/out. Reuses the same geoInRange/GEO_BBOX as auto-locate.
-function parkNavSetVisible(v){
-  const b=document.getElementById('parkNavBtn');
-  if(b) b.style.display=v?'':'none';
-}
 function nearbyOpenSpot(s){
   const ref=nearbyRef();
   const d=nearbyDistM(ref.lon,ref.lat,s.lon,s.lat);
@@ -2892,9 +2863,6 @@ document.querySelectorAll('.sheet [data-close]').forEach(b=>b.addEventListener('
 // v2.11.46: 景点标注 toggle — tapping flips the labels; the per-frame loop (updateMarkers) fades the pills, and the hint follows the anchor pill. The switch itself never gets the sheet handler (it has no data-sheet). Sync the switch UI with the (possibly saved) state on load.
 const _swBtn=document.getElementById('labelSwitch');
 if(_swBtn){ _swBtn.addEventListener('click',()=>{ setLabels(!_labelsOn); }); _labelsApply(); }
-// the park nav pill — one tap opens Amap navigation to the third parking lot (see parkNavUrl above); window.open so the map page stays open behind it.
-const _parkBtn=document.getElementById('parkNavBtn');
-if(_parkBtn){ _parkBtn.addEventListener('click',()=>{ window.open(parkNavUrl(),'_blank'); }); }
 // v2.10.9: notes-sheet attribution used to fold by default — the 16
 // Polyfork CC BY 4.0 lines stayed in the DOM verbatim, collapsing to
 // one line + a toggle. The toggle and the full list were later

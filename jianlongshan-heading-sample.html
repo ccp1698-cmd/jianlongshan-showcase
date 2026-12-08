@@ -64,8 +64,8 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .topbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px;z-index:6;pointer-events:none}
 .topbar>*{pointer-events:auto}
 .topinfo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pill{background:rgba(18,24,18,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:999px;color:#f2ede0;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:none;white-space:nowrap} /* v2.11.36: top-bar pills borderless + shadowless (user 2026-11-29 23:32) — background/blur/text unchanged; #locateBtn (.locbtn) also borderless/shadowless */
-.pill.title{font:700 13px/1.2 var(--serif);color:#fff;letter-spacing:.02em;animation:titlePulse 2s ease-in-out infinite} .pill.title svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px} /* v2.11.26: deliberate gentle flash — the user wants the title pill to flash ("我的意思是让他闪"); same soft gold ring pattern as .locbtn locPulse; blur, background, border and text unchanged; v2.11.38: font 15px -> 13px (user 2026-11-30 00:22), pill more compact; v2.11.47: text gold -> #ffd700; v2.11.67: title text white now (user 2026-12-04 22:14) */
+.pill{background:rgba(18,24,18,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;border-radius:999px;color:#f2ede0;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:none;white-space:nowrap} /* v2.11.36: top-bar pills borderless + shadowless (user 2026-11-29 23:32) — background/blur/text unchanged */
+.pill.title{font:700 13px/1.2 var(--serif);color:#fff;letter-spacing:.02em;animation:titlePulse 2s ease-in-out infinite} .pill.title svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px} /* v2.11.26: deliberate gentle flash — the user wants the title pill to flash ("我的意思是让他闪"); blur, background, border and text unchanged; v2.11.38: font 15px -> 13px (user 2026-11-30 00:22), pill more compact; v2.11.47: text gold -> #ffd700; v2.11.67: title text white now (user 2026-12-04 22:14) */
 @keyframes titlePulse{0%,100%{box-shadow:0 2px 10px rgba(0,0,0,.25),0 0 0 0 rgba(232,185,35,.30)}50%{box-shadow:0 2px 10px rgba(0,0,0,.25),0 0 0 5px rgba(232,185,35,0)}}
 .pill.logo{padding:0;display:flex;align-items:center;background:transparent;border:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .pill.logo img{height:40px;width:auto;display:block}
@@ -75,8 +75,8 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .iconbtn{display:flex;align-items:center;justify-content:center;padding:0;width:38px;height:38px;border-radius:50%;background:rgba(18,24,18,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.28);color:#f2ede0;font-size:22px;font-weight:700;-webkit-text-stroke:.6px currentColor;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .iconbtn.on{border-color:var(--gold);color:var(--gold)}
   /* v2.10.3: locate button — first in the group, slow pulse, icon + text */
-  .locbtn{width:auto;padding:0 12px;border:none;border-radius:999px;font-size:13px;font-weight:400;-webkit-text-stroke:0;gap:5px;box-shadow:none;animation:locPulse 2s ease-in-out infinite}
-  @keyframes locPulse{0%,100%{box-shadow:0 2px 10px rgba(0,0,0,.25),0 0 0 0 rgba(232,185,35,.35)}50%{box-shadow:0 2px 10px rgba(0,0,0,.25),0 0 0 6px rgba(232,185,35,0)}}
+  .locbtn{width:auto;padding:0 12px;border:none;border-radius:999px;font-size:13px;font-weight:400;-webkit-text-stroke:0;gap:5px;box-shadow:none}
+  
   .pill.title.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);animation:none} /* v2.10.3: title pill is the nearby entry — gold while its panel is open; v2.11.26: the pulse stops while the panel is already open */
 /* hint line, auto-fades */
 .hint{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:4;pointer-events:none;transition:opacity 1s}
@@ -84,7 +84,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 /* GPS toast + precision note */
 .toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:45; /* v2.11.79: above the gallery backdrop */pointer-events:none;background:rgba(18,24,18,.88);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#f2ede0;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .toast[hidden]{display:none}
-.locnote{position:fixed;left:12px;top:56px;z-index:6;pointer-events:none;background:rgba(18,24,18,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;font-size:11px;color:#d8e2cc;white-space:nowrap}
+
 .locnote[hidden]{display:none}
 /* bottom dock: the intro/info lives behind these buttons */
 .dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;justify-content:center;gap:6px;z-index:6;max-width:calc(100% - 16px);padding:2px} /* v46: gap 8->4 + justify-content:center; v2.11.47: gap 4->6 */
@@ -238,7 +238,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .climbbtn{display:flex;align-items:center;gap:6px;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.30);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}
 #climbBtn{background:#e60012;border:2px solid #f5eeda;border-radius:999px;padding:3px 10px;font-size:12px;margin-top:-2px} /* v2.11.37: widget 开始登山 button is a red pill (user 2026-11-29 23:59) — bright red bg, cream border, fully rounded; text stays light #f2ede0; ONLY #climbBtn, the timer chip (.climbchip) and panel 开始 button (.climbgo) are untouched; v2.11.38: shorter (padding 5px, user 2026-11-30 00:18) and pulled up close under the title (margin-top:-4px); smaller again now (padding 3px 10px, font 12px, margin-top:-2px — see the .climbwidget comment) */
 .climbbtn[hidden]{display:none}
-/* v2.11.37: button text flash removed (user 2026-11-30 00:00) — the 开始登山 text is static now; titlePulse (title pill) and locPulse (显示位置） stay */
+/* v2.11.37: button text flash removed (user 2026-11-30 00:00) — the 开始登山 text is static now; titlePulse (title pill) stays */
 
 .climbchip{border-color:var(--gold);color:var(--gold);font-variant-numeric:tabular-nums;padding:5px 7px}
 .climbchip .cdot{width:8px;height:8px;border-radius:50%;background:#e5484d;animation:climbblink 1.4s ease-in-out infinite}
@@ -298,10 +298,13 @@ a{color:#9fc6a8;text-underline-offset:2px}
 @media (prefers-reduced-motion: reduce){.hero .hero-glow{animation:none}.hero.lit .hero-rays{animation:none}.hero img{transition:filter .2s ease,transform .2s ease}}
 
 /* ---- heading-follow SAMPLE ONLY ---- */
-.hf-toggle{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8;background:linear-gradient(rgba(48,56,48,.88),rgba(26,32,26,.88));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;color:#f2ede0;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
-.hf-toggle svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
-.hf-toggle.on{color:#e2ad59;border-color:rgba(226,173,89,.85)}
-.hf-badge{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:8;background:rgba(18,24,18,.78);border:1px solid rgba(226,173,89,.65);border-radius:999px;color:#e2ad59;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
+/* v3: the toggle lives in .topbtns (first child, left of the round buttons), styled as a
+   top-bar pill via .iconbtn.locbtn — same 38px height, dark bg, gold text when on
+   (.iconbtn.on). Only weight/cursor/animation differ from .locbtn. */
+.hf-toggle{font-weight:700;white-space:nowrap;cursor:pointer;animation:none}
+.hf-toggle svg{width:15px;height:15px;flex:none}
+.hf-badge{position:fixed;left:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:8;background:rgba(18,24,18,.78);border:1px solid rgba(226,173,89,.65);border-radius:999px;color:#e2ad59;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
+.hf-badge #hfRead{margin-left:6px;opacity:.92}
 </style></head>
 <body>
 <div id="loadScreen" role="status" aria-label="地图加载中"><div class="load-inner"><div class="load-text">地图加载中...</div><div class="load-bar"><div class="load-fill" id="loadFill" style="width:10%"></div></div></div></div>
@@ -316,14 +319,13 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span class="pill sub">晨爬 05:00–08:00 · 日爬 08:00–15:00 · 夕爬 15:00–17:00</span>
   </div>
   <div class="topbtns">
-    <button class="iconbtn locbtn" id="locateBtn" aria-label="定位">◎ 显示位置</button>
-    <button class="iconbtn" id="rotBtn" aria-label="自动旋转">⟳</button>
+    <button class="iconbtn locbtn hf-toggle on" id="hfToggle" aria-pressed="true" aria-label="跟随视角开关"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 L13.5 13.5 L8.5 15.5 L10.5 10.5 Z" fill="#e2ad59" stroke="none"/></svg>跟随视角</button><button class="iconbtn" id="rotBtn" aria-label="自动旋转">⟳</button>
     <button class="iconbtn" id="resetBtn" aria-label="全景">⌂</button>
   </div>
 </div>
 <div class="hint" id="hint"><span>拖动旋转视角 · 双指平移 · 双指缩放 · 点地名看详情</span></div>
 <div class="toast" id="toast" hidden></div>
-<div class="locnote" id="locNote" hidden>GPS 精度约 5–20 米</div>
+
 <div class="sheet" id="sheet-seasons" hidden>
   <h2>四季 <button class="x" data-close aria-label="关闭">✕</button></h2>
   <div class="chips" id="seasonChips"></div>
@@ -399,7 +401,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
   <button data-sheet="info"><svg viewBox="0 0 16 16"><rect x="2" y="11" width="12" height="4" fill="#5c8a4e"/><rect x="4" y="8" width="8" height="3" fill="#6d9d5c"/><rect x="6" y="5" width="4" height="3" fill="#8ab673"/><rect x="9" y="1" width="1" height="4" fill="#3b2f12"/><rect x="10" y="1" width="3" height="2" fill="#ac4931"/></svg>园区</button>
   <button id="realisticBtn"><svg viewBox="0 0 16 16"><rect x="11" y="1" width="3" height="3" fill="#e2ad59"/><path d="M1 14 L5.5 5 L8 10 L10 7 L15 14 Z" fill="#8ab673"/></svg>3D实景</button>
 </div>
-<button class="parkbtn" id="parkNavBtn" aria-label="导航到剑龙山停车场"><svg viewBox="0 0 24 24" width="15" height="15" fill="#f2ede0" aria-hidden="true"><path d="M12 2 L19 21 L12 17 L5 21 Z" transform="rotate(45 12 12)"/></svg>导航到剑龙山停车场</button><button class="hf-toggle on" id="hfToggle" aria-pressed="true" aria-label="跟随视角开关"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#f2ede0" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 L13.5 13.5 L8.5 15.5 L10.5 10.5 Z" fill="#e2ad59" stroke="none"/></svg>跟随视角</button><div class="hf-badge" id="hfBadge">跟随视角小样</div>
+<button class="parkbtn" id="parkNavBtn" aria-label="导航到剑龙山停车场"><svg viewBox="0 0 24 24" width="15" height="15" fill="#f2ede0" aria-hidden="true"><path d="M12 2 L19 21 L12 17 L5 21 Z" transform="rotate(45 12 12)"/></svg>导航到剑龙山停车场</button><div class="hf-badge" id="hfBadge">跟随视角小样<span id="hfRead">无朝向</span></div>
 <button class="chatfab" id="chatFab" aria-label="园区小助理"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#f2ede0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="dot" id="chatDot"></span></button>
 <div class="chatpanel" id="chatPanel" hidden>
   <div class="chathead">
@@ -2316,7 +2318,7 @@ document.getElementById('lightbox').addEventListener('mousedown',e=>{
   document.addEventListener('mousemove',mv);
   document.addEventListener('mouseup',up);
 });
-document.getElementById('resetBtn').addEventListener('click',()=>{stopLocate();const p=panoView();flyTo(p.lon,p.lat,p.size,p.az,p.el,'all');}); // v2.10.3: ⌂ flies to the panorama (same landing as 全景); still stops GPS tracking; flyTo cancels the intro, it never replays it
+document.getElementById('resetBtn').addEventListener('click',()=>{_lastManual=Date.now();const p=panoView();flyTo(p.lon,p.lat,p.size,p.az,p.el,'all');}); // v2.10.3: ⌂ flies to the panorama (same landing as 全景); flyTo cancels the intro, it never replays it; SAMPLE v4: no longer stops GPS tracking (no button to restart it); counts as manual so the follow close-up pauses 8 s
 let autoRot=false;
 document.getElementById('rotBtn').addEventListener('click',e=>{
   autoRot=!autoRot; e.currentTarget.classList.toggle('on',autoRot);
@@ -2415,9 +2417,10 @@ function _geoFilterFix(lon,lat,acc){
 }
 function onGeoPos(pos){
   if(geoWatch===null)return; // v2.10.9: a queued fix arriving after stopLocate must not toast or drop a dot
+  _geoSilentDeny=false; // v4: a fix arrived — later denials use the normal toast
   const lon=pos.coords.longitude, lat=pos.coords.latitude, acc=pos.coords.accuracy;
-  if(!geoInRange(lon,lat)){ _climbGateFix=null; if(!_climb&&!document.getElementById('sheet-climb').hidden) _climbRenderPanel(); geoToast('当前位置不在地图范围内'); parkNavSetVisible(true); return; } // v2.11.64: out-of-bbox fix is discarded AND clears the gate (no valid position — the button must never allow a start while the map says out of range)
-  parkNavSetVisible(false); // v2.11.71: inside the scenic area the pill hides (already here)
+  if(!geoInRange(lon,lat)){ _climbGateFix=null; if(!_climb&&!document.getElementById('sheet-climb').hidden) _climbRenderPanel(); if(_geoWasIn) geoToast('当前位置不在地图范围内'); _geoWasIn=false; parkNavSetVisible(true); return; } // v2.11.64: out-of-bbox fix is discarded AND clears the gate (no valid position — the button must never allow a start while the map says out of range)
+  _geoWasIn=true; parkNavSetVisible(false); // v2.11.71: inside the scenic area the pill hides (already here)
   geoMakeDot();
   // v2.11.58: heading from the GPS fix wins while moving (heading!=null AND speed>0.5 m/s); standing still the compass takes over (geoOnOrient); a fix with no usable heading clears the GPS heading so the compass (or north) shows instead of a stale direction.
   _geoGpsHeading=(pos.coords.heading!=null&&pos.coords.speed>0.5)?pos.coords.heading:null;
@@ -2435,8 +2438,7 @@ function onGeoPos(pos){
   userLoc={lon:f.lon,lat:f.lat}; // v2.11.5: remember the fix (GPS state for the blue dot; nearby no longer re-sorts by it)
   const firstFix=geoFirst; geoFirst=false;
   if(firstFix&&!(wasBgHold&&hadDot)){
-    flyTo(f.lon,f.lat,Math.min(camState.size,11),camState.az,camState.el,null); // v2.11.58: first fix lands at size 11 (peak close-up level) instead of 15 — the enlarged dot reads at once; never zooms out if already closer
-    const n=document.getElementById('locNote'); if(n)n.hidden=false; // 首次成功后注明精度
+    flyTo(f.lon,f.lat,Math.min(camState.size,_hfOn?_HF_LAND_SIZE:11),camState.az,camState.el,null); // v2.11.58: first fix lands at size 11 (peak close-up level) instead of 15 — the enlarged dot reads at once; never zooms out if already closer; SAMPLE v4: with follow on, land at the measured close-up 8.5
   } else if(_CAM_FOLLOW&&Date.now()-_lastManual>8000&&Date.now()-_lastFollow>=3000){
     // v2.11.58: real-time camera follow — the camera glides to keep the user in view, but only if the user has not dragged/panned/zoomed in the last 8 s (then only the dot moves) and only when the user is meaningfully off-centre (recenter at most once every ~3 s, so a walking fix does not re-fly on every update). The threshold scales with the view (15% of size, floor 3 units ≈ 65 m) so a 45 m stroll never recenters. Size/az/el come from camGoal (the view the camera is heading to), NOT camState — right after the first fix the camera is still damping from the panorama toward size 11, and reading camState there would yank the zoom back out.
     const [ux,uz]=sceneOf(f.lon,f.lat);
@@ -2446,14 +2448,14 @@ function onGeoPos(pos){
   // while walking -> nearbyRender() re-sorted live). The nearby order
   // is fixed now, so locating only moves the blue dot.
 }
-function onGeoErr(e){if(geoWatch===null)return;if(e&&e.code!==1)return;geoToast('无法获取位置，请在浏览器/微信里允许定位权限');stopLocate();} // 瞬时定位失败（信号弱/超时）不断跟踪——登山途中一次信号抖动不能杀掉登顶判定；只停权限被拒
+function onGeoErr(e){if(geoWatch===null)return;if(e&&e.code!==1)return;if(_geoSilentDeny){_geoSilentDeny=false;stopLocate();return;}geoToast('无法获取位置，请在浏览器/微信里允许定位权限');stopLocate();} // 瞬时定位失败（信号弱/超时）不断跟踪——登山途中一次信号抖动不能杀掉登顶判定；只停权限被拒
 function startLocate(){
   if(typeof navigator==='undefined'||!('geolocation' in navigator)){geoToast('无法获取位置，请在浏览器/微信里允许定位权限');return;}
   if(geoWatch!==null)return;
   geoFirst=true;
   _geoSuspect=null; // a suspect from a previous session never carries over
   geoWatch=navigator.geolocation.watchPosition(onGeoPos,onGeoErr,{enableHighAccuracy:true,maximumAge:1000,timeout:15000}); // follow-up: fixes stay fresh — a fix up to 5 s old could lag a walker ~7 m, so the watch only takes fixes under 1 s old
-  const b=document.getElementById('locateBtn'); if(b)b.classList.add('on');
+  
 }
 function stopLocate(){
   if(geoWatch!==null&&typeof navigator!=='undefined'&&navigator.geolocation&&navigator.geolocation.clearWatch){navigator.geolocation.clearWatch(geoWatch);}
@@ -2464,10 +2466,9 @@ function stopLocate(){
   userLoc=null; // v2.10.2: forget the fix when tracking stops
   _geoSuspect=null; _geoBgHold=false; // manual stop drops the hold and any pending suspect (the dot is hidden anyway)
   if(geoDot)geoDot.visible=false; if(geoAcc)geoAcc.visible=false; if(geoAccRing)geoAccRing.visible=false;
-  const b=document.getElementById('locateBtn'); if(b)b.classList.remove('on');
-  const n=document.getElementById('locNote'); if(n)n.hidden=true;
+  
 }
-document.getElementById('locateBtn').addEventListener('click',()=>{if(geoWatch!==null)stopLocate();else{geoAskCompass();startLocate();}}); // v2.11.58: the compass permission request lives here (user gesture — iOS requires it); manual locate works exactly as before otherwise
+
 /* v2.11.58: compass heading (deviceorientation) — the direction arrow's stationary source. iOS needs DeviceOrientationEvent.requestPermission() from a user gesture: the request is made ONLY from the locate-button tap above; if it is unavailable or denied the arrow simply points north — no toast, no extra prompt. Android Chrome fires deviceorientationabsolute with an absolute alpha; iOS Safari gives webkitCompassHeading. */
 function geoOnOrient(e){
   if(geoWatch===null) return; // the dot is hidden — no heading to show
@@ -2490,20 +2491,50 @@ function geoAskCompass(){
 }
 /* ---------- heading-follow SAMPLE ONLY (not in production v2.11.88) ----------
    跟随视角：相机方位角跟着用户朝向转，面对的方向始终朝上（高德车头朝上）。
-   朝向来源与光束同一套：移动时 GPS 航向，静止时指南针，都没有时不转。
+   朝向来源（v2, 2026-12-08）：指南针优先（高频，事件一来就更新目标），GPS 航向
+   只做备用（1 Hz，走路时再稳也拖着相机一顿一顿）；都没有时不转。
    window.__hfTestHeading (deg) is a sample-only test hook for headless checks. */
 let _hfOn=true; // sample default ON so the user feels it at once
+const _HF_LAND_SIZE=8.5; // v4: measured close-up from the user's 10:16 screenshot (same 8.5 the production follow landing uses)
+let _geoSilentDeny=false; // v4: auto-start denial stays silent until the first fix arrives
+let _geoWasIn=false; // v4: was the last fix inside the bbox (out-of-range toast only on in->out)
 function _hfHeading(){ // deg clockwise from north, or null
   if(typeof window.__hfTestHeading==='number'&&isFinite(window.__hfTestHeading)) return window.__hfTestHeading;
-  if(_geoGpsHeading!==null) return _geoGpsHeading;
-  if(_geoCompassHeading!==null) return _geoCompassHeading;
+  if(_geoCompassHeading!==null) return _geoCompassHeading; // compass first (high frequency)
+  if(_geoGpsHeading!==null) return _geoGpsHeading; // GPS heading only as fallback
   return null;
 }
+/* v2: the production geoOnOrient drops compass events unless locate is on
+   (geoWatch===null -> return), and geoAskCompass only ran from the locate button —
+   so a user who never tapped locate got no heading at all and the map sat stuck at
+   north. This sample-only listener records the compass heading regardless of
+   geoWatch, so follow works without ever tapping locate. The production handler
+   still runs too when locate is on; both write the same value. */
+function _hfOnOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number') h=e.webkitCompassHeading;
+  else if(e.absolute&&typeof e.alpha==='number') h=e.alpha;
+  if(h!==null&&isFinite(h)) _geoCompassHeading=h;
+}
+if(typeof window!=='undefined'&&typeof DeviceOrientationEvent!=='undefined'){
+  window.addEventListener('deviceorientationabsolute',_hfOnOrient);
+  window.addEventListener('deviceorientation',_hfOnOrient);
+}
+/* v2: follow is ON by default, so the user may never tap the toggle. Ask for compass
+   permission on the FIRST user gesture anywhere on the page (a map tap counts —
+   iOS only grants DeviceOrientationEvent permission from a gesture handler).
+   No toast on denial: the readout just shows 无朝向. (The locate button is deleted
+   in v4 — auto-locate replaces it.) */
+let _hfPermAsked=false;
+function _hfAskPermOnce(){ if(_hfPermAsked) return; _hfPermAsked=true; geoAskCompass(); }
+window.addEventListener('pointerdown',_hfAskPermOnce);
+window.addEventListener('touchstart',_hfAskPermOnce);
+window._hfReadEl=document.getElementById('hfRead'); // heading readout (SAMPLE debug only)
 (function(){
   const b=document.getElementById('hfToggle');
   if(!b) return;
   const sync=function(){ b.classList.toggle('on',_hfOn); b.setAttribute('aria-pressed',_hfOn?'true':'false'); };
-  b.addEventListener('click',function(){ _hfOn=!_hfOn; sync(); });
+  b.addEventListener('click',function(){ _hfOn=!_hfOn; sync(); geoAskCompass(); });
   sync();
 })();
 
@@ -3326,14 +3357,38 @@ function tick(){
   // v2.11.73: REVERTED to λ 16 / glide 5.5 (v2.11.70 behavior) — user 2026-12-05 09:59 tested v2.11.72 on their real phone: "滑动有问题" / "实在不行就用回之前的". No definite safe fix keeps the v2.11.71 change, so both drag changes go back.
   // heading-follow SAMPLE ONLY: keep the heading pointing up (az = -heading, so the
   // beam h + az reads 0 = up). Shortest-path wrap, so the 0/360 seam never spins a
-  // full turn. The existing drag glide (lambda 5.5) damps the turn. Paused while
-  // dragging/pinching (peek freely) and during the intro sweep.
+  // full turn. Paused while dragging/pinching (peek freely) and during the intro sweep.
+  // v2 (2026-12-08): the old follow rode the generic drag glide (lambda 5.5, ~0.42 s
+  // to 90%) and preferred the 1 Hz GPS heading while walking — the target jumped once
+  // a second and the camera chased in steps. Now the chase is follow-only and fast:
+  // deadband 0.005 rad (compass noise floor), snap under 0.04 rad, otherwise an extra
+  // lambda-9 nudge on top of the generic 5.5 below (effective ~14.5, ~0.16 s to 90%
+  // at any frame rate >= 20 fps; dt is clamped at 0.05 s so below ~10 fps it slows
+  // in real time, same as the rest of the damping). Release-after-drag returns fast
+  // through this same path.
+  // Readout (SAMPLE debug only): heading degrees + source, refreshed every tick.
+  if(window._hfReadEl){
+    let _rt='无朝向';
+    if(_geoCompassHeading!==null) _rt='指南针 '+(((Math.round(_geoCompassHeading)%360)+360)%360)+'°';
+    else if(_geoGpsHeading!==null) _rt='GPS '+(((Math.round(_geoGpsHeading)%360)+360)%360)+'°';
+    if(window._hfReadEl.textContent!==_rt) window._hfReadEl.textContent=_rt;
+  }
   if(_hfOn&&!intro&&!dragging&&!pinching){
     const _hh=_hfHeading();
     if(_hh!==null){
       const _tgt=-_hh*Math.PI/180;
-      let _d=_tgt-camGoal.az; while(_d>Math.PI)_d-=2*Math.PI; while(_d<-Math.PI)_d+=2*Math.PI;
-      camGoal.az=camGoal.az+_d;
+      let _dG=_tgt-camGoal.az; while(_dG>Math.PI)_dG-=2*Math.PI; while(_dG<-Math.PI)_dG+=2*Math.PI;
+      camGoal.az=camGoal.az+_dG; // goal snaps to target (nearest wrap)
+      let _dS=_tgt-camState.az; while(_dS>Math.PI)_dS-=2*Math.PI; while(_dS<-Math.PI)_dS+=2*Math.PI;
+      if(Math.abs(_dS)<0.005){ /* compass noise floor: hold */ }
+      else if(Math.abs(_dS)<0.04){ camState.az=_tgt; } // small: snap, feels glued
+      else { camState.az+=_dS*(1-Math.exp(-dt*9)); } // big: fast nudge; generic 5.5 below adds more
+      // v4: follow close-up — ease the camera size toward 8.5 (measured close-up).
+      // Gated on 8 s idle so a manual pinch/wheel zoom still works; once the user
+      // stops touching, the size glides back to 8.5 on its own. Follow off: untouched.
+      if(Date.now()-_lastManual>8000){
+        camGoal.size+=(_HF_LAND_SIZE-camGoal.size)*(1-Math.exp(-dt*2));
+      }
     }
   }
   const fDrag=1-Math.exp(-dt*(dragging?16:5.5));
@@ -4057,17 +4112,16 @@ _climb=_climbLoad();
 if(_climb&&!_climb.end&&_climb.done.length>=_climbPeaks().length){ _climb.end=Date.now(); _climbSave(); } // 迁移：旧版存的 4/4 登山没有 end（当时没记完成时间）——读到已登完就地按读取时刻冻结，不再“登山中”；冻结时间比真实完成时刻晚几分钟，无法恢复，只能止住继续长
 _climbShowUI();
 if(_climb&&typeof startLocate==='function'&&geoWatch===null) startLocate();
-/* v2.11.58: auto-locate on entering the area — ONE getCurrentPosition on page load (after init + the climb-resume above). If it succeeds AND the fix is inside the map bbox, startLocate() (dot appears, locateBtn gets 'on'). Out of range / denied / timed out / no geolocation -> do NOTHING AT ALL (no toast, no dot, no error, no prompt). Skipped entirely if a watch is already running (climb resume above, or the user tapped locate first). */
+/* v4 SAMPLE: auto-locate — the watch starts on page load, no button to tap.
+   Bbox filtering still applies (out-of-bbox fixes never move the camera or show
+   the dot), and the watch keeps running so the dot appears by itself when the
+   user drives into the area. Denial on this auto path is silent (see
+   _geoSilentDeny in onGeoErr); the climb panel still calls startLocate() itself.
+   Skipped if a watch is already running (climb resume above). */
 (function(){
   if(geoWatch!==null) return;
-  if(typeof navigator==='undefined'||!('geolocation' in navigator)||!navigator.geolocation.getCurrentPosition) return;
-  try{
-    navigator.geolocation.getCurrentPosition(function(pos){
-      if(geoWatch!==null) return;
-      if(!geoInRange(pos.coords.longitude,pos.coords.latitude)) return;
-      startLocate();
-    },function(){}, {enableHighAccuracy:true,timeout:10000,maximumAge:5000});
-  }catch(e){}
+  if(typeof navigator==='undefined'||!('geolocation' in navigator)) return;
+  _geoSilentDeny=true; startLocate();
 })();
 /* v2.11.58: battery + background stability — when the page goes to background, stop the GPS watch (no tracking while hidden) BUT keep the dot where it was: the last good position stays on screen instead of vanishing, and the first fix after return must be good-accuracy (acc<100 m) before the dot glides to it — a single jumpy fix never yanks it. When the page comes back, restart the watch if location was on. If a climb is in progress the summit detection pauses while hidden — the same rule as before (peaks only count with the page open). pagehide stops the watch for good (no restart on a page that is going away). */
 document.addEventListener('visibilitychange',function(){

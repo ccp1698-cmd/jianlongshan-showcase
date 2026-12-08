@@ -2524,9 +2524,12 @@ if(typeof window!=='undefined'&&typeof DeviceOrientationEvent!=='undefined'){
    permission on the FIRST user gesture anywhere on the page (a map tap counts —
    iOS only grants DeviceOrientationEvent permission from a gesture handler).
    No toast on denial: the readout just shows 无朝向. (The locate button is deleted
-   in v4 — auto-locate replaces it.) */
+   in v4 — auto-locate replaces it.) v5: window pointerdown fires BEFORE the click
+   on the same tap, so a toggle tap has already asked by click time — the click
+   handler must not flip on a fresh request (see _hfPermAskedAt there). */
 let _hfPermAsked=false;
-function _hfAskPermOnce(){ if(_hfPermAsked) return; _hfPermAsked=true; geoAskCompass(); }
+let _hfPermAskedAt=0; // v5: performance.now() of the first REAL permission request (0 = never requested; only set when requestPermission exists)
+function _hfAskPermOnce(){ if(_hfPermAsked) return; _hfPermAsked=true; if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){ _hfPermAskedAt=performance.now(); geoAskCompass(); } }
 window.addEventListener('pointerdown',_hfAskPermOnce);
 window.addEventListener('touchstart',_hfAskPermOnce);
 window._hfReadEl=document.getElementById('hfRead'); // heading readout (SAMPLE debug only)
@@ -2534,7 +2537,22 @@ window._hfReadEl=document.getElementById('hfRead'); // heading readout (SAMPLE d
   const b=document.getElementById('hfToggle');
   if(!b) return;
   const sync=function(){ b.classList.toggle('on',_hfOn); b.setAttribute('aria-pressed',_hfOn?'true':'false'); };
-  b.addEventListener('click',function(){ _hfOn=!_hfOn; sync(); geoAskCompass(); });
+  /* v5: the user's first gesture is naturally this toggle — but window
+     pointerdown fires BEFORE the click on the same tap, so by click time the
+     permission was already asked (and _hfPermAsked already true). The old
+     handler then flipped _hfOn OFF and asked permission a 2nd time, so the
+     user had to tap off-then-on before follow worked at all. Now: if this
+     tap's pointerdown already asked (timestamp <1 s ago), the click only
+     enables — it does not flip. Permission always goes through the once
+     guard; the click never calls geoAskCompass() directly. (A plain
+     `!_hfPermAsked` check in the click handler cannot work — pointerdown
+     already set it. Verified headlessly: one real toggle tap left _hfOn
+     false with 2 permission calls.) */
+  b.addEventListener('click',function(){
+    if(!_hfPermAsked){ _hfAskPermOnce(); } // no pointerdown ran first (e.g. keyboard activation) — ask now
+    if(_hfPermAskedAt&&performance.now()-_hfPermAskedAt<1000){ return; } // this tap asked already — stay on
+    _hfOn=!_hfOn; sync();
+  });
   sync();
 })();
 

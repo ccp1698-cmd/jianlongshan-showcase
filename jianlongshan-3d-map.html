@@ -394,7 +394,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.91
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.92
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2084,9 +2084,9 @@ function flashMarker(viewId){
   el.classList.add('flash');
   flashTimer=setTimeout(()=>{el.classList.remove('flash');flashTimer=null;},3600);
 }
-function flyTo(lon,lat,size,az,el,viewId){
+function flyTo(lon,lat,size,az,el,viewId,sys){
   intro=null; // v2.10: any user-initiated move cancels the opening animation
-  _lastManual=Date.now(); // ch.10: a peak/marker tap counts as manual — follow close-up holds 8 s after the flight
+  if(!sys){ _lastManual=Date.now(); _lastCamManual=Date.now(); } // ch.10: a peak/marker tap counts as manual — follow close-up holds 8 s after the flight; v2.11.92: system flights (sys=true: first fix, idle re-land) write neither clock
   const [x,z]=sceneOf(lon,lat);
   camGoal.tx=x; camGoal.ty=yOf(demAt(lon,lat))+1.2; camGoal.tz=z;
   camGoal.size=size||11; if(az!==undefined)camGoal.az=az; if(el!==undefined)camGoal.el=el;
@@ -2376,6 +2376,7 @@ let geoWatch=null, geoDot=null, geoAcc=null, geoAccRing=null, geoFirst=true;
 let _geoTarget=null; // v2.11.58: latest fix in world coords {x,y,z,r} — the dot lerps toward it each frame in tick() instead of jumping (geoPlace only records the target now)
 let _geoGpsHeading=null, _geoCompassHeading=null; let _geoLastLiveAt=0; // v2.11.89: ms of the last in-range fix — the dot dims if no fix arrives for >10 s (separate from _geoLastFixAt, which belongs to the jump filter) // v2.11.58: heading sources — GPS heading (moving) wins, compass (deviceorientation) when stationary, north (0) when neither has one
 let _lastManual=0, _lastFollow=0; // v2.11.58: last manual-interaction timestamp (drag/pinch/wheel, ms) + last camera-follow timestamp (ms)
+let _lastCamManual=0; // v2.11.92: last timestamp the USER changed el/size (vertical drag past the 2 px dead zone, pinch, wheel, user flyTo) — the el/size/centre glide-back gate reads this, NOT _lastManual, so a tap or a pure-horizontal drag (which only turns az) never postpones the return to the normal view; system flyTos (first fix, idle re-land) never write it.
 const _GEO_LAND_SIZE=8.5; // v2.11.89: first-fix + idle re-land size — measured from the user 2026-12-08 10:15 screenshot (car width/area -> ~8.5; was 11)
 const _CAM_FOLLOW=false; // v2.11.67: CONTINUOUS camera auto-follow OFF (user 2026-12-04 22:12 "不抢回") — the camera never glides along with the user; the blue dot still follows GPS in real time (lerp), first-fix close-up and the locate button are untouched. v2.11.89 exception (user 2026-12-08 10:15): ONE-SHOT re-land only — when idle 8 s and the fix is far off-centre, the view lands back on the close-up once (see the else-if below); while the user is interacting it never moves. Flip to true to restore the v2.11.58 continuous follow.
 let _locWasOn=false; // v2.11.58: location was on when the page went to background — restart the watch when it comes back (visibilitychange)
@@ -2489,11 +2490,11 @@ function onGeoPos(pos){
   userLoc={lon:f.lon,lat:f.lat}; // v2.11.5: remember the fix (GPS state for the blue dot; nearby no longer re-sorts by it)
   const firstFix=geoFirst; geoFirst=false;
   if(firstFix&&!(wasBgHold&&hadDot)){
-    flyTo(f.lon,f.lat,Math.min(camState.size,_GEO_LAND_SIZE),camState.az,camState.el,null); // v2.11.89: first fix lands at size 8.5 (was 11) — measured from the user 2026-12-08 10:15 screenshot (car width/area -> ~8.5); never zooms out if already closer
+    flyTo(f.lon,f.lat,Math.min(camState.size,_GEO_LAND_SIZE),camState.az,camState.el,null,true); // v2.11.89: first fix lands at size 8.5 (was 11) — measured from the user 2026-12-08 10:15 screenshot (car width/area -> ~8.5); never zooms out if already closer; v2.11.92: sys flight, writes neither manual clock
   } else if(Date.now()-_lastManual>8000&&Date.now()-_lastFollow>=3000){
     // v2.11.89: ONE-SHOT idle re-land (NOT continuous follow — _CAM_FOLLOW stays false). When the user has not dragged/panned/zoomed in the last 8 s and the fix is meaningfully off-centre, the view lands back on the close-up once (at most once every ~3 s, so a walking fix does not re-fly on every update); while the user is interacting the camera never moves. The threshold scales with the view (15% of size, floor 3 units ≈ 65 m) so a 45 m stroll never recenters. Size/az/el come from camGoal (the view the camera is heading to), NOT camState — right after the first fix the camera is still damping from the panorama toward size 8.5, and reading camState there would yank the zoom back out.
     const [ux,uz]=sceneOf(f.lon,f.lat);
-    if(Math.hypot(ux-camGoal.tx,uz-camGoal.tz)>Math.max(3,camGoal.size*0.15)){ _lastFollow=Date.now(); flyTo(f.lon,f.lat,Math.min(camGoal.size,_GEO_LAND_SIZE),camGoal.az,camGoal.el,null); }
+    if(Math.hypot(ux-camGoal.tx,uz-camGoal.tz)>Math.max(3,camGoal.size*0.15)){ _lastFollow=Date.now(); flyTo(f.lon,f.lat,Math.min(camGoal.size,_GEO_LAND_SIZE),camGoal.az,camGoal.el,null,true); } /* v2.11.92: sys flight — the idle re-land is a system move, it must not reset _lastManual/_lastCamManual, or every re-land while walking restarts the 8 s idle clock and the glide-back never gets a full window */
   }
   // v2.11.5: NO live nearby re-render on a GPS fix (was: panel open
   // while walking -> nearbyRender() re-sorted live). The nearby order
@@ -2991,7 +2992,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
     if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>=10)tapStart=null; // moved 10 px or more — a drag, not a tap
     cur.x=e.clientX; cur.y=e.clientY; // mutate in place — no allocation
     if(pinching&&pA&&pB){
-      _lastManual=Date.now(); // v2.11.58: pinch is a manual interaction (see pointerdown)
+      _lastManual=Date.now(); _lastCamManual=Date.now(); // v2.11.58: pinch is a manual interaction (see pointerdown); v2.11.92: a pinch changes size, so it also postpones the el/size glide-back
       const d=Math.hypot(pA.x-pB.x,pA.y-pB.y);
       const a=Math.atan2(pB.y-pA.y,pB.x-pA.x);
       const mx=(pA.x+pB.x)/2, my=(pA.y+pB.y)/2;
@@ -3037,6 +3038,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
       const tdx=e.clientX-dragBase.x, tdy=e.clientY-dragBase.y;
       if(Math.hypot(tdx,tdy)>2){
         _lastManual=Date.now(); // v2.11.58: a real drag (past the 2 px dead zone) is a manual interaction (see pointerdown)
+        if(Math.abs(tdy)>2)_lastCamManual=Date.now(); // v2.11.92: only a drag with a vertical component past the dead zone changes el — a pure-horizontal drag only turns az (which follow re-snaps to the compass anyway), so it must not postpone the el/size glide-back; a tap (pointerdown, no drag) never writes _lastCamManual
         // v2.11.3: drag rates scale with the current size — the Pocket City
         // rates (0.36/0.22 deg/px) are the size-35 panorama rates; with a
         // fixed rate the same finger move whips the view 3.5x faster on
@@ -3064,7 +3066,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
         // are exactly as they were.
         const _dk=Math.max(camGoal.size/35*Math.min(1,camGoal.size/12),0.15);
         camGoal.az=dragBase.az-tdx*0.00628*_dk;  // right drag -> yaw decreases (same direction as the original)
-        camGoal.el=Math.min(1.29,Math.max(0.10,dragBase.el+tdy*0.00384*_dk));  // down drag -> el up (toward top-down)
+        camGoal.el=Math.min(1.29,Math.max(0.10,dragBase.el+tdy*0.00384*_dk*(camGoal.size<12?3:1)));  // down drag -> el up (toward top-down); v2.11.92: close-up (size<12) el rate x3 — at size 8.5 the old rate moved el only 0.00066/px, so fixing a 0.54 tilt needed 817 px (nearly the full screen); now ~272 px. Panorama (size 35) and az rate untouched.
       }
     }
   });
@@ -3113,7 +3115,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
     }
   };
   canvas.addEventListener('pointerup',end); canvas.addEventListener('pointercancel',end);
-  canvas.addEventListener('wheel',e=>{e.preventDefault(); _lastManual=Date.now(); // v2.11.58: wheel zoom is a manual interaction (see pointerdown)
+  canvas.addEventListener('wheel',e=>{e.preventDefault(); _lastManual=Date.now(); _lastCamManual=Date.now(); // v2.11.58: wheel zoom is a manual interaction (see pointerdown); v2.11.92: a wheel zoom changes size, so it also postpones the el/size glide-back
     intro=null; // v2.10.3: wheel zoom cancels the opening animation (same rule as flyTo/drag)
     // v2.7.1: exponential zoom factor + clamped delta (was linear
     // 1+deltaY*0.001, which felt steppy on mouse wheels and jumpy when a
@@ -3459,9 +3461,22 @@ function tick(){
       // stops touching, the size glides back to 8.5 on its own. Follow off: untouched.
       // v2.11.91: the pitch glides back to the normal 0.40 under the same gate
       // (user 2026-12-08 15:18, chose 8 s auto-return to the normal angle).
-      if(Date.now()-_lastManual>8000){
+      // v2.11.92: the gate reads _lastCamManual, not _lastManual — only a user
+      // change to el/size restarts the 8 s clock (a tap or a pure-horizontal
+      // drag does not), and the centre glides back onto the user too: an 18 m
+      // offset sat under the 65 m re-land threshold and could never come back
+      // (user 2026-12-08 16:09: after one downward swipe the view never
+      // returned to normal). This is the return-to-normal, NOT continuous
+      // follow — the camera still never chases the user while they walk.
+      if(Date.now()-_lastCamManual>8000){
         camGoal.size+=(_HF_LAND_SIZE-camGoal.size)*(1-Math.exp(-dt*2));
         camGoal.el+=(0.40-camGoal.el)*(1-Math.exp(-dt*2));
+        if(userLoc){ // v2.11.92: glide the centre onto the user at the same easing — userLoc is the latest in-range fix; the follow block already requires in-park + a heading
+          const _g2=1-Math.exp(-dt*2);
+          const [ux,uz]=sceneOf(userLoc.lon,userLoc.lat);
+          camGoal.tx+=(ux-camGoal.tx)*_g2; camGoal.tz+=(uz-camGoal.tz)*_g2;
+          const _ll=llOf(camGoal.tx,camGoal.tz); camGoal.ty=yOf(demAt(_ll[0],_ll[1]))+1.2; // target height follows the slid target (same rule as the flyTo landing)
+        }
       }
     }
   }

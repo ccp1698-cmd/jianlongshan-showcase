@@ -304,6 +304,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
    gold text when on (.iconbtn.on). Only weight/cursor/animation differ. */
 .hf-toggle{font-weight:700;white-space:nowrap;cursor:pointer;animation:none}
 .hf-toggle svg{width:15px;height:15px;flex:none}
+#hfToggle.on{color:#f9e79f;border-color:#f9e79f} /* v2.11.93: follow toggle ON goes pale yellow (user 2026-12-08 16:48) — scoped to #hfToggle only; --gold itself is untouched, every other gold use keeps #e8b923 */
 /* ch.10 readout (user 2026-12-08 12:13, white text no background; user
    2026-12-08 12:20: moved into the top bar, immediately LEFT of the 跟随视角
    toggle): bare white text, NO background, NO border, NO pill — just the
@@ -341,7 +342,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span class="pill sub">晨爬 05:00–08:00 · 日爬 08:00–15:00 · 夕爬 15:00–17:00</span>
   </div>
   <div class="topbtns">
-    <div class="hf-badge" id="hfBadge"><span id="hfRead">无朝向</span></div><button class="iconbtn locbtn hf-toggle on" id="hfToggle" aria-pressed="true" aria-label="跟随视角开关"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 L13.5 13.5 L8.5 15.5 L10.5 10.5 Z" fill="#e2ad59" stroke="none"/></svg>跟随视角</button><button class="iconbtn" id="rotBtn" aria-label="自动旋转">⟳</button>
+    <div class="hf-badge" id="hfBadge"><span id="hfRead">无朝向</span></div><button class="iconbtn locbtn hf-toggle on" id="hfToggle" aria-pressed="true" aria-label="跟随视角开关"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 L13.5 13.5 L8.5 15.5 L10.5 10.5 Z" fill="#f9e79f" stroke="none"/></svg>跟随视角</button><button class="iconbtn" id="rotBtn" aria-label="自动旋转">⟳</button>
     <button class="iconbtn" id="resetBtn" aria-label="全景">⌂</button>
   </div>
 </div>
@@ -394,7 +395,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.92
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.93
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2490,7 +2491,7 @@ function onGeoPos(pos){
   userLoc={lon:f.lon,lat:f.lat}; // v2.11.5: remember the fix (GPS state for the blue dot; nearby no longer re-sorts by it)
   const firstFix=geoFirst; geoFirst=false;
   if(firstFix&&!(wasBgHold&&hadDot)){
-    flyTo(f.lon,f.lat,Math.min(camState.size,_GEO_LAND_SIZE),camState.az,camState.el,null,true); // v2.11.89: first fix lands at size 8.5 (was 11) — measured from the user 2026-12-08 10:15 screenshot (car width/area -> ~8.5); never zooms out if already closer; v2.11.92: sys flight, writes neither manual clock
+    flyTo(f.lon,f.lat,Math.min(camState.size,_GEO_LAND_SIZE),camState.az,intro!==null?0.40:camState.el,null,true); // v2.11.93: if the first fix lands mid-intro, take el 0.40 directly — the interpolated camState.el (portrait 0.88 -> 0.40) would freeze the camera at a steep angle that, with no heading, nothing corrected // v2.11.89: first fix lands at size 8.5 (was 11) — measured from the user 2026-12-08 10:15 screenshot (car width/area -> ~8.5); never zooms out if already closer; v2.11.92: sys flight, writes neither manual clock
   } else if(Date.now()-_lastManual>8000&&Date.now()-_lastFollow>=3000){
     // v2.11.89: ONE-SHOT idle re-land (NOT continuous follow — _CAM_FOLLOW stays false). When the user has not dragged/panned/zoomed in the last 8 s and the fix is meaningfully off-centre, the view lands back on the close-up once (at most once every ~3 s, so a walking fix does not re-fly on every update); while the user is interacting the camera never moves. The threshold scales with the view (15% of size, floor 3 units ≈ 65 m) so a 45 m stroll never recenters. Size/az/el come from camGoal (the view the camera is heading to), NOT camState — right after the first fix the camera is still damping from the panorama toward size 8.5, and reading camState there would yank the zoom back out.
     const [ux,uz]=sceneOf(f.lon,f.lat);
@@ -3455,28 +3456,34 @@ function tick(){
       if(Math.abs(_dS)<0.005){ /* compass noise floor: hold */ }
       else if(Math.abs(_dS)<0.04){ camState.az=_tgt; } // small: snap, feels glued
       else { camState.az+=_dS*(1-Math.exp(-dt*9)); } // big: fast nudge; generic 5.5 below adds more
-      // follow close-up — ease the camera size toward 8.5 (== _GEO_LAND_SIZE,
-      // the measured close-up from the user's 2026-12-08 10:15 screenshot).
-      // Gated on 8 s idle so a manual pinch/wheel zoom still works; once the user
-      // stops touching, the size glides back to 8.5 on its own. Follow off: untouched.
-      // v2.11.91: the pitch glides back to the normal 0.40 under the same gate
-      // (user 2026-12-08 15:18, chose 8 s auto-return to the normal angle).
-      // v2.11.92: the gate reads _lastCamManual, not _lastManual — only a user
-      // change to el/size restarts the 8 s clock (a tap or a pure-horizontal
-      // drag does not), and the centre glides back onto the user too: an 18 m
-      // offset sat under the 65 m re-land threshold and could never come back
-      // (user 2026-12-08 16:09: after one downward swipe the view never
-      // returned to normal). This is the return-to-normal, NOT continuous
-      // follow — the camera still never chases the user while they walk.
-      if(Date.now()-_lastCamManual>8000){
-        camGoal.size+=(_HF_LAND_SIZE-camGoal.size)*(1-Math.exp(-dt*2));
-        camGoal.el+=(0.40-camGoal.el)*(1-Math.exp(-dt*2));
-        if(userLoc){ // v2.11.92: glide the centre onto the user at the same easing — userLoc is the latest in-range fix; the follow block already requires in-park + a heading
-          const _g2=1-Math.exp(-dt*2);
-          const [ux,uz]=sceneOf(userLoc.lon,userLoc.lat);
-          camGoal.tx+=(ux-camGoal.tx)*_g2; camGoal.tz+=(uz-camGoal.tz)*_g2;
-          const _ll=llOf(camGoal.tx,camGoal.tz); camGoal.ty=yOf(demAt(_ll[0],_ll[1]))+1.2; // target height follows the slid target (same rule as the flyTo landing)
-        }
+    }
+    // v2.11.93: the el/size/centre glide-back lives OUTSIDE the heading gate
+    // (user 2026-12-08 16:59, Muse browser: no compass, no GPS heading while
+    // standing still, so _hh was null and the glide never ran once — the view
+    // opened wrong and stayed wrong). Only the az snap needs a heading; the
+    // return to the normal 0.40 / 8.5 / on-user runs on the same 8 s idle gate
+    // with no heading at all, and az simply stays at its landing value.
+    // follow close-up — ease the camera size toward 8.5 (== _GEO_LAND_SIZE,
+    // the measured close-up from the user's 2026-12-08 10:15 screenshot).
+    // Gated on 8 s idle so a manual pinch/wheel zoom still works; once the user
+    // stops touching, the size glides back to 8.5 on its own. Follow off: untouched.
+    // v2.11.91: the pitch glides back to the normal 0.40 under the same gate
+    // (user 2026-12-08 15:18, chose 8 s auto-return to the normal angle).
+    // v2.11.92: the gate reads _lastCamManual, not _lastManual — only a user
+    // change to el/size restarts the 8 s clock (a tap or a pure-horizontal
+    // drag does not), and the centre glides back onto the user too: an 18 m
+    // offset sat under the 65 m re-land threshold and could never come back
+    // (user 2026-12-08 16:09: after one downward swipe the view never
+    // returned to normal). This is the return-to-normal, NOT continuous
+    // follow — the camera still never chases the user while they walk.
+    if(Date.now()-_lastCamManual>8000){
+      camGoal.size+=(_HF_LAND_SIZE-camGoal.size)*(1-Math.exp(-dt*2));
+      camGoal.el+=(0.40-camGoal.el)*(1-Math.exp(-dt*2));
+      if(userLoc){ // v2.11.92: glide the centre onto the user at the same easing — userLoc is the latest in-range fix; the follow block already requires in-park (a heading is no longer required, v2.11.93)
+        const _g2=1-Math.exp(-dt*2);
+        const [ux,uz]=sceneOf(userLoc.lon,userLoc.lat);
+        camGoal.tx+=(ux-camGoal.tx)*_g2; camGoal.tz+=(uz-camGoal.tz)*_g2;
+        const _ll=llOf(camGoal.tx,camGoal.tz); camGoal.ty=yOf(demAt(_ll[0],_ll[1]))+1.2; // target height follows the slid target (same rule as the flyTo landing)
       }
     }
   }

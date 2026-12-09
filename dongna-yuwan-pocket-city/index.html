@@ -2680,125 +2680,10 @@ var fill=new THREE.DirectionalLight(0xdfeaf5,0.28);
 fill.position.set(-120,90,-140);
 scene.add(fill);
 
-/* ==== day + night: time & weather linkage (2026-12-09 user decisions) ====
-   15:48: time goes straight into the formal build (no sample) — the sun,
-   sky and light follow the visitor's real local clock (morning / noon /
-   dusk / night), smoothly interpolated, no hard jumps.
-   15:50: weather is back on — live Open-Meteo for Daxin (107.06E, 22.72N);
-   sunny / cloudy / fog follow the real weather; offline or unreachable
-   falls back silently to time-only + default sunny, never invented.
-   HARD RULE (15:50): never show rain — a rainy code renders as overcast
-   (dimmer light, greyer sky), no rain particles, no rain effect of any
-   kind. Snow / other codes likewise render as overcast.
-   Keyframe approach borrowed from the Funa toon-3d sample (STOPS + lerp);
-   noon stop is exactly the v1 look (sky PAPER, sun 0xffe7bd 1.25 at
-   (130,200,90), hemi 0xfff6e6/0x9ccb85 0.85) so daytime is unchanged.
-   Night keeps hemi ~0.36 + the cool fill so the map stays readable and
-   the DOM dots / popups (which are not lit by the scene) stay legible. */
-var DN_STOPS=[
- {h:0,   sky:0x1a2238, sun:0x000000, sunI:0,    hs:0x8fa3c8, hg:0x55604f, hemi:0.36, sp:[0,-120,60]},
- {h:5,   sky:0x20294a, sun:0x000000, sunI:0,    hs:0x93a5c8, hg:0x5a6353, hemi:0.36, sp:[60,-80,60]},
- {h:6.5, sky:0xf6d9a8, sun:0xffab5e, sunI:1.15, hs:0xffe2b8, hg:0x9ccb85, hemi:0.62, sp:[190,45,60]},
- {h:9,   sky:0xf4efe2, sun:0xfff2cf, sunI:1.25, hs:0xfff6e6, hg:0x9ccb85, hemi:0.85, sp:[165,150,80]},
- {h:12,  sky:0xf4efe2, sun:0xffe7bd, sunI:1.25, hs:0xfff6e6, hg:0x9ccb85, hemi:0.85, sp:[130,200,90]},
- {h:16,  sky:0xf4efe2, sun:0xffe9b0, sunI:1.2,  hs:0xfff3d8, hg:0x9ccb85, hemi:0.82, sp:[40,185,95]},
- {h:17.5,sky:0xf2b57e, sun:0xff8a3c, sunI:0.95, hs:0xffd9a0, hg:0x8fa878, hemi:0.6,  sp:[-120,70,70]},
- {h:19.5,sky:0x2c3350, sun:0x000000, sunI:0,    hs:0x8fa3c8, hg:0x55604f, hemi:0.38, sp:[-160,-40,60]},
- {h:21,  sky:0x141c30, sun:0x000000, sunI:0,    hs:0x8fa3c8, hg:0x4f5a48, hemi:0.36, sp:[0,-120,60]},
- {h:23.5,sky:0x182036, sun:0x000000, sunI:0,    hs:0x8fa3c8, hg:0x55604f, hemi:0.36, sp:[0,-120,60]},
- {h:24,  sky:0x1a2238, sun:0x000000, sunI:0,    hs:0x8fa3c8, hg:0x55604f, hemi:0.36, sp:[0,-120,60]}
-];
-function _dnLerp(a,b,t){return a+(b-a)*t;}
-var _dnC1=new THREE.Color(), _dnC2=new THREE.Color();
-function _dnMix(hexA,hexB,t){_dnC1.setHex(hexA);_dnC2.setHex(hexB);return _dnC1.clone().lerp(_dnC2,t);}
-function _dnSample(h){
-  h=((h%24)+24)%24;
-  var a=DN_STOPS[0], b=DN_STOPS[DN_STOPS.length-1];
-  for(var i=0;i<DN_STOPS.length-1;i++){if(h>=DN_STOPS[i].h&&h<=DN_STOPS[i+1].h){a=DN_STOPS[i];b=DN_STOPS[i+1];break;}}
-  var t=(b.h===a.h)?0:(h-a.h)/(b.h-a.h);
-  return {sky:_dnMix(a.sky,b.sky,t), sunC:_dnMix(a.sun,b.sun,t),
-    sunI:_dnLerp(a.sunI,b.sunI,t), hs:_dnMix(a.hs,b.hs,t), hg:_dnMix(a.hg,b.hg,t),
-    hemi:_dnLerp(a.hemi,b.hemi,t),
-    sp:[_dnLerp(a.sp[0],b.sp[0],t),_dnLerp(a.sp[1],b.sp[1],t),_dnLerp(a.sp[2],b.sp[2],t)]};
-}
-/* weather: WMO code -> scene condition. Only sunny / cloudy / fog exist as
-   states; rain and snow codes deliberately collapse to 'cloudy'. */
-function _dnWxCondition(code){
-  if(code===null||code===undefined) return 'sunny';
-  if(code===0) return 'sunny';
-  if(code===45||code===48) return 'fog';
-  return 'cloudy';
-}
-var _dnWx={status:'pending', code:null, cloud:0, precip:0, condition:'sunny', source:'fallback'};
-var _dnWxOverride=null; /* test hook: {code,cloud} forces weather, 'offline' forces fallback, null = live */
-var _dnHourOverride=null; /* test hook: forced hour, null = real local time */
-var _dnFog=new THREE.Fog(0xd8e4dc,240,500); /* attached only while foggy */
-var _dnState={};
-function _dnNowHour(){var d=new Date();return d.getHours()+d.getMinutes()/60;}
-function _dnFetchWx(){
-  if(_dnWxOverride!==null) return; /* test override in force */
-  if(typeof fetch!=='function'){_dnWx={status:'offline',code:null,cloud:0,precip:0,condition:'sunny',source:'fallback'};_dnApply();return;}
-  var ctl=null, to=0;
-  try{ctl=new AbortController();to=setTimeout(function(){try{ctl.abort();}catch(e){}},8000);}catch(e){ctl=null;}
-  var p=fetch('https://api.open-meteo.com/v1/forecast?latitude=22.72&longitude=107.06&current=weather_code,cloud_cover,precipitation&timezone=Asia%2FShanghai',ctl?{signal:ctl.signal}:{});
-  p.then(function(r){if(!r.ok) throw new Error('wx http '+r.status);return r.json();})
-   .then(function(j){
-     if(to)clearTimeout(to);
-     var cur=j&&j.current?j.current:null; if(!cur||cur.weather_code===undefined) throw new Error('wx no current');
-     _dnWx={status:'ok',code:cur.weather_code,cloud:cur.cloud_cover||0,precip:cur.precipitation||0,
-       condition:_dnWxCondition(cur.weather_code),source:'live'};
-     _dnApply();
-   })
-   .catch(function(){
-     if(to)clearTimeout(to);
-     _dnWx={status:'offline',code:null,cloud:0,precip:0,condition:'sunny',source:'fallback'};
-     _dnApply();
-   });
-}
-function _dnApply(){
-  var h=(_dnHourOverride!==null)?_dnHourOverride:_dnNowHour();
-  var s=_dnSample(h);
-  var wx;
-  if(_dnWxOverride==='offline'){wx={status:'offline',code:null,cloud:0,condition:'sunny',source:'fallback'};}
-  else if(_dnWxOverride){wx={status:'ok',code:_dnWxOverride.code,cloud:_dnWxOverride.cloud||0,condition:_dnWxCondition(_dnWxOverride.code),source:'test'};}
-  else wx=_dnWx;
-  var sunI=s.sunI, hemiI=s.hemi, sky=s.sky.clone(), hs=s.hs.clone(), fogOn=false;
-  if(wx.condition==='cloudy'){
-    var c=Math.max(0,Math.min(100,wx.cloud||60))/100;
-    sunI*=1-0.5*c; hemiI*=1-0.25*c;
-    sky.lerp(new THREE.Color(0x9aa0a4),0.35*c);
-    hs.lerp(new THREE.Color(0xcfd4d2),0.3*c);
-  }else if(wx.condition==='fog'){
-    sunI*=0.55; hemiI*=0.85;
-    sky.lerp(new THREE.Color(0xb9c0c2),0.5);
-    hs.lerp(new THREE.Color(0xcfd4d2),0.4);
-    fogOn=true;
-  }
-  scene.background.copy(sky);
-  sun.color.copy(s.sunC); sun.intensity=sunI;
-  sun.position.set(s.sp[0],s.sp[1],s.sp[2]);
-  hemi.color.copy(hs); hemi.groundColor.copy(s.hg); hemi.intensity=hemiI;
-  if(fogOn){scene.fog=_dnFog;_dnFog.color.copy(sky);}
-  else scene.fog=null;
-  _dnState={hour:+h.toFixed(2), sky:'#'+sky.getHexString(), sunI:+sunI.toFixed(3),
-    sunColor:'#'+sun.color.getHexString(), hemiI:+hemiI.toFixed(3),
-    sunPos:[Math.round(s.sp[0]),Math.round(s.sp[1]),Math.round(s.sp[2])],
-    weather:{status:wx.status, code:(wx.code===undefined?null:wx.code),
-      cloud:wx.cloud||0, condition:wx.condition, source:wx.source},
-    rainShown:false};
-}
-window.__daynight={
-  state:function(){return _dnState;},
-  setHour:function(h){_dnHourOverride=((h%24)+24)%24;_dnApply();return _dnState;},
-  clearHour:function(){_dnHourOverride=null;_dnApply();return _dnState;},
-  setWeather:function(w){_dnWxOverride=(w==='offline')?'offline':(w||null);_dnApply();return _dnState;},
-  clearWeather:function(){_dnWxOverride=null;_dnFetchWx();return _dnState;},
-  refresh:function(){_dnApply();return _dnState;}
-};
-_dnApply();
-_dnFetchWx();
-setInterval(_dnApply,60000); /* re-evaluate time every minute */
-setInterval(_dnFetchWx,30*60*1000); /* refresh weather every ~30 min */
+/* v6 (user: 时间天气那套全去掉): light is fixed at noon — sky PAPER #f4efe2,
+   sun 0xffe7bd 1.25 at [130,200,90], hemi 0xfff6e6/0x9ccb85 0.85 (the initial
+   values above). No time-driven change, no live weather fetch, no weather.
+   The day-night debug interface and the weather hooks are gone with the block. */
 
 var map=new THREE.Group(); scene.add(map);
 /* 2026-12-09 14:44 user: "整个长方形，要正正横着" — the whole rectangular
@@ -2811,6 +2696,27 @@ map.rotation.y=BASE_ROT;
 /* ---- paper table (the diorama base) ---- */
 var table=box((WIN[1]-WIN[0])+5,1,(WIN[3]-WIN[2])+5,TABLE,CX,-0.52,CZ);
 table.castShadow=false; table.receiveShadow=true; map.add(table);
+
+/* ---- v6 (user: 全景的空地要铺满绿草地，像 2D 正式版): a flat grass apron
+   around the terrain so the panorama (and the opening view) shows green grass
+   to the screen edges, not the paper background. Four border strips at y=0.88
+   (just below land 0.9), GRASS #75bc57 — the dominant terrain colour. Clean
+   grass only: no trees, no houses, no roads on it. Extends 300u so even a
+   tall portrait panorama is covered (390x844 needs ~245u north/south). */
+(function(){
+  var E=300, y=0.88;
+  function strip(x0,z0,x1,z1){
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),
+      new THREE.MeshLambertMaterial({color:GRASS}));
+    m.rotation.x=-Math.PI/2;
+    m.position.set((x0+x1)/2,y,(z0+z1)/2);
+    m.receiveShadow=true; map.add(m);
+  }
+  strip(WIN[0]-E,WIN[2]-E,WIN[1]+E,WIN[2]); /* north */
+  strip(WIN[0]-E,WIN[3],WIN[1]+E,WIN[3]+E); /* south */
+  strip(WIN[0]-E,WIN[2],WIN[0],WIN[3]);     /* west */
+  strip(WIN[1],WIN[2],WIN[1]+E,WIN[3]);     /* east */
+})();
 
 /* ---- heightfield terrain from the precomputed grid ---- */
 (function buildTerrain(){
@@ -2969,6 +2875,49 @@ function shoreSamples(poly,step){
   }
 })();
 
+/* ---- v6 (user: 河岸加一圈抬高的堤岸，沿河弯走): a low levee ring along the
+   river banks only (not the islands). Top = grass green, beige edge on the
+   water side, water-facing side one shade darker (the shadow side). Thin:
+   ~0.7u wide, ~0.10u above the land. The thin white waterline is the SHALLOW
+   band above — already there, not added here. ---- */
+(function buildLevee(){
+  var sm=shoreSamples(GEO.river,0.5);
+  var pos=[], col=[], idx=[];
+  var GRASS_C=[0.459,0.737,0.341]; /* 0x75bc57 — same green as the land */
+  var DARK_C=[0.310,0.541,0.235];  /* 0x4f8a3c — one shade darker (shadow side) */
+  var BEIGE_C=[0.949,0.867,0.690]; /* SAND 0xf2ddb0 — beige edge */
+  function quad(a,b,c,d,cc){
+    var v=pos.length/3;
+    pos.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2], d[0],d[1],d[2]);
+    for(var i=0;i<4;i++) col.push(cc[0],cc[1],cc[2]);
+    idx.push(v,v+1,v+2, v,v+2,v+3);
+  }
+  for(var i=0;i<sm.length-1;i++){
+    var A=sm[i], B=sm[i+1];
+    if(Math.hypot(B.x-A.x,B.y-A.y)>1.2) continue;
+    var tA=heightAt(A.x-A.nx*0.5,A.y-A.ny*0.5)+0.10;
+    var tB=heightAt(B.x-B.nx*0.5,B.y-B.ny*0.5)+0.10;
+    var aA=[A.x+A.nx*0.10,0.56,A.y+A.ny*0.10], aB=[B.x+B.nx*0.10,0.56,B.y+B.ny*0.10];
+    var bA=[A.x-A.nx*0.02,tA,A.y-A.ny*0.02], bB=[B.x-B.nx*0.02,tB,B.y-B.ny*0.02];
+    var cA=[A.x-A.nx*0.16,tA,A.y-A.ny*0.16], cB=[B.x-B.nx*0.16,tB,B.y-B.ny*0.16];
+    var dA=[A.x-A.nx*0.50,tA,A.y-A.ny*0.50], dB=[B.x-B.nx*0.50,tB,B.y-B.ny*0.50];
+    var eA=[A.x-A.nx*0.62,heightAt(A.x-A.nx*0.62,A.y-A.ny*0.62),A.y-A.ny*0.62];
+    var eB=[B.x-B.nx*0.62,heightAt(B.x-B.nx*0.62,B.y-B.ny*0.62),B.y-B.ny*0.62];
+    quad(aA,aB,bB,bA,DARK_C);  /* water-side skirt — the shadow side */
+    quad(bA,bB,cB,cA,BEIGE_C); /* beige edge (top) */
+    quad(cA,cB,dB,dA,GRASS_C); /* grass top */
+    quad(dA,dB,eB,eA,GRASS_C); /* land-side skirt */
+  }
+  if(idx.length){
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    g.setIndex(idx); g.computeVertexNormals();
+    var m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+    m.receiveShadow=true; map.add(m);
+  }
+})();
+
 /* ---- paths: warm cream ribbons laid on the terrain ---- */
 function ribbonMesh(pts,width,color,lift,basic){
   /* densify first: some KML trails have 5–18u straight segments (kml-35 has
@@ -3009,8 +2958,8 @@ function ribbonMesh(pts,width,color,lift,basic){
      0.6->0.45u — thinner but still readable at the default zoom; the nav
      orange ribbon (0.85u) and tour green leg (0.7u) stay wide. */
   if(GEO.road.length){
-    map.add(ribbonMesh(GEO.road,0.375,0xa9a396)); /* v5 (user: 马路按 2D 正式版粗细): road edge 1.6->0.375u (= 6px at U=16) */
-    map.add(ribbonMesh(GEO.road,0.25,0xf2eee5,0.02)); /* v5: road face 1.1->0.25u (= 4px at U=16) */
+    map.add(ribbonMesh(GEO.road,0.45,0xa9a396)); /* v6 (user: 马路加大一点): road edge 0.375->0.45u (+20%) */
+    map.add(ribbonMesh(GEO.road,0.30,0xf2eee5,0.02)); /* v6: road face 0.25->0.30u (+20%) */
   }
   for(var k in GEO.trails) map.add(ribbonMesh(GEO.trails[k],0.125,0xd8d4cc)); /* v5 (user: 步道按 2D 正式版粗细): trail 0.5->0.125u (= 2px at U=16) */
   (GEO.trailsDrawOnly||[]).forEach(function(t){ map.add(ribbonMesh(t,0.125,0xd8d4cc)); }); /* v5: draw-only trail same 0.125u */
@@ -3103,7 +3052,7 @@ function ringDots(pts,spacing,radius,color,y,closed){
 /* ---- trees: rounded low-poly clusters, SMALLER than the section sample
    (crown ~0.35-0.45u, ~1u tall) — 5 InstancedMeshes for all 73 trees (v5: east keep 10%, 8 of 75) ---- */
 (function(){
-  var spots=GEO.trees; // [x, y, kind, s]
+  var spots=GEO.trees.filter(function(t){return Math.hypot(t[0]-18.30,t[1]-25.18)>3.0;}); // v6 (user: 百辣码头那几棵树去掉): drop the 3 trees hugging Baila Wharf (18.30,25.18) — 73 -> 70
   var n=spots.length;
   var trunkGeo=new THREE.CylinderGeometry(0.09,0.13,0.7,8);
   trunkGeo.translate(0,0.35,0);
@@ -3315,6 +3264,7 @@ var _cars=[];
   var vels=[1.15,0.85,-1.05,0.95,-0.8,1.25,-0.9,0.7];
   for(var ci=0;ci<8;ci++){
     var g=new THREE.Group();
+    g.scale.setScalar(0.7); /* v6 (user: 汽车小一点): 8 sightseeing cars to ~70% */
     g.add(box(1.1,0.32,0.52,_CAR_COLS[ci],0,0.28,0));
     g.add(box(0.6,0.24,0.46,0xf2eee5,0,0.52,0));
     [[0.38,0.26],[0.38,-0.26],[-0.38,0.26],[-0.38,-0.26]].forEach(function(wp){
@@ -3432,7 +3382,7 @@ function stoneCluster(){
        angled, resting against the shore. Stilt house, posts and rails removed. */
     dockG.scale.setScalar(0.6);
     var dp=pushInland(d[0],d[1],1.1);
-    dockG.position.set(dp[0],0.5,dp[1]);
+    dockG.position.set(dp[0],0.37,dp[1]); /* v6 (user: 木板压进土里、只露一半在水面): plank centre at WATER_Y 0.55, top 0.574 (was 0.5 -> top 0.704) */
     dockG.rotation.y=-DOCK_ANG;
     map.add(dockG);
   })();
@@ -3578,7 +3528,7 @@ function stoneCluster(){
       var rf=gableRoof(3.3,1.2,0.4,ROOF); rf.position.y=1.35; lg.add(rf);
       place(lg,p[0],p[1],-0.48); return;
     }
-    if(DOCKN[name]){ var dp=pushInland(p[0],p[1],1.1); place(dockSmall(),dp[0],dp[1]); return; }
+    if(DOCKN[name]){ var dp=pushInland(p[0],p[1],0.3); var dg=dockSmall(); place(dg,dp[0],dp[1]); dg.position.y=0.25; /* v6: plank centre at WATER_Y 0.55, top 0.59 — half above water, half pressed in; push 1.1->0.3 so it sits at the water's edge, not buried on land */ return; }
     if(name==='千层红山'||name==='依娜山'){ place(peakCone(1.3,2.0,0x5a7a52),p[0],p[1]); return; }
     if(name==='花千谷'||name==='川字石林'){ place(stoneCluster(),p[0],p[1]); return; }
     if(name==='相思阿秀'){
@@ -3597,18 +3547,43 @@ function stoneCluster(){
       place(aq,p[0],p[1]); return;
     }
   });
-  /* v3 (user: 安平游客中心左边加一条松鼠长廊): a second corridor, same
-     build as 松鼠长廊 (long platform + pillars + gable roof), placed west
-     of the Anping Visitor Center (38.22,29.99), parallel to it (same
-     rotation 0.889, door faces the entrance). v4 (user red-circle: move it
-     to the red line's endpoint, on the roadside at the bottom, and shrink
-     it 60%): moved to (37.0,35.0), just south of the main road, scale 0.4.
-     v5 (user: 长廊放偏了 — back to the visitor center's LEFT, snug
-     against it, side by side): (37.75,29.61), 0.6u behind the visitor
-     center along its front axis (local -Z, rot 0.889) — visitor roof
-     half-depth 0.30 (at 0.7 scale) + corridor roof half-depth 0.24 +
-     0.06 gap, centres aligned along the long axis, no big gap, no
-     overlap. Scale stays 0.4, rotation 0.889 unchanged. */
+  /* v6 (user: 龙碧滩和霞客栈道做模型): two dedicated spot models, low-poly,
+     Zhuang palette, same builders as the rest (box/cyl/sph/gableRoof). */
+  (function(){
+    /* 龙碧滩 — riverside beach: sandbar at the water's edge (spot 13.08,13.96
+       is in the river, h=0.01). Sand disc top at 0.62, just above WATER_Y
+       0.55, + 3 stones. Centred (12.8,13.96), 0.8 wide x 1.6 long along the
+       river, clear of the boardwalk (west edge ~13.28). */
+    var bb=new THREE.Group();
+    var sand=cyl(0.8,0.8,0.14,SAND,0,0.07,0,20); sand.scale.set(0.5,1,1); bb.add(sand);
+    bb.add(sph(0.16,STONE,0.12,0.18,0.35,1,0.55,1));
+    bb.add(sph(0.12,0x8a8a80,-0.18,0.16,-0.3,1,0.5,1));
+    bb.add(sph(0.10,BROWN,0.05,0.15,-0.55,1,0.5,1));
+    bb.position.set(12.8,0.48,13.96); map.add(bb); /* sand top 0.48+0.14=0.62 */
+    /* 霞客栈道 — cliff-side wooden plank road along the rock wall: deck 2.4
+       long (N-S) x 0.7 wide on posts, railing on the water (west) side,
+       stone blocks behind (east) as the cliff. At the spot (14.04,13.26). */
+    var xk=new THREE.Group();
+    xk.add(box(0.7,0.1,2.4,WOOD,0,0.4,0)); /* deck */
+    [[-0.28,-1.0],[0.28,-1.0],[-0.28,0],[0.28,0],[-0.28,1.0],[0.28,1.0]].forEach(function(p){
+      xk.add(box(0.08,0.4,0.08,WOODD,p[0],0.2,p[1])); });
+    [-0.32,-0.16,0,0.16,0.32].forEach(function(z){ /* railing posts, west side */
+      xk.add(cyl(0.03,0.03,0.55,WOODD,-0.33,0.72,z*3.4,6)); });
+    xk.add(box(0.05,0.05,2.4,WOODD,-0.33,1.0,0)); /* top rail */
+    xk.add(box(0.05,0.05,2.4,WOODD,-0.33,0.72,0)); /* mid rail */
+    xk.add(box(0.5,1.1,0.7,STONE,0.55,0.55,-0.8)); /* cliff blocks, east side */
+    xk.add(box(0.4,0.8,0.6,0x8a8a80,0.5,0.4,0.7));
+    place(xk,14.04,13.26,0);
+  })();
+  /* v6 (user: 长廊说了三遍仍没改对 + 横着摆、对着入口 + 再调小一倍):
+     measured, not guessed. Visitor centre (38.22,29.99), rot 0.889, 0.7 scale,
+     roof 1.125x0.844 -> its west extent is 0.477u. Corridor roof 3.3 long at
+     0.2 scale -> half-length 0.33. Directly WEST of the centre (same y, so it
+     reads as "left" on screen, not diagonal-behind like v5's north-west
+     (37.75,29.61)): centre x = 38.22-0.477-0.33-0.06 = 37.35, 0.06 gap at the
+     closest point, no overlap. Rotation 0: long axis east-west (screen
+     horizontal), local +Z -> south so the front faces the entrance.
+     Scale 0.4 -> 0.2 (half again). */
   (function(){
     var lg=new THREE.Group();
     lg.add(box(3.0,0.14,0.9,WOOD,0,0.5,0));
@@ -3616,7 +3591,7 @@ function stoneCluster(){
       lg.add(cyl(0.05,0.06,0.8,WOODD,x,0.9,0.35,6));
       lg.add(cyl(0.05,0.06,0.8,WOODD,x,0.9,-0.35,6)); });
     var rf=gableRoof(3.3,1.2,0.4,ROOF); rf.position.y=1.35; lg.add(rf);
-    place(lg,37.75,29.61,0.889,0.4); /* v5: visitor center's left, snug against it (0.6u behind it on its front axis); x0.4 (60% smaller) */
+    place(lg,37.35,29.99,0,0.2); /* v6: west of visitor centre, horizontal, front south, x0.2 */
   })();
 })();
 
@@ -3689,7 +3664,7 @@ function syncFromFormal(cx,cy,z){
      portrait maps to zoom 0.53, the sample's whole-map default (0.52). */
   var w=canvas.clientWidth||window.innerWidth, h=canvas.clientHeight||window.innerHeight;
   var aspect=w/h, halfHFit=Math.max(10,38/aspect);
-  zoom=Math.max(0.5,Math.min(6, z*2*halfHFit/h ));
+  zoom=Math.max(0.5,Math.min(14, z*2*halfHFit/h )); /* v6 (user: 最近的视角要和 2D 正式版一样近): old cap 6 clipped max zoom on phones (z=48 needs zoom 9.4 on 390px portrait) — closest view stopped at effective z~31, not 48. Cap 14 lets formal MAXZOOM 48 through; setCam is still the real limit. */
   camTarget.set(cx-CX,0.6,cy-CZ);
   map.rotation.y=BASE_ROT;
   map.updateMatrixWorld(true); /* projection (projectPt) reads map.matrixWorld */
@@ -4045,31 +4020,16 @@ function screenToPlane(sx,sy){
   return [(sx-CW/2)/cam.z+cam.cx,(sy-CH/2)/cam.z+cam.cy];
 }
 function spotScreen(s){return toScreen(s.x,s.y);}
-function openingZoom(){
-  /* v3 B2 (user: 竖屏地图像长条) + v4 (user: 桌面横屏看起来还是个长条，
-     要全屏地图、不要有空的地方): the opening view zooms in so the map
-     COVERS the whole viewport — band height ≈ 1.10x the screen height, so
-     the map reaches the top and bottom edges with no paper/sky gap, on
-     portrait AND on landscape/desktop. The whole-map fit-all on any screen
-     is a thin band with huge empty space above/below, and the map is ~4:1
-     wide so that can never fill the screen. Band screen height ≈
-     (h*sin35.26° + 3.6) * z (the 3.6 absorbs the terrain-height spread and
-     the px/u/zoom scale; calibrated: the formula runs ~4% high — a 0.75
-     target measured 0.72 in v3 — so the 1.10 target lands at ~1.06x,
-     comfortably covering). The 全景 button still shows the whole map; the
-     user pans left/right to see the rest. */
-  const h=_cb.y1-_cb.y0;
-  return Math.min(MAXZOOM, Math.max(minZoom(), (CH*1.10)/(h*0.577+3.6)));
-}
+/* v6 (user: 打开页面第一个画面是中段，第一个画面应该是全景): the opening view
+   is the panorama (fitAll) again — whole map at once, "全景" highlighted.
+   openingZoom() is deleted (unused now). The v5 resize re-apply still holds:
+   defaultView records _openingView, so a WeChat viewport that grows after
+   load re-lands on the panorama instead of sticking at the small zoom. */
 function defaultView(animate){
-  // v3 B2 (user: 竖屏地图像长条) + v4 (user: 要全屏地图): the opening view
-  // zooms in (openingZoom) so the map covers the whole viewport on both
-  // portrait and landscape/desktop. The 全景 button (fitAll) still shows
-  // the whole map.
-  const oz=openingZoom();
-  const pc=clampCentre((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,oz);
-  setCam(pc[0],pc[1],oz,animate);
-  _openingView={z:oz,x:pc[0],y:pc[1]}; /* v5: record the applied opening view */
+  const fz=fitZoom();
+  const pc=clampCentre((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,fz);
+  setCam(pc[0],pc[1],fz,animate);
+  _openingView={z:fz,x:pc[0],y:pc[1]}; /* v5: record the applied opening view */
 }
 function fitAll(animate){
   // 2026-11-28: the 全景 button's view is the true fit-all (the user's
@@ -4118,12 +4078,11 @@ function _introStart(now){
     from:{x:+fc[0].toFixed(2),y:+fc[1].toFixed(2),z:+fz.toFixed(3)}};
 }
 function _introTo(){
-  // end target = the opening view (defaultView): openingZoom on both
-  // orientations (v3 B2 portrait, v4 landscape cover). Recomputed live so
-  // a resize mid-intro still lands on the true current target.
-  const oz=openingZoom();
-  const pc=clampCentre((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,oz);
-  return {x:pc[0],y:pc[1],z:oz};
+  // v6: end target = the opening view (defaultView): the panorama (fitAll).
+  // Recomputed live so a resize mid-intro still lands on the true target.
+  const fz=fitZoom();
+  const pc=clampCentre((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,fz);
+  return {x:pc[0],y:pc[1],z:fz};
 }
 function _introStep(now){
   if(!_intro) return;
@@ -4851,12 +4810,27 @@ function _redrawRoutesOnDecks(ctx){
    (dead, from the 2D template) is not used: the 3D projection is
    isometric, not affine, so each point is projected individually.
    window.__navPulse exposes the gold point's screen position for probes. */
-function _pulseBandScreen(ctx,pts,color,now){
+/* v6 (user: 导航线没有压在路面上 — diagnosis 2026-12-09, probe v5-navdiag):
+   the route DATA is on the road centreline in plan (mean 0.007-0.023u) and the road
+   ribbon is at heightAt+0.03, but toScreen() projects at heightAt+0.9 (marker
+   height), 0.87u above the road — a uniform ~20px shift at default zoom. So the
+   nav/tour lines are projected at ROAD height (heightAt+0.05) here, not marker
+   height, so the line sits exactly on the road centreline. */
+function toScreenRoad(px,py){
+  if(window.__3D){
+    var p=window.__3D.projectToScreen(px,py,window.__3D.heightAt(px,py)+0.05);
+    if(p) return p;
+  }
+  var dx=px-cam.cx, dy=py-cam.cy;
+  return [dx*cam.z+CW/2,dy*cam.z+CH/2];
+}
+function _pulseBandScreen(ctx,pts,color,now,opts){
+  opts=opts||{};
   var n=pts.length; if(n<2)return;
   var i, sp=[];
-  for(i=0;i<n;i++){var s=toScreen(pts[i][0],pts[i][1]); sp.push(s);}
+  for(i=0;i<n;i++){var s=toScreenRoad(pts[i][0],pts[i][1]); sp.push(s);}
   var mid=pts[(n/2)|0];
-  var a=toScreen(mid[0],mid[1]), b=toScreen(mid[0]+1,mid[1]);
+  var a=toScreenRoad(mid[0],mid[1]), b=toScreenRoad(mid[0]+1,mid[1]);
   var ppu=Math.max(6,Math.min(40,Math.hypot(b[0]-a[0],b[1]-a[1])||1));
   var cum=[0];
   for(i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
@@ -4865,7 +4839,7 @@ function _pulseBandScreen(ctx,pts,color,now){
     d=Math.max(0,Math.min(L,d));
     var j=1; while(j<n-1&&cum[j]<d)j++;
     var seg=(cum[j]-cum[j-1])||1, f=(d-cum[j-1])/seg;
-    return toScreen(pts[j-1][0]+(pts[j][0]-pts[j-1][0])*f, pts[j-1][1]+(pts[j][1]-pts[j-1][1])*f);
+    return toScreenRoad(pts[j-1][0]+(pts[j][0]-pts[j-1][0])*f, pts[j-1][1]+(pts[j][1]-pts[j-1][1])*f);
   }
   function strokePath(list){
     ctx.beginPath();
@@ -4891,11 +4865,15 @@ function _pulseBandScreen(ctx,pts,color,now){
   ctx.fillStyle='rgba(245,179,1,0.35)'; ctx.beginPath(); ctx.arc(p[0],p[1],br,0,7); ctx.fill();
   ctx.fillStyle='rgba(245,179,1,0.9)'; ctx.beginPath(); ctx.arc(p[0],p[1],0.24*ppu,0,7); ctx.fill();
   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p[0],p[1],0.13*ppu,0,7); ctx.fill();
-  var st=sp[0], en=sp[n-1];
-  ctx.fillStyle='#1a73e8'; ctx.beginPath(); ctx.arc(st[0],st[1],0.28*ppu,0,7); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(st[0],st[1],0.12*ppu,0,7); ctx.fill();
-  ctx.fillStyle='#e8542f'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3*ppu,0,7); ctx.fill();
-  window.__navPulse={x:+p[0].toFixed(1),y:+p[1].toFixed(1),d:+d.toFixed(2),L:+L.toFixed(2),ppu:+ppu.toFixed(2)};
+  /* v6: tour legs skip the blue start / orange end dots (the 2D formal draws
+     those only for the main route); the gold point debug goes to __tourPulse. */
+  if(opts.dots!==false){
+    var st=sp[0], en=sp[n-1];
+    ctx.fillStyle='#1a73e8'; ctx.beginPath(); ctx.arc(st[0],st[1],0.28*ppu,0,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(st[0],st[1],0.12*ppu,0,7); ctx.fill();
+    ctx.fillStyle='#e8542f'; ctx.beginPath(); ctx.arc(en[0],en[1],0.3*ppu,0,7); ctx.fill();
+  }
+  window[opts.debug||'__navPulse']={x:+p[0].toFixed(1),y:+p[1].toFixed(1),d:+d.toFixed(2),L:+L.toFixed(2),ppu:+ppu.toFixed(2)};
 }
 function draw(){
   /* 3D-formal v1: the map is the 3D Anywhere scene on #gl (behind this
@@ -4909,16 +4887,9 @@ function draw(){
     const rp=(_route&&_route.pts&&_route.pts.length>1)?_route.pts:null;
     const rk=rp?('r'+rp.length+'|'+rp[0][0].toFixed(2)+','+rp[0][1].toFixed(2)+'|'+rp[rp.length-1][0].toFixed(2)+','+rp[rp.length-1][1].toFixed(2)):'';
     if(rk!==draw._rk){draw._rk=rk;window.__3D.setRoute(rp);}
-    /* current tour leg -> green 3D ribbon */
-    let tp=null;
-    try{
-      if(typeof _tour!=='undefined'&&_tour&&_tour.legs&&typeof _tourCurrentLegIdx==='function'){
-        const leg=_tour.legs[_tourCurrentLegIdx()];
-        if(leg&&leg.pts&&leg.pts.length>1)tp=leg.pts;
-      }
-    }catch(e){tp=null;}
-    const tk=tp?('t'+tp.length+'|'+tp[0][0].toFixed(2)+','+tp[0][1].toFixed(2)):'';
-    if(tk!==draw._tk){draw._tk=tk;window.__3D.setTourLegs(tp);}
+    /* v6: tour legs are drawn in 2D screen space now (_tourDrawLegs below) —
+       the 3D green ribbon is cleared so the two layers never double up. */
+    if(draw._tk!=='' ){draw._tk='';window.__3D.setTourLegs(null);}
     window.__3D.render();
     if(!groundDrawn){groundDrawn=true;updateLoading();}
     /* keep the (now unused) 2D ground-cache logic quiet: report the
@@ -4937,6 +4908,9 @@ function draw(){
     _pulseBandScreen(ctx,_route.pts,'#e8542f',performance.now()/1000);
     ctx.restore();
   }
+  /* v6: tour legs (green pulse band, walked grey, next dashed) — same screen
+     space as the main route, drawn after it. */
+  if(window._tourDrawLegs)window._tourDrawLegs(ctx);
   positionMarkers();
 }
 let meLoc=null;
@@ -4949,7 +4923,7 @@ function screenToLonLat(sx,sy){
   return planeToReal(p[0],p[1]);
 }
 window.DONGNA={
-  version:'v3',
+  version:'v6',
   setMyLocation(lon,lat,acc,force){ // ?v=98: acc = coords.accuracy (m); drift guard + accuracy ring; force = manual ◎ 定位 — fresh fix, bypasses both guards (user 2026-12-02 10:40: tap ◎ 定位 did nothing, only nav recovered the dot — the button must truly re-fetch, maximumAge 0, and force the dot to the fresh fix)
     const p=realToPlane(lon,lat);
     const a=(typeof acc==='number'&&isFinite(acc))?acc:null;
@@ -8408,6 +8382,12 @@ document.getElementById('tourNextPhotoBtn').addEventListener('click',function(e)
 // _route — user 20:10), so they are drawn by _tourDrawLegs, called from
 // draw() BEFORE the top ground layer is blitted. __tourDraw keeps only
 // the stop dots + current-stop pulse ring, which stay on top.
+/* v6 (user: 全程游/陆路游的导航线没改 — v5 only changed the main route):
+   tour legs now use the SAME screen-space _pulseBandScreen as the main route,
+   projected at ROAD height (toScreenRoad) so they hug the road. Current leg =
+   green #55a04a pulse band (white underlay + green glow + green core + gold
+   point, no start/end dots); walked = white underlay + grey #c9c9c9; next =
+   white underlay + dashed #8a9a8f (2D formal ?v=125 style, dash scaled by ppu). */
 window._tourDrawLegs=function(ctx){
   if(!_tour||!_tour.legs)return;
   const now=performance.now()/1000;
@@ -8415,28 +8395,29 @@ window._tourDrawLegs=function(ctx){
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
   _tour.legs.forEach(function(leg,li){
     if(!leg.pts||leg.pts.length<2)return;
-    // ?v=97 (user: "没有这么复杂！直接从土司码头向东段行驶绕一圈直接
-    // 就去官田码头了"): only walked + current + next leg are drawn.
-    // Unwalked legs are no longer all drawn as grey dashes, so the
-    // current boat leg (leg 0, eastward ring) is one clean green line
-    // and is not buried under the last boat leg's grey return arc.
+    // ?v=97: only walked + current + next leg are drawn.
     if(li<_tour.startIdx||li>cur+1)return;
     const done=li<cur&&li>=_tour.startIdx;
     const current=li===cur;
-    const draw=function(pts,under,fill,dash,off){
-      ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
-      if(under){ctx.strokeStyle=under;ctx.lineWidth=0.26;ctx.setLineDash([]);ctx.stroke();}
-      if(dash){ctx.setLineDash(dash);ctx.lineDashOffset=off||0;}
-      ctx.strokeStyle=fill;ctx.lineWidth=0.16;ctx.stroke();ctx.setLineDash([]);
+    const draw=function(pts,under,fill,dash){
+      // screen-space line: project at road height, widths in plane units x ppu.
+      var sp=pts.map(function(p){return toScreenRoad(p[0],p[1]);});
+      var mp=pts[(pts.length/2)|0];
+      var a=toScreenRoad(mp[0],mp[1]), b=toScreenRoad(mp[0]+1,mp[1]);
+      var ppu=Math.max(6,Math.min(40,Math.hypot(b[0]-a[0],b[1]-a[1])||1));
+      ctx.beginPath();
+      sp.forEach(function(s,i){i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
+      if(under){ctx.strokeStyle=under;ctx.lineWidth=0.26*ppu;ctx.setLineDash([]);ctx.stroke();}
+      if(dash){ctx.setLineDash([dash[0]*ppu,dash[1]*ppu]);}
+      ctx.strokeStyle=fill;ctx.lineWidth=0.16*ppu;ctx.stroke();ctx.setLineDash([]);
     };
     if(done){
-      draw(leg.pts,'rgba(255,255,255,0.9)','#c9c9c9',null,0);
+      draw(leg.pts,'rgba(255,255,255,0.9)','#c9c9c9',null);
     }else if(current){
-      // ?v=125: current leg is the same pulse light band as the nav line,
-      // #55a04a (tour colour coding kept); walked/next legs unchanged.
-      _pulseBand(ctx,leg.pts,'#55a04a',now);
+      // v6: current leg is the same pulse light band as the nav line, #55a04a.
+      _pulseBandScreen(ctx,leg.pts,'#55a04a',now,{dots:false,debug:'__tourPulse'});
     }else{
-      draw(leg.pts,'rgba(255,255,255,0.55)','#8a9a8f',[1.1,0.55],0);
+      draw(leg.pts,'rgba(255,255,255,0.55)','#8a9a8f',[1.1,0.55]);
     }
   });
   ctx.restore();

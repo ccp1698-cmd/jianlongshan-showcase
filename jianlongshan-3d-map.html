@@ -153,8 +153,12 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .detail.gallery-mode{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(540px,92vw);max-height:86vh;overflow:auto;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0;box-shadow:none;z-index:37}
 .detail.gallery-mode h3,.detail.gallery-mode .micro,.detail.gallery-mode p{display:none} /* v2.11.81: user circled the caption — gallery shows only the six photos */
 .detail.gallery-mode .x{position:static;display:block;width:40px;height:40px;line-height:40px;text-align:center;margin:24px auto 0;padding:0;font-size:22px;color:#222;background:#fff;border:0;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)} /* v2.11.82: X below the photos, centered; v2.11.83: white circle button, dark X (user 2026-12-06 23:06 "X加个白圈" — white X on the light-grey peak label was unreadable) */
-@media (max-width:760px){.detail.gallery-mode{width:min(340px,88vw)}}
-.detail .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin:6px 0 12px} /* v2.11.80: loose collage — breathing room, stagger via --dy */
+@media (max-width:760px){.detail.gallery-mode{width:min(340px,88vw)}.detail.gallery-mode.single-photo{width:min(400px,92vw)}}
+.detail .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin:6px 0 12px}
+/* v2.11.95: single-photo popup — one big polaroid in the same gallery chrome */
+.detail.gallery-mode.single-photo{padding:0}
+.detail.gallery-mode.single-photo .gallery{grid-template-columns:1fr}
+.detail.gallery-mode.single-photo .gallery .slot{width:85%;margin:0 auto;cursor:default} /* v2.11.80: loose collage — breathing room, stagger via --dy */
 .detail .gallery[hidden]{display:none}
 .detail .gallery .slot{display:block;width:100%;background:#fff;border:0;border-radius:3px;box-shadow:0 4px 12px rgba(0,0,0,.35);padding:6px 6px 18px;cursor:pointer;transform:translateY(var(--dy,0px)) rotate(var(--rot,0deg));animation:galFloat 3.6s ease-in-out infinite;animation-delay:var(--dly,0s);will-change:transform}
 .detail .gallery .slot-in{aspect-ratio:4/3;width:100%;background:#2a3a28;border:1.5px dashed #8a9a86;border-radius:2px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9fb09a}
@@ -392,7 +396,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.94
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.95
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2137,6 +2141,15 @@ function _detailXAdapt(){
 }
 function showDetail(title,meta,body,photo,nav,gallery){
   closeSheets();
+  /* v2.11.95: a non-peak point with exactly one photo opens the same
+     polaroid popup as the peaks, but with a single big print — no
+     title/intro, no lightbox layer. Peaks pass a 6-photo gallery;
+     no-photo points fall through to the popup below. */
+  let _single=false;
+  if(!Array.isArray(gallery)||!gallery.length){
+    const _one=(photo&&typeof PHOTOS!=='undefined'&&PHOTOS[photo])?photo:null;
+    if(_one){gallery=[_one];_single=true;}
+  }
   document.getElementById('detailTitle').textContent=title;
   document.getElementById('detailMeta').textContent=meta;
   const _bd=document.getElementById('detailBody');_bd.textContent=body;_bd.hidden=!body; // empty body hides the element, so no gap is left where the text was
@@ -2145,16 +2158,16 @@ function showDetail(title,meta,body,photo,nav,gallery){
   const dt=document.getElementById('detail'), bd=document.getElementById('detailBackdrop');
   if(Array.isArray(gallery)&&gallery.length){ // v2.11.78: peaks show a 6-slot photo gallery instead of the single photo
     if(ph){ph.hidden=true;if(img)img.removeAttribute('src');}
-    _renderGallery(gallery);
+    _renderGallery(gallery,_single);
     if(gl)gl.hidden=false;
-    if(dt)dt.classList.add('gallery-mode'); // v2.11.79: centered modal
+    if(dt){dt.classList.add('gallery-mode'); if(_single)dt.classList.add('single-photo'); else dt.classList.remove('single-photo');} // v2.11.79: centered modal
     if(bd)bd.hidden=false;
     document.getElementById('detailTitle').textContent='';document.getElementById('detailMeta').textContent='';_bd.textContent='';_bd.hidden=true; // v2.11.81: no caption — name/height/desc removed from the gallery
   }else{
     if(gl)gl.hidden=true;
     const src=photo?(typeof PHOTOS!=='undefined'&&PHOTOS[photo]?PHOTOS[photo]:photo):null;
     if(ph&&img){if(src){img.src=src;ph.hidden=false;}else{ph.hidden=true;img.removeAttribute('src');}}
-    if(dt)dt.classList.remove('gallery-mode');
+    if(dt){dt.classList.remove('gallery-mode'); dt.classList.remove('single-photo');}
     if(bd)bd.hidden=true;
   }
   // v2.10.2: optional external-navigation button (nearby scenic areas only;
@@ -2173,21 +2186,21 @@ let _lbGallery=[], _lbIdx=0;
 const _GALLERY_ROTS=[-4,3,-2,2.5,-3.5,2]; // v2.11.80: collage — each print its own tilt
 const _GALLERY_DYS=['-6px','5px','-3px','6px','-4px','4px']; // v2.11.80: collage — staggered up/down, loose not crowded
 const _GALLERY_DLYS=['0s','0.4s','0.8s','1.2s','1.6s','2s']; // v2.11.79: staggered float, exact strings (no float-point artefacts)
-function _renderGallery(gallery){
+function _renderGallery(gallery,single){
   const gl=document.getElementById('detailGallery'); if(!gl)return;
   gl.innerHTML='';
   gallery.forEach((key,i)=>{
     const b=document.createElement('button');
     b.className='slot'; b.type='button';
-    b.style.setProperty('--rot',(_GALLERY_ROTS[i%_GALLERY_ROTS.length]||0)+'deg');
-    b.style.setProperty('--dy',_GALLERY_DYS[i%_GALLERY_DYS.length]);
-    b.style.setProperty('--dly',_GALLERY_DLYS[i%_GALLERY_DLYS.length]);
+    b.style.setProperty('--rot',single?'0deg':(_GALLERY_ROTS[i%_GALLERY_ROTS.length]||0)+'deg');
+    b.style.setProperty('--dy',single?'0px':_GALLERY_DYS[i%_GALLERY_DYS.length]);
+    b.style.setProperty('--dly',single?'0s':_GALLERY_DLYS[i%_GALLERY_DLYS.length]);
     const w=document.createElement('div'); w.className='slot-in';
     const src=key&&typeof PHOTOS!=='undefined'&&PHOTOS[key]?PHOTOS[key]:null;
     if(src){
       const im=document.createElement('img'); im.src=src; im.alt='';
       w.appendChild(im);
-      b.addEventListener('click',()=>{lbOpen(gallery,i);});
+      if(!single)b.addEventListener('click',()=>{lbOpen(gallery,i);});
     }else{
       w.innerHTML=_GALLERY_PH_SVG+'<span class="ph-tx">待上传</span>';
       b.addEventListener('click',()=>{geoToast('照片待上传，敬请期待');});

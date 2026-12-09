@@ -257,7 +257,9 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
    first button of the right group) so both pills still sit right. */
 #nearbyBtn{white-space:nowrap}
 #guideBtn{white-space:nowrap}
-#guideBtn svg{width:14px;height:14px;vertical-align:-2px} /* ?v=126 g22: 书本图标 currentColor，平时墨绿字色、面板打开时 .on 变白字 */
+#guideBtn svg{width:14px;height:14px;vertical-align:-2px}
+#followBtn{white-space:nowrap}
+#followBtn svg{width:14px;height:14px;vertical-align:-2px} /* ?v=13: 靶心图标 currentColor，跟书本/图钉图标同款；开时 .chip.on 变绿底白字 */ /* ?v=126 g22: 书本图标 currentColor，平时墨绿字色、面板打开时 .on 变白字 */
 #nearbyBtn svg{width:14px;height:14px;vertical-align:-2px} /* ?v=126 g24: 图钉图标 currentColor，平时墨绿字色、面板打开时 .on 变白字（跟书本图标同款） */
 .nnav svg{width:14px;height:14px;vertical-align:-2px} /* ?v=126 g24: 立即导航箭头 currentColor，绿按钮白字就是白色 */
 #locToast{position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;background:rgba(38,60,53,.93);color:#fff;font-size:13px;line-height:1.4;padding:8px 14px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;max-width:88vw;text-align:center}
@@ -502,6 +504,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 <div class="topbar">
   <div class="ttl"><img id="logoImg" alt="峒那屿湾"></div>
   <button class="chip" id="guideBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg> 旅游攻略</button>
+  <button class="chip" id="followBtn" style="display:none"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg> 跟随视角</button>
   <button class="chip" id="nearbyBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg> 附近景区推荐</button>
   <button class="chip" id="langBtn" type="button" title="中英文切换"><b>中</b> | EN</button>
 </div>
@@ -596,6 +599,7 @@ const _IC_GCLOCK='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><p
 const _IC_GBOAT='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.15.52-.06.78L3.95 19zM6 6h12v3.97L12 8 6 9.97V6z"/></svg>';
 const _IC_GCALL='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>';
 const _IC_GBOOK='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>';
+const _IC_FOLLOW='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>'; // ?v=13: crosshair/target icon for the follow-view button (currentColor, same 24x24 style as the other _IC icons)
 const _IC_GCAM='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>';
 const _IC_GFOOD='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>';
 const _IC_GFAC='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>';
@@ -615,7 +619,7 @@ const _IC_FALLS='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fil
 const I18N={
 zh:{
  title:'峒那屿湾·景区智慧导览',
- guideBtn:_IC_GBOOK+' 旅游攻略',locate:'◎ 定位',nearbyBtn:_IC_GPIN+' 附近景区推荐',
+ guideBtn:_IC_GBOOK+' 旅游攻略',followBtn:_IC_FOLLOW+' 跟随视角',locate:'◎ 定位',nearbyBtn:_IC_GPIN+' 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
  listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',realBtn:'实景',
  viewerEmpty:'实景照片待上传，敬请期待',listTitle:'景点',
@@ -694,7 +698,7 @@ zh:{
 },
 en:{
  title:'Dongna Yuwan · Smart Scenic Guide',
- guideBtn:_IC_GBOOK+' Guide',locate:'◎ Locate',nearbyBtn:_IC_GPIN+' Nearby',
+ guideBtn:_IC_GBOOK+' Guide',followBtn:_IC_FOLLOW+' Follow',locate:'◎ Locate',nearbyBtn:_IC_GPIN+' Nearby',
  dockAll:'Panorama',dockWest:'West',dockMid:'Central',dockEast:'East',
  listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',realBtn:'Photos',
  viewerEmpty:'Real photos coming soon',listTitle:'Spots',
@@ -875,6 +879,7 @@ function _applyLang(){
   if(logo)logo.alt=_lang==='en'?'Dongna Yuwan':'峒那屿湾';
   const set=function(id,txt){const el=document.getElementById(id);if(el)el.innerHTML=txt;};
   set('guideBtn',_t('guideBtn'));
+  set('followBtn',_t('followBtn')); // ?v=13: 跟随视角按钮跟语言走（同旅游攻略）
   set('nearbyBtn',_t('nearbyBtn'));
   set('tourQuickFull',_t('tourQuickFull')); // ?v=126 g17: 底部快捷游览按钮跟语言走
   set('tourQuickLand',_t('tourQuickLand'));
@@ -1045,7 +1050,7 @@ function planeToReal(x,y){
 // branch, replaced by the port below); the ground river is DIO_RIVER.
 const DIO_RIVER='#D3ECEA', // ?v=127 Atlas: EveryCityMap Atlas palette (user 2026-12-06: Atlas 风格用到正式版) — river fill; stroke #789A9D added in renderGroundInto; was #8ec9e8
   DIO_ISLAND='#fdfcf7', // ?v=127 formal (user 2026-12-07: 陆地的绿去掉，陆地跟纸底融成一片）— land base = paper #fdfcf7 (was a light green, one shade lighter than islands); the ring fill below uses this, so any ring land outside the river reads as paper, not green. Islands stay DIO_ISLAND_FLAT #58B268.
-  DIO_ISLAND_FLAT='#58B268', // ?v=127-osmroad (user 2026-12-06: 小岛用色卡 #58B268）— the 15 islands #58B268; was Atlas park #B8BE9D
+  DIO_ISLAND_FLAT='#51A460', // ?v=13 (user 2026-12-10 01:04: 岛的绿色深一点点 — ~8% darker than #58B268, still light green, not dark green; all 15 islands read this one constant) — was #58B268 per user 2026-12-06 colour card; was Atlas park #B8BE9D
   DIO_ROAD='#A9A396', DIO_ROAD_EDGE='#A9A396', DIO_TRAIL='#D8D4CC', // ?v=127 gapfix (user 2026-12-07: 步道线条调淡）— Atlas roads lightened: secondary/primary #A9A396, minor #C6C1B8; was #57534C/#37332F/#98938B // ?v=127 bridge+trail (user 2026-12-07: 步道再调淡）— trail #C6C1B8 -> #D8D4CC, one notch paler; road untouched
   DIO_WOOD='#d9b47c', DIO_WOOD_EDGE='#b98f5e', DIO_BRIDGE='#f2ead8', DIO_BRIDGE_EDGE='#cfc2a4',
   DIO_LEAF='#58b368', DIO_TRUNK='#8a6a42';
@@ -1752,7 +1757,7 @@ const _BLDG_LIST=[
 [22.27,26.19,'railing',16],[23.16,26.19,'railing',16],[24.06,26.19,'railing',16],[24.95,26.19,'railing',16],[25.84,26.19,'railing',16],[26.73,26.19,'railing',16], // ?v=93: 官田码头以东河的南岸栈道栏杆直段 (user 23:13; Boardwalk Railing Run, 真键名 boardwalk-railing-run-4851f1; 水平版跨长 0.986xw, 6 段首尾相接, 红线 (21.82,26.20)->(27.18,26.17))
 [15.34,15.47,'karst',10.5], // ?v=93: 喀斯特石峰放花千谷 (user 23:24; Karst Limestone Peak, rotY=45deg; 点位 (15.34,15.47), DATA 不动) // ?v=123: 宽 28->21 (user 2026-12-03 09:56 花千谷模型调小约 25%), 高约 2.1u。 // ?v=127 formal (user 2026-12-07: 花千谷的模型调小一倍): 宽 21->10.5, 高约 1.05u, 位置不动。
 // ?v=127 push 43 (user 2026-12-07 红圈 "那个树去掉"): 婆皇岛东边那棵油橄榄树 [37.09,20.76,'olivetree',24] 已删，岛上其他树/路/点位不动。
-[24.3,17.92,'flowerhouse',24], // ?v=127-osmroad push 58 (user 2026-12-09: 峒那花屋卡通版放到正式版）: photo-based cartoon sprite (438x512, iso 35.26/45), bottom-centre anchored on the KML spot; front (+z, balcony/flower-arch/stairs) faces south to the kml-06 south leg; w24 = 1.5u wide, ~1.75u tall
+// ?v=13 (user 2026-12-10 01:17: 峒那花屋按实拍重做树屋）: the cartoon sprite is gone — the treehouse is a real 3D model now (flowerTreehouse() in the spot loop); the spot stays at (24.3,17.92), front still +z/south to kml-06. The flowerhouse base64 stays in _BLDG_SRC (unused).
 [15.35,18.73,'shuangyutai',24], // ?v=127-osmroad push 59 (user 2026-12-09: 双鱼台用简洁版）: photo-based simple sprite (512x474, iso 35.26/45), bottom-centre anchored on the KML spot; front (+z, open pavilion + 2 white lifebuoys) faces south as baked — the west-facing re-bakes (rotY -90/-45) hid the lifebuoys behind the roof, so the picked south-facing sprite is installed; its water slab abuts the river's south bend, pavilion on the east bank 0.7u from the water
 [14.99,16.48,'huaqiangu',20], // ?v=127-osmroad push 59 (user 2026-12-09: 花千谷用卡通版）: photo-based cartoon terrain sprite (512x416, iso 35.26/45), bottom-centre anchored on the KML spot; water band at the NW corner faces the river (NW ~1u), boardwalk west, road from the south entrance — orientation baked in, no 2D rotation; w20 so the west edge (x 14.37) clears kml-06 (x 14.20-14.26)
 
@@ -3378,6 +3383,63 @@ function house(w,wall,roof){
   g.add(box(0.4,0.4,0.06,DARK,w*0.28,0.55,d/2+0.01));
   return g;
 }
+function flowerTreehouse(){ // ?v=13 (user 2026-12-10 01:17: 峒那花屋按实拍重做树屋)
+  // Treehouse from the user's 01:17 photo (red circle): a big tree, a dark
+  // wooden cabin with a railed balcony up in the tree, a wooden deck platform
+  // with steps at the base, flower bushes around + a tall flower column.
+  // Replaces the v127 cartoon sprite (removed from _BLDG_LIST) and the
+  // generic house (removed from HOUSE). Front (+z, balcony/steps) faces
+  // south to the kml-06 south leg, same as the old sprite. Local y=0 is the
+  // ground; place() puts it at heightAt-0.05. (Flowers here are part of this
+  // one model only — the v115 map-wide flower removal is untouched.)
+  var g=new THREE.Group();
+  var CABIN_D=0x4a3428; // dark roof (photo: near-black brown)
+  var FL_PINK=0xe78fb8, FL_PURP=0x9b7ed9, FL_WHITE=0xffffff; // flower bushes
+  // --- big tree: thick trunk + fork branches up to the cabin ---
+  g.add(cyl(0.13,0.20,1.5,BROWN,0,0.75,0,8)); // trunk, 1.5 tall
+  var br=cyl(0.06,0.08,0.65,BROWN,-0.28,1.25,0.05,6); br.rotation.z=0.6; g.add(br); // diagonal branch, trunk -> cabin floor (photo)
+  var br2=cyl(0.05,0.07,0.6,BROWN,0.28,1.22,-0.05,6); br2.rotation.z=-0.6; g.add(br2); // second fork branch, east side
+  // --- cabin (dark wood) on top, balcony on the south (+z) face ---
+  g.add(box(1.1,0.08,1.25,WOODD,0,1.50,0.12)); // cabin floor + balcony deck (z -0.5..+0.75)
+  g.add(box(0.95,0.60,0.80,BROWN,0,1.84,-0.05)); // cabin walls (z -0.45..+0.35)
+  g.add(box(1.10,0.07,0.95,CABIN_D,0,2.18,-0.05)); // flat roof, slight overhang
+  g.add(box(0.28,0.45,0.04,WOODD,0,1.76,0.37)); // door, south face
+  g.add(box(0.22,0.22,0.04,DARK,0.32,1.85,0.37)); // window, south face
+  g.add(box(0.22,0.22,0.04,DARK,-0.32,1.85,0.37)); // window, south face
+  // balcony railing: vertical slats + top rails (front + sides)
+  [-0.5,-0.25,0,0.25,0.5].forEach(function(x){ g.add(box(0.03,0.32,0.03,WOODD,x,1.70,0.72)); });
+  [0.38,0.55,0.72].forEach(function(z){ g.add(box(0.03,0.32,0.03,WOODD,-0.53,1.70,z)); g.add(box(0.03,0.32,0.03,WOODD,0.53,1.70,z)); });
+  g.add(box(1.10,0.04,0.04,WOODD,0,1.88,0.72)); // front top rail
+  g.add(box(0.04,0.04,0.40,WOODD,-0.53,1.88,0.53)); g.add(box(0.04,0.04,0.40,WOODD,0.53,1.88,0.53)); // side top rails
+  // --- canopy: foliage around/above the cabin, south face left open ---
+  g.add(sph(0.55,LEAF,0,2.55,-0.15,1,0.85,1));
+  g.add(sph(0.42,GRASS_LT,-0.55,2.15,-0.20,1,0.9,1));
+  g.add(sph(0.40,LEAF,0.55,2.20,-0.25,1,0.9,1));
+  g.add(sph(0.45,LEAF,0,2.30,-0.55,1,0.9,1));
+  g.add(sph(0.25,GRASS_LT,-0.62,1.90,0.30,1,0.85,1)); // low tuft by the balcony, west side
+  // --- deck platform at the base + steps down south to the road ---
+  g.add(box(1.70,0.12,1.30,WOOD,0,0.18,0.25)); // deck (z -0.4..+0.9)
+  [[-0.75,-0.30],[0.75,-0.30],[-0.75,0.80],[0.75,0.80]].forEach(function(p){ g.add(box(0.08,0.18,0.08,WOODD,p[0],0.09,p[1])); }); // deck posts
+  g.add(box(1.70,0.04,0.04,WOODD,0,0.55,-0.38)); // north top rail
+  [-0.65,-0.22,0.22,0.65].forEach(function(x){ g.add(box(0.03,0.30,0.03,WOODD,x,0.40,-0.38)); }); // north slats
+  g.add(box(0.04,0.04,1.30,WOODD,-0.83,0.55,0.25)); g.add(box(0.04,0.04,1.30,WOODD,0.83,0.55,0.25)); // side top rails
+  [-0.30,0.25,0.80].forEach(function(z){ g.add(box(0.03,0.30,0.03,WOODD,-0.83,0.40,z)); g.add(box(0.03,0.30,0.03,WOODD,0.83,0.40,z)); }); // side slats
+  g.add(box(0.60,0.08,0.25,WOOD,0,0.20,1.02)); // step 1 (flush with deck top)
+  g.add(box(0.60,0.08,0.25,WOOD,0,0.12,1.27)); // step 2
+  g.add(box(0.60,0.08,0.25,WOOD,0,0.04,1.52)); // step 3 (near ground)
+  // --- flower bushes around the deck + a tall flower column (photo) ---
+  function fl(x,y,z,c,r){ g.add(sph(r||0.08,c,x,y,z,1,0.85,1)); }
+  fl(-0.80,0.30,0.85,FL_PINK); fl(-0.68,0.32,0.95,FL_PURP); fl(-0.88,0.28,0.70,FL_WHITE);
+  fl(0.80,0.30,0.80,FL_PURP); fl(0.68,0.32,0.92,FL_PINK); fl(0.88,0.28,0.65,FL_WHITE);
+  fl(-0.78,0.30,-0.32,FL_PURP); fl(-0.65,0.32,-0.42,FL_WHITE);
+  fl(0.78,0.30,-0.30,FL_PINK); fl(0.65,0.32,-0.40,FL_PURP);
+  fl(-0.45,0.30,0.95,FL_WHITE,0.07); fl(0.45,0.30,0.95,FL_PINK,0.07);
+  // tall flower column east of the trunk (photo's pink-purple flower column)
+  g.add(cyl(0.04,0.05,1.20,WOODD,0.72,0.60,0.15,6));
+  fl(0.72,0.35,0.15,FL_PINK,0.09); fl(0.80,0.55,0.10,FL_PURP,0.09); fl(0.64,0.75,0.20,FL_PINK,0.09);
+  fl(0.80,0.95,0.12,FL_PURP,0.09); fl(0.66,1.12,0.20,FL_PINK,0.08); fl(0.78,1.25,0.10,FL_WHITE,0.08);
+  return g;
+}
 function pavilion(w,roofColor){
   var g=new THREE.Group(), d=w*0.85;
   [[-w/2+0.15,-d/2+0.15],[w/2-0.15,-d/2+0.15],[-w/2+0.15,d/2-0.15],[w/2-0.15,d/2-0.15]].forEach(function(p){
@@ -3448,7 +3510,7 @@ function stoneCluster(){
        angled, resting against the shore. Stilt house, posts and rails removed. */
     dockG.scale.setScalar(0.6);
     var dp=pushInland(d[0],d[1],1.1);
-    dockG.position.set(dp[0],0.37,dp[1]); /* v6 (user: 木板压进土里、只露一半在水面): plank centre at WATER_Y 0.55, top 0.574 (was 0.5 -> top 0.704) */
+    dockG.position.set(dp[0],0.70,dp[1]); /* v13 (user 00:52/00:59: 码头模型突出水面多一些、看到一部分就行): planks +0.33 from v12 — the +0.02 first tried was measured against the water, but this anchor sits on a bank at terrain 0.852 (measured: pushInland leaves it put, bank drops to 0.342 at -0.42u along the plank axis), so the planks (top 0.574) were buried 0.28u under the land. Now centre 0.88, top 0.904, bottom 0.856 — sitting on the 0.852 bank, a visible wooden deck on the shore, its north-east end reaching over the water like a pier; grounded on the bank, not floating; the south-west end (terrain 0.916) stays slightly buried in the shore */
     dockG.rotation.y=-DOCK_ANG;
     map.add(dockG);
   })();
@@ -3609,7 +3671,7 @@ function stoneCluster(){
      untouched. Houses were already cut ~20% then ~25% before.
      2026-12-09 15:07 user: "房子再调小，屋顶也要跟着调小呀" — another
      ×0.8, and the roof now scales with the house (see house()). */
-  var HOUSE={'安平游客中心':0.9,'岂零游客中心':0.8,'峒那花屋':0.77,'咖啡攻略':0.64,'农文旅观光产业园':1.02}; /* v3: 土司衙门 removed (spot + model) */
+  var HOUSE={'安平游客中心':0.9,'岂零游客中心':0.8,'咖啡攻略':0.64,'农文旅观光产业园':1.02}; /* v3: 土司衙门 removed (spot + model) */
   var PAV={'四面厅':0.35, /* v7: 0.95 -> 0.7; v9 (user: 四面厅缩小一半): 0.7 -> 0.35, position (35.14,23.54) + rot 0.328 unchanged */'双鱼台':1.05,'候月台':0.45, /* v9 (user: 候月台缩小一半): 0.9 -> 0.45 */'瀑上圩场':1.2}; /* v3: 四面厅 one size smaller */
   var DOCKN={'百辣码头':1,'官田码头':1,'岂零码头':1,'桃花渡码头':1};
   /* v3 rotations (user): the house/pavilion front is local +Z (door on +Z);
@@ -3621,6 +3683,7 @@ function stoneCluster(){
   Object.keys(S).forEach(function(name){
     var p=S[name];
     if(name==='土司码头'||name==='蓬莱岛') return;
+    if(name==='峒那花屋'){ place(flowerTreehouse(),p[0],p[1],0,0.85); return; } // ?v=13 (user 2026-12-10 01:17: 按实拍重做树屋）: tree + cabin + balcony + deck + steps + flowers at the same spot (24.3,17.92), front (+z) south to kml-06; 0.85 scale so it reads tall like the photo but stays coordinated with the neighbouring houses
     if(HOUSE[name]){ place(house(HOUSE[name],CREAM,ROOF),p[0],p[1],ROT[name],name==='安平游客中心'?0.7:undefined); return; } /* v5 (user: 游客中心太大、挡住后面的路线): Anping Visitor Center uniformly x0.7 (whole model incl. roof/door); door still faces the entrance, position unchanged; other houses untouched */
     if(PAV[name]){ place(pavilion(PAV[name],ROOF),p[0],p[1],ROT[name]); return; }
     if(name==='松鼠长廊'){
@@ -3632,7 +3695,7 @@ function stoneCluster(){
       var rf=gableRoof(3.3,1.2,0.4,ROOF); rf.position.y=1.35; lg.add(rf);
       place(lg,p[0],p[1],0.549,0.5); /* v9 (user: 松鼠长廊缩小三分之一): 0.75 -> 0.5 (x2/3), position (29.68,16.98) + rot 0.549 unchanged. */ return; /* v7 (user: 松鼠长廊调小一些、按红线方位摆): rot -0.48 -> 0.549 (red line -19.45 deg on screen = plane dir (0.853,-0.522) at 35.26 deg elevation); scale 1.0 -> 0.75 — the brief's '0.2 -> 0.15' is corridor B's number, this one was at 1.0 (no scale arg), so a ~25% shrink is 0.75, not 0.15. Position (29.68,16.98) unchanged. */
     }
-    if(DOCKN[name]){ var dp=pushInland(p[0],p[1],0.3); var dg=dockSmall(); place(dg,dp[0],dp[1]); dg.position.y=0.25; /* v6: plank centre at WATER_Y 0.55, top 0.59 — half above water, half pressed in; push 1.1->0.3 so it sits at the water's edge, not buried on land */ return; }
+    if(DOCKN[name]){ var dp=pushInland(p[0],p[1],0.3); var dg=dockSmall(); place(dg,dp[0],dp[1]); dg.position.y=(name==='官田码头')?0.29:0.25; /* v13 (user 00:52/00:59: 码头模型突出水面多一些、看到一部分就行): 官田码头 only, +0.04 — centre 0.59, top 0.63 (0.08 above WATER_Y 0.55), bottom exactly at water so it sits on the water, not floating; the other three DOCKN docks stay at 0.25 */ return; }
     if(name==='千层红山'||name==='依娜山'){ place(peakCone(1.3,2.0,0x5a7a52),p[0],p[1]); return; }
     if(name==='花千谷'||name==='川字石林'){ place(stoneCluster(),p[0],p[1]); return; }
     if(name==='相思阿秀'){
@@ -4002,7 +4065,12 @@ function resize(){
      && Math.abs(cam.z-_openingView.z)<0.05 && Math.abs(cam.tz-_openingView.z)<0.05
      && Math.abs(cam.cx-_openingView.x)<0.5 && Math.abs(cam.cy-_openingView.y)<0.5
      && Math.abs(cam.tx-_openingView.x)<0.5 && Math.abs(cam.ty-_openingView.y)<0.5){
-    defaultView(false);
+    // ?v=13: re-apply the OPENING view as last recorded — no longer always the
+    // panorama (the intro now lands on the screenshot view). kind 'shot'
+    // re-applies the screenshot view recomputed for the new viewport;
+    // anything else (boot panorama) re-applies defaultView as before.
+    if(_openingView.kind==='shot'){const s=_shotViewNow();setCam(s.x,s.y,s.z,false);_openingView={z:s.z,x:s.x,y:s.y,kind:'shot'};}
+    else defaultView(false);
   }
 }
 function defaultRot(){return 0;}
@@ -4216,7 +4284,7 @@ function defaultView(animate){
   const fz=fitZoom();
   const pc=clampCentre((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,fz);
   setCam(pc[0],pc[1],fz,animate);
-  _openingView={z:fz,x:pc[0],y:pc[1]}; /* v5: record the applied opening view */
+  _openingView={z:fz,x:pc[0],y:pc[1],kind:'all'}; /* v5: record the applied opening view */
 }
 function fitAll(animate){
   // 2026-11-28: the 全景 button's view is the true fit-all (the user's
@@ -4240,48 +4308,77 @@ function setCam(cx,cy,z,animate){
   if(!animate){cam.cx=cam.tx;cam.cy=cam.ty;cam.z=cam.tz;cam.rot=0;cam.trot=0;}
 }
 function snapCam(){cam.tx=cam.cx;cam.ty=cam.cy;cam.tz=cam.z;cam.rot=0;cam.trot=0;cam.vx=cam.vy=0;cam.vrot=0;}
-// ---- intro animation (?v=70, 2026-12-01, user: "一点进页面视角先在西段，然后拉回全景") ----
+// ---- intro flight (?v=13, 2026-12-10 01:09, user: "从东段视角拉到全景视角再拉到图片这个视角") ----
 // On first load, once the vector ground has actually painted (groundDrawn) and the
-// loading prompt hides, the camera starts at the 西段 button view and eases
-// back to the opening view over ~1.8 s (easeInOutCubic). Any user
-// gesture (pointerdown / wheel) or any programmatic camera move (setCam:
-// VIEWS buttons, flyToSpot, tour framing, location) cancels it instantly
-// and hands control over. Skipped when ?selftest=1 (keeps the selftest's
+// loading prompt hides, the camera flies in two legs: east view -> panorama ->
+// the screenshot view (user's 01:05 reference: 婆皇吊桥 centre, 西段 close-up),
+// and stops there. Each leg eases (easeInOutCubic, 1.2 s + 1.5 s); the panorama
+// is a real waypoint — the camera briefly settles there before the second pull.
+// Any user gesture (pointerdown / wheel) or any programmatic camera move (setCam:
+// VIEWS buttons, flyToSpot, tour framing, location) cancels the whole flight
+// instantly and hands control over. Skipped when ?selftest=1 (keeps the selftest's
 // boot view deterministic) or when ?view/?popup is given (explicit nav).
-// The intro writes the camera directly each frame (no damping lag), so its
-// timing is exact; the end target is recomputed live so a resize mid-intro
-// still lands on the true current fit-all.
+// The flight writes the camera directly each frame (no damping lag), so its
+// timing is exact; every keyframe is recomputed live so a resize mid-flight
+// still lands on the true targets. (Replaces the v70 single leg, which ran
+// 西段 -> 全景; the user reversed it twice — 01:05 "全景 -> 截图视角", then
+// 01:09 "东段 -> 全景 -> 截图视角". The 全景 button itself is unchanged:
+// it still goes to the panorama.)
 let _intro=null, _introDone=false;
 var _openingView=null; /* v5: last applied opening view {z,x,y} (see resize() re-apply below) */
 window.__intro={active:false,done:false,progress:0};
-function _introStart(now){
+function _eastViewNow(){ // ?v=13: 东段 preset view, recomputed live for the current viewport
   const base=fitZoom();
-  const wp=gridPt(D.views.west.ll[0],D.views.west.ll[1]);
-  const fz=Math.min(MAXZOOM,Math.max(minZoom(),base*D.views.west.z));
+  const wp=gridPt(D.views.east.ll[0],D.views.east.ll[1]);
+  const fz=Math.min(MAXZOOM,Math.max(minZoom(),base*D.views.east.z));
   const fc=clampCentre(wp[0],wp[1],fz);
-  _intro={t0:now,dur:1800,fx:fc[0],fy:fc[1],fz:fz};
-  cam.cx=fc[0];cam.cy=fc[1];cam.z=fz;cam.tx=fc[0];cam.ty=fc[1];cam.tz=fz;cam.vx=cam.vy=0;cam.rot=0;cam.trot=0;
-  window.__intro={active:true,done:false,progress:0,
-    from:{x:+fc[0].toFixed(2),y:+fc[1].toFixed(2),z:+fz.toFixed(3)}};
+  return {x:fc[0],y:fc[1],z:fz};
 }
-function _introTo(){
-  // v6: end target = the opening view (defaultView): the panorama (fitAll).
-  // Recomputed live so a resize mid-intro still lands on the true target.
+function _panoramaViewNow(){ // ?v=13: 全景 (fit-all), recomputed live (was _introTo)
   const fz=fitZoom();
   const pc=clampCentre((_cb.x0+_cb.x1)/2,(_cb.y0+_cb.y1)/2,fz);
   return {x:pc[0],y:pc[1],z:fz};
 }
+function _shotViewNow(){ // ?v=13: the screenshot view (user 01:05 reference), recomputed live
+  // Measured on v12 at 390x844 (fitZoom 2.75): centre (36,27.5), z=30 — all 7
+  // landmarks within 21px of the screenshot (most within 12px). z scales with
+  // fitZoom (R=30/2.75) so the horizontal framing holds on any viewport
+  // (clamped to MAXZOOM on very wide screens — same centre, wider framing).
+  const base=fitZoom();
+  const fz=Math.min(MAXZOOM,Math.max(minZoom(),base*(30/2.75)));
+  const fc=clampCentre(36,27.5,fz);
+  return {x:fc[0],y:fc[1],z:fz};
+}
+function _introLegs(){ // ?v=13: the two flight legs, recomputed live each frame
+  const east=_eastViewNow(), pano=_panoramaViewNow(), shot=_shotViewNow();
+  return [
+    {from:east, to:pano, dur:1200}, // 东段 -> 全景
+    {from:pano, to:shot, dur:1500}, // 全景 -> 截图视角, stop there
+  ];
+}
+function _introStart(now){
+  const legs=_introLegs();
+  const f=legs[0].from;
+  _intro={t0:now,leg:0};
+  cam.cx=f.x;cam.cy=f.y;cam.z=f.z;cam.tx=f.x;cam.ty=f.y;cam.tz=f.z;cam.vx=cam.vy=0;cam.rot=0;cam.trot=0;
+  window.__intro={active:true,done:false,progress:0,leg:0,
+    from:{x:+f.x.toFixed(2),y:+f.y.toFixed(2),z:+f.z.toFixed(3)}};
+}
 function _introStep(now){
   if(!_intro) return;
-  const p=Math.min(1,(now-_intro.t0)/_intro.dur);
+  const legs=_introLegs();
+  const leg=legs[_intro.leg];
+  const p=Math.min(1,(now-_intro.t0)/leg.dur);
   const e=p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; // easeInOutCubic
-  const to=_introTo();
-  const cx=_intro.fx+(to.x-_intro.fx)*e;
-  const cy=_intro.fy+(to.y-_intro.fy)*e;
-  const cz=_intro.fz+(to.z-_intro.fz)*e;
+  const cx=leg.from.x+(leg.to.x-leg.from.x)*e;
+  const cy=leg.from.y+(leg.to.y-leg.from.y)*e;
+  const cz=leg.from.z+(leg.to.z-leg.from.z)*e;
   cam.cx=cx;cam.cy=cy;cam.z=cz;cam.tx=cx;cam.ty=cy;cam.tz=cz;cam.vx=cam.vy=0;cam.rot=0;cam.trot=0;
-  if(window.__intro){window.__intro.progress=+p.toFixed(3);window.__intro.to={x:+to.x.toFixed(2),y:+to.y.toFixed(2),z:+to.z.toFixed(3)};}
-  if(p>=1){_intro=null;_introDone=true;_openingView={z:to.z,x:to.x,y:to.y}; /* v5: record the intro landing as the applied opening view */ if(window.__intro){window.__intro.active=false;window.__intro.done=true;}}
+  if(window.__intro){window.__intro.progress=+p.toFixed(3);window.__intro.leg=_intro.leg;window.__intro.to={x:+leg.to.x.toFixed(2),y:+leg.to.y.toFixed(2),z:+leg.to.z.toFixed(3)};}
+  if(p>=1){
+    if(_intro.leg<legs.length-1){_intro.leg++;_intro.t0=now; /* next leg starts from the waypoint just reached */}
+    else{_intro=null;_introDone=true;_openingView={z:leg.to.z,x:leg.to.x,y:leg.to.y,kind:'shot'}; /* v5: record the intro landing as the applied opening view */ if(window.__intro){window.__intro.active=false;window.__intro.done=true;}}
+  }
 }
 function _introCancel(){
   if(!_intro) return;
@@ -5180,7 +5277,7 @@ function screenToLonLat(sx,sy){
   return planeToReal(p[0],p[1]);
 }
 window.DONGNA={
-  version:'v12',
+  version:'v13',
   setMyLocation(lon,lat,acc,force){ // ?v=98: acc = coords.accuracy (m); drift guard + accuracy ring; force = manual ◎ 定位 — fresh fix, bypasses both guards (user 2026-12-02 10:40: tap ◎ 定位 did nothing, only nav recovered the dot — the button must truly re-fetch, maximumAge 0, and force the dot to the fresh fix)
     const p=realToPlane(lon,lat);
     const a=(typeof acc==='number'&&isFinite(acc))?acc:null;
@@ -5232,7 +5329,7 @@ window.DONGNA={
     // NOT clear it here, or the class never gets removed (T18b).
     if(!meLoc||(a!==null&&a<=40)){_meLastGoodAt=Date.now();_meStaleToastShown=false;if(_meLocCardShown){_meHideLocCard();_meLocCardShown=false;}} // ?v=126 g27 (user 2026-12-04 00:59: 游客没时间点知道了): a good fix auto-dismisses the "定位不准" card; the flag resets so the next stale episode can show it again
     _mePending=null;_meFarCount=0;_meLastFixOk=true;_meAccM=a;
-    meLoc={lon:+lon,lat:+lat};_meTarget=p;if(!_meDisp)_meDisp=_meTarget.slice();positionMarkers();updateDistances();return lonLatToScreen(lon,lat);},
+    meLoc={lon:+lon,lat:+lat};_meTarget=p;if(!_meDisp)_meDisp=_meTarget.slice();_meNotePresence(lon,lat);positionMarkers();updateDistances();return lonLatToScreen(lon,lat);},
   clearMyLocation(){meLoc=null;_meDisp=null;_meTarget=null;_meAccM=null;_mePending=null;_meLastFixOk=true;if(typeof _meBoatOn!=='undefined'){_meBoatOn=false;_meBoatAng=null;_meBoatPos=null;} /* ?v=126 g26: clear the user-boat hysteresis too, or the next fix near water would show a boat without ever entering water */ const me=$('#me');if(me)me.style.display='none';updateDistances();},
   getMyLocation(){return meLoc?{lon:meLoc.lon,lat:meLoc.lat}:null;},
   lonLatToScreen, screenToLonLat, realToPlane, planeToReal,
@@ -5990,6 +6087,14 @@ $('#guideBtn').addEventListener('click',()=>{
   $('#guideBtn').classList.toggle('on',open);
   if(open){$('#list').classList.remove('show');$('#nearby').classList.remove('show');$('#nearbyBtn').classList.remove('on');}
 });
+// ?v=13 (user 2026-12-10 00:52: 旅游攻略右边加一个跟随视角按钮): toggle
+// the EXISTING follow — _meStartFollow/_meStopFollow, no new follow system.
+// The button only shows while the user is in the park (see _meNotePresence)
+// and is on by default on park entry; .on is the shared .chip.on green.
+$('#followBtn').addEventListener('click',()=>{
+  if(_meFollowOn)_meStopFollow();
+  else _meStartFollow();
+});
 $('#guideX').addEventListener('click',()=>{$('#guide').classList.remove('show');$('#guideBtn').classList.remove('on');});
 // one-shot geolocation (no background tracking): locate once, drop the
 // "我在这儿" pin, refresh every list distance
@@ -6059,6 +6164,66 @@ let _meWatchId=null,_meFollowOn=false;
 let _meErrCount=0, _meWatchSlowTimer=0; // ?v=98: consecutive follow-watch errors (restart up to 3 fast, then a 30 s slow retry so a dead zone never strands follow forever — ?v=126 g27)
 let _meResumeAt=0; // ?v=98: timestamp of last foreground return (切屏 warm-up, see setMyLocation)
 let _autoLocTried=false;
+let _meInPark=null; // ?v=13: last known in-park state (null = no fix yet); the follow button only shows while true
+let _mePresenceWatchId=null,_mePresenceStarting=false; // ?v=13: park-presence watch (below)
+function _meSyncFollowBtn(){
+  // Button visibility = in the park; .on = follow actually on.
+  const b=document.getElementById('followBtn');
+  if(!b)return;
+  b.style.display=_meInPark===true?'':'none';
+  b.classList.toggle('on',_meFollowOn);
+}
+function _meNotePresence(lon,lat){
+  // Every accepted fix funnels here (setMyLocation accept path + the
+  // presence watch): the SAME map bounds the code already uses for "in the
+  // park" (_autoLocateOnce/_locForceFresh/_tourHasInParkPos). No fix yet =
+  // hidden (same rule as _tourHasInParkPos: false without a fix).
+  let p=null; try{p=realToPlane(lon,lat);}catch(e){return;}
+  const inPark=p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53;
+  const prev=_meInPark; _meInPark=inPark;
+  if(inPark&&prev!==true){
+    // entered the park: show the button, follow on by default
+    if(!_meFollowOn&&!_tour)_meStartFollow();
+    _meSyncFollowBtn();
+  }else if(!inPark&&prev===true){
+    // left the park: hide the button, follow off
+    _meStopFollow();
+    _meSyncFollowBtn();
+  }else _meSyncFollowBtn();
+}
+function _meStartPresenceWatch(){
+  // ?v=13: lightweight watch that ONLY tracks park presence (never moves
+  // the camera or the dot) so the button can appear when the user drives
+  // into the park and disappear when they leave — the follow watch alone
+  // can't do that (it only runs while follow is on, and auto-locate is
+  // one-shot on load). Started only when permission is already granted
+  // (same rule as _autoLocateOnce) so the page never prompts on load;
+  // denied stops it for good.
+  if(_mePresenceWatchId!==null||_mePresenceStarting||!navigator.geolocation)return;
+  const go=function(){
+    _mePresenceStarting=false;
+    if(_mePresenceWatchId!==null)return;
+    try{
+      _mePresenceWatchId=navigator.geolocation.watchPosition(function(pos){
+        try{_meNotePresence(pos.coords.longitude,pos.coords.latitude);}catch(e){}
+      },function(err){
+        if(err&&err.code===1)_meStopPresenceWatch(); // denied: stop, button stays hidden
+      },{enableHighAccuracy:true,timeout:30000,maximumAge:5000});
+    }catch(e){_mePresenceWatchId=null;}
+  };
+  try{
+    if(navigator.permissions&&navigator.permissions.query){
+      _mePresenceStarting=true;
+      navigator.permissions.query({name:'geolocation'}).then(function(st){
+        if(st&&st.state==='granted')go(); else _mePresenceStarting=false;
+      }).catch(function(){_mePresenceStarting=false;});
+    }else go();
+  }catch(e){_mePresenceStarting=false;}
+}
+function _meStopPresenceWatch(){
+  if(_mePresenceWatchId!==null&&navigator.geolocation){try{navigator.geolocation.clearWatch(_mePresenceWatchId);}catch(e){}}
+  _mePresenceWatchId=null;
+}
 function _meSetHeading(deg){
   if(typeof deg!=='number'||!isFinite(deg))return;
   _meHeading=((deg%360)+360)%360;
@@ -6123,6 +6288,7 @@ function _meOnFollowPos(pos){
 function _meStartFollow(){
   if(_tour||!navigator.geolocation)return;
   _meFollowOn=true;
+  _meSyncFollowBtn(); // ?v=13: follow button .on follows _meFollowOn
   if(_meWatchSlowTimer){clearTimeout(_meWatchSlowTimer);_meWatchSlowTimer=0;} // a fresh watch is starting — cancel any pending slow retry
   if(_meWatchId!==null)return;
   try{
@@ -6144,7 +6310,7 @@ function _meStopFollowWatch(){
   if(_meWatchId!==null&&navigator.geolocation){try{navigator.geolocation.clearWatch(_meWatchId);}catch(e){}}
   _meWatchId=null;
 }
-function _meStopFollow(){_meFollowOn=false;_meStopFollowWatch();if(_meWatchSlowTimer){clearTimeout(_meWatchSlowTimer);_meWatchSlowTimer=0;}}
+function _meStopFollow(){_meFollowOn=false;_meSyncFollowBtn();_meStopFollowWatch();if(_meWatchSlowTimer){clearTimeout(_meWatchSlowTimer);_meWatchSlowTimer=0;}}
 function _autoLocateOnce(){
   // Open-page auto-locate: only when permission is already granted
   // (permissions.query) — never prompts on load. If the Permissions API
@@ -6174,13 +6340,14 @@ function _autoLocateOnce(){
 }
 // stop the follow watch when the page hides (battery), resume on return
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){_meStopFollowWatch();}
+  if(document.hidden){_meStopFollowWatch();_meStopPresenceWatch();} // ?v=13: presence watch stops too (battery)
   else{
     if(meLoc)_meResumeAt=Date.now(); // ?v=98: 切屏 warm-up — first fixes after return are often coarse/cached (see setMyLocation)
     if(_meFollowOn&&!_tour&&meLoc)_meStartFollow();
+    _meStartPresenceWatch(); // ?v=13: resume park-presence detection on return
   }
 });
-window.addEventListener('pagehide',function(){_meStopFollowWatch();});
+window.addEventListener('pagehide',function(){_meStopFollowWatch();_meStopPresenceWatch();});
 window.__me={heading:function(){return _meHeadingSm;},followOn:function(){return _meFollowOn;},
   watching:function(){return _meWatchId!==null;},
   watchErr:function(){return _meErrCount;},watchSlow:function(){return _meWatchSlowTimer?true:false;}, // ?v=126 g27 probe: slow-retry state
@@ -7223,7 +7390,7 @@ function tick(now){
   // Fires once the ground has painted and the intro is done (or skipped:
   // ?selftest=1); never for explicit ?view/?popup navigation.
   if(groundDrawn&&!_autoLocTried&&!q.get('view')&&q.get('popup')===null){
-    if(_introDone||!_intro){_autoLocTried=true;_autoLocateOnce();}
+    if(_introDone||!_intro){_autoLocTried=true;_autoLocateOnce();_meStartPresenceWatch();} // ?v=13: park-presence watch (follow button show/hide) starts with auto-locate
   }
   // ground: re-render the oversized view cache only when the live camera
   // has left it. The cache covers the plane rect around the CACHE camera

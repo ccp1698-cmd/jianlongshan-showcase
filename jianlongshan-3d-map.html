@@ -401,7 +401,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.99
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.100
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2396,7 +2396,11 @@ document.getElementById('rotBtn').addEventListener('click',e=>{
    浏览器里 Geolocation 可用，不用接微信 JS-SDK。 */
 let geoWatch=null, geoDot=null, geoAcc=null, geoAccRing=null, geoFirst=true;
 let _geoTarget=null; // v2.11.58: latest fix in world coords {x,y,z,r} — the dot lerps toward it each frame in tick() instead of jumping (geoPlace only records the target now)
-let _geoGpsHeading=null, _geoCompassHeading=null; let _geoLastLiveAt=0; // v2.11.89: ms of the last in-range fix — the dot dims if no fix arrives for >10 s (separate from _geoLastFixAt, which belongs to the jump filter) // v2.11.58: heading sources — GPS heading (moving) wins, compass (deviceorientation) when stationary, north (0) when neither has one
+let _geoGpsHeading=null, _geoCompassHeading=null;
+/* v2.11.100: derived GPS course — WeChat never supplies coords.heading, so take the walking course from consecutive accepted fixes (bearing over >=8 m); native heading still wins, the course clears 30 s after the user stops */
+let _geoCourseRef=null, _geoCourseAt=0, _geoDerived=null;
+function _geoBearing(lon1,lat1,lon2,lat2){ const r=Math.PI/180, dLon=(lon2-lon1)*r; const y=Math.sin(dLon)*Math.cos(lat2*r); const x=Math.cos(lat1*r)*Math.sin(lat2*r)-Math.sin(lat1*r)*Math.cos(lat2*r)*Math.cos(dLon); return (Math.atan2(y,x)/r+360)%360; }
+function _geoCourseUpdate(f){ const now=Date.now(); if(_geoGpsHeading!==null){ _geoCourseRef={lon:f.lon,lat:f.lat}; _geoCourseAt=now; _geoDerived=_geoGpsHeading; return; } if(!_geoCourseRef){ _geoCourseRef={lon:f.lon,lat:f.lat}; _geoCourseAt=now; return; } const _c=sceneOf(_geoCourseRef.lon,_geoCourseRef.lat), _n=sceneOf(f.lon,f.lat); const _d=Math.hypot(_n[0]-_c[0],_n[1]-_c[1])*21.71; if(_d>=8){ _geoDerived=_geoBearing(_geoCourseRef.lon,_geoCourseRef.lat,f.lon,f.lat); _geoCourseRef={lon:f.lon,lat:f.lat}; _geoCourseAt=now; _geoGpsHeading=_geoDerived; } else if(now-_geoCourseAt>30000){ _geoDerived=null; _geoGpsHeading=null; _geoCourseRef={lon:f.lon,lat:f.lat}; _geoCourseAt=now; } else if(_geoDerived!==null){ _geoGpsHeading=_geoDerived; } } let _geoLastLiveAt=0; // v2.11.89: ms of the last in-range fix — the dot dims if no fix arrives for >10 s (separate from _geoLastFixAt, which belongs to the jump filter) // v2.11.58: heading sources — GPS heading (moving) wins, compass (deviceorientation) when stationary, north (0) when neither has one
 let _lastManual=0, _lastFollow=0; // v2.11.58: last manual-interaction timestamp (drag/pinch/wheel, ms) + last camera-follow timestamp (ms)
 let _lastCamManual=0; // v2.11.92: last timestamp the USER changed el/size (vertical drag past the 2 px dead zone, pinch, wheel, user flyTo) — the el/size/centre glide-back gate reads this, NOT _lastManual, so a tap or a pure-horizontal drag (which only turns az) never postpones the return to the normal view; system flyTos (first fix, idle re-land) never write it.
 const _GEO_LAND_SIZE=8.5; // v2.11.89: first-fix + idle re-land size — measured from the user 2026-12-08 10:15 screenshot (car width/area -> ~8.5; was 11)
@@ -2510,6 +2514,7 @@ function onGeoPos(pos){
   _geoBgHold=false;
   geoPlace(f.lon,f.lat,f.acc);
   userLoc={lon:f.lon,lat:f.lat}; // v2.11.5: remember the fix (GPS state for the blue dot; nearby no longer re-sorts by it)
+  _geoCourseUpdate(f); /* v2.11.100: derive the walking course from this accepted fix (native heading absent in WeChat) */
   const firstFix=geoFirst; geoFirst=false;
   if(firstFix&&!(wasBgHold&&hadDot)){
     flyTo(f.lon,f.lat,Math.min(camState.size,_GEO_LAND_SIZE),camState.az,intro!==null?0.40:camState.el,null,true); // v2.11.93: if the first fix lands mid-intro, take el 0.40 directly — the interpolated camState.el (portrait 0.88 -> 0.40) would freeze the camera at a steep angle that, with no heading, nothing corrected // v2.11.89: first fix lands at size 8.5 (was 11) — measured from the user 2026-12-08 10:15 screenshot (car width/area -> ~8.5); never zooms out if already closer; v2.11.92: sys flight, writes neither manual clock
@@ -2528,6 +2533,7 @@ function startLocate(){
   if(geoWatch!==null)return;
   geoFirst=true;
   _geoSuspect=null; // a suspect from a previous session never carries over
+  _geoCourseRef=null; _geoCourseAt=0; _geoDerived=null; /* v2.11.100: a fresh locate session restarts the course baseline */
   geoWatch=navigator.geolocation.watchPosition(onGeoPos,onGeoErr,{enableHighAccuracy:true,maximumAge:1000,timeout:15000}); // follow-up: fixes stay fresh — a fix up to 5 s old could lag a walker ~7 m, so the watch only takes fixes under 1 s old
   
 }

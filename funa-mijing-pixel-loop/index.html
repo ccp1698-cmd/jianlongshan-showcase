@@ -23,6 +23,10 @@
   addEventListener('error', (e) => { document.getElementById('err').textContent = String(e.message || e); });
   addEventListener('unhandledrejection', (e) => { document.getElementById('err').textContent = String(e.reason && e.reason.stack || e.reason); });
 </script>
-<script type="module" src="main.js"></script>
+<script type="module">
+  // 竖屏手机看竖版循环（portrait/），横屏/桌面看横版：按加载时的长宽比选。
+  const src = globalThis.innerHeight > globalThis.innerWidth ? './portrait/main.js' : './main.js';
+  await import(src);
+</script>
 </body>
 </html>

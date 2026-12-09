@@ -310,7 +310,10 @@ a{color:#9fc6a8;text-underline-offset:2px}
    gold text when on (.iconbtn.on). Only weight/cursor/animation differ. */
 .hf-toggle{font-weight:700;white-space:nowrap;cursor:pointer;animation:none}
 .hf-toggle svg{width:15px;height:15px;flex:none}
-#hfToggle.on{color:#f9e79f;border-color:#f9e79f} /* v2.11.93: follow toggle ON goes pale yellow (user 2026-12-08 16:48) — scoped to #hfToggle only; --gold itself is untouched, every other gold use keeps #e8b923 */
+#hfToggle.on{color:#f9e79f;border-color:#f9e79f}
+/* v2.11.101: follow toggle gray while motion permission is missing (user 2026-12-09 14:33) — gray until granted, dark+gold once allowed; follow itself keeps working on the GPS course */
+#hfToggle.noperm,#hfToggle.noperm.on{background:rgba(120,120,120,.78);border-color:rgba(255,255,255,.45);color:#ececec}
+#hfToggle.noperm svg path{fill:#c9c9c9} /* v2.11.93: follow toggle ON goes pale yellow (user 2026-12-08 16:48) — scoped to #hfToggle only; --gold itself is untouched, every other gold use keeps #e8b923 */
 /* ch.10 readout (user 2026-12-08 12:13, white text no background; user
    2026-12-08 12:20: moved into the top bar, immediately LEFT of the 跟随视角
    toggle): bare white text, NO background, NO border, NO pill — just the
@@ -401,7 +404,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.100
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.101
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -2565,7 +2568,7 @@ if(typeof window!=='undefined'&&typeof DeviceOrientationEvent!=='undefined'){
 function geoAskCompass(){
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-      DeviceOrientationEvent.requestPermission().then(function(s){ /* granted -> events flow; denied -> arrow stays north */ }).catch(function(){});
+      DeviceOrientationEvent.requestPermission().then(function(s){ _hfMotionOk=(s==='granted'); _hfPermSync(); /* v2.11.101: granted -> events flow, toggle back to dark+gold; denied -> toggle stays gray */ }).catch(function(){ _hfMotionOk=false; _hfPermSync(); });
     }
   }catch(e){}
 }
@@ -2608,10 +2611,14 @@ if(typeof window!=='undefined'&&typeof DeviceOrientationEvent!=='undefined'){
    same tap, so by click time the permission was already asked. */
 let _hfPermAsked=false;
 let _hfPermAskedAt=0; // performance.now() of the first REAL permission request (0 = never requested; only set when requestPermission exists)
+/* v2.11.101: motion-permission state for the follow toggle — no requestPermission API (Android/desktop) counts as granted; on iOS it starts ungranted (gray) until the request resolves 'granted' */
+let _hfMotionOk=(typeof DeviceOrientationEvent==='undefined'||typeof DeviceOrientationEvent.requestPermission!=='function');
+function _hfPermSync(){ const b=document.getElementById('hfToggle'); if(b) b.classList.toggle('noperm',!_hfMotionOk); }
 function _hfAskPermOnce(){ if(_hfPermAsked) return; _hfPermAsked=true; if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){ _hfPermAskedAt=performance.now(); geoAskCompass(); } }
 window.addEventListener('pointerdown',_hfAskPermOnce);
 window.addEventListener('touchstart',_hfAskPermOnce);
 window._hfReadEl=document.getElementById('hfRead'); // ch.10 readout element
+_hfPermSync(); /* v2.11.101: paint the toggle gray at load when motion permission is missing */
 (function(){
   const b=document.getElementById('hfToggle');
   if(!b) return;

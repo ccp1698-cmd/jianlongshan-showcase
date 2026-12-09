@@ -3454,7 +3454,14 @@ function stoneCluster(){
   })();
   /* --- 蓬莱岛干栏小亭 (section builder, 0.8×) --- */
   (function(){
-    var P=S['蓬莱岛'];
+    /* v12 (user 00:41: 亭子回官田码头、只留圆标在岛上): model position is
+       decoupled from the spot dot. v11 moved the dot onto the island
+       (38.9,23.83) and the model followed S['蓬莱岛'] there; the user put
+       the pavilion at 官田码头 in v9 (red circle, (25.53,20.93), by the
+       "3" dock) and wants it back. Fixed v9 position [25.53,20.93];
+       scale 0.5, no rotation, heightAt-0.05 unchanged (same builder as
+       v9). The dot stays on the island (D.spots + GEO.spots untouched). */
+    var P=[25.53,20.93];
     var pav=new THREE.Group();
     [[-0.7,-0.7],[0.7,-0.7],[-0.7,0.7],[0.7,0.7]].forEach(function(p){
       pav.add(cyl(0.07,0.09,1.0,WOODD,p[0],0.5,p[1],8)); });
@@ -5173,7 +5180,7 @@ function screenToLonLat(sx,sy){
   return planeToReal(p[0],p[1]);
 }
 window.DONGNA={
-  version:'v11',
+  version:'v12',
   setMyLocation(lon,lat,acc,force){ // ?v=98: acc = coords.accuracy (m); drift guard + accuracy ring; force = manual ◎ 定位 — fresh fix, bypasses both guards (user 2026-12-02 10:40: tap ◎ 定位 did nothing, only nav recovered the dot — the button must truly re-fetch, maximumAge 0, and force the dot to the fresh fix)
     const p=realToPlane(lon,lat);
     const a=(typeof acc==='number'&&isFinite(acc))?acc:null;

@@ -4263,7 +4263,7 @@ function flyToSpot(i){
 // The 9 spots are the probe-route4 END-TAIL set (names, not the tailBoat
 // flag — its 0.25u sampling misses 那兰岛/蓬莱岛 at the 0.5u boundary;
 // the probe samples every 0.15u). trail-01's 4 spots keep their routes.
-const NO_ROUTE=new Set(['龙碧滩','伦岛','那兰岛','七星屿','蓬莱岛','相思阿秀','向阳湾','星屿湾','海马岛','岂零码头','千层红山','文阁桥','安平大桥','岂零游客中心']) // ?v=126 (user 2026-12-03 18:46: 岂零游客中心也不设导航，第 13 个无导航点); // ?v=95 (user 2026-12-02 07:53): 岂零码头 display-only, no nav — same as the 9 viewing islands; tour stop untouched; ?v=126 (user 2026-12-03 17:35/17:38/17:45): 千层红山/文阁桥/安平大桥 also no nav (12th) — none of the three is a tour stop, popup only
+const NO_ROUTE=new Set(['龙碧滩','伦岛','那兰岛','七星屿','蓬莱岛','相思阿秀','向阳湾','星屿湾','海马岛','岂零码头','千层红山','文阁桥','安平大桥','岂零游客中心','依娜山']) // ?v=127 push 60 (user 2026-12-09 10:51: 依娜山也不设导航，第 15 个无导航点 — 同千层红山，都是峰、弹窗只看介绍); // ?v=126 (user 2026-12-03 18:46: 岂零游客中心也不设导航，第 13 个无导航点); // ?v=95 (user 2026-12-02 07:53): 岂零码头 display-only, no nav — same as the 9 viewing islands; tour stop untouched; ?v=126 (user 2026-12-03 17:35/17:38/17:45): 千层红山/文阁桥/安平大桥 also no nav (12th) — none of the three is a tour stop, popup only
 function openSpot(i){
   const s=D.spots[i];
   $('#cardT').textContent=_spotName(s);

@@ -3509,11 +3509,16 @@ function stoneCluster(){
     var L=Math.hypot(b.b[0]-b.a[0],b.b[1]-b.a[1]);
     var ux=(b.b[0]-b.a[0])/L, uz=(b.b[1]-b.a[1])/L;
     var extA=bankExt(b.a[0],b.a[1],-ux,-uz), extB=bankExt(b.b[0],b.b[1],ux,uz);
-    /* v9 (user: 桥这里裂开了): the Pohuang south deck end meets the bank road at
-       a point, leaving a grass slit on the west side of the junction. Extend
-       the south deck 0.7u further onto the bank so it lands solidly across
-       the junction (north end unchanged). */
-    if(b.name==='婆皇吊桥') extA+=0.7;
+    /* v10 (user: 桥这里还是烂的): v9's +0.7 overshot the junction — the deck
+       ran to d=1.9 but the kml-05 road turns west at d=1.737 (vertex
+       (37.26,29.06)), so a 0.16u bare tip dangled past the turn in the grass
+       and the ribbon left the deck sideways before its end. The deck itself
+       was straight and solid (west edge within 1px of the straight-line
+       projection; terrain 0.91-0.92 under the south end) — only the length
+       was wrong. Set the south deck end exactly at the turn (extA=1.74):
+       the deck ends where the road turns, the ribbon runs the full deck
+       length to the turn, no bare tip. North end unchanged (sh shifts). */
+    if(b.name==='婆皇吊桥') extA=1.74;
     var L2=L+extA+extB, sh=(extB-extA)/2;
     var br=new THREE.Group();
     if(b.susp && b.name==='婆皇吊桥'){
@@ -3705,19 +3710,20 @@ function stoneCluster(){
      placement math and clearances. */
   (function(){
     var pd=new THREE.Group();
-    var PADDY=0x5da244, PADDY_LT=0x7cc36a, PADDY_BD=0x3f7a34, PADDY_WT=0x7fc8a9;
-    pd.add(box(2.5,0.05,2.1,PADDY_BD,0,0.025,0)); /* base slab = dark border rim */
-    pd.add(box(2.4,0.03,0.14,PADDY_WT,0,0.06,1.0)); /* irrigation ditch, north edge */
-    var i,r,c,px,pz;
-    for(r=0;r<3;r++) for(c=0;c<4;c++){
-      px=-0.885+c*0.59; pz=-0.6535+r*0.653;
-      pd.add(box(0.51,0.05,0.573,(r+c)%2?PADDY:PADDY_LT,px,0.05,pz));
-      for(i=-1;i<=1;i++){
-        pd.add(cyl(0.01,0.07,0.18,LEAF,px+i*0.15,0.16,pz,6)); /* seedling tuft */
+    var PADDY=0x5da244, PADDY_LT=0x7cc36a, PADDY_DK=0x4e8f3e, PADDY_BD=0x3f7a34, PADDY_WT=0x7fc8a9;
+    var GREENS=[PADDY_DK,PADDY,PADDY_LT];
+    pd.add(box(2.5,0.04,2.1,PADDY_BD,0,0.02,0)); /* base slab = dark border rim */
+    pd.add(box(2.4,0.02,0.06,PADDY_WT,0,0.05,1.0)); /* irrigation ditch, north edge (narrow) */
+    var r,c,px,pz,ix,iz;
+    for(r=0;r<5;r++) for(c=0;c<6;c++){
+      px=-1.0+c*0.4; pz=-0.8+r*0.4;
+      pd.add(box(0.37,0.04,0.37,GREENS[(r*2+c)%3],px,0.04,pz));
+      for(ix=-1;ix<=1;ix++) for(iz=-1;iz<=1;iz++){
+        pd.add(cyl(0.02,0.035,0.08,LEAF,px+ix*0.11,0.10,pz+iz*0.11,6)); /* rice tuft: short + dense */
       }
     }
-    [-0.327,0.326].forEach(function(z){ pd.add(box(2.4,0.10,0.08,BROWN,0,0.07,z)); }); /* E-W ridges */
-    [-0.59,0,0.59].forEach(function(x){ pd.add(box(0.08,0.10,2.0,BROWN,x,0.07,0)); }); /* N-S ridges */
+    [-0.6,-0.2,0.2,0.6].forEach(function(z){ pd.add(box(2.4,0.05,0.025,BROWN,0,0.045,z)); }); /* E-W ridges: thin + low */
+    [-0.8,-0.4,0,0.4,0.8].forEach(function(x){ pd.add(box(0.025,0.05,2.0,BROWN,x,0.045,0)); }); /* N-S ridges: thin + low */
     place(pd,19.35,20.3,0);
   })();
   /* v6 (user: 长廊说了三遍仍没改对 + 横着摆、对着入口 + 再调小一倍):
@@ -5163,7 +5169,7 @@ function screenToLonLat(sx,sy){
   return planeToReal(p[0],p[1]);
 }
 window.DONGNA={
-  version:'v9',
+  version:'v10',
   setMyLocation(lon,lat,acc,force){ // ?v=98: acc = coords.accuracy (m); drift guard + accuracy ring; force = manual ◎ 定位 — fresh fix, bypasses both guards (user 2026-12-02 10:40: tap ◎ 定位 did nothing, only nav recovered the dot — the button must truly re-fetch, maximumAge 0, and force the dot to the fresh fix)
     const p=realToPlane(lon,lat);
     const a=(typeof acc==='number'&&isFinite(acc))?acc:null;
@@ -5683,7 +5689,12 @@ function _positionIslandNames(){
     var s2=toScreen(nm[1],nm[2]);
     if(s2[0]<-60||s2[0]>CW+60||s2[1]<-60||s2[1]>CH+60){ if(el2._d!=='n'){el2.style.display='none';el2._d='n';} continue; }
     if(el2._d!=='b'){el2.style.display='block';el2._d='b';}
-    var tr2='translate('+s2[0]+'px,'+s2[1]+'px)';
+    /* v10 (user: 岛的名字固定好大小): keep the CSS translate(-50%,-50%)
+       centring — the bare translate(x,y) overwrote it, so labels anchored by
+       their top-left corner and drifted across the island when zooming (the
+       font itself was already fixed 10px at every zoom). Now centred on the
+       island point at all zooms, still 10px. */
+    var tr2='translate('+s2[0]+'px,'+s2[1]+'px) translate(-50%,-50%)';
     if(el2._tr!==tr2){el2.style.transform=tr2;el2._tr=tr2;}
   }
 }

@@ -267,12 +267,79 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #locCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:46;width:min(320px,86vw);background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.25);padding:12px 14px;font-size:13px;line-height:1.5;color:#263c35;display:none}
 #locCard.show{display:block}
 /* ?v=14 (user 2026-12-10: 新手提示框): same white rounded card as #locCard — centred, bottom 104px, z-index 47 (above spot card 45 / locCard 46, below photo viewer 50) */
-#tipCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:47;width:min(320px,86vw);background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.25);padding:12px 14px;font-size:13px;line-height:1.5;color:#263c35;display:none}
-#tipCard.show{display:block}
-#tipCard b{font-size:14px}
-#tipCard .tipCardBody{margin-top:6px;display:flex;flex-direction:column;gap:6px}
-#tipCard .locCardBtns{margin-top:10px}
-#tipCardOk{background:#2e7d32;color:#fff;border-color:#2e7d32}
+/* ?v=15 (user 2026-12-10: 新手提示做个演示提示呀): the static text tip
+   card becomes a DEMO tip — an animated finger shows the three gestures
+   for real. The caption sits at the TOP (top 180px, below the top bar and
+   the 112px voice button) so it never covers the spot popup (bottom),
+   the 导航 button or the tour buttons; the finger is a pulsing tap
+   indicator, z-index 60, pointer-events none (it never eats taps). */
+#demoCap{position:fixed;left:50%;transform:translateX(-50%);top:calc(180px + env(safe-area-inset-top));z-index:59;width:min(320px,86vw);background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.25);padding:12px 14px;font-size:13px;line-height:1.5;color:#263c35;display:none}
+#demoCap.show{display:block}
+#demoCap .demoTop{display:flex;justify-content:space-between;align-items:baseline}
+#demoCap b{font-size:14px}
+#demoSkip{border:0;background:none;color:#2e7d32;font-size:13px;padding:2px 4px;cursor:pointer}
+#demoCapText{margin-top:6px}
+#demoCap .locCardBtns{margin-top:10px}
+#demoOk{background:#2e7d32;color:#fff;border-color:#2e7d32}
+#demoFinger{position:fixed;left:0;top:0;z-index:60;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;display:none;transition:left .9s ease,top .9s ease}
+#demoFinger.show{display:block}
+#demoFinger .dot{position:absolute;inset:11px;background:#fff;border:3px solid #2e7d32;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .15s ease}
+#demoFinger .ring{position:absolute;inset:0;border:2px solid rgba(46,125,50,.7);border-radius:50%;animation:demoRing 1.1s ease-out infinite}
+#demoFinger.tap .dot{transform:scale(.78)}
+@keyframes demoRing{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#tourQuickFull.demo-pressed{transform:scale(.93);filter:brightness(.85)}
+/* ?v=16 (user 2026-12-10: 神秘大树弄好了，上传到正式版去): wish-tree UI,
+   ported from the sample as-is. Hint pill (11px, bobbing); wish popup
+   (lot tube + drawn lot); fu share card (red-packet style: red bg, gold
+   text, gold border, 福 seal); toast above the dock/tour buttons. */
+#wishHint{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(31,92,56,.92);color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:wishBob 2.2s ease-in-out infinite;white-space:nowrap}
+@keyframes wishBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
+.wishPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(340px,88vw);z-index:70;background:#fffdf6;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:20px 18px 16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.wishPop.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.wishPop h2{font-size:19px;color:#1f5c38;text-align:center;letter-spacing:2px}
+.wishPop .sub{font-size:13px;color:#7a8a7e;text-align:center;margin:6px 0 14px}
+#lotArea{text-align:center;padding:56px 0 8px;min-height:212px}
+#lotTube{position:relative;width:104px;height:126px;margin:0 auto}
+#lotTube .stick{position:absolute;bottom:88px;width:11px;height:56px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#f8ecd2,#e9d5ab);border:1px solid #c9a86a}
+#lotTube .tube{position:absolute;left:0;right:0;bottom:0;height:90px;border-radius:8px 8px 14px 14px;background:linear-gradient(180deg,#b07a45,#7a5230 55%,#5f3d22);box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -6px 12px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.22)}
+#lotTube .rim{position:absolute;left:-5px;right:-5px;top:32px;height:12px;border-radius:7px;background:linear-gradient(180deg,#9c6a3c,#6f4a26);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+#lotTube .band{position:absolute;left:0;right:0;bottom:26px;height:14px;background:linear-gradient(180deg,#c0392b,#96281b);opacity:.9}
+#lotTube.shaking{animation:wishTubeShake .28s ease-in-out infinite}
+@keyframes wishTubeShake{0%,100%{transform:rotate(0) translateX(0)}15%{transform:rotate(-5deg) translateX(-3px)}30%{transform:rotate(4deg) translateX(3px)}45%{transform:rotate(-4deg) translateX(-2px)}60%{transform:rotate(3deg) translateX(2px)}75%{transform:rotate(-2deg)}90%{transform:rotate(1deg)}}
+#drawnStick{position:absolute;left:50%;bottom:88px;width:34px;height:80px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#fdf6e3,#f3e2b8);border:1.5px solid #c0392b;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:2;transform:translate(-50%,34px) scale(.65);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.25),opacity .3s;display:flex;align-items:center;justify-content:center}
+#drawnStick span{writing-mode:vertical-rl;font-size:12px;font-weight:800;color:#b03a2e;letter-spacing:1px}
+#drawnStick.out{transform:translate(-50%,-12px) scale(1);opacity:1}
+#drawnWish{margin-top:8px;font-size:15px;font-weight:800;color:#1f5c38;opacity:0;transition:opacity .4s}
+#drawnWish.show{opacity:1}
+.wbtn:disabled{background:#b9c4bb;cursor:default}
+.wbtn:disabled:active{transform:none}
+.wbtn{display:block;width:100%;padding:13px 0;margin-top:6px;border:none;border-radius:12px;cursor:pointer;background:#2e7d4f;color:#fff;font-size:16px;font-weight:800;letter-spacing:4px}
+.wbtn:active{transform:scale(.98)}
+.wbtn.share{background:linear-gradient(135deg,#2e7d4f,#1f5c38);font-size:18px;padding:15px 0;letter-spacing:2px}
+.wghost{display:block;width:100%;padding:10px 0;margin-top:4px;border:none;background:none;cursor:pointer;color:#8a9a8e;font-size:13px}
+#wishShare{text-align:center}
+#wishShare .sky{height:118px;margin:-20px -18px 0;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#7fb6d9 0%,#b8d9e8 55%,#f6e8c8 100%);position:relative;overflow:hidden}
+#wishShare .sky .mini{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:44px;height:56px}
+#wishShare .sky .mini .bd{width:44px;height:48px;border-radius:10px 10px 14px 14px;background:linear-gradient(180deg,#ffb45e,#ff8c2e);box-shadow:0 0 18px 6px rgba(255,170,60,.75);position:relative}
+#wishShare .sky .mini .bd::after{content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:10px;height:14px;border-radius:50%;background:#fff3a0;box-shadow:0 0 10px 4px rgba(255,220,100,.9)}
+#wishShare .sky .mini .tp{width:30px;height:6px;margin:0 auto;background:#8a5f36;border-radius:3px}
+#wishShare .wish{font-size:21px;font-weight:800;color:#1f5c38;margin:16px 0 4px;letter-spacing:1px}
+#wishShare .wish::before{content:"“"} #wishShare .wish::after{content:"”"}
+#wishShare .bless{font-size:13px;color:#7a8a7e;margin-bottom:12px}
+#wishShare .wm{font-size:11px;color:#a8b5aa;letter-spacing:2px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px}
+#wishShare.fu{background:radial-gradient(circle at 12% 22%, rgba(255,217,122,.16) 0 14px, transparent 15px),radial-gradient(circle at 88% 28%, rgba(255,217,122,.13) 0 18px, transparent 19px),radial-gradient(circle at 18% 76%, rgba(255,217,122,.12) 0 16px, transparent 17px),radial-gradient(circle at 84% 80%, rgba(255,217,122,.14) 0 12px, transparent 13px),linear-gradient(180deg,#d42b2b 0%,#c02727 45%,#a81f1f 100%);border:3px solid #e8b64c;outline:1px solid rgba(232,182,76,.8);outline-offset:-9px}
+#wishShare.fu .sky{height:132px;background:radial-gradient(circle at 50% 32%, rgba(255,210,110,.4), transparent 62%),linear-gradient(180deg,#8f1d1d 0%,#c02727 60%,#e8a13c 100%)}
+#wishShare.fu .fuMark{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;border:2.5px solid #f5c542;color:#ffd97a;font-size:38px;font-weight:900;line-height:58px;text-align:center;text-shadow:0 0 14px rgba(255,210,110,.85);background:radial-gradient(circle at 50% 35%,#d42b2b,#a81f1f)}
+#wishShare.fu .sky .mini{top:76px;transform:translateX(-50%) scale(.78)}
+#wishShare.fu .wish{color:#ffd97a;text-shadow:0 2px 0 rgba(120,20,20,.55),0 0 18px rgba(255,210,110,.45)}
+#wishShare.fu .bless{color:#ffd9a0}
+#wishShare.fu .wm{color:rgba(255,217,122,.8)}
+#wishShare.fu .wmLogo{display:inline-flex;align-items:center;background:#fff7e0;border-radius:999px;padding:3px 8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#wishShare.fu .wmLogo img{height:18px;width:auto;display:block}
+#wishShare.fu .wbtn.share{background:linear-gradient(180deg,#f7cf5e,#e0a92e);color:#7a1f1f;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#wishShare.fu .wghost{color:#ffd9a0}
+#wishToast{position:fixed;left:50%;bottom:calc(122px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);z-index:80;background:rgba(31,65,46,.94);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:92vw}
+#wishToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #locCard b{font-size:14px}
 #locCardReason{margin:4px 0 8px;color:#5f6368}
 .locCardBtns{display:flex;gap:8px}
@@ -540,7 +607,38 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 <div id="guide"><header><b id="guideTitle">旅游攻略</b><button id="guideX" aria-label="关闭">×</button></header><div class="note" id="guideSub">门票、时间以景区当日公示为准</div><div class="rows" id="guideRows"></div></div>
 <div id="locToast"></div>
 <div id="locCard"><b id="locCardTitle">定位不准</b><div id="locCardReason"></div><div class="locCardBtns"><button id="locCardRefresh">刷新页面</button><button id="locCardCorrect">纠正位置</button><button id="locCardOk">知道了</button></div><div id="locCardHint">走到开阔处等几秒；检查手机定位“精确位置”开了没。</div></div>
-<div id="tipCard"><b>新手提示</b><div class="tipCardBody"><div>① 点地图上的圆标 → 看景点介绍 → 点“导航过去”，就能导航到那个点。</div><div>② 右下角“全程游”（坐船+陆路，全程约 2–2.5 小时）和“陆路游”，点一下就能跟着整条路线游。</div></div><div class="locCardBtns"><button id="tipCardOk">知道了</button></div></div>
+<div id="demoCap"><div class="demoTop"><b>新手演示</b><button id="demoSkip" type="button">跳过</button></div><div id="demoCapText"></div><div class="locCardBtns" id="demoOkWrap" style="display:none"><button id="demoOk">知道了</button></div></div><div id="demoFinger"><span class="ring"></span><span class="dot"></span></div>
+<div id="wishHint">点一点神树，抽签祈福</div>
+<div id="wishPop" class="wishPop">
+  <h2>许愿祈福</h2>
+  <div class="sub">摇一摇签筒，抽一支签，把愿望放上天</div>
+  <div id="lotArea">
+    <div id="lotTube">
+      <div class="stick" style="left:14px;height:50px;transform:rotate(-7deg)"></div>
+      <div class="stick" style="left:30px;height:58px;transform:rotate(-3deg)"></div>
+      <div class="stick" style="left:46px;height:54px;transform:rotate(1deg)"></div>
+      <div class="stick" style="left:62px;height:59px;transform:rotate(4deg)"></div>
+      <div class="stick" style="left:78px;height:51px;transform:rotate(8deg)"></div>
+      <div id="drawnStick"><span>平平安安</span></div>
+      <div class="rim"></div>
+      <div class="tube"></div>
+      <div class="band"></div>
+    </div>
+    <div id="drawnWish"></div>
+  </div>
+  <button class="wbtn" id="drawBtn">抽 签</button>
+  <button class="wbtn" id="releaseBtn" disabled>放 灯</button>
+  <button class="wghost" id="wishClose">不用了</button>
+</div>
+<div id="wishShare" class="wishPop fu">
+  <div class="sky"><div class="fuMark">福</div><div class="mini"><div class="tp"></div><div class="bd"></div></div></div>
+  <div class="wish" id="shareWish">全家身体健康</div>
+  <div class="bless">一盏孔明灯已为你升上天空</div>
+  <button class="wbtn share" id="shareBtn">发朋友圈</button>
+  <button class="wghost" id="againBtn">返回地图</button>
+  <div class="wm"><span class="wmLogo"><img id="wishWmLogo" alt="峒那屿湾"></span><span>神秘树抽签祈福</span></div>
+</div>
+<div id="wishToast"></div>
 <div id="tourQuickBtns"><button id="tourQuickFull" type="button">全程游</button><button id="tourQuickLand" type="button">陆路游</button></div>
 <span id="wcWrap"><button id="wcBtn" aria-label="附近厕所"><span class="wc-btn-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2b7cd3"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="sans-serif">WC</text></svg> 附近厕所</span></button></span>
 <button id="voiceBtn" type="button" title="语音助理" aria-label="语音助理"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9.875 13.125Q9 12.25 9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14t-2.125-.875M11 20v-2.075q-2.3-.325-3.937-1.95t-1.988-3.95q-.05-.425.225-.725T6 11t.713.288T7.1 12q.35 1.75 1.738 2.875T12 16q1.8 0 3.175-1.137T16.9 12q.1-.425.388-.712T18 11t.7.3t.225.725q-.35 2.275-1.975 3.925T13 17.925V20q0 .425-.288.713T12 21t-.712-.288T11 20"/></svg> 语音助理</button>
@@ -3498,6 +3596,28 @@ function stoneCluster(){
   });
   return g;
 }
+function pebbleChuan(){
+  /* ?v=15 (user 2026-12-10: 川字石林的模型：小石子对齐而成的川字型小道):
+     three straight rows of small flattened pebbles (丨丨丨, 9 per row,
+     0.26 spacing, rows 0.55 apart) forming the character 川 — a pebble
+     path, not stone peaks. Pebbles small, neatly aligned, four grey
+     shades; footprint ~1.6 x 2.1, low and flat on the ground like paving.
+     Sized to READ: the first try (r=0.09, rows ±0.4) sat exactly under
+     the ④ marker and the two trees flanking the spot, so the 川 was
+     invisible; the second (r=0.13, 7/row) showed the three columns
+     peeking out but the trees still chopped them up. 9 per row runs the
+     lines past the tree canopies north and south, so the 川 reads whole,
+     while the pebbles themselves (0.26u across) stay far smaller than
+     the old 0.7u cones. */
+  var g=new THREE.Group();
+  var shades=[0x9a9a92,0x8f8f88,0xa3a39a,0x94948c];
+  [-0.55,0,0.55].forEach(function(x,row){
+    for(var k=0;k<9;k++){
+      g.add(sph(0.13,shades[(row*9+k)%4],x,0.08,-1.04+k*0.26,1,0.6,1));
+    }
+  });
+  return g;
+}
 (function buildBuildings(){
   var S=GEO.spots;
   function place(g,x,z,rot,scale){
@@ -3722,7 +3842,8 @@ function stoneCluster(){
     }
     if(DOCKN[name]){ var dp=pushInland(p[0],p[1],0.3); var dg=dockSmall(); place(dg,dp[0],dp[1]); dg.position.y=(name==='官田码头')?0.29:0.25; /* v13 (user 00:52/00:59: 码头模型突出水面多一些、看到一部分就行): 官田码头 only, +0.04 — centre 0.59, top 0.63 (0.08 above WATER_Y 0.55), bottom exactly at water so it sits on the water, not floating; the other three DOCKN docks stay at 0.25 */ return; }
     if(name==='千层红山'||name==='依娜山'){ place(peakCone(1.3,2.0,0x5a7a52),p[0],p[1]); return; }
-    if(name==='花千谷'||name==='川字石林'){ place(stoneCluster(),p[0],p[1]); return; }
+    if(name==='花千谷'){ place(stoneCluster(),p[0],p[1]); return; }
+    if(name==='川字石林'){ place(pebbleChuan(),p[0],p[1]); return; } // ?v=15 (user 2026-12-10: 川字石林的模型：小石子对齐而成的川字型小道): three rows of small aligned pebbles (丨丨丨) as a 川-shaped path, replacing the grey stone cones; position (22.24,21.22) unchanged, pebbles low and flat on the ground
     if(name==='相思阿秀'){
       var st=new THREE.Group();
       st.add(box(0.5,1.5,0.25,STONE,0,0.75,0));
@@ -3814,7 +3935,7 @@ function stoneCluster(){
     [[0.7,1.35],[0.5,1.55],[0.3,1.75],[0.1,1.95]].forEach(function(s){ /* 4 steps down at the south end */
       xk.add(box(0.6,0.08,0.22,WOOD,0,s[0],s[1]));
     });
-    place(xk,14.04,13.26,0);
+    place(xk,13.55,13.26,0.44,0.8); // ?v=15 (user 2026-12-10: 霞客栈道模型一半在水里一半在岸边，角度要对，调小一些): measured on v14 — waterline (heightAt 0.55 crossing) runs (12.15,11.5)->(13.95,15.5), ~25 deg east of north; old deck (centre 14.04, west edge 13.69) sat almost entirely on land (waterline at z=13.26 is x=13.65). New: centre (13.55,13.26) ON the shoreline so the deck straddles it (west half over water, east half on the bank, along the whole length), rotation 0.44 rad (~25 deg) to run along the shore (railing side to the water, cliff blocks to the bank), scale 0.8 (a touch smaller). Look (deck, tall stilts, X railing, blocks, 4 steps) unchanged; feet stay planted (place origin at heightAt-0.05, uniform scale; stilts reach from under the water into the bank). Spot stays 霞客栈道 (14.04,13.26).
   })();
   /* v9 (user: 蚂拐稻田做个稻田的模型 — WEST section): 3D rice paddy at the
      蚂拐稻田 spot (19.35,21.23). See the section header above for the
@@ -3927,7 +4048,7 @@ function syncFromFormal(cx,cy,z){
   var w=canvas.clientWidth||window.innerWidth, h=canvas.clientHeight||window.innerHeight;
   var aspect=w/h, halfHFit=Math.max(10,38/aspect);
   zoom=Math.max(0.5,Math.min(14, z*2*halfHFit/h )); /* v6 (user: 最近的视角要和 2D 正式版一样近): old cap 6 clipped max zoom on phones (z=48 needs zoom 9.4 on 390px portrait) — closest view stopped at effective z~31, not 48. Cap 14 lets formal MAXZOOM 48 through; setCam is still the real limit. */
-  camTarget.set(cx-CX,0.6,cy-CZ);
+  camTarget.set(cx-CX,0.6+(window._wishCamLift||0),cy-CZ); // ?v=16 wish tree: the lantern flight lifts the camera a touch (y only — never fights pan/zoom/follow); window._wishCamLift is 0 unless a user lantern is flying
   map.rotation.y=BASE_ROT;
   map.updateMatrixWorld(true); /* projection (projectPt) reads map.matrixWorld */
   fitCamera();
@@ -3965,6 +4086,7 @@ function render3D(){
   updateBoats();
   updateCars();
   updateFlow();
+  if(window.__wishTick) window.__wishTick(); // ?v=16 wish tree: tree breathing + ambient lanterns + user lantern flight + camera lift
   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight);
   renderer.render(scene,cam);
   if(!window.__3DReady){ window.__3DReady=true; window.__errs=window.__errs||[]; }
@@ -3979,6 +4101,12 @@ window.__3D={
   render:render3D,
   resize:resize3D,
   heightAt:heightAt,
+  /* ?v=16 wish tree: the wish code lives in a later <script> block, outside
+     this IIFE, so the pieces it needs are exposed here. */
+  addWorld:function(g){ _worldGroup.add(g); },
+  removeWorld:function(g){ _worldGroup.remove(g); },
+  mat:mat, sph:sph, cyl:cyl, box:box, sstep:sstep,
+  raycast:function(nx,ny,list){ _ndc.set(nx,ny); _raycaster.setFromCamera(_ndc,cam); return _raycaster.intersectObjects(list,false).length; },
   view:function(){
     return {zoom:+zoom.toFixed(3), visW:+(cam.right-cam.left).toFixed(2),
       rot:+map.rotation.y.toFixed(3), cx:+camTarget.x.toFixed(2), cz:+camTarget.z.toFixed(2)};
@@ -5314,7 +5442,7 @@ function screenToLonLat(sx,sy){
   return planeToReal(p[0],p[1]);
 }
 window.DONGNA={
-  version:'v14',
+  version:'v16',
   setMyLocation(lon,lat,acc,force){ // ?v=98: acc = coords.accuracy (m); drift guard + accuracy ring; force = manual ◎ 定位 — fresh fix, bypasses both guards (user 2026-12-02 10:40: tap ◎ 定位 did nothing, only nav recovered the dot — the button must truly re-fetch, maximumAge 0, and force the dot to the fresh fix)
     const p=realToPlane(lon,lat);
     const a=(typeof acc==='number'&&isFinite(acc))?acc:null;
@@ -7003,18 +7131,91 @@ function _meHideLocCard(){
 document.getElementById('locCardRefresh').addEventListener('click',()=>{location.reload();});
 document.getElementById('locCardCorrect').addEventListener('click',()=>{_meHideLocCard();_locForceFresh();}); // ?v=126 g27: 顶栏 ◎ 纠正位置已删，卡里的按钮直接调强制新鲜定位，不再经过 locateBtn
 document.getElementById('locCardOk').addEventListener('click',()=>{_meHideLocCard();});
-// ?v=14 (user 2026-12-10: 新手提示框) — first-run tip, once. _tipMaybeShow is
-// called from tick() the first frame _introDone is true (flight landed or
-// cancelled); 知道了 records dongna_tip_seen so it never pops again.
-let _tipTried=false;
-function _tipMaybeShow(){
-  try{ if(localStorage.getItem('dongna_tip_seen')) return; }catch(e){}
-  const c=document.getElementById('tipCard'); if(c) c.classList.add('show');
-}
-document.getElementById('tipCardOk').addEventListener('click',()=>{
+// ?v=15 (user 2026-12-10: 新手提示做个演示提示呀) — first-run DEMO tip:
+// an animated finger shows the three gestures for real, instead of a
+// static text card. _demoMaybeShow is called from tick() the first frame
+// _introDone is true (flight landed or cancelled); 知道了 / 跳过 records
+// dongna_tip_seen (same key as v14) so it never pops again. The map never
+// moves during the demo: step 1 opens the real popup (openSpot does not
+// move the camera); step 2 draws the real route line with planRoute
+// (orange pulse band + running gold dot) and closes the popup — no nav
+// state, no spot bar, no speech, no _spotGo/_wcFrame camera framing;
+// step 3 only presses the 全程游 button visually (no real tour — a real
+// tour would fly the camera to 安平游客中心). On close, the demo line is
+// cleared and the popup closed, so the map is back at the opening shot
+// view, clean. Each step is ~2 s (0.9 s finger glide + tap + hold).
+let _demoTried=false, _demoTimers=[], _demoOn=false;
+const _DEMO_SPOT='婆皇吊桥';
+function _demoClearTimers(){ _demoTimers.forEach(clearTimeout); _demoTimers=[]; }
+function _demoLater(fn,ms){ _demoTimers.push(setTimeout(fn,ms)); }
+function _demoFingerTo(x,y){ const f=document.getElementById('demoFinger'); if(f){ f.style.left=x+'px'; f.style.top=y+'px'; } }
+function _demoFingerTap(){ const f=document.getElementById('demoFinger'); if(!f) return; f.classList.add('tap'); setTimeout(()=>f.classList.remove('tap'),380); }
+function _demoCapText(t){ const el=document.getElementById('demoCapText'); if(el) el.textContent=t; }
+function _demoEnd(){
+  _demoClearTimers(); _demoOn=false;
   try{ localStorage.setItem('dongna_tip_seen','1'); }catch(e){}
-  const c=document.getElementById('tipCard'); if(c) c.classList.remove('show');
-});
+  const cap=document.getElementById('demoCap'); if(cap) cap.classList.remove('show');
+  const f=document.getElementById('demoFinger'); if(f) f.classList.remove('show');
+  try{ clearRoute(); }catch(e){}
+  const card=document.getElementById('card'); if(card) card.classList.remove('show');
+}
+function _demoMaybeShow(){
+  try{ if(localStorage.getItem('dongna_tip_seen')) return; }catch(e){}
+  const cap=document.getElementById('demoCap'); if(!cap) return;
+  const idx=D.spots.findIndex(s=>s.name===_DEMO_SPOT);
+  if(idx<0) return; // demo target gone — do not pop a broken demo
+  _demoOn=true;
+  document.getElementById('demoOkWrap').style.display='none';
+  document.getElementById('demoSkip').style.display='';
+  cap.classList.add('show');
+  const finger=document.getElementById('demoFinger');
+  // step 1: tap the ② marker -> the real popup opens (the route preview
+  // line openSpot draws is hidden again right away so step 2 can light
+  // it up fresh)
+  _demoCapText('① 点圆标，看景点介绍');
+  _demoLater(()=>{
+    if(!_demoOn) return;
+    const el=(typeof markerEls!=='undefined'&&idx>=0)?markerEls[idx]:null;
+    const r=el?el.getBoundingClientRect():null;
+    if(r&&finger){ _demoFingerTo(r.left+r.width/2, r.top+r.height/2); finger.classList.add('show'); }
+    _demoLater(()=>{ if(!_demoOn) return; _demoFingerTap(); if(el) el.click(); try{ clearRoute(); }catch(e){} },1000);
+  },400);
+  // step 2: tap 导航 in the popup -> the route line lights up and runs
+  _demoLater(()=>{
+    if(!_demoOn) return;
+    _demoCapText('② 点“导航过去”，就能导航到那个点');
+    const btn=document.getElementById('cardNavBtn');
+    const r=btn?btn.getBoundingClientRect():null;
+    if(r) _demoFingerTo(r.left+r.width/2, r.top+r.height/2);
+    _demoLater(()=>{
+      if(!_demoOn) return; _demoFingerTap();
+      try{ planRoute(idx); }catch(e){}
+      const card=document.getElementById('card'); if(card) card.classList.remove('show');
+    },1000);
+  },3400);
+  // step 3: tap 全程游 — visual press only, no real tour (the map stays put)
+  _demoLater(()=>{
+    if(!_demoOn) return;
+    _demoCapText('③ 点“全程游”，跟着整条路线游');
+    const btn=document.getElementById('tourQuickFull');
+    const r=btn?btn.getBoundingClientRect():null;
+    if(r) _demoFingerTo(r.left+r.width/2, r.top+r.height/2);
+    _demoLater(()=>{
+      if(!_demoOn) return; _demoFingerTap();
+      if(btn){ btn.classList.add('demo-pressed'); setTimeout(()=>btn.classList.remove('demo-pressed'),420); }
+    },1000);
+  },6400);
+  // finish: 知道了
+  _demoLater(()=>{
+    if(!_demoOn) return;
+    _demoCapText('都学会啦！点圆标看景点，点“导航”去那个点，点“全程游”跟整条路线游。');
+    document.getElementById('demoSkip').style.display='none';
+    document.getElementById('demoOkWrap').style.display='';
+    if(finger) finger.classList.remove('show');
+  },9400);
+}
+document.getElementById('demoOk').addEventListener('click',()=>{ _demoEnd(); });
+document.getElementById('demoSkip').addEventListener('click',()=>{ _demoEnd(); });
 // ---- ?v=126 g27 (user 2026-12-04 01:02): 顶栏 ◎ 纠正位置已删，按钮变形闭环
 // （胶囊→圆→胶囊）已随按钮一起删；只剩状态复位（看门狗 + _locPhase），供
 // _locForceFresh 的成功/失败/看门狗三处调用。
@@ -7441,11 +7642,11 @@ function tick(now){
   if(groundDrawn&&!_autoLocTried&&!q.get('view')&&q.get('popup')===null){
     if(_introDone||!_intro){_autoLocTried=true;_autoLocateOnce();_meStartPresenceWatch();} // ?v=13: park-presence watch (follow button show/hide) starts with auto-locate
   }
-  // ?v=14 (user 2026-12-10: 新手提示框): first-run tip, once, right after
-  // the opening flight lands (or is cancelled). Under ?selftest=1 / ?view /
-  // ?popup the intro never runs, so _introDone stays false and the tip never
-  // fires there (keeps selftest deterministic).
-  if(groundDrawn&&!_tipTried&&_introDone){ _tipTried=true; _tipMaybeShow(); }
+  // ?v=15 (user 2026-12-10: 新手提示做个演示提示呀): first-run DEMO tip,
+  // once, right after the opening flight lands (or is cancelled). Under
+  // ?selftest=1 / ?view / ?popup the intro never runs, so _introDone stays
+  // false and the demo never fires there (keeps selftest deterministic).
+  if(groundDrawn&&!_demoTried&&_introDone){ _demoTried=true; _demoMaybeShow(); }
   // ground: re-render the oversized view cache only when the live camera
   // has left it. The cache covers the plane rect around the CACHE camera
   // (lastGroundCam); the live viewport must stay inside it, with a 4 CSS
@@ -7521,6 +7722,477 @@ function tick(now){
     requestAnimationFrame(tick);
   }
 }
+/* ==== ?v=16 (user 2026-12-10 07:44: 神秘大树弄好了，上传到正式版去):
+   许愿祈福从小样原样装进正式版 — 婆皇岛中心神秘大树，点树抽签祈福，
+   孔明灯放上天，背景一直有灯在升，放灯后出祈福福纸分享卡。
+   每次来访只能许一次（每次打开页面算一次来访）；景区门槛已取消，
+   不查 GPS，在哪都能许。
+   Formal-port notes: the tree + lanterns live in _worldGroup (same frame
+   as every other model — buildBuildings ran before the world IIFE, so
+   map's children were recentred by WORLD_OFF); the tree sits at the real
+   terrain height heightAt(33.84,18.13); the two flat glow rings are
+   terrain-following (see _wishGroundFollow); the per-frame update runs
+   from render3D(); the camera lift is a y-only offset in syncFromFormal;
+   tree taps reuse the formal _raycaster/_ndc. */
+/* 3D IIFE 里的东西（heightAt / mat / sstep / world）经 window.__3D 暴露出来，别直接调裸名；
+   一定放最前面 —— 下一行 _WISH_TREE_Y 马上就要用 _wHeightAt */
+var _wHeightAt = window.__3D.heightAt, _wmat = window.__3D.mat, _wsstep = window.__3D.sstep;
+var _WISH_TREE = {x: 33.84, z: 18.13}; // 婆皇岛中心（小样实测在岛陆地上）
+var _WISH_TREE_Y = _wHeightAt(_WISH_TREE.x, _WISH_TREE.z); // 正式版真实地形高程 (~0.93)
+var _WISH_TREE_TOP = _WISH_TREE_Y + 6.45; // 灯从树顶升起
+var _wishCamLift = 0, _wishCamLiftGoal = 0; // 放灯时相机跟灯往上送一段再缓回 (top-level var = window property; syncFromFormal reads window._wishCamLift)
+function _wishRadialTex(inner, outer) {
+  var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  var g = cv.getContext('2d');
+  var gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(cv);
+}
+var _WISH_GLOW_TEX = _wishRadialTex('rgba(255,220,150,1)', 'rgba(255,180,80,0)');
+/* ---- 神树：大、半透明、发光、时隐时现（雾中呼吸感） ---- */
+var _wishTreeGroup = new THREE.Group();
+var _wishFadeMats = [];
+function _wishRegFade(m, base) { m.transparent = true; m.opacity = base; _wishFadeMats.push({m: m, base: base}); return m; }
+function _wishBarkTexture() {
+  var cv = document.createElement('canvas'); cv.width = 128; cv.height = 256;
+  var g = cv.getContext('2d');
+  g.fillStyle = '#7a5230'; g.fillRect(0, 0, 128, 256);
+  for (var i = 0; i < 70; i++) {
+    var x = Math.random() * 128, w = 2 + Math.random() * 5;
+    g.fillStyle = 'rgba(' + (40 + Math.random() * 60 | 0) + ',' + (26 + Math.random() * 30 | 0) + ',' + (10 + Math.random() * 20 | 0) + ',0.4)';
+    g.fillRect(x, 0, w, 256);
+  }
+  for (var j = 0; j < 20; j++) {
+    g.fillStyle = 'rgba(255,220,160,0.10)';
+    g.fillRect(0, Math.random() * 256, 128, 1 + Math.random() * 2);
+  }
+  return new THREE.CanvasTexture(cv);
+}
+var _WISH_BARK_TEX = _wishBarkTexture();
+/* 树干：更粗壮苍劲，带树皮纹理 */
+var _wishTrunkMat = _wishRegFade(new THREE.MeshStandardMaterial({map: _WISH_BARK_TEX, color: 0xffffff, roughness: .9, metalness: 0, emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.72);
+var _wishTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.80, 3.6, 14), _wishTrunkMat);
+_wishTrunk.position.set(_WISH_TREE.x, _WISH_TREE_Y + 1.8, _WISH_TREE.z);
+_wishTreeGroup.add(_wishTrunk);
+/* 盘根：底部根盘 + 6 条向外伸展的根 */
+var _wishFlareMat = _wishRegFade(_wmat(0x6b4423, {emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.72);
+var _wishFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.80, 1.25, 1.0, 14), _wishFlareMat);
+_wishFlare.position.set(_WISH_TREE.x, _WISH_TREE_Y + 0.5, _WISH_TREE.z);
+_wishTreeGroup.add(_wishFlare);
+for (var _wri = 0; _wri < 6; _wri++) {
+  var _wang = _wri / 6 * Math.PI * 2 + 0.3;
+  var _wroot = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8),
+    _wishRegFade(_wmat(0x6b4423, {emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.72));
+  _wroot.scale.set(1.6, 0.45, 0.7);
+  _wroot.position.set(_WISH_TREE.x + Math.cos(_wang) * 1.25, _WISH_TREE_Y + 0.12, _WISH_TREE.z + Math.sin(_wang) * 1.25);
+  _wroot.rotation.y = -_wang;
+  _wishTreeGroup.add(_wroot);
+}
+/* 树枝：5 条更粗的枝，伸进树冠 */
+[[0.9, 0.5, 0.5], [-0.8, 0.6, -0.6], [0.1, 0.4, 1.0], [-0.5, 0.7, 0.9], [0.6, 0.8, -0.8]].forEach(function (b) {
+  var br = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.24, 2.1, 8),
+    _wishRegFade(_wmat(0x7a5230, {emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.7));
+  br.position.set(_WISH_TREE.x + b[0] * 0.5, _WISH_TREE_Y + 3.55, _WISH_TREE.z + b[2] * 0.5);
+  br.rotation.set(b[2] * 0.5, 0, -b[0] * 0.5);
+  _wishTreeGroup.add(br);
+});
+/* 树冠：11 团，更蓬松有层次，带两团金光 */
+var _wishCanopyCols = [0x6fbf5a, 0x8fd07a, 0x9ed67e, 0x6fbf5a, 0x8fd07a, 0xd8b25e, 0x7cc46a, 0xf0c75e, 0x8fd07a, 0x6fbf5a, 0x9ed67e];
+var _wishCanopySpots = [[0, 5.4, 0, 2.0], [1.5, 4.9, 0.6, 1.3], [-1.4, 5.0, -0.7, 1.35],
+  [0.7, 6.1, -0.9, 1.25], [-0.8, 6.0, 0.9, 1.2], [0.2, 4.7, 1.5, 1.15], [-0.3, 6.3, 0.1, 1.1],
+  [0, 6.4, 0, 1.1], [1.9, 5.5, -0.4, 1.05], [-1.9, 5.6, 0.5, 1.05], [0.9, 5.2, 1.6, 1.0]];
+var _wishCanopyMeshes = [];
+_wishCanopySpots.forEach(function (c, i) {
+  var gold = (i === 5 || i === 7);
+  var m = new THREE.Mesh(new THREE.SphereGeometry(c[3], 20, 15),
+    _wishRegFade(_wmat(_wishCanopyCols[i], {emissive: gold ? 0x6a4a00 : 0x1e3d12, emissiveIntensity: gold ? 0.7 : 0.5}), 0.55));
+  m.material.depthWrite = false; m.renderOrder = 2;
+  m.position.set(_WISH_TREE.x + c[0], _WISH_TREE_Y + c[1], _WISH_TREE.z + c[2]);
+  _wishTreeGroup.add(m); _wishCanopyMeshes.push(m);
+});
+var _wishGlowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: _WISH_GLOW_TEX, color: 0xffe9a8, transparent: true, opacity: 0.6,
+  blending: THREE.AdditiveBlending, depthWrite: false}));
+_wishGlowSprite.scale.set(13, 13, 1);
+_wishGlowSprite.position.set(_WISH_TREE.x, _WISH_TREE_Y + 5.0, _WISH_TREE.z);
+_wishTreeGroup.add(_wishGlowSprite);
+/* 地面光晕 + 法阵光环：贴着正式版真实地形走（婆皇岛向东南起坡，中心
+   0.93、东南 3u 外已到 1.31；平铺的圆盘会在东南侧埋进土里、西北侧浮
+   空，所以逐点按 heightAt 抬高；没有白圈，不盖花海） */
+function _wishGroundFollow(geo, lift) {
+  var pos = geo.attributes.position;
+  for (var i = 0; i < pos.count; i++) {
+    var wx = _WISH_TREE.x + pos.getX(i), wz = _WISH_TREE.z + pos.getZ(i);
+    pos.setY(i, _wHeightAt(wx, wz) + lift - _WISH_TREE_Y);
+  }
+  pos.needsUpdate = true;
+}
+var _wishRingMat = new THREE.MeshBasicMaterial({
+  map: _WISH_GLOW_TEX, color: 0xffe9a8, transparent: true, opacity: 0.32,
+  blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
+var _wishGroundRingGeo = new THREE.PlaneGeometry(9.5, 9.5, 10, 10);
+_wishGroundRingGeo.rotateX(-Math.PI / 2);
+_wishGroundFollow(_wishGroundRingGeo, 0.03);
+var _wishGroundRing = new THREE.Mesh(_wishGroundRingGeo, _wishRingMat);
+_wishGroundRing.position.set(_WISH_TREE.x, _WISH_TREE_Y, _WISH_TREE.z);
+_wishTreeGroup.add(_wishGroundRing);
+var _wishRingGlowMat = new THREE.MeshBasicMaterial({color: 0xffd97a, transparent: true, opacity: 0.5,
+  blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
+_wishFadeMats.push({m: _wishRingGlowMat, base: 0.5});
+var _wishRingGlowGeo = new THREE.RingGeometry(2.9, 3.35, 48);
+_wishRingGlowGeo.rotateX(-Math.PI / 2);
+_wishGroundFollow(_wishRingGlowGeo, 0.04);
+var _wishRingGlow = new THREE.Mesh(_wishRingGlowGeo, _wishRingGlowMat);
+_wishRingGlow.position.set(_WISH_TREE.x, _WISH_TREE_Y, _WISH_TREE.z);
+_wishTreeGroup.add(_wishRingGlow);
+/* 萤火微粒：绕树缓缓飘 */
+var _wishSporeGeo = new THREE.BufferGeometry();
+var _wishSporePos = [];
+for (var _wsi = 0; _wsi < 44; _wsi++) {
+  var _wsa = Math.random() * Math.PI * 2, _wsr = 1.6 + Math.random() * 3.0;
+  _wishSporePos.push(_WISH_TREE.x + Math.cos(_wsa) * _wsr, _WISH_TREE_Y + 1.2 + Math.random() * 5.2, _WISH_TREE.z + Math.sin(_wsa) * _wsr);
+}
+_wishSporeGeo.setAttribute('position', new THREE.Float32BufferAttribute(_wishSporePos, 3));
+var _wishSporeMat = new THREE.PointsMaterial({
+  color: 0xffe9a8, size: 0.26, transparent: true, opacity: 0.85,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true});
+var _wishSpores = new THREE.Points(_wishSporeGeo, _wishSporeMat);
+_wishTreeGroup.add(_wishSpores);
+window.__3D.addWorld(_wishTreeGroup);
+/* 隐形点按区：树隐去时也能点到（opacity 0 但可 raycast） */
+var _wishHitProxy = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 8.5, 10),
+  new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
+_wishHitProxy.material.colorWrite = false;
+_wishHitProxy.position.set(_WISH_TREE.x, _WISH_TREE_Y + 4.2, _WISH_TREE.z);
+window.__3D.addWorld(_wishHitProxy);
+var _wishHitList = [_wishHitProxy, _wishTrunk].concat(_wishCanopyMeshes);
+
+/* ==== 孔明灯：纸糊灯罩（带纹理、受热微鼓）、暖黄火光闪烁 ==== */
+function _wishPaperTexture() {
+  var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+  var g = cv.getContext('2d');
+  var gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, '#ffd9a0'); gr.addColorStop(0.5, '#ffc27a'); gr.addColorStop(1, '#ff9e50');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(180,110,40,0.30)'; g.lineWidth = 2;
+  for (var x = 8; x < 128; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); }
+  g.strokeStyle = 'rgba(180,110,40,0.20)';
+  g.beginPath(); g.moveTo(0, 20); g.lineTo(128, 20); g.stroke();
+  g.beginPath(); g.moveTo(0, 108); g.lineTo(128, 108); g.stroke();
+  return new THREE.CanvasTexture(cv);
+}
+var _WISH_PAPER_TEX = _wishPaperTexture();
+function _wishMakeLantern(scale, bright) {
+  var g = new THREE.Group();
+  var bodyMat = new THREE.MeshStandardMaterial({
+    map: _WISH_PAPER_TEX, emissive: 0xff8c2e, emissiveIntensity: 0.55 * bright,
+    transparent: true, opacity: 0.96, side: THREE.DoubleSide, roughness: .9});
+  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.55, 0.95, 20, 1, true), bodyMat);
+  g.add(body);
+  var dome = new THREE.Mesh(new THREE.SphereGeometry(0.40, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), bodyMat);
+  dome.scale.y = 0.55; dome.position.y = 0.475; g.add(dome);
+  var rimT = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.07, 20),
+    _wmat(0x8a5f36, {transparent: true, opacity: 0.95}));
+  rimT.position.y = 0.5; g.add(rimT);
+  var rimB = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.08, 20),
+    _wmat(0x8a5f36, {transparent: true, opacity: 0.95}));
+  rimB.position.y = -0.5; g.add(rimB);
+  var flame = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10),
+    new THREE.MeshBasicMaterial({color: 0xffb52e, transparent: true, opacity: 0.95}));
+  flame.scale.set(1, 1.5, 1); flame.position.y = -0.3; g.add(flame);
+  var core = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8),
+    new THREE.MeshBasicMaterial({color: 0xfff3a0, transparent: true, opacity: 0.98}));
+  core.scale.set(1, 1.6, 1); core.position.y = -0.3; g.add(core);
+  var glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: _WISH_GLOW_TEX, color: 0xffc06a, transparent: true, opacity: 0.7 * bright,
+    blending: THREE.AdditiveBlending, depthWrite: false}));
+  glow.scale.set(3.4, 3.4, 1); g.add(glow);
+  var light = null;
+  if (bright >= 1) {
+    light = new THREE.PointLight(0xff9a3c, 1.6, 7, 2);
+    light.position.y = -0.3; g.add(light);
+  }
+  g.scale.setScalar(scale);
+  g.userData = {bodyMat: bodyMat, rimT: rimT, rimB: rimB, flame: flame, core: core,
+    glow: glow, light: light, bright: bright, baseScale: scale};
+  return g;
+}
+function _wishSetLanternOpacity(L, o) {
+  var u = L.userData;
+  u.bodyMat.opacity = 0.96 * o;
+  u.rimT.material.opacity = 0.95 * o;
+  u.rimB.material.opacity = 0.95 * o;
+  u.flame.material.opacity = 0.95 * o;
+  u.core.material.opacity = 0.98 * o;
+  u.glow.material.opacity = 0.7 * u.bright * o;
+}
+function _wishDisposeLantern(g) {
+  g.traverse(function (o) {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      if (o.material.map && o.material.map !== _WISH_PAPER_TEX && o.material.map !== _WISH_GLOW_TEX) o.material.map.dispose();
+      o.material.dispose();
+    }
+  });
+}
+/* 不规则闪烁：多频正弦叠加，像真火苗 */
+function _wishFlick(t, seed) {
+  return 0.72 + 0.28 * Math.sin(t * 11 + seed) * Math.sin(t * 5.3 + seed * 2.0)
+    + 0.12 * Math.sin(t * 23 + seed * 3.1);
+}
+
+/* ==== 背景氛围灯：一直从树边升起，每盏大小/速度/晃幅/亮度都不同 ====
+   不受一次一许限制 — 永远像有很多人在放灯。起飞高度按落点真实地形
+   定（树边地形 0.87–1.31，不用小样 flat 地面的 1.2）。 */
+var _wishAmbient = [];
+var _wishSpawnTimer = 1.0;
+function _wishSpawnAmbient(preT) {
+  var a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 4.5;
+  var sc = 0.45 + Math.random() * 0.45, br = 0.5 + Math.random() * 0.45;
+  var L = _wishMakeLantern(sc, br);
+  var x0 = _WISH_TREE.x + Math.cos(a) * r, z0 = _WISH_TREE.z + Math.sin(a) * r;
+  var y0 = Math.max(1.2, _wHeightAt(x0, z0) + 0.4);
+  L.position.set(x0, y0, z0);
+  window.__3D.addWorld(L);
+  var dur = 14 + Math.random() * 10;
+  _wishAmbient.push({g: L, t: (preT != null ? preT * dur : 0), dur: dur, x0: x0, z0: z0, y0: y0,
+    H: 16 + Math.random() * 8, amp: 0.3 + Math.random() * 0.6,
+    w1: 0.5 + Math.random() * 0.5, w2: 0.9 + Math.random() * 0.7,
+    p1: Math.random() * 6.28, p2: Math.random() * 6.28,
+    driftX: (Math.random() - 0.5) * 3, driftZ: (Math.random() - 0.5) * 2,
+    seed: Math.random() * 10});
+}
+/* 开场天上就有灯：预放 3 盏不同高度的，制造一直有人在放灯的感觉 */
+_wishSpawnAmbient(0.22); _wishSpawnAmbient(0.48); _wishSpawnAmbient(0.68);
+function _wishUpdateAmbient(dt) {
+  _wishSpawnTimer -= dt;
+  if (_wishSpawnTimer <= 0 && _wishAmbient.length < 6) { _wishSpawnAmbient(); _wishSpawnTimer = 2.4 + Math.random() * 1.2; }
+  for (var i = _wishAmbient.length - 1; i >= 0; i--) {
+    var A = _wishAmbient[i]; A.t += dt;
+    var p = A.t / A.dur;
+    if (p >= 1) { window.__3D.removeWorld(A.g); _wishDisposeLantern(A.g); _wishAmbient.splice(i, 1); continue; }
+    var y = A.y0 + A.H * Math.pow(p, 1.5);
+    var sw = A.amp * (Math.sin(A.w1 * A.t + A.p1) + 0.45 * Math.sin(A.w2 * A.t + A.p2));
+    A.g.position.set(A.x0 + sw + A.driftX * p, y, A.z0 + sw * 0.6 + A.driftZ * p);
+    A.g.rotation.z = 0.05 * Math.sin(A.w1 * A.t + A.p1);
+    A.g.rotation.x = 0.04 * Math.sin(A.w2 * A.t + A.p2);
+    A.g.scale.setScalar(A.g.userData.baseScale * (1 - 0.55 * p));
+    var op = p < 0.05 ? p / 0.05 : (p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1);
+    _wishSetLanternOpacity(A.g, op);
+    var f = _wishFlick(A.t * 3, A.seed);
+    A.g.userData.flame.scale.set(0.92 + 0.16 * Math.sin(A.t * 17 + A.seed),
+      1.5 * (0.85 + 0.3 * f), 0.92 + 0.16 * Math.sin(A.t * 17 + A.seed));
+  }
+}
+
+/* ==== 用户点的灯：更大更亮，先慢后快，双频轻晃，越升越小淡入天空 ==== */
+var _wishUserLantern = null, _wishFlight = null;
+function _wishReleaseLantern() {
+  if (_wishFlight) return;
+  var wish = _wishDrawnWish >= 0 ? _WISH_WISHES[_wishDrawnWish] : _WISH_WISHES[Math.floor(Math.random() * _WISH_WISHES.length)];
+  _wishMarkWished(wish);
+  _wishClosePop();
+  var L = _wishMakeLantern(1.0, 1.0);
+  L.position.set(_WISH_TREE.x, _WISH_TREE_TOP, _WISH_TREE.z);
+  window.__3D.addWorld(L);
+  _wishUserLantern = L;
+  _wishFlight = {t: 0, dur: 9, x0: _WISH_TREE.x, z0: _WISH_TREE.z, wish: wish};
+  _wishCamLiftGoal = 7.5; // 相机跟着灯往上送一段
+  document.getElementById('wishHint').style.display = 'none';
+}
+function _wishUpdateFlight(dt) {
+  if (!_wishFlight) return;
+  _wishFlight.t += dt;
+  var p = Math.min(1, _wishFlight.t / _wishFlight.dur);
+  var L = _wishUserLantern;
+  var y = _WISH_TREE_TOP + 22 * Math.pow(p, 1.55); // 先慢后快
+  var sw = (0.35 + 0.55 * p) * (Math.sin(_wishFlight.t * 0.9 + 1.3) + 0.45 * Math.sin(_wishFlight.t * 1.7 + 0.4));
+  L.position.set(_wishFlight.x0 + sw + 1.4 * p, y, _wishFlight.z0 + sw * 0.55 - 0.6 * p);
+  L.rotation.z = 0.06 * Math.sin(_wishFlight.t * 0.9 + 1.3);
+  L.rotation.x = 0.045 * Math.sin(_wishFlight.t * 1.7 + 0.4);
+  var bulge = 1 + 0.035 * Math.sin(_wishFlight.t * 2.2); // 灯罩受热微鼓
+  var sc = (1 - 0.68 * p);
+  L.scale.set(sc * bulge, sc, sc * bulge);
+  var op = p < 0.04 ? p / 0.04 : (p > 0.8 ? Math.max(0, 1 - (p - 0.8) / 0.2) : 1);
+  _wishSetLanternOpacity(L, op);
+  var f = _wishFlick(_wishFlight.t, 3.7);
+  if (L.userData.light) L.userData.light.intensity = 1.6 * f;
+  L.userData.flame.scale.set(0.92 + 0.16 * Math.sin(_wishFlight.t * 17),
+    1.5 * (0.85 + 0.3 * f), 0.92 + 0.16 * Math.sin(_wishFlight.t * 17));
+  L.userData.glow.material.opacity = 0.7 * (0.7 + 0.3 * f) * op;
+  L.userData.glow.scale.set(3.4 + 1.6 * p, 3.4 + 1.6 * p, 1);
+  if (p >= 1) {
+    var w = _wishFlight.wish;
+    window.__3D.removeWorld(L); _wishDisposeLantern(L);
+    _wishUserLantern = null; _wishFlight = null;
+    _wishCamLiftGoal = 0; // 相机缓回
+    _wishShowShare(w);
+  }
+}
+
+/* ==== 祈福门槛：每次来访只能许一次（07:26 的“景区里才能许”已按用户
+   07:41 要求取消，不查 GPS） ==== */
+var _WISH_VISIT_ID = 'v' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+var _WISH_KEY = 'wishTreeWished';
+function _wishWishedThisVisit() {
+  try {
+    var rec = JSON.parse(localStorage.getItem(_WISH_KEY) || 'null');
+    return !!(rec && rec.visit === _WISH_VISIT_ID);
+  } catch (e) { return false; }
+}
+function _wishMarkWished(w) {
+  try { localStorage.setItem(_WISH_KEY, JSON.stringify({visit: _WISH_VISIT_ID, wish: w, at: Date.now()})); } catch (e) {}
+}
+/* 点树入口：只过一次一许门槛，不查位置，在哪都能许 */
+function _wishTryWish() {
+  if (_wishFlight) return;
+  if (_wishWishedThisVisit()) { _wishToast('您这次已经许过愿啦，下次来再许吧'); return; }
+  _wishOpenWish();
+}
+
+/* ==== 许愿框 / 分享卡 ==== */
+var _WISH_WISHES = ['全家身体健康', '平平安安', '财源滚滚', '儿女有出息', '心想事成'];
+var _wishDrawnWish = -1, _wishDrawing = false, _wishDrawTimer = null;
+var _wishPopEl = document.getElementById('wishPop');
+var _wishShareEl = document.getElementById('wishShare');
+var _wishLotTube = document.getElementById('lotTube');
+var _wishDrawnStick = document.getElementById('drawnStick');
+var _wishDrawnWishEl = document.getElementById('drawnWish');
+var _wishDrawBtn = document.getElementById('drawBtn');
+var _wishReleaseBtn = document.getElementById('releaseBtn');
+function _wishResetDraw() {
+  _wishDrawnWish = -1; _wishDrawing = false;
+  if (_wishDrawTimer) { clearTimeout(_wishDrawTimer); _wishDrawTimer = null; }
+  _wishLotTube.classList.remove('shaking');
+  _wishDrawnStick.classList.remove('out');
+  _wishDrawnWishEl.classList.remove('show');
+  _wishDrawnWishEl.textContent = '';
+  _wishDrawBtn.textContent = '抽 签';
+  _wishDrawBtn.disabled = false;
+  _wishReleaseBtn.disabled = true;
+}
+function _wishDrawLot() {
+  if (_wishDrawing || _wishFlight || _wishWishedThisVisit()) return;
+  _wishDrawing = true;
+  _wishDrawBtn.disabled = true;
+  _wishDrawBtn.textContent = '摇签中…';
+  _wishDrawnStick.classList.remove('out');
+  _wishDrawnWishEl.classList.remove('show');
+  _wishLotTube.classList.add('shaking');
+  var pick = Math.floor(Math.random() * _WISH_WISHES.length);
+  if (pick === _wishDrawnWish) pick = (pick + 1 + Math.floor(Math.random() * (_WISH_WISHES.length - 1))) % _WISH_WISHES.length;
+  _wishDrawTimer = setTimeout(function () {
+    _wishLotTube.classList.remove('shaking');
+    _wishDrawnWish = pick;
+    _wishDrawnStick.querySelector('span').textContent = _WISH_WISHES[pick];
+    _wishDrawnStick.classList.add('out');
+    _wishDrawnWishEl.textContent = '你抽到了「' + _WISH_WISHES[pick] + '」';
+    _wishDrawnWishEl.classList.add('show');
+    _wishDrawing = false;
+    _wishDrawBtn.disabled = false;
+    _wishDrawBtn.textContent = '再抽一次';
+    _wishReleaseBtn.disabled = false;
+  }, 1100);
+}
+function _wishOpenWish() { if (_wishFlight) return; _wishResetDraw(); _wishPopEl.classList.add('show'); }
+function _wishClosePop() { _wishPopEl.classList.remove('show'); _wishResetDraw(); }
+function _wishShowShare(w) {
+  document.getElementById('shareWish').textContent = w;
+  _wishShareEl.classList.add('show');
+}
+document.getElementById('drawBtn').addEventListener('click', _wishDrawLot);
+document.getElementById('releaseBtn').addEventListener('click', _wishReleaseLantern);
+document.getElementById('wishClose').addEventListener('click', _wishClosePop);
+document.getElementById('shareBtn').addEventListener('click', function () {
+  _wishToast('长按保存这张卡片，分享到朋友圈');
+});
+document.getElementById('againBtn').addEventListener('click', function () {
+  _wishShareEl.classList.remove('show');
+  document.getElementById('wishHint').style.display = 'block';
+});
+var _wishToastTimer = null;
+function _wishToast(msg) {
+  var t = document.getElementById('wishToast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_wishToastTimer);
+  _wishToastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+/* 分享卡水印：正式版顶栏的真 Logo（D.logo，与 logoImg 同源） */
+try { document.getElementById('wishWmLogo').src = D.logo; } catch (e) {}
+
+/* ==== 点树（隐形点按区一直在，树隐去时也能点） ====
+   用正式版现成的 _raycaster/_ndc；8px 滑动阈值，拖地图不会误触。
+   DOM 圆标在 canvas 上层，点圆标走圆标自己的处理，不会进这里。 */
+var _wishDownX = 0, _wishDownY = 0;
+/* 点按必须挂 #stage：#gl 上盖着 #cv 2D 层，点按落不到 #gl 上；正式版自己的 pointer 处理也全挂在 #stage 上 */
+document.getElementById('stage').addEventListener('pointerdown', function (e) { _wishDownX = e.clientX; _wishDownY = e.clientY; });
+document.getElementById('stage').addEventListener('pointerup', function (e) {
+  if (Math.hypot(e.clientX - _wishDownX, e.clientY - _wishDownY) > 8) return;
+  if (window.__3D.raycast((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1, _wishHitList)) _wishTryWish();
+});
+
+/* ==== 每帧：树 18 秒呼吸显隐 + 灯 + 相机跟随 ====
+   用墙钟计时：无头机软渲染帧率低时动画仍按真实时间走，真机上也一样。
+   从 render3D() 调用（updateFlow 之后），不另起 RAF 循环。 */
+var _wishT0 = performance.now(), _wishLastNow = _wishT0;
+var _wishElapsed = 4.5; // 从显现态开始，打开就是一棵发光的树
+var _wishFade = 1;
+function _wishApplyFade(f) {
+  for (var i = 0; i < _wishFadeMats.length; i++) {
+    var e = _wishFadeMats[i]; e.m.opacity = e.base * f;
+  }
+  _wishSporeMat.opacity = 0.85 * f;
+  _wishRingMat.opacity = 0.32 * f;
+}
+function _wishTick() {
+  var now = performance.now();
+  var dt = Math.min(1.0, (now - _wishLastNow) / 1000); // 真实流逝，供灯和计时用
+  _wishLastNow = now;
+  _wishElapsed = 4.5 + (now - _wishT0) / 1000;
+  var ph = (_wishElapsed % 18) / 18, v;
+  if (ph < 0.25) v = _wsstep(0, 1, ph / 0.25);
+  else if (ph < 0.5) v = 1;
+  else if (ph < 0.75) v = 1 - _wsstep(0, 1, (ph - 0.5) / 0.25);
+  else v = 0;
+  _wishFade = 0.14 + 0.86 * v; // 隐去时留 0.14，淡淡的影子/光晕还在
+  _wishApplyFade(_wishFade);
+  _wishGlowSprite.material.opacity = 0.6 * _wishFade * (0.92 + 0.08 * Math.sin(_wishElapsed * 0.8));
+  var gs = 13 * (1 + 0.05 * Math.sin(_wishElapsed * 0.8));
+  _wishGlowSprite.scale.set(gs, gs, 1);
+  _wishSpores.rotation.y = _wishElapsed * 0.05;
+  _wishSpores.position.y = Math.sin(_wishElapsed * 0.5) * 0.15;
+  _wishUpdateAmbient(dt);
+  _wishUpdateFlight(dt);
+  _wishCamLift += (_wishCamLiftGoal - _wishCamLift) * Math.min(1, dt * 1.2);
+}
+
+window.__wishTick = _wishTick; // render3D() (3D IIFE 里) 每帧调这个
+
+/* ==== 探针接口 ==== */
+window.__wish = {
+  ready: true,
+  tree: {x: _WISH_TREE.x, z: _WISH_TREE.z, y: _WISH_TREE_Y},
+  treeScreen: function () { return window.__3D.projectToScreen(_WISH_TREE.x, _WISH_TREE.z, _WISH_TREE_Y + 6.5); },
+  treeFade: function () { return +_wishFade.toFixed(2); },
+  openTree: _wishOpenWish,
+  tryWish: _wishTryWish,
+  drawLot: _wishDrawLot,
+  drawnWish: function () { return _wishDrawnWish; },
+  wished: _wishWishedThisVisit,
+  release: _wishReleaseLantern,
+  state: function () {
+    return {popup: _wishPopEl.classList.contains('show'),
+      card: _wishShareEl.classList.contains('show'),
+      ambient: _wishAmbient.length, flying: !!_wishFlight,
+      fade: +_wishFade.toFixed(2),
+      drawn: _wishDrawnWish, drawing: _wishDrawing,
+      wished: _wishWishedThisVisit(),
+      camLift: +_wishCamLift.toFixed(2)};
+  }
+};
+window.__wishReady = true;
+
 // ---- boot ----
 const errors=[];
 window.addEventListener('error',e=>errors.push(String(e.message)));

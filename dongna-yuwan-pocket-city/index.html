@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#fdfcf7">
 <title>峒那屿湾·景区智慧导览</title>
-<!-- v33 (?v=152, 2026-12-10): 长廊 B 跟着安平游客中心一起北移: (38.09,31.18)->(37.51,30.75), 与游客中心同一位移 (-0.58,-0.43); 相对偏移回到 (-0.71,+0.76)、中心距 1.04、西北方向; rot 1.081、scale 0.4 不动; 其余一字不动 -->
+<!-- v34 (?v=153, 2026-12-10): 去掉河面上的虚线点: 删航线虚线点三行调用 (主环 RING + 支线 RING2/RING3 的 map.add(ringDots(...))); 白点定性为 v3/v4 航线虚线点 (只删调用重拍验证河面干净); v30 水面深浅纹理+涟漪不动, v31 SHALLOW 岸边白带保留, 船照常走; 其余一字不动 -->
 <style>
 :root{--paper:#fdfcf7;--ink:#263c35;--muted:#626c60;--rust:#ac4931;--green:#1e4d3a;--gold:#e8b923;--gold2:#d4a017;--card:#fffdf6;
 --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
@@ -3434,14 +3434,13 @@ function ringDots(pts,spacing,radius,color,y,closed){
   m.receiveShadow=true;
   return m;
 }
-(function(){
-  /* v3 (user: 航线改小点线): small round dots, not long dashes — main ring
-     0.28u dots every 1.4u, spurs 0.22u every 1.2u; white/pale, on the water,
-     visible but not eye-catching. */
-  map.add(ringDots(RING,1.4,0.20,0xffffff,WATER_Y+0.07,true)); /* v4: dots smaller (0.28->0.20) */
-  map.add(ringDots(RING2,1.2,0.16,0xdfe8ea,WATER_Y+0.07,false)); /* v4: dots smaller (0.22->0.16) */
-  map.add(ringDots(RING3,1.2,0.16,0xdfe8ea,WATER_Y+0.07,false)); /* v4: dots smaller (0.22->0.16) */
-})();
+/* v34 (user 2026-12-10 22:56: 把河面上的那些虚线点给去掉): the boat-route
+   dotted line is gone — the three map.add(ringDots(...)) calls (main ring
+   RING + spurs RING2/RING3) are removed. Verified: with only those calls
+   removed the river renders clean, no white dots left, boats / SHALLOW bank
+   band / v30 depth texture + ripple all untouched. ringDots() itself stays
+   defined below but is now unused. The v30 water top and the v31 SHALLOW
+   bank band are NOT the dots (normalMap-off re-shot kept every dot). */
 
 /* ---- trees: rounded low-poly clusters, SMALLER than the section sample
    (crown ~0.35-0.45u, ~1u tall) — 5 InstancedMeshes for all 73 trees (v5: east keep 10%, 8 of 75) ---- */

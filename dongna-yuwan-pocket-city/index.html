@@ -25,16 +25,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
 /* ?v=127-osmroad (user 2026-12-06: 贴纸全部先去掉；后纠正“只去掉贴纸，圆点要留着”): 只藏贴纸 .stk（COBE 贴纸那块），绿圆点 .mk i 照常显示、能点；文字标签 .mk span.lb 不动（跟景点标注开关走，默认关着）。#me 蓝点和 #destDot 目的地影子是 #markers 的直接子节点、不在 .mk 里，照常显示。恢复贴纸只删这一行。 */
 #markers .mk .stk{display:none!important}
-/* ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮；后纠正“只在导航时出现”，再纠正“放点位左边、别被文字标注挡住”): 功能按钮，不算贴纸——它是 #markers 的直接子节点、.mk 的兄弟，不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它。跟着点位走（positionMarkers 每帧定位，JS 再往左放：右缘离点位 30px、中间一根 20px 牵线连着圆点，避开右侧竖排文字标注；CSS margin 只留垂直居中，不盖点位本身）。显隐只跟导航状态走（_rbSyncTour）：平时 47 个全藏，导航/游览时只显下一站（最多一个），当前站不显；visibility 藏时摸不到。纸色底+深绿字，配 Atlas。 */
-#markers .rb{position:absolute;left:0;top:0;margin:-10px 0 0 0;pointer-events:auto;z-index:1;display:flex;align-items:center;gap:2px;background:rgba(255,253,246,.94);color:#2e5d43;border:1px solid #cfc8b4;border-radius:999px;padding:3px 7px;font:600 10px/1.4 var(--sans);white-space:nowrap;box-shadow:0 1px 3px rgba(38,60,53,.25);cursor:pointer;opacity:var(--rbOp,0);visibility:hidden;touch-action:manipulation}
-#markers .rb::before{content:'';position:absolute;inset:-12px -4px -12px -14px;background:transparent} /* ?v=127-osmroad v9 (user 2026-12-06: “实景”按钮要点好多次才弹): 按钮视觉只有约 47×20px，手机上很难点的准；::before 把可点区扩到约 65×44px，视觉不动。visibility:hidden 时 ::before 跟着藏，摸不到。 */
-@keyframes rbFloat{0%,100%{translate:0 -3px}50%{translate:0 3px}} /* ?v=127-osmroad v10 (user 2026-12-06: “实景”按钮做牵线效果，按钮和线一起飘动): 上下 ±3px、3 秒一圈、ease-in-out。飘动走 CSS translate 属性，不动 JS 的 transform（JS 每帧写 transform 定位，两边不打架）；线是按钮的 ::after，生在按钮身上，跟着一起飘。 */
-#markers .rb{animation:rbFloat 3s ease-in-out infinite}
-#markers .rb::after{content:'';position:absolute;left:100%;bottom:50%;width:20px;height:8px;border-top:1px solid rgba(64,80,70,.45);border-left:1px solid rgba(64,80,70,.45);border-right:1px solid rgba(64,80,70,.45)} /* ?v=127-osmroad push 52 (user 2026-12-07 20:19: 实景按钮的牵线不要直线，按用户画的折线走): bent leader — ∩ shape: up 8px from the button's right edge, across 20px, down to the dot's edge (two bends, like the user's red polyline at 潮音洞). Was ?v=127-osmroad v10 straight 20px horizontal. The button's own position is unchanged (left of the dot, right edge 30px from the dot centre); the leader is the button's ::after so it still floats with rbFloat. */
-#markers .rb svg{width:11px;height:11px;flex:none}
-#markers .rb:active{scale:.94}
+/* ?v=27 (user 2026-12-10 18:01: “实景”药丸去掉): the per-spot .rb buttons are gone entirely — CSS, creation, positioning, the show/hide function, the language update, the selftest field and the i18n strings. Tapping a dot/model still opens the detail page with the photos; the tour card's “查看下一站实景” button is untouched. */
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1}
-.island-name{position:absolute;left:0;top:0;transform:translate(-50%,-50%);color:#2e5d43;font:400 12px sans-serif;text-align:center;pointer-events:none;z-index:0;white-space:nowrap} /* ?v=14 (user 2026-12-10: 地图岛的名字字体用深绿色，字体调大一点): white 10px -> dark green #2e5d43 (the level-1 point dark green, coordinates with the island green) 12px; still centred on the island, always shown, not tied to the 景点标注 switch; size fixed at every zoom (font lives in CSS, _positionIslandNames only moves it) */ /* v9: island names (2D formal, white 10px on the island) */ /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
+.island-name{position:absolute;left:0;top:0;transform:translate(-50%,-50%);color:#2e5d43;font:400 12px sans-serif;text-align:center;pointer-events:none;z-index:0;white-space:nowrap}
+/* ?v=27 (user 2026-12-10 17:52: 模型头顶飘小“i”): one floating "i" badge above each of the 22 tappable models (white circle, dark-green i, same green as the island names and level-1 dots); gentle +-3px bob, 2.2s, phase-staggered by JS so they don't all jump together. Positioned by _positionTapBadges (JS transform, like .mk); the bob rides the CSS translate property so it never fights the JS transform. pointer-events:auto so it can be tapped (#markers itself is pointer-events:none); tap = tap the model (openViewer). */
+.tap-i{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;pointer-events:auto;z-index:2;display:flex;align-items:center;justify-content:center;background:#fffdf6;color:#2e5d43;border:1.5px solid #2e5d43;border-radius:50%;box-shadow:0 1px 4px rgba(38,60,53,.4);font:700 12px/1 Georgia,'Times New Roman',serif;cursor:pointer;touch-action:manipulation;animation:tapIBob 2.2s ease-in-out infinite}
+@keyframes tapIBob{0%,100%{translate:0 0}50%{translate:0 -3px}} /* ?v=14 (user 2026-12-10: 地图岛的名字字体用深绿色，字体调大一点): white 10px -> dark green #2e5d43 (the level-1 point dark green, coordinates with the island green) 12px; still centred on the island, always shown, not tied to the 景点标注 switch; size fixed at every zoom (font lives in CSS, _positionIslandNames only moves it) */ /* v9: island names (2D formal, white 10px on the island) */ /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
 .mk.dest-mk{z-index:2} /* ?v=126 (user 2026-12-03 17:29: 放大的贴纸被邻点贴纸挡住): 目的地 .mk 提到所有其他 .mk 之上——放大的贴纸不被任何贴纸盖住；目的地自己的圆点由顶层影子 #destDot（z-index:10）保住，仍看得见 */
 #markers.focus .mk:not(.dest-mk) .stk{opacity:0;scale:.8;visibility:hidden;pointer-events:none;animation-play-state:paused;transition:opacity .35s ease,scale .35s ease,filter .35s ease,visibility 0s linear .35s} /* ?v=126 导航聚焦动画 (user 2026-12-03 20:27: 贴纸消失和出现有点突兀，加动画)。淡出 350ms：opacity 1→0 + scale 1→0.8 + 光晕跟着淡；visibility 延迟 350ms 翻 hidden（淡完再藏，不挡点击）；浮动暂停（藏起来后跟 display:none 时一样不跑）。:not(.dest-mk) 让目的地贴纸不走这条（它的 scale:2 在 .stk.dest 里） */
 #markers.focus .mk.dest-mk .stk{opacity:1;visibility:visible;pointer-events:none;animation-play-state:running;transition:opacity .35s ease,scale .45s cubic-bezier(.34,1.3,.64,1),filter .45s ease,visibility 0s} /* ?v=126 g26 (user 2026-12-04 00:16: 贴纸点不开了）: 目的地贴纸也不接点击 — 点穿过去，下面被盖住的圆点才能点到；淡入 350ms（换站时旧目的地走上面那条淡出、新目的地走这条淡入）；scale 不写——.stk.dest 的 scale:2 照旧，放大仍走原来的弹簧曲线 */
@@ -238,29 +234,34 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 .cardHead{display:flex;align-items:center;gap:8px;padding-right:34px}
 /* 2026-11-29 (user): 实景照片全屏看图层 — 深色背景、照片居中、点背景或
    × 关闭；多张照片时左右箭头/小圆点/左右滑切换，单张时箭头和小圆点不显示。 */
-#viewer{position:fixed;inset:0;z-index:50;background:rgba(15,25,20,.92);display:none;align-items:center;justify-content:center;touch-action:none}
-#viewer.show{display:flex;animation:viewerIn .32s ease-out}
-#viewer.closing{display:flex;animation:viewerOut .26s ease-in forwards}
+#viewer{position:fixed;inset:0;z-index:50;background:rgba(15,25,20,.92);display:none;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+#viewer.show{display:flex;animation:viewerIn .15s ease-out}
+#viewer.closing{display:flex;animation:viewerOut .15s ease-in forwards}
 @keyframes viewerIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @keyframes viewerOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.97)}}
 #viewerImg{max-width:94vw;max-height:82vh;object-fit:contain;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
 #viewerEmpty{display:none;color:#fff;font-size:16px;line-height:1.6;text-align:center;padding:0 28px}
 #viewerEmpty.show{display:block}
 #viewerX{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;font-size:26px;color:#fff;padding:4px 14px;background:rgba(255,255,255,.14);border-radius:50%;line-height:1.3}
-/* ?v=24 (user 2026-12-10 14:17: 大图右上角语音助理下方加定位按钮): same 60px white circle as #voiceBtn (top 190px = voice button bottom 112+60, +18px gap), absolute inside #viewer so it only shows on the detail page. */
-#viewerLocBtn{position:absolute;top:calc(190px + env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 30%, #fffef9, #f5efdf 80%);color:#1e4d3a;border:2px solid #1e4d3a;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 3px rgba(30,77,58,.08), 0 4px 14px rgba(38,60,53,.30)}
-#viewerLocBtn:active{transform:scale(.96)}
-#viewerLocBtn svg{width:28px;height:auto;flex:none}
+/* ?v=25 (user 2026-12-10 16:44: 大图里的定位按钮去掉): the viewer locate button's HTML/CSS/handler deleted with the button. */
 #viewerCap{position:absolute;top:calc(20px + env(safe-area-inset-top));left:18px;color:rgba(255,255,255,.85);font-size:13px}
-#viewerDots{position:absolute;bottom:calc(190px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px}
+#viewerDots{position:static;transform:none;display:flex;gap:8px;margin:10px 0 0;justify-content:center}
 #viewerDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
 #viewerDots i.on{background:#fff}
 #viewerPrev,#viewerNext{position:absolute;top:50%;transform:translateY(-50%);font-size:26px;color:#fff;padding:8px 14px;background:rgba(255,255,255,.14);border-radius:50%;line-height:1.2}
 #viewerPrev{left:10px}#viewerNext{right:10px}
-/* ?v=23 (U): big-photo detail page — name + intro + nav ride in a bottom
-   info panel over the photo (gradient so the text stays readable). (V) the
-   nav button blinks with the same photoBlink 1.8s as the old 查看实景 button. */
-#viewerInfo{position:absolute;left:0;right:0;bottom:0;padding:26px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(15,25,20,0),rgba(15,25,20,.88) 34%,rgba(15,25,20,.94));text-align:left;pointer-events:none}
+/* ?v=23 (U): big-photo detail page — name + intro + nav ride in the info
+   panel. (V) the nav button blinks with the same photoBlink 1.8s as the
+   old 查看实景 button.
+   ?v=25 (user 2026-12-10 17:04: 名字和介绍离照片太远了): the panel used
+   to be pinned to the viewport bottom (absolute bottom:0) with a gradient
+   over the photo, leaving a ~165px dark gap under the photo. Now #viewer
+   is a column flex and the panel is a normal flow child right under the
+   photo (dots between them), so photo, dots, name, intro, route, nav
+   stack close together. No gradient needed — the panel sits on the dark
+   viewer background, not over the photo. Photo size, ×, voice, nav style
+   and blink all unchanged. */
+#viewerInfo{position:static;width:94vw;margin-top:10px;padding:0 18px calc(16px + env(safe-area-inset-bottom));background:none;text-align:left;pointer-events:none}
 #viewerInfo>*{pointer-events:auto}
 #viewerName{color:#fff;font:700 19px/1.3 var(--serif);margin-bottom:4px}
 #viewerIntro{color:rgba(255,255,255,.86);font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -269,6 +270,8 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #viewerNavBtn{flex:none;white-space:nowrap;border:1px solid #b9cdbd;background:#eef4ea;border-radius:10px;padding:7px 12px;font-size:13px;color:var(--green);font-weight:700;animation:photoBlink 1.8s ease-in-out infinite}
 #viewerNavBtn svg{width:14px;height:14px;vertical-align:-2px}
 #viewerNavBtn:active{transform:scale(.97)}
+/* ?v=27 (user 2026-12-10 18:01, corrected: 别叠在照片上，照片的上方): the nav button's own row above the photo, right-aligned in the photo's 94vw width — in the flex flow, not overlaid on the photo, not covering the ✕ (absolute, top of screen) or the voice button. The button itself is unchanged (same pill, compass, photoBlink). Hidden for the 15 no-nav spots, in step with #viewerRoute (see _vwDetail). */
+#viewerNavRow{width:94vw;display:flex;justify-content:flex-end;margin-bottom:10px}
 #viewerEmpty svg{width:44px;height:44px;opacity:.55;display:block;margin:0 auto 12px}
 .locrow{display:flex;align-items:center;gap:8px;padding:0 16px 10px}
 #locBtn{border:1px solid #b9cdbd;background:#eef4ea;border-radius:14px;padding:5px 12px;font-size:12px;color:var(--green)}
@@ -340,7 +343,17 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #lotTube .rim{position:absolute;left:-5px;right:-5px;top:32px;height:12px;border-radius:7px;background:linear-gradient(180deg,#9c6a3c,#6f4a26);box-shadow:0 1px 2px rgba(0,0,0,.3)}
 #lotTube .band{position:absolute;left:0;right:0;bottom:26px;height:14px;background:linear-gradient(180deg,#c0392b,#96281b);opacity:.9}
 #lotTube.shaking{animation:wishTubeShake .28s ease-in-out infinite}
-@keyframes wishTubeShake{0%,100%{transform:rotate(0) translateX(0)}15%{transform:rotate(-5deg) translateX(-3px)}30%{transform:rotate(4deg) translateX(3px)}45%{transform:rotate(-4deg) translateX(-2px)}60%{transform:rotate(3deg) translateX(2px)}75%{transform:rotate(-2deg)}90%{transform:rotate(1deg)}}
+@keyframes wishTubeShake{0%,100%{transform:rotate(0) translate(0,0)}15%{transform:rotate(-11deg) translate(-9px,2px)}30%{transform:rotate(9deg) translate(8px,-2px)}45%{transform:rotate(-9deg) translate(-7px,2px)}60%{transform:rotate(7deg) translate(6px,-2px)}75%{transform:rotate(-4deg) translate(-3px,1px)}90%{transform:rotate(2deg) translate(2px,0)}}
+/* ?v=26 (user 2026-12-10 17:40: 签筒摇得更大幅度，签跟着上下跳): while the
+   tube shakes, the 5 sticks inside jump up and down out of phase —
+   `bottom` is animated (not transform) so each stick keeps its inline
+   tilt; the drawn red stick is not a .stick, so it never jumps. */
+#lotTube.shaking .stick{animation:wishStickJump .28s ease-in-out infinite}
+@keyframes wishStickJump{0%,100%{bottom:88px}40%{bottom:101px}70%{bottom:86px}}
+#lotTube.shaking .stick:nth-child(2){animation-delay:.07s}
+#lotTube.shaking .stick:nth-child(3){animation-delay:.14s}
+#lotTube.shaking .stick:nth-child(4){animation-delay:.04s}
+#lotTube.shaking .stick:nth-child(5){animation-delay:.1s}
 #drawnStick{position:absolute;left:50%;bottom:88px;width:34px;height:80px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#fdf6e3,#f3e2b8);border:1.5px solid #c0392b;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:2;transform:translate(-50%,34px) scale(.65);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.25),opacity .3s;display:flex;align-items:center;justify-content:center}
 #drawnStick span{writing-mode:vertical-rl;font-size:12px;font-weight:800;color:#b03a2e;letter-spacing:1px}
 #drawnStick.out{transform:translate(-50%,-12px) scale(1);opacity:1}
@@ -654,7 +667,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
   <button id="labelBtn"><span class="lbl">景点标注</span><span class="sw"><i></i></span></button>
 </div>
 <div id="card"><button id="cardX" aria-label="关闭">×</button><div class="cardHead"><h2 id="cardT"></h2><button id="cardPhoto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg> 查看实景</button></div><p id="cardP"></p><div class="route" id="cardR" style="display:none"><span id="cardRText"></span><button id="cardNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> 导航</button></div></div>
-<div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><button id="viewerLocBtn" type="button" title="定位" aria-label="定位"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>定位</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>实景照片待上传，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div><div id="viewerInfo"><div id="viewerName"></div><div id="viewerIntro"></div><div id="viewerRoute"><span id="viewerDist"></span><button id="viewerNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> <span id="viewerNavTxt">导航</span></button></div></div></div>
+<div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><div id="viewerNavRow"><button id="viewerNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> <span id="viewerNavTxt">导航</span></button></div><img id="viewerImg" alt="实景照片"><div id="viewerEmpty"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>实景照片待上传，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div><div id="viewerInfo"><div id="viewerName"></div><div id="viewerIntro"></div><div id="viewerRoute"><span id="viewerDist"></span></div></div></div>
 <div id="drawerScrim"></div>
 <div id="list"><header><b id="listTitle">景点</b><span id="listCount"></span><button id="listX" aria-label="关闭">×</button></header><div class="locrow"><button id="locBtn">◎ 定位</button><span id="locMsg"></span></div><div class="rows" id="listRows"></div></div>
 <div id="nearby"><header><b id="nearbyTitle">附近推荐</b><button id="nearbyX" aria-label="关闭">×</button></header><div class="note" id="nearbyNote">距峒那屿湾景区中心 · 直线距离（非车程）</div><div class="rows" id="nearbyRows"></div></div>
@@ -791,7 +804,7 @@ zh:{
  title:'峒那屿湾·景区智慧导览',
  guideBtn:_IC_GBOOK+' 旅游攻略',followBtn:_IC_FOLLOW+' 跟随视角',locate:'◎ 定位',nearbyBtn:_IC_GPIN+' 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
- listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',realBtn:'实景',
+ listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',
  viewerEmpty:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>实景照片待上传，敬请期待',listTitle:'景点',
  listCount:'共 {n} 处 · 点行可定位',nearbyTitle:'附近推荐',
  nearbyNote:'距峒那屿湾景区中心 · 直线距离（非车程）',nearbyNav:_IC_NAV+' 立即导航',
@@ -870,7 +883,7 @@ en:{
  title:'Dongna Yuwan · Smart Scenic Guide',
  guideBtn:_IC_GBOOK+' Guide',followBtn:_IC_FOLLOW+' Follow',locate:'◎ Locate',nearbyBtn:_IC_GPIN+' Nearby',
  dockAll:'Panorama',dockWest:'West',dockMid:'Central',dockEast:'East',
- listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',realBtn:'Photos',
+ listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',
  viewerEmpty:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>Real photos coming soon',listTitle:'Spots',
  listCount:'{n} places · tap a row to locate',nearbyTitle:'Nearby',
  nearbyNote:'Straight-line distance from the centre of Dongna Yuwan (not driving distance)',nearbyNav:_IC_NAV+' Navigate',
@@ -1109,8 +1122,6 @@ function _applyLang(){
   // ?v=73: marker labels follow the language — English names (horizontal)
   // in en mode, vertical Chinese strips in zh mode (CSS flips on html[lang]).
   if(typeof markerEls!=='undefined')markerEls.forEach(function(el,i){const sp=el.querySelector('span');if(sp)sp.textContent=_spotName(D.spots[i]);});
-  // ?v=127-osmroad: “实景”按钮文字跟语言走（实景/Photos）
-  if(typeof rbEls!=='undefined')rbEls.forEach(function(rb){const sp=rb.querySelector('span');if(sp)sp.textContent=_t('realBtn');});
   _wcUpdatePanel();_wcUpdateBar();_spotUpdateBar();
   if(document.getElementById('viewer').classList.contains('show')){
     if(_vwPhotos.length)_vwRender();
@@ -2724,7 +2735,8 @@ var PAPER=0xf4efe2, TABLE=0xeadfc6,
     FOAM=0xffffff, WOOD=0xb0824f, WOOD2=0xc69a67, WOODD=0x8a5f36,
     CREAM=0xf7ead0, RED=0xd95a4a, PINK=0xf9b8cc, PINK_D=0xefa9bd,
     WHITE=0xfbf7ee, STONE=0xcfc8ba, CONCRETE=0xb5b5b5, DARK=0x33413a, BROWN=0x6b4a2f,
-    GOLD=0xe8b64c, ROOF=0x7d99b5, ROOF_RED=0xc96a5e, LEAF=0x6fbf5a;
+    GOLD=0xe8b64c, ROOF=0x62778d, ROOF_RED=0x9d5349, LEAF=0x6fbf5a,
+    WOOD_B=0x89653e, WOODD_B=0x6c4a2a, CREAM_B=0xc1b7a2, BROWN_B=0x533a25; // ?v=27 (user 2026-12-10 17:49: 建筑物模型的色都调深一些): building-only darker wood/wall, uniform x0.78 of WOOD/WOODD/CREAM/BROWN; ROOF and ROOF_RED darkened in place (building-only already). Boats, bridges, trees, stones, terrain, water and flowers keep the shared constants.
 var LAND_H=0.9, WATER_Y=0.55, SHALLOW_Y=0.60, FOAM_Y=0.64, SAND_TOP=0.95;
 var WIN=GEO.win; // [0,141,-1,48]
 var CX=(WIN[0]+WIN[1])/2, CZ=(WIN[2]+WIN[3])/2; // (70.5, 23.5)
@@ -3591,7 +3603,7 @@ function house(w,wall,roof){
      of a 0.8-wide house). Roof is now proportional: 1.25x the walls, height
      0.45x the width. */
   var rf=gableRoof(w*1.25,d*1.25,w*0.45,roof); rf.position.y=0.9; g.add(rf);
-  g.add(box(0.3,0.6,0.06,WOODD,0,0.3,d/2+0.01));
+  g.add(box(0.3,0.6,0.06,WOODD_B,0,0.3,d/2+0.01));
   g.add(box(0.4,0.4,0.06,DARK,-w*0.28,0.55,d/2+0.01));
   g.add(box(0.4,0.4,0.06,DARK,w*0.28,0.55,d/2+0.01));
   return g;
@@ -3606,24 +3618,24 @@ function flowerTreehouse(){ // ?v=13 (user 2026-12-10 01:17: 峒那花屋按实�
   // ground; place() puts it at heightAt-0.05. (Flowers here are part of this
   // one model only — the v115 map-wide flower removal is untouched.)
   var g=new THREE.Group();
-  var CABIN_D=0x4a3428; // dark roof (photo: near-black brown)
+  var CABIN_D=0x3a291f; // ?v=27: treehouse flat roof, same x0.78 darkening // dark roof (photo: near-black brown)
   var FL_PINK=0xe78fb8, FL_PURP=0x9b7ed9, FL_WHITE=0xffffff; // flower bushes
   // --- big tree: thick trunk + fork branches up to the cabin ---
-  g.add(cyl(0.13,0.20,1.5,BROWN,0,0.75,0,8)); // trunk, 1.5 tall
-  var br=cyl(0.06,0.08,0.65,BROWN,-0.28,1.25,0.05,6); br.rotation.z=0.6; g.add(br); // diagonal branch, trunk -> cabin floor (photo)
-  var br2=cyl(0.05,0.07,0.6,BROWN,0.28,1.22,-0.05,6); br2.rotation.z=-0.6; g.add(br2); // second fork branch, east side
+  g.add(cyl(0.13,0.20,1.5,BROWN_B,0,0.75,0,8)); // trunk, 1.5 tall
+  var br=cyl(0.06,0.08,0.65,BROWN_B,-0.28,1.25,0.05,6); br.rotation.z=0.6; g.add(br); // diagonal branch, trunk -> cabin floor (photo)
+  var br2=cyl(0.05,0.07,0.6,BROWN_B,0.28,1.22,-0.05,6); br2.rotation.z=-0.6; g.add(br2); // second fork branch, east side
   // --- cabin (dark wood) on top, balcony on the south (+z) face ---
-  g.add(box(1.1,0.08,1.25,WOODD,0,1.50,0.12)); // cabin floor + balcony deck (z -0.5..+0.75)
-  g.add(box(0.95,0.60,0.80,BROWN,0,1.84,-0.05)); // cabin walls (z -0.45..+0.35)
+  g.add(box(1.1,0.08,1.25,WOODD_B,0,1.50,0.12)); // cabin floor + balcony deck (z -0.5..+0.75)
+  g.add(box(0.95,0.60,0.80,BROWN_B,0,1.84,-0.05)); // cabin walls (z -0.45..+0.35)
   g.add(box(1.10,0.07,0.95,CABIN_D,0,2.18,-0.05)); // flat roof, slight overhang
-  g.add(box(0.28,0.45,0.04,WOODD,0,1.76,0.37)); // door, south face
+  g.add(box(0.28,0.45,0.04,WOODD_B,0,1.76,0.37)); // door, south face
   g.add(box(0.22,0.22,0.04,DARK,0.32,1.85,0.37)); // window, south face
   g.add(box(0.22,0.22,0.04,DARK,-0.32,1.85,0.37)); // window, south face
   // balcony railing: vertical slats + top rails (front + sides)
-  [-0.5,-0.25,0,0.25,0.5].forEach(function(x){ g.add(box(0.03,0.32,0.03,WOODD,x,1.70,0.72)); });
-  [0.38,0.55,0.72].forEach(function(z){ g.add(box(0.03,0.32,0.03,WOODD,-0.53,1.70,z)); g.add(box(0.03,0.32,0.03,WOODD,0.53,1.70,z)); });
-  g.add(box(1.10,0.04,0.04,WOODD,0,1.88,0.72)); // front top rail
-  g.add(box(0.04,0.04,0.40,WOODD,-0.53,1.88,0.53)); g.add(box(0.04,0.04,0.40,WOODD,0.53,1.88,0.53)); // side top rails
+  [-0.5,-0.25,0,0.25,0.5].forEach(function(x){ g.add(box(0.03,0.32,0.03,WOODD_B,x,1.70,0.72)); });
+  [0.38,0.55,0.72].forEach(function(z){ g.add(box(0.03,0.32,0.03,WOODD_B,-0.53,1.70,z)); g.add(box(0.03,0.32,0.03,WOODD_B,0.53,1.70,z)); });
+  g.add(box(1.10,0.04,0.04,WOODD_B,0,1.88,0.72)); // front top rail
+  g.add(box(0.04,0.04,0.40,WOODD_B,-0.53,1.88,0.53)); g.add(box(0.04,0.04,0.40,WOODD_B,0.53,1.88,0.53)); // side top rails
   // --- canopy: foliage around/above the cabin, south face left open ---
   g.add(sph(0.55,LEAF,0,2.55,-0.15,1,0.85,1));
   g.add(sph(0.42,GRASS_LT,-0.55,2.15,-0.20,1,0.9,1));
@@ -3631,15 +3643,15 @@ function flowerTreehouse(){ // ?v=13 (user 2026-12-10 01:17: 峒那花屋按实�
   g.add(sph(0.45,LEAF,0,2.30,-0.55,1,0.9,1));
   g.add(sph(0.25,GRASS_LT,-0.62,1.90,0.30,1,0.85,1)); // low tuft by the balcony, west side
   // --- deck platform at the base + steps down south to the road ---
-  g.add(box(1.70,0.12,1.30,WOOD,0,0.18,0.25)); // deck (z -0.4..+0.9)
-  [[-0.75,-0.30],[0.75,-0.30],[-0.75,0.80],[0.75,0.80]].forEach(function(p){ g.add(box(0.08,0.18,0.08,WOODD,p[0],0.09,p[1])); }); // deck posts
-  g.add(box(1.70,0.04,0.04,WOODD,0,0.55,-0.38)); // north top rail
-  [-0.65,-0.22,0.22,0.65].forEach(function(x){ g.add(box(0.03,0.30,0.03,WOODD,x,0.40,-0.38)); }); // north slats
-  g.add(box(0.04,0.04,1.30,WOODD,-0.83,0.55,0.25)); g.add(box(0.04,0.04,1.30,WOODD,0.83,0.55,0.25)); // side top rails
-  [-0.30,0.25,0.80].forEach(function(z){ g.add(box(0.03,0.30,0.03,WOODD,-0.83,0.40,z)); g.add(box(0.03,0.30,0.03,WOODD,0.83,0.40,z)); }); // side slats
-  g.add(box(0.60,0.08,0.25,WOOD,0,0.20,1.02)); // step 1 (flush with deck top)
-  g.add(box(0.60,0.08,0.25,WOOD,0,0.12,1.27)); // step 2
-  g.add(box(0.60,0.08,0.25,WOOD,0,0.04,1.52)); // step 3 (near ground)
+  g.add(box(1.70,0.12,1.30,WOOD_B,0,0.18,0.25)); // deck (z -0.4..+0.9)
+  [[-0.75,-0.30],[0.75,-0.30],[-0.75,0.80],[0.75,0.80]].forEach(function(p){ g.add(box(0.08,0.18,0.08,WOODD_B,p[0],0.09,p[1])); }); // deck posts
+  g.add(box(1.70,0.04,0.04,WOODD_B,0,0.55,-0.38)); // north top rail
+  [-0.65,-0.22,0.22,0.65].forEach(function(x){ g.add(box(0.03,0.30,0.03,WOODD_B,x,0.40,-0.38)); }); // north slats
+  g.add(box(0.04,0.04,1.30,WOODD_B,-0.83,0.55,0.25)); g.add(box(0.04,0.04,1.30,WOODD_B,0.83,0.55,0.25)); // side top rails
+  [-0.30,0.25,0.80].forEach(function(z){ g.add(box(0.03,0.30,0.03,WOODD_B,-0.83,0.40,z)); g.add(box(0.03,0.30,0.03,WOODD_B,0.83,0.40,z)); }); // side slats
+  g.add(box(0.60,0.08,0.25,WOOD_B,0,0.20,1.02)); // step 1 (flush with deck top)
+  g.add(box(0.60,0.08,0.25,WOOD_B,0,0.12,1.27)); // step 2
+  g.add(box(0.60,0.08,0.25,WOOD_B,0,0.04,1.52)); // step 3 (near ground)
   // --- flower bushes around the deck + a tall flower column (photo) ---
   function fl(x,y,z,c,r){ g.add(sph(r||0.08,c,x,y,z,1,0.85,1)); }
   fl(-0.80,0.30,0.85,FL_PINK); fl(-0.68,0.32,0.95,FL_PURP); fl(-0.88,0.28,0.70,FL_WHITE);
@@ -3648,7 +3660,7 @@ function flowerTreehouse(){ // ?v=13 (user 2026-12-10 01:17: 峒那花屋按实�
   fl(0.78,0.30,-0.30,FL_PINK); fl(0.65,0.32,-0.40,FL_PURP);
   fl(-0.45,0.30,0.95,FL_WHITE,0.07); fl(0.45,0.30,0.95,FL_PINK,0.07);
   // tall flower column east of the trunk (photo's pink-purple flower column)
-  g.add(cyl(0.04,0.05,1.20,WOODD,0.72,0.60,0.15,6));
+  g.add(cyl(0.04,0.05,1.20,WOODD_B,0.72,0.60,0.15,6));
   fl(0.72,0.35,0.15,FL_PINK,0.09); fl(0.80,0.55,0.10,FL_PURP,0.09); fl(0.64,0.75,0.20,FL_PINK,0.09);
   fl(0.80,0.95,0.12,FL_PURP,0.09); fl(0.66,1.12,0.20,FL_PINK,0.08); fl(0.78,1.25,0.10,FL_WHITE,0.08);
   return g;
@@ -3656,9 +3668,9 @@ function flowerTreehouse(){ // ?v=13 (user 2026-12-10 01:17: 峒那花屋按实�
 function pavilion(w,roofColor){
   var g=new THREE.Group(), d=w*0.85;
   [[-w/2+0.15,-d/2+0.15],[w/2-0.15,-d/2+0.15],[-w/2+0.15,d/2-0.15],[w/2-0.15,d/2-0.15]].forEach(function(p){
-    g.add(cyl(0.06,0.08,0.95,WOODD,p[0],0.48,p[1],8)); });
-  g.add(box(w,0.16,d,WOOD,0,0.55,0));
-  g.add(box(w,0.05,0.05,WOODD,0,0.95,d/2-0.03)); g.add(box(w,0.05,0.05,WOODD,0,0.95,-d/2+0.03));
+    g.add(cyl(0.06,0.08,0.95,WOODD_B,p[0],0.48,p[1],8)); });
+  g.add(box(w,0.16,d,WOOD_B,0,0.55,0));
+  g.add(box(w,0.05,0.05,WOODD_B,0,0.95,d/2-0.03)); g.add(box(w,0.05,0.05,WOODD_B,0,0.95,-d/2+0.03));
   var rf=gableRoof(w+0.3,d+0.3,0.45,roofColor||ROOF_RED); rf.position.y=1.05; g.add(rf);
   return g;
 }
@@ -3672,7 +3684,7 @@ function dockSmall(){
      就行了" — push 1.1u inland so only ~2/3 of the 1.4 plank sticks out
      past the shore, and lower the planks (0.55->0.3) so they sit in the
      ground instead of floating above it. */
-  [-0.52,-0.26,0,0.26,0.52].forEach(function(x){ g.add(box(0.26,0.08,1.4,WOOD,x,0.3,0)); });
+  [-0.52,-0.26,0,0.26,0.52].forEach(function(x){ g.add(box(0.26,0.08,1.4,WOOD_B,x,0.3,0)); });
   return g;
 }
 /* push a dock inland (toward the bank) so it sits tucked against the shore
@@ -3799,59 +3811,42 @@ function pebbleChuan(){
 }
 /* ?v=23 (T) (user 2026-12-10 13:13/13:20): tappable models — the 22 spots
    with a 3D model lose their dot marker; tap the model itself to open the
-   spot (gold sparkle motes mark it as tappable). Registry lives at IIFE
-   level so render3D() (sparkle tick) and window.__3D
+   spot (no marker any more: the v24/v25 gold sparkle motes were removed
+   in v26 at the user's request). Registry lives at IIFE level so
+   window.__3D
    (raycastFirst/tapSpots/tapMeshes) can see it.
    _tapSpot() is called from place() via its 6th arg, and directly for the
    dedicated 龙碧滩 group and the bridge decks.
    ?v=24 (user 2026-12-10 14:10: 用金色闪光粒子来提醒可点击 — 底座光圈
-   不要了): the base ripple rings are gone; each tappable model gets a few
-   golden sparkle motes (THREE.Points, same AdditiveBlending gold as the
-   wish tree fireflies) drifting around it, gently twinkling and bobbing. */
+   不要了): the base ripple rings are gone; each tappable model got a few
+   golden sparkle motes (THREE.Points) drifting around it.
+   ?v=26 (user 2026-12-10 17:36: 只去掉金色粒子，其他三项继续): the
+   motes are removed entirely — no marker on tappable models, and the
+   v23 base rings are NOT restored. Tap the model itself to open it.
+   ?v=27 (user 2026-12-10 17:49/17:52/17:55/18:01: 建筑物调深 + 模型头顶小"i" +
+   卫生间停车场点直接导航 + “实景”药丸去掉 + 导航按钮放照片上方): buildings
+   one notch darker (see palette WOOD_B/WOODD_B/CREAM_B/BROWN_B, uniform
+   x0.78); each of the 22 tappable models gets a floating "i" badge above
+   it (tap it = tap the model); WC x2 + 停车场 skip the detail page and
+   navigate directly (DIRECT_NAV in openSpot); the per-spot .rb “实景” pill
+   is gone entirely; the detail page's nav button moves out of the route
+   row into its own row above the photo, right-aligned, not overlaid. */
 var _TAP_SPOTS=new Set(['龙碧滩','瀑上圩场','霞客栈道','川字石林','松鼠长廊','四面厅','花千谷','双鱼台','潮音洞','相思阿秀','候月台','渡槽','咖啡攻略','蚂拐稻田','峒那花屋','农文旅观光产业园','依娜山','安平大桥','文阁桥','十二官田桥','婆皇吊桥','科圩索桥']);
-var _tapMeshes=[], _tapSparkles=[];
-function _mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var _tapMeshes=[];
+var _tapBadgeAnchors=[]; // ?v=27: one {idx,x,z,top} per tappable model (map-local, from _tapSpot), for the floating "i" badges
 var _spotIdxByName={}; D.spots.forEach(function(s,i){_spotIdxByName[s.name]=i;});
 function _tapSpot(g,name){
   if(!_TAP_SPOTS.has(name)) return;
   var idx=_spotIdxByName[name]; if(idx===undefined) return;
   g.traverse(function(o){ if(o.isMesh){ o.userData.spotIdx=idx; _tapMeshes.push(o); } });
-  /* ?v=24 golden sparkle motes (user 2026-12-10 14:10: 用金色闪光粒子来
-     提醒可点击; 底座光圈不要了): 6 tiny gold motes drifting around the
-     model, gently twinkling and bobbing — same THREE.Points +
-     AdditiveBlending gold (0xffd76a, the Fu-character gold) as the wish
-     tree fireflies. Sparse and soft (never fully off, never blinding);
-     the model itself never flashes, changes colour or scales. The Points
-     cloud is NOT pushed to _tapMeshes — only the model meshes are
-     tappable, so the motes cannot steal or fake a tap. Positions are
-     seeded (mulberry32 on the spot index) so the layout is identical on
-     every load; they sit in the model's own bounding box, so bridges over
-     water and tall models work the same as ground buildings. */
-  var bb=new THREE.Box3().setFromObject(g);
-  var bc=new THREE.Vector3(), bs=new THREE.Vector3(); bb.getCenter(bc); bb.getSize(bs);
-  var _srnd=_mulberry32(idx*2654435761+11);
-  var _spts=[], _srMax=Math.max(0.8,Math.max(bs.x,bs.z)*0.62), _sTop=Math.max(0.6,bs.y+0.6);
-  for(var _spi=0;_spi<6;_spi++){
-    var _sa=_srnd()*Math.PI*2, _srr=0.45+0.75*_srnd();
-    _spts.push(Math.cos(_sa)*_srMax*_srr, 0.25+_srnd()*_sTop, Math.sin(_sa)*_srMax*_srr);
-  }
-  var _sgeo=new THREE.BufferGeometry();
-  _sgeo.setAttribute('position',new THREE.Float32BufferAttribute(_spts,3));
-  var _smat=new THREE.PointsMaterial({color:0xffd76a,size:0.24,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
-  var _sp=new THREE.Points(_sgeo,_smat);
-  _sp.position.set(bc.x,bb.min.y,bc.z);
-  map.add(_sp);
-  _tapSparkles.push({p:_sp,baseY:bb.min.y,ph:(idx*0.6180339887)%1,spd:0.55+0.35*(((idx*7)%5)/4)});
-}
-function _modelSparkleTick(){
-  var t=performance.now()/1000;
-  for(var k=0;k<_tapSparkles.length;k++){
-    var S=_tapSparkles[k];
-    var w=0.5+0.5*Math.sin(t*S.spd*2.0+S.ph*Math.PI*2);
-    S.p.material.opacity=0.30+0.50*w; /* 0.30..0.80 — always faintly there, never blinding */
-    S.p.rotation.y=t*0.05; /* slow drift around the model, like the wish fireflies */
-    S.p.position.y=S.baseY+Math.sin(t*0.45+S.ph*Math.PI*2)*0.12; /* gentle bob */
-  }
+  /* ?v=27 (user 2026-12-10 17:52: 模型头顶飘小“i”): remember where the
+     model's head is — the "i" badge is a DOM element positioned by
+     _positionTapBadges from this anchor (map-local x/z + top y). setFromObject
+     refreshes the world matrices itself; place() has already set the
+     position/rotation/scale and added the group to the map, and the map
+     itself has no transform, so the box is in map-local coordinates. */
+  var _bb=new THREE.Box3().setFromObject(g);
+  _tapBadgeAnchors.push({idx:idx,x:(_bb.min.x+_bb.max.x)/2,z:(_bb.min.z+_bb.max.z)/2,top:_bb.max.y});
 }
 (function buildBuildings(){
   var S=GEO.spots;
@@ -3869,7 +3864,7 @@ function _modelSparkleTick(){
     /* 2026-12-09 user: the dock is only FIVE wooden planks, and smaller
        (was 6 planks 0.42 wide × 2.6 long, deck 2.52u wide, group 0.8×).
        2026-12-09 14:20 user: all docks smaller again + pushed into the bank. */
-    [-0.52,-0.26,0,0.26,0.52].forEach(function(x){ dockG.add(box(0.26,0.08,1.4,WOOD,x,0.3,0)); });
+    [-0.52,-0.26,0,0.26,0.52].forEach(function(x){ dockG.add(box(0.26,0.08,1.4,WOOD_B,x,0.3,0)); });
     /* 2026-12-09 user: no roof/house on the dock — just the five planks,
        angled, resting against the shore. Stilt house, posts and rails removed. */
     dockG.scale.setScalar(0.6);
@@ -3890,12 +3885,12 @@ function _modelSparkleTick(){
     var P=[25.53,20.93];
     var pav=new THREE.Group();
     [[-0.7,-0.7],[0.7,-0.7],[-0.7,0.7],[0.7,0.7]].forEach(function(p){
-      pav.add(cyl(0.07,0.09,1.0,WOODD,p[0],0.5,p[1],8)); });
-    pav.add(box(1.9,0.18,1.9,WOOD,0,1.05,0));
-    pav.add(box(1.9,0.05,0.05,WOODD,0,1.45,0.92)); pav.add(box(1.9,0.05,0.05,WOODD,0,1.45,-0.92));
-    pav.add(box(0.05,0.05,1.9,WOODD,-0.92,1.45,0)); pav.add(box(0.05,0.05,1.9,WOODD,0.92,1.45,0));
+      pav.add(cyl(0.07,0.09,1.0,WOODD_B,p[0],0.5,p[1],8)); });
+    pav.add(box(1.9,0.18,1.9,WOOD_B,0,1.05,0));
+    pav.add(box(1.9,0.05,0.05,WOODD_B,0,1.45,0.92)); pav.add(box(1.9,0.05,0.05,WOODD_B,0,1.45,-0.92));
+    pav.add(box(0.05,0.05,1.9,WOODD_B,-0.92,1.45,0)); pav.add(box(0.05,0.05,1.9,WOODD_B,0.92,1.45,0));
     var proof=gableRoof(2.3,2.1,0.65,ROOF_RED); proof.position.y=2.05; pav.add(proof);
-    pav.add(cyl(0.04,0.05,0.7,WOODD,0.95,1.5,0.95,8));
+    pav.add(cyl(0.04,0.05,0.7,WOODD_B,0.95,1.5,0.95,8));
     var drum=new THREE.Group();
     var disc=cyl(0.17,0.17,0.05,GOLD,0,0,0,20); disc.rotation.x=Math.PI/2; drum.add(disc);
     for(var r=0;r<8;r++){
@@ -4074,14 +4069,14 @@ function _modelSparkleTick(){
     var p=S[name];
     if(name==='土司码头'||name==='蓬莱岛') return;
     if(name==='峒那花屋'){ place(flowerTreehouse(),p[0],p[1],0,0.55,'峒那花屋'); return; } // ?v=13 (user 2026-12-10 01:17: 按实拍重做树屋）: tree + cabin + balcony + deck + steps + flowers at the same spot (24.3,17.92), front (+z) south to kml-06. ?v=14 (user 2026-12-10 06:08: 大小按候月台的): measured live at formal z=30 — 候月台 38.7px tall / 31.5px wide, treehouse @0.85 62.9px / 49.0px (1.63x / 1.56x); 0.85 -> 0.55 so height 40.7px (105%) and width 31.7px (101%) match 候月台. Look, position, front unchanged; feet stay planted (place origin at heightAt-0.05, uniform scale)
-    if(HOUSE[name]){ place(house(HOUSE[name],CREAM,ROOF),p[0],p[1],ROT[name],name==='安平游客中心'?0.7:undefined,name); return; } /* v5 (user: 游客中心太大、挡住后面的路线): Anping Visitor Center uniformly x0.7 (whole model incl. roof/door); door still faces the entrance, position unchanged; other houses untouched */
+    if(HOUSE[name]){ place(house(HOUSE[name],CREAM_B,ROOF),p[0],p[1],ROT[name],name==='安平游客中心'?0.7:undefined,name); return; } /* v5 (user: 游客中心太大、挡住后面的路线): Anping Visitor Center uniformly x0.7 (whole model incl. roof/door); door still faces the entrance, position unchanged; other houses untouched */
     if(PAV[name]){ place(pavilion(PAV[name],ROOF),p[0],p[1],ROT[name],undefined,name); return; }
     if(name==='松鼠长廊'){
       var lg=new THREE.Group();
-      lg.add(box(3.0,0.14,0.9,WOOD,0,0.5,0));
+      lg.add(box(3.0,0.14,0.9,WOOD_B,0,0.5,0));
       [-1.3,-0.65,0,0.65,1.3].forEach(function(x){
-        lg.add(cyl(0.05,0.06,0.8,WOODD,x,0.9,0.35,6));
-        lg.add(cyl(0.05,0.06,0.8,WOODD,x,0.9,-0.35,6)); });
+        lg.add(cyl(0.05,0.06,0.8,WOODD_B,x,0.9,0.35,6));
+        lg.add(cyl(0.05,0.06,0.8,WOODD_B,x,0.9,-0.35,6)); });
       var rf=gableRoof(3.3,1.2,0.4,ROOF); rf.position.y=1.35; lg.add(rf);
       place(lg,p[0],p[1],0.549,0.5,'松鼠长廊'); /* v9 (user: 松鼠长廊缩小三分之一): 0.75 -> 0.5 (x2/3), position (29.68,16.98) + rot 0.549 unchanged. */ return; /* v7 (user: 松鼠长廊调小一些、按红线方位摆): rot -0.48 -> 0.549 (red line -19.45 deg on screen = plane dir (0.853,-0.522) at 35.26 deg elevation); scale 1.0 -> 0.75 — the brief's '0.2 -> 0.15' is corridor B's number, this one was at 1.0 (no scale arg), so a ~25% shrink is 0.75, not 0.15. Position (29.68,16.98) unchanged. */
     }
@@ -4201,20 +4196,20 @@ function _modelSparkleTick(){
        local y=0.9 on tall stilts, X-brace railing west, 4 steps down south.
        (?v=20: the east-side cliff blocks are removed.) */
     var xk=new THREE.Group();
-    xk.add(box(0.7,0.1,2.4,WOOD,0,0.9,0)); /* deck, raised */
+    xk.add(box(0.7,0.1,2.4,WOOD_B,0,0.9,0)); /* deck, raised */
     [[-0.28,-1.0],[0.28,-1.0],[-0.28,0],[0.28,0],[-0.28,1.0],[0.28,1.0]].forEach(function(p){
-      xk.add(box(0.09,1.55,0.09,WOODD,p[0],0.075,p[1])); }); /* tall stilts: deck underside 0.85 down to -0.7 (into the slope/water at the S-W end, buried in the bank at the N end — never floating) */
+      xk.add(box(0.09,1.55,0.09,WOODD_B,p[0],0.075,p[1])); }); /* tall stilts: deck underside 0.85 down to -0.7 (into the slope/water at the S-W end, buried in the bank at the N end — never floating) */
     [-1.0,-0.5,0,0.5,1.0].forEach(function(z){ /* railing posts, west side */
-      xk.add(cyl(0.03,0.03,0.55,WOODD,-0.33,1.22,z,6)); });
-    xk.add(box(0.05,0.05,2.4,WOODD,-0.33,1.5,0)); /* top rail */
-    xk.add(box(0.05,0.05,2.4,WOODD,-0.33,1.22,0)); /* mid rail */
+      xk.add(cyl(0.03,0.03,0.55,WOODD_B,-0.33,1.22,z,6)); });
+    xk.add(box(0.05,0.05,2.4,WOODD_B,-0.33,1.5,0)); /* top rail */
+    xk.add(box(0.05,0.05,2.4,WOODD_B,-0.33,1.22,0)); /* mid rail */
     [-0.75,-0.25,0.25,0.75].forEach(function(z){ /* X-braces between railing posts, west side */
-      var d1=box(0.04,0.62,0.04,WOODD,-0.33,1.22,z); d1.rotation.x=0.65; xk.add(d1);
-      var d2=box(0.04,0.62,0.04,WOODD,-0.33,1.22,z); d2.rotation.x=-0.65; xk.add(d2);
+      var d1=box(0.04,0.62,0.04,WOODD_B,-0.33,1.22,z); d1.rotation.x=0.65; xk.add(d1);
+      var d2=box(0.04,0.62,0.04,WOODD_B,-0.33,1.22,z); d2.rotation.x=-0.65; xk.add(d2);
     });
     /* ?v=20 (user 2026-12-10 11:02: 去掉这两个石头): the two east-side cliff blocks are gone — deck, stilts, X railing and steps untouched */
     [[0.7,1.35],[0.5,1.55],[0.3,1.75],[0.1,1.95]].forEach(function(s){ /* 4 steps down at the south end */
-      xk.add(box(0.6,0.08,0.22,WOOD,0,s[0],s[1]));
+      xk.add(box(0.6,0.08,0.22,WOOD_B,0,s[0],s[1]));
     });
     place(xk,13.55,13.26,0.44,0.8,'霞客栈道'); xk.position.y += 0.4; /* ?v=20 (user 2026-12-10 11:04: 栈道一半压进地里水里 — 整体抬高 0.4: 甲板 1.16->1.56, 高出东岸 0.66、离开水面 1.0；桩脚 -0.12->0.28 仍在水/土里；底级台阶 0.92 落在地面 0.83 上；位置/角度/缩放/半水半岸不动) */ // ?v=15 (user 2026-12-10: 霞客栈道模型一半在水里一半在岸边，角度要对，调小一些): measured on v14 — waterline (heightAt 0.55 crossing) runs (12.15,11.5)->(13.95,15.5), ~25 deg east of north; old deck (centre 14.04, west edge 13.69) sat almost entirely on land (waterline at z=13.26 is x=13.65). New: centre (13.55,13.26) ON the shoreline so the deck straddles it (west half over water, east half on the bank, along the whole length), rotation 0.44 rad (~25 deg) to run along the shore (railing side to the water, cliff blocks to the bank), scale 0.8 (a touch smaller). Look (deck, tall stilts, X railing, 4 steps) unchanged — ?v=20: the two cliff blocks are removed; feet stay planted (place origin at heightAt-0.05, uniform scale; stilts reach from under the water into the bank). Spot stays 霞客栈道 (14.04,13.26).
   })();
@@ -4250,10 +4245,10 @@ function _modelSparkleTick(){
      Scale 0.4 -> 0.2 (half again). */
   (function(){
     var lg=new THREE.Group();
-    lg.add(box(3.0,0.14,0.9,WOOD,0,0.5,0));
+    lg.add(box(3.0,0.14,0.9,WOOD_B,0,0.5,0));
     [-1.3,-0.65,0,0.65,1.3].forEach(function(x){
-      lg.add(cyl(0.05,0.06,0.8,WOODD,x,0.9,0.35,6));
-      lg.add(cyl(0.05,0.06,0.8,WOODD,x,0.9,-0.35,6)); });
+      lg.add(cyl(0.05,0.06,0.8,WOODD_B,x,0.9,0.35,6));
+      lg.add(cyl(0.05,0.06,0.8,WOODD_B,x,0.9,-0.35,6)); });
     var rf=gableRoof(3.3,1.2,0.4,ROOF); rf.position.y=1.35; lg.add(rf);
     place(lg,38.09,31.18,1.081,0.4); /* v9 (user: 长廊放长红圈里): centre (37.75,29.61) -> (38.09,31.18) (long-loop centre, red-circle screenshot, calibrated RMS 0.92px), rot 0.889 -> 1.081 (long-loop axis, plane dir (0.471,-0.882)), scale 0.4 unchanged. */ /* v7 (user: 长廊调大回 0.4、和游客中心左边并排): rot 0.889 (parallel to the centre), centre 0.60u from the centre along its local -Z (roof half-depth 0.295 + corridor roof half-depth 0.24 + 0.06 gap), snug on its left hand side. Scale 0.2 -> 0.4. */
   })();
@@ -4369,7 +4364,6 @@ function render3D(){
   updateCars();
   updateFlow();
   if(window.__wishTick) window.__wishTick(); // ?v=16 wish tree: tree breathing + ambient lanterns + user lantern flight + camera lift
-  _modelSparkleTick(); // ?v=24: golden sparkle motes around the 22 tappable models
   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight);
   renderer.render(scene,cam);
   if(!window.__3DReady){ window.__3DReady=true; window.__errs=window.__errs||[]; }
@@ -4395,10 +4389,10 @@ window.__3D={
   raycastFirst:function(nx,ny){ _ndc.set(nx,ny); _raycaster.setFromCamera(_ndc,cam); var _hh=_raycaster.intersectObjects(_tapMeshes,false); return _hh.length?_hh[0].object.userData.spotIdx:null; },
   tapSpots:_TAP_SPOTS,
   tapMeshes:_tapMeshes,
-  /* ?v=24 probe: sparkle clouds + total mote count + live opacities (rings are gone) */
-  tapSparkles:function(){ return _tapSparkles.length; },
-  tapSparkPoints:function(){ var n=0; for(var k=0;k<_tapSparkles.length;k++) n+=_tapSparkles[k].p.geometry.attributes.position.count; return n; },
-  tapSparkOpacities:function(){ return _tapSparkles.map(function(s){ return +s.p.material.opacity.toFixed(3); }); },
+  tapBadgeAnchors:_tapBadgeAnchors, // ?v=27: floating "i" badge anchors
+  /* ?v=26 probe: the v24/v25 sparkle helpers went with the motes — the
+     probe asserts the helpers are undefined and no sparkle
+     identifiers remain in the page source. */
   view:function(){
     return {zoom:+zoom.toFixed(3), visW:+(cam.right-cam.left).toFixed(2),
       rot:+map.rotation.y.toFixed(3), cx:+camTarget.x.toFixed(2), cz:+camTarget.z.toFixed(2)};
@@ -5723,6 +5717,7 @@ function draw(){
   if(window._tourDrawLegs)window._tourDrawLegs(ctx);
   positionMarkers();
   _positionIslandNames();
+  _positionTapBadges(); // ?v=27: floating "i" badges follow their models
 }
 let meLoc=null;
 function lonLatToScreen(lon,lat){
@@ -5949,21 +5944,6 @@ function positionMarkers(){
         }
       }
     }
-    // ?v=127-osmroad: “实景”按钮跟着点位走（同屏坐标，JS 再往左放：右缘离点位 30px、中间一根 20px 牵线连着圆点，避开右侧竖排文字标注；CSS margin 只留垂直居中）。显隐不跟缩放走（旧 _stkOpV 淡入逻辑已删），只跟导航状态走——_rbSyncTour 在 _tourUpdateUI/_tourEnd 里更新 --rbOp/visibility（平时全藏，导航时只显下一站）。这里只跟点位走位 + 离屏藏 display。
-    // ?v=127-osmroad push 53 smoothness: _rb.offsetWidth forces a
-    // synchronous layout — read for all 49 buttons every frame, interleaved
-    // with style writes, it re-forces layout 49x/frame (the drag jank).
-    // The button width only changes when its text/language changes, so it
-    // is cached keyed by textContent; a 0 read (display:none while the
-    // marker is off-screen) keeps the old value, never 0.
-    const _rb=el._rb;
-    if(_rb){
-      if(_rb._disp!=='flex'){_rb.style.display='flex';_rb._disp='flex';}
-      const _rbt=_rb.textContent;
-      if(_rb._owT!==_rbt){_rb._owT=_rbt;const _w=_rb.offsetWidth;_rb._ow=_w>0?_w:(_rb._ow||52);}
-      const _trB=`translate(${s[0]-_rb._ow-30}px,${s[1]}px)`;
-      if(_rb._tr!==_trB){_rb.style.transform=_trB;_rb._tr=_trB;}
-    }
     // per-label animated opacity + scale (idle: the final value, 1 or 0).
     // Cached on the element so idle frames do no redundant style writes.
     let v=labelAnim.to;
@@ -6170,7 +6150,6 @@ function _stkHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))
 const _stkT0=performance.now();
 const _stkState=[]; // 每点一个：{f:stk-f, img, period, phase, tilt, amp, ox,oy,vx,vy, ex,ey} 或 null（模型点）
 const markerEls=[];
-const rbEls=[]; // ?v=127-osmroad: 每点一个“实景”按钮（.rb），#markers 的直接子节点
 D.spots.forEach((s,i)=>{
   const b=document.createElement('button');
   // 2026-11-28 23:14: peaks (千层红山/依娜山） take the same green round
@@ -6222,23 +6201,6 @@ D.spots.forEach((s,i)=>{
     const _fz0=fitZoom()||0;const _so0=(_fz0>0?Math.max(0,Math.min(1,((cam.z/_fz0)-2.3)/1.2)):0).toFixed(3);b.style.setProperty('--stkOp',_so0);b._stkOp=_so0;
   }else _stkState[i]=null;
   markersEl.appendChild(b); markerEls.push(b);
-  // ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮): .mk 的兄弟节点（不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它）；点它直接开这点的实景查看器（复用 openViewer，有照片翻页、没照片看“待上传”）。
-  const rb=document.createElement('button');
-  rb.className='rb'; rb.type='button'; rb.setAttribute('aria-label',_t('realBtn')+' · '+s.name);
-  rb.innerHTML=_IC_GCAM+'<span>'+_t('realBtn')+'</span>';
-  // ?v=127-osmroad v9 (user 2026-12-06: “实景”按钮要点好多次才弹): 两个病因 —
-  // (a) 按钮只有约 47×20px，手机上很难点的准（CSS ::before 已把可点区扩到约 65×44px）；
-  // (b) 按在按钮上的手势会冒泡到 #stage，pointermove 把它当成拖地图，手指一动超过
-  // 8px 就 suppressClick 300ms、click 被吞掉；游览时相机还在跟 GPS/飞行动画，按钮在
-  // 手指底下走位，更容易拖过 8px。修法：pointerdown/touchstart 在按钮上就
-  // stopPropagation，手势到不了 #stage，地图不跟手、suppressClick 不触发；再加一道
-  // pointerup 轻点识别（移动 <12px 才开），click 兜底。openViewer 幂等，两路同开无害。
-  let _rbDown=null;
-  rb.addEventListener('pointerdown',e=>{_rbDown=[e.clientX,e.clientY];e.stopPropagation();});
-  rb.addEventListener('touchstart',e=>{if(e.touches&&e.touches[0])_rbDown=[e.touches[0].clientX,e.touches[0].clientY];e.stopPropagation();},{passive:true});
-  rb.addEventListener('pointerup',e=>{if(_rbDown&&Math.hypot(e.clientX-_rbDown[0],e.clientY-_rbDown[1])<12){openViewer(i);}_rbDown=null;});
-  rb.addEventListener('click',e=>{e.stopPropagation();openViewer(i);});
-  markersEl.appendChild(rb); rbEls.push(rb); b._rb=rb;
 });
 /* v9 (user: 把 2D 正式版的岛名放上去): the four island names from the 2D formal
    (v127, white 400 10px on the islands) were painted by renderGroundInto,
@@ -6266,6 +6228,39 @@ function _positionIslandNames(){
        island point at all zooms, still 12px (?v=14: 10px -> 12px). */
     var tr2='translate('+s2[0]+'px,'+s2[1]+'px) translate(-50%,-50%)';
     if(el2._tr!==tr2){el2.style.transform=tr2;el2._tr=tr2;}
+  }
+}
+/* ?v=27 (user 2026-12-10 17:52: 模型头顶飘小“i”): one badge per tappable
+   model (22, from _tapBadgeAnchors filled by _tapSpot). The badge is a DOM
+   element in #markers (like .mk, not inside it); tap it = tap the model
+   (openViewer). Same tap pattern as the old .rb: pointerdown / touchstart
+   stopPropagation + remember the start, pointerup opens only on a <12px
+   tap, click as a fallback. The negative animation-delay staggers the bob
+   (golden-ratio phase per spot index) so the badges don't all jump in step. */
+var _tapIBadgeEls=(window.__3D.tapBadgeAnchors||[]).map(function(a){
+  var d=document.createElement('button');
+  d.className='tap-i'; d.type='button';
+  d.setAttribute('aria-label',_spotName(D.spots[a.idx]));
+  d.textContent='i';
+  d.style.animationDelay=(-(((a.idx*0.6180339887)%1)*2.2)).toFixed(2)+'s';
+  var _down=null;
+  d.addEventListener('pointerdown',function(e){_down=[e.clientX,e.clientY];e.stopPropagation();});
+  d.addEventListener('touchstart',function(e){if(e.touches&&e.touches[0])_down=[e.touches[0].clientX,e.touches[0].clientY];e.stopPropagation();},{passive:true});
+  d.addEventListener('pointerup',function(e){if(_down&&Math.hypot(e.clientX-_down[0],e.clientY-_down[1])<12){openViewer(a.idx);}_down=null;});
+  d.addEventListener('click',function(e){e.stopPropagation();openViewer(a.idx);});
+  markersEl.appendChild(d);
+  return d;
+});
+function _positionTapBadges(){
+  var anchors=window.__3D.tapBadgeAnchors||[];
+  for(var k=0;k<anchors.length;k++){
+    var a=anchors[k], el=_tapIBadgeEls[k];
+    if(!el) continue;
+    var s=window.__3D.projectToScreen(a.x,a.z,a.top+0.35);
+    if(!s||s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40){el.style.display='none';continue;}
+    el.style.display='flex';
+    var tr='translate('+s[0]+'px,'+s[1]+'px)';
+    if(el._tr!==tr){el.style.transform=tr;el._tr=tr;}
   }
 }
 // ?v=127-osmroad push 53 (user 2026-12-07 21:32: “WC 和停车场都是最低级的展示，不能挡着其他标注”):
@@ -6316,7 +6311,9 @@ function flyToSpot(i){
 // flag — its 0.25u sampling misses 那兰岛/蓬莱岛 at the 0.5u boundary;
 // the probe samples every 0.15u). trail-01's 4 spots keep their routes.
 const NO_ROUTE=new Set(['龙碧滩','伦岛','那兰岛','七星屿','蓬莱岛','相思阿秀','向阳湾','星屿湾','海马岛','岂零码头','千层红山','文阁桥','安平大桥','岂零游客中心','依娜山']) // ?v=127 push 60 (user 2026-12-09 10:51: 依娜山也不设导航，第 15 个无导航点 — 同千层红山，都是峰、弹窗只看介绍); // ?v=126 (user 2026-12-03 18:46: 岂零游客中心也不设导航，第 13 个无导航点); // ?v=95 (user 2026-12-02 07:53): 岂零码头 display-only, no nav — same as the 9 viewing islands; tour stop untouched; ?v=126 (user 2026-12-03 17:35/17:38/17:45): 千层红山/文阁桥/安平大桥 also no nav (12th) — none of the three is a tour stop, popup only
+const DIRECT_NAV=new Set(['WC','WC（西）','停车场']); // ?v=27 (user 2026-12-10 17:55: 卫生间和停车场图标点进去直接导航，不需要查看实景): these 3 spots skip the detail page entirely — tap goes straight to navigation. The other 44 spots still open the detail page.
 function openSpot(i){
+  if(DIRECT_NAV.has(D.spots[i]&&D.spots[i].name)){ _tourInvalidateSpeak();_tourPrimeVoice();_spotLocateAndGo(i); return; }
   /* ?v=23 (U) (user 2026-12-10 13:24): no more 72vh popup card — tap a
      model or a dot and go straight to the big-photo detail page (photo +
      name + intro + nav button inside #viewer). Every openSpot caller
@@ -6354,6 +6351,7 @@ function _vwDetail(si){
   if(NO_ROUTE.has(s.name)){
     clearRoute();
     vr.style.display='none';
+    $('#viewerNavRow').style.display='none';
     $('#viewerDist').textContent='';
   } else {
     /* planRoute draws the preview line behind the viewer; if a spot nav or
@@ -6363,6 +6361,7 @@ function _vwDetail(si){
     var r=planRoute(si);
     if(_spotNav||window.__tour){ _route.pts=_sv.pts;_route.dashed=_sv.dashed;_route.lenM=_sv.lenM;_route.from=_sv.from;_route.toIdx=_sv.toIdx;_route.tailFrom=_sv.tailFrom;_route.tailBoat=_sv.tailBoat; }
     vr.style.display='flex';
+    $('#viewerNavRow').style.display='flex';
     $('#viewerDist').textContent=r.lenM<1?_t('routeHere')
       :_t('routeFrom',{from:_fromLabel(r.from),dist:fmtDist(r.lenM)})+(r.dashed?_t('routeDashed'):'');
     $('#viewerNavBtn').dataset.spot=si;
@@ -6399,7 +6398,7 @@ function openViewer(spotIdx){
   _vwOpenedAt=Date.now(); // ?v=127-osmroad v9: 记下打开时间（见下面的捕获守卫）。
 }
 var _vwCloseT=0;
-function closeViewer(){var v=$('#viewer');if(v.classList.contains('closing'))return;var wasOpen=v.classList.contains('show');v.classList.remove('show');if(wasOpen){v.classList.add('closing');clearTimeout(_vwCloseT);_vwCloseT=setTimeout(function(){v.classList.remove('closing');},280);}/* ?v=23 (U): closing the detail page clears the preview route it drew — but never a live spot nav or a running tour's route. */if(!_spotNav&&!window.__tour)clearRoute();}
+function closeViewer(){var v=$('#viewer');if(v.classList.contains('closing'))return;var wasOpen=v.classList.contains('show');v.classList.remove('show');if(wasOpen){v.classList.add('closing');clearTimeout(_vwCloseT);_vwCloseT=setTimeout(function(){v.classList.remove('closing');},170);}/* ?v=23 (U): closing the detail page clears the preview route it drew — but never a live spot nav or a running tour's route. */if(!_spotNav&&!window.__tour)clearRoute();}
 $('#cardPhoto').addEventListener('click',e=>{e.stopPropagation();openViewer();});
 // 2026-11-29 (user): 弹窗整张可点进实景 — 点弹窗任意地方都打开看图层，
 // 和"查看实景"按钮一样；没照片的点同样走 openViewer()，看图层里显示
@@ -6412,17 +6411,13 @@ $('#card').addEventListener('click',e=>{
   openViewer();
 });
 $('#viewerX').addEventListener('click',e=>{e.stopPropagation();closeViewer();});
-/* ?v=24 (user 2026-12-10 14:17: 大图右上角语音助理下方加定位按钮): close
-   the detail page, then run the shared one-shot locate — the map moves
-   to the user's GPS position via the existing follow logic. */
-$('#viewerLocBtn').addEventListener('click',e=>{e.stopPropagation();closeViewer();_meLocateOnce();});
+/* ?v=25: viewer locate button handler deleted with the button (see above). */
 $('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer')closeViewer();});
 // ?v=127-osmroad v9 (user 2026-12-06: “实景”按钮要点好多次才弹): 真因不是按钮没点到，
 // 是点按的尾巴——pointerup 先开了 viewer，浏览器随后合成的 click 落在刚盖上来的 viewer
 // 图片/背景上，又把它关了（实测：open 后约 94ms 一个 click -> viewerImg -> closeViewer）。
-// 修法：viewer 刚打开 350ms 内的 click 在捕获阶段一律吞掉；真人不可能在 350ms 内又去点
-// ×/翻页，正常看图、关闭不受影响。旧的 click 开 viewer（卡片、桌面鼠标）不受影响。
-$('#viewer').addEventListener('click',e=>{if(Date.now()-_vwOpenedAt<350){e.stopPropagation();e.preventDefault();}},true);
+// 修法：viewer 刚打开 150ms 内的 click 在捕获阶段吞掉——只吞背景/照片上的（那种会误关大图的合成 click），按钮（导航/×/‹ ›/小圆点）不吞，点导航不用等。?v=25 (user 2026-12-10 16:44: 大图动画后点击响应很慢)：原来 350ms 一律吞，点导航也要等 350ms；合成 click 实测 open 后约 94ms 到，150ms 够盖住它。旧的 click 开 viewer（卡片、桌面鼠标）不受影响。
+$('#viewer').addEventListener('click',e=>{if(Date.now()-_vwOpenedAt<150&&!e.target.closest('button')){e.stopPropagation();e.preventDefault();}},true);
 // 2026-11-29 16:44 (user): 看图时点图片本身也关闭，和 × 一样。
 // 滑动切图后浏览器一般不合成 click；再加一道 _vwSwipeAt 保险：刚滑过
 // 350ms 内的 click 不关，避免一次滑动又切图又关。×、‹ ›、小圆点各有
@@ -6575,11 +6570,11 @@ $('#followBtn').addEventListener('click',()=>{
 $('#guideX').addEventListener('click',()=>{$('#guide').classList.remove('show');$('#guideBtn').classList.remove('on');});
 // one-shot geolocation (no background tracking): locate once, drop the
 // "我在这儿" pin, refresh every list distance
-// ?v=24 (user 2026-12-10 14:17: 大图里也要一个定位按钮): the one-shot
-// locate is shared — the list panel's ◎ 定位 and the detail page's new
-// 定位 button both call _meLocateOnce(): one fresh high-accuracy fix,
-// forced through setMyLocation, then real-time follow moves the map to
-// the user. No second locate system.
+// ?v=24 (user 2026-12-10 14:17): _meLocateOnce() — one fresh high-accuracy
+// fix, forced through setMyLocation, then real-time follow moves the map
+// to the user. The list panel's ◎ 定位 calls it. (?v=25: the detail
+// page's 定位 button was removed 2026-12-10 16:44 — this function stays
+// because the list button still uses it. No second locate system.)
 function _meLocateOnce(){
   _meEnsureCompass(); // ?v=126 g38: no-op now — compass removed, cone is GPS-only
   const msg=$('#locMsg');
@@ -8474,7 +8469,7 @@ function _wishDrawLot() {
     _wishDrawBtn.disabled = false;
     _wishDrawBtn.textContent = '再抽一次';
     _wishReleaseBtn.disabled = false;
-  }, 1100);
+  }, 1400); /* ?v=26: shake lasts a touch longer to show off the bigger wobble + jumping sticks — still quick, no long wait */
 }
 function _wishOpenWish() { if (_wishFlight) return; _wishResetDraw(); _wishPopEl.classList.add('show'); }
 function _wishClosePop() { _wishPopEl.classList.remove('show'); _wishResetDraw(); }
@@ -8827,7 +8822,7 @@ window.__v126Mag=function(){
 // ---- self test (?selftest=1) ----
 if(q.get('selftest')){
   setTimeout(()=>{
-    const res={spots:D.spots.length,markers:markerEls.length,realBtns:rbEls.length,errors,groundDrawn,loadingHidden:!!(document.getElementById('mapLoading')||{}).classList&&document.getElementById('mapLoading').classList.contains('hide'),
+    const res={spots:D.spots.length,markers:markerEls.length,errors,groundDrawn,loadingHidden:!!(document.getElementById('mapLoading')||{}).classList&&document.getElementById('mapLoading').classList.contains('hide'),
       popupChecks:[],boatMoved:false,mode:document.body.dataset.mode,
       riverPaths:D.riverPath.length,riverPts:D.riverPath.reduce((a,l)=>a+l.length,0),
       rotDefaultDeg:+(defaultRot()*180/Math.PI)};
@@ -8842,6 +8837,12 @@ if(q.get('selftest')){
     idx.forEach(i=>{
       if(!D.spots[i]){res.popupChecks.push([i,'missing']);return;}
       openSpot(i);
+      if(DIRECT_NAV.has(D.spots[i].name)){
+        var _lt=document.getElementById('locToast');
+        var _entered=!!(_spotNav&&_spotNav.idx===i)||(_lt&&_lt.classList.contains('show'));
+        res.popupChecks.push([i,D.spots[i].name,_entered]);
+        return;
+      }
       // ?v=23 (U): the popup is gone — the same checks now read the
       // big-photo detail page (#viewerName/#viewerIntro/#viewerRoute/
       // #viewerNavBtn). ?v=72: the page shows the current language —
@@ -8931,7 +8932,7 @@ if(q.get('selftest')){
       const b1=ringAt(boats[0].t).slice();
       res.boatMoved=Math.hypot(b1[0]-b0[0],b1[1]-b0[1])>0.01;
       res.carsMoved=cars.some((c,i)=>Math.abs(c.d-_car0[i])>0.01);
-      res.pass=res.markers===res.spots&&res.realBtns===res.spots&&res.popupChecks.every(c=>c[2]===true)&&res.errors.length===0
+      res.pass=res.markers===res.spots&&res.popupChecks.every(c=>c[2]===true)&&res.errors.length===0
         &&res.riverPaths>0&&_cov===D.ring.length&&res.carsMoved
         // 2026-11-28 KML2 refit: the round-trip (fwd vs the separately
         // fitted inverse IDW table) is 61 m max with 42 control points —
@@ -9810,35 +9811,7 @@ function _tourCurrentLegIdx(){
   const st=_tour.stops[idx].spot;
   return Math.hypot(p[0]-st.x,p[1]-st.y)<=_TOUR_ARRIVE_U?idx:idx-1;
 }
-// ?v=127-osmroad (user 2026-12-06: “实景”按钮只在导航时出现): 平时（没导航）47 个全藏；导航/游览时只显下一站（最多一个），往前走一站就跟着挪一站；导航结束全收掉。当前站/下一站的算法跟 _tourUpdateUI/_tourApplyMarkerClasses 同一套（cur=_tourCurrentLegIdx()，ni=cur===idx?idx+1:idx）。显隐走 --rbOp/visibility（visibility:hidden 摸不到），display 留给 positionMarkers 管离屏。
-function _rbSyncTour(){
-  let show=null;
-  if(typeof _tour!=='undefined'&&_tour){
-    const cur=_tourCurrentLegIdx();
-    const ni=cur===_tour.idx?_tour.idx+1:_tour.idx;
-    show=new Set();
-    // ?v=127-osmroad v9 (user 2026-12-06: 当前位置不要放“实景”按钮): 只显下一站，
-    // 当前站不显（用户已在当前站身临其境，不需要看照片；下一站才需要预览）。
-    // 最后一站没有下一站 → 一个都不显。
-    if(ni<_tour.stops.length){
-      const n2=_tourSpotIdx(_tour.stops[ni].def.spot||_tour.stops[ni].def.n);
-      if(n2>=0)show.add(n2);
-    }
-  } else if(typeof _spotNav!=='undefined'&&_spotNav){
-    // ?v=127 push-45 (2026-12-07, user: 实景按钮被去掉了): 单点导航时 _tour
-    // 不存在、_spotGo 从不调 _rbSyncTour，按钮永远不显示。在目的地显示一个
-    // （就是导航目标本身；游览时只显下一站，单点导航时目的地就是下一站）。
-    show=new Set([_spotNav.idx]);
-  }
-  if(typeof rbEls!=='undefined'){
-    rbEls.forEach((rb,i)=>{
-      const on=show&&show.has(i);
-      const op=on?'1':'0', vs=on?'visible':'hidden';
-      if(rb._rbOp!==op){rb.style.setProperty('--rbOp',op);rb._rbOp=op;}
-      if(rb._rbVis!==vs){rb.style.visibility=vs;rb._rbVis=vs;}
-    });
-  }
-}
+/* ?v=27: the “实景” pill's show/hide function is gone with the pill — navigation/tour no longer shows any per-spot photo button. */
 function _tourUpdateUI(){
   const t=_tour; if(!t)return;
   // ?v=126 g28 (user 2026-12-04 01:15: 游览条上面显示当下位置、下面显示下一站）:
@@ -9893,14 +9866,12 @@ function _tourUpdateUI(){
   document.getElementById('tourNextPhotoBtn').style.display=last?'none':'inline-block'; // ?v=71: last stop has no next stop, hide the button
   document.getElementById('tourPrev').disabled=t.idx===0;
   _tourApplyNavBtns(); // ?v=126 g36: 园内简洁版 — 有园内定位时藏上下站按钮（卡住再露）
-  _rbSyncTour(); // ?v=127-osmroad: 换站/腿变时“实景”按钮跟着下一站走（最多一个）
   if(typeof _voicePlace==='function')_voicePlace(); // ?v=126 g16: 换站可能改游览条高（备注行），语音圆钮跟下去
   if(typeof _wcPlace==='function')_wcPlace(); // ?v=126 g30: 换站可能改卡片高，厕所按钮跟上去
 }
 function _tourEnd(silent){
   if(!_tour)return;
   _tour=null;
-  _rbSyncTour(); // ?v=127-osmroad: 游览结束，“实景”按钮全收掉
   _navOverview=null; // ?v=126: 游览结束，总览状态清掉
   _tourStopWatch(); // ?v=69: stop arrive-and-advance tracking
   _tourStopSpeak(); // ?v=69: stop any announcement
@@ -10799,7 +10770,6 @@ function _spotGo(idx){
   _tourStopSpeak(); // ?v=73: cancel any line still speaking from the previous target (reroute)
   _tourSpeak(_t('spotGoIntro',{name:_spotName(s),dist:fmtDist(leg.lenM)})); // ?v=73: opening line for spot nav
   _wcFrame(leg.pts);
-  _rbSyncTour(); // ?v=127 push-45: 单点导航开始，在目的地显示一个“实景”按钮
 }
 function _spotEnd(){
   _spotStopWatch(); // ?v=73: stop arrive-and-announce tracking
@@ -10809,7 +10779,6 @@ function _spotEnd(){
   _destSet(-1); // ?v=126: 导航结束，目的地贴纸恢复原样
   clearRoute();
   document.getElementById('spotBar').classList.remove('show');
-  _rbSyncTour(); // ?v=127 push-45: 单点导航结束，“实景”按钮全收掉
 }
 // ---- 景点导航到达播报 (?v=73, 2026-12-01 user: 单独景点导航也要语音) ----
 // Mirror the tour's watch: track the user's position while navigating to a

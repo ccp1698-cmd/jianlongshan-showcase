@@ -3708,6 +3708,45 @@ function peakDiorama(H){
   });
   return g;
 }
+function caveDiorama(){
+  /* ?v=21 (user 2026-12-10 11:55: 潮音洞这模型要做一个石洞一样的模型，不是放个山):
+     a stone cave mouth, not a mountain — craggy grey rock outcrop (no green
+     domes, no trees) with a real dark opening. Two jambs + a lintel leave a
+     genuine gap; the black arch is recessed ~0.8u behind the front face so
+     it reads as a hole, not a sticker. Mouth faces +Z in local space;
+     placed with rot -PI/4 so it faces south-west, toward the river channel
+     + bend. Rock foot planted below the waterline (base slab + masses reach
+     local y -0.3; site ground 0.79, water 0.55). */
+  var g=new THREE.Group();
+  var RA=0x8a8a80, RB=0x6f6f68, RC=0x7d7466;
+  var sh=new THREE.Mesh(new THREE.CircleGeometry(1,24),
+    new THREE.MeshBasicMaterial({color:0x3c321e,transparent:true,opacity:0.10}));
+  sh.rotation.x=-Math.PI/2; sh.position.set(0,0.06,0.1); sh.scale.set(1.5,1.3,1); g.add(sh);
+  /* rock apron at the foot — base slab, planted below the waterline */
+  g.add(box(2.3,0.3,1.5,RB,0,-0.1,0.05));
+  /* left / right rock masses (low-poly spheres read as craggy rock) */
+  g.add(sph(1.0,RA,-0.85,0.6,-0.1,0.75,0.9,0.7,9,6));
+  g.add(sph(1.0,RC,0.85,0.6,-0.1,0.75,0.9,0.7,9,6));
+  /* brow over the mouth */
+  g.add(sph(1.0,RA,0,1.45,-0.15,1.15,0.45,0.7,9,6));
+  /* jambs flanking the mouth, slightly leaning */
+  var j1=box(0.55,1.35,0.9,RB,-0.62,0.5,0.25); j1.rotation.z=0.05; g.add(j1);
+  var j2=box(0.55,1.35,0.9,RB,0.62,0.5,0.25); j2.rotation.z=-0.05; g.add(j2);
+  /* lintel across the top */
+  var li=box(1.9,0.45,0.8,RC,0,1.25,0.3); li.rotation.y=0.04; g.add(li);
+  /* the dark mouth: black arch recessed deep inside the gap */
+  var mouth=new THREE.Mesh(new THREE.CircleGeometry(0.42,20),
+    new THREE.MeshBasicMaterial({color:0x0b0b0b}));
+  mouth.scale.set(1,1.25,1); mouth.position.set(0,0.55,-0.1); g.add(mouth);
+  /* dark tunnel floor so the opening has depth from above */
+  g.add(box(0.9,0.06,0.8,0x1a1a1a,0,0.06,0.25));
+  /* crown rocks + foot boulders */
+  g.add(sph(0.32,RB,-0.7,1.8,-0.15,1,0.8,1,7,5));
+  g.add(sph(0.26,RC,0.65,1.76,-0.2,1,0.8,1,7,5));
+  g.add(sph(0.28,RC,-0.98,0.1,0.55,1,0.75,1,7,5));
+  g.add(sph(0.24,RB,1.0,0.08,0.5,1,0.75,1,7,5));
+  return g;
+}
 function stoneCluster(){
   var g=new THREE.Group();
   [[0,0,0.7,1.3],[0.8,0.3,0.5,0.9],[-0.7,0.25,0.55,1.0]].forEach(function(o){
@@ -3970,7 +4009,7 @@ function pebbleChuan(){
     }
     if(DOCKN[name]){ var dp=pushInland(p[0],p[1],0.3); var dg=dockSmall(); place(dg,dp[0],dp[1]); dg.position.y=(name==='官田码头')?0.29:0.25; /* v13 (user 00:52/00:59: 码头模型突出水面多一些、看到一部分就行): 官田码头 only, +0.04 — centre 0.59, top 0.63 (0.08 above WATER_Y 0.55), bottom exactly at water so it sits on the water, not floating; the other three DOCKN docks stay at 0.25 */ return; }
     if(name==='依娜山'){ place(peakDiorama(2.1),p[0],p[1]); return; } // ?v=20 (user 2026-12-10 11:08): 千层红山模型去掉，改做地形隆起（见 HGRID bump）；依娜山不动
-    if(name==='潮音洞'){ place(peakDiorama(1.7),p[0],p[1]); return; } // ?v=20 (user 2026-12-10 11:04): 潮音洞做座小山模型，不用太大 — 1.7，比依娜山 2.1 小一号；点位 (16.27,21.53) 不动
+    if(name==='潮音洞'){ place(caveDiorama(),16.27,22.73,-Math.PI/4,0.5); return; } // ?v=22 (user 2026-12-10 12:32): 石洞调小一倍 — 整体缩到一半 (scale 0.5)；位置 (16.27,22.73)、朝向 -π/4 朝西南向河道、marker 南 1.2u、点位 (16.27,21.53) 不动
     if(name==='花千谷'){ place(stoneCluster(),p[0],p[1]); return; }
     if(name==='川字石林'){ place(pebbleChuan(),p[0],p[1]); return; } // ?v=15 (user 2026-12-10: 川字石林的模型：小石子对齐而成的川字型小道): three rows of small aligned pebbles (丨丨丨) as a 川-shaped path, replacing the grey stone cones; position (22.24,21.22) unchanged, pebbles low and flat on the ground
     if(name==='相思阿秀'){
@@ -4120,7 +4159,7 @@ function pebbleChuan(){
     }
     [-0.6,-0.2,0.2,0.6].forEach(function(z){ pd.add(box(2.4,0.05,0.025,BROWN,0,0.045,z)); }); /* E-W ridges: thin + low */
     [-0.8,-0.4,0,0.4,0.8].forEach(function(x){ pd.add(box(0.025,0.05,2.0,BROWN,x,0.045,0)); }); /* N-S ridges: thin + low */
-    place(pd,19.35,20.3,0);
+    place(pd,19.35,20.3,-0.44); // ?v=21 (user 2026-12-10 12:07: 稻田本身在地图上摆的角度不对): real terraced field long side ~25 deg south of east (guide map 1115454.jpg + pix2plane42, field long axis 23.5-27.0 deg); was axis-aligned (rot 0, long side E-W); only the rotation changes, position/size/plots untouched
   })();
   /* v6 (user: 长廊说了三遍仍没改对 + 横着摆、对着入口 + 再调小一倍):
      measured, not guessed. Visitor centre (38.22,29.99), rot 0.889, 0.7 scale,
@@ -8067,11 +8106,11 @@ function _wishPaperTexture(withFu) {
 var _WISH_PAPER_TEX = _wishPaperTexture();
 var _WISH_FU_TEX = _wishPaperTexture(true); // ?v=17 + ?v=20: same paper + a small gold 福 — your own lantern only; ambient lanterns use plain paper, no 福
 function _wishMakeLantern(scale, bright, own) {
-  /* ?v=20 (user 2026-12-10 10:54/10:55): the lantern YOU release is red-gold
+  /* ?v=21 (user 2026-12-10 11:55: red-gold not obvious enough — make it a vivid orange lantern): the lantern YOU release is vivid orange
      with a small gold 福 — ambient lanterns stay pale orange with no 福,
      so yours is recognisable at a glance. */
   var g = new THREE.Group();
-  var emis = own ? 0xff2418 : 0xff8c2e, emisK = own ? 0.95 : 0.55;
+  var emis = own ? 0xff6a00 : 0xff8c2e, emisK = own ? 0.95 : 0.55;
   var bodyMat = new THREE.MeshStandardMaterial({
     map: own ? _WISH_FU_TEX : _WISH_PAPER_TEX, emissive: emis, emissiveIntensity: emisK * bright,
     transparent: true, opacity: 0.96, side: THREE.DoubleSide, roughness: .9});
@@ -8084,24 +8123,24 @@ function _wishMakeLantern(scale, bright, own) {
   var dome = new THREE.Mesh(new THREE.SphereGeometry(0.40, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), domeMat);
   dome.scale.y = 0.55; dome.position.y = 0.475; g.add(dome);
   var rimT = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.07, 20),
-    _wmat(own ? 0xc9962e : 0x8a5f36, {transparent: true, opacity: 0.95}));
+    _wmat(own ? 0xd97a1f : 0x8a5f36, {transparent: true, opacity: 0.95}));
   rimT.position.y = 0.5; g.add(rimT);
   var rimB = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.08, 20),
-    _wmat(own ? 0xc9962e : 0x8a5f36, {transparent: true, opacity: 0.95}));
+    _wmat(own ? 0xd97a1f : 0x8a5f36, {transparent: true, opacity: 0.95}));
   rimB.position.y = -0.5; g.add(rimB);
   var flame = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10),
-    new THREE.MeshBasicMaterial({color: own ? 0xff4400 : 0xffb52e, transparent: true, opacity: 0.95}));
+    new THREE.MeshBasicMaterial({color: own ? 0xff7a00 : 0xffb52e, transparent: true, opacity: 0.95}));
   flame.scale.set(1, 1.5, 1); flame.position.y = -0.3; g.add(flame);
   var core = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8),
-    new THREE.MeshBasicMaterial({color: own ? 0xffd76a : 0xfff3a0, transparent: true, opacity: 0.98}));
+    new THREE.MeshBasicMaterial({color: own ? 0xffc040 : 0xfff3a0, transparent: true, opacity: 0.98}));
   core.scale.set(1, 1.6, 1); core.position.y = -0.3; g.add(core);
   var glow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: _WISH_GLOW_TEX, color: own ? 0xff3b30 : 0xffc06a, transparent: true, opacity: 0.7 * bright,
+    map: _WISH_GLOW_TEX, color: own ? 0xff7a1a : 0xffc06a, transparent: true, opacity: 0.7 * bright,
     blending: THREE.AdditiveBlending, depthWrite: false}));
   glow.scale.set(3.4, 3.4, 1); g.add(glow);
   var light = null;
   if (bright >= 1) {
-    light = new THREE.PointLight(own ? 0xff4030 : 0xff9a3c, own ? 2.4 : 1.6, 7, 2);
+    light = new THREE.PointLight(own ? 0xff7a00 : 0xff9a3c, own ? 2.4 : 1.6, 7, 2);
     light.position.y = -0.3; g.add(light);
   }
   g.scale.setScalar(scale);

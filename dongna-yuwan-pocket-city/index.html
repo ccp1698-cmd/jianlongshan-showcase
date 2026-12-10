@@ -239,11 +239,18 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 /* 2026-11-29 (user): 实景照片全屏看图层 — 深色背景、照片居中、点背景或
    × 关闭；多张照片时左右箭头/小圆点/左右滑切换，单张时箭头和小圆点不显示。 */
 #viewer{position:fixed;inset:0;z-index:50;background:rgba(15,25,20,.92);display:none;align-items:center;justify-content:center;touch-action:none}
-#viewer.show{display:flex}
+#viewer.show{display:flex;animation:viewerIn .32s ease-out}
+#viewer.closing{display:flex;animation:viewerOut .26s ease-in forwards}
+@keyframes viewerIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes viewerOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.97)}}
 #viewerImg{max-width:94vw;max-height:82vh;object-fit:contain;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
 #viewerEmpty{display:none;color:#fff;font-size:16px;line-height:1.6;text-align:center;padding:0 28px}
 #viewerEmpty.show{display:block}
 #viewerX{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;font-size:26px;color:#fff;padding:4px 14px;background:rgba(255,255,255,.14);border-radius:50%;line-height:1.3}
+/* ?v=24 (user 2026-12-10 14:17: 大图右上角语音助理下方加定位按钮): same 60px white circle as #voiceBtn (top 190px = voice button bottom 112+60, +18px gap), absolute inside #viewer so it only shows on the detail page. */
+#viewerLocBtn{position:absolute;top:calc(190px + env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 30%, #fffef9, #f5efdf 80%);color:#1e4d3a;border:2px solid #1e4d3a;border-radius:50%;width:60px;height:60px;padding:0;font-size:8px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 3px rgba(30,77,58,.08), 0 4px 14px rgba(38,60,53,.30)}
+#viewerLocBtn:active{transform:scale(.96)}
+#viewerLocBtn svg{width:28px;height:auto;flex:none}
 #viewerCap{position:absolute;top:calc(20px + env(safe-area-inset-top));left:18px;color:rgba(255,255,255,.85);font-size:13px}
 #viewerDots{position:absolute;bottom:calc(190px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px}
 #viewerDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
@@ -647,7 +654,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
   <button id="labelBtn"><span class="lbl">景点标注</span><span class="sw"><i></i></span></button>
 </div>
 <div id="card"><button id="cardX" aria-label="关闭">×</button><div class="cardHead"><h2 id="cardT"></h2><button id="cardPhoto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg> 查看实景</button></div><p id="cardP"></p><div class="route" id="cardR" style="display:none"><span id="cardRText"></span><button id="cardNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> 导航</button></div></div>
-<div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>实景照片待上传，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div><div id="viewerInfo"><div id="viewerName"></div><div id="viewerIntro"></div><div id="viewerRoute"><span id="viewerDist"></span><button id="viewerNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> <span id="viewerNavTxt">导航</span></button></div></div></div>
+<div id="viewer"><span id="viewerCap"></span><button id="viewerX" aria-label="关闭">×</button><button id="viewerLocBtn" type="button" title="定位" aria-label="定位"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>定位</button><img id="viewerImg" alt="实景照片"><div id="viewerEmpty"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>实景照片待上传，敬请期待</div><button id="viewerPrev" aria-label="上一张">‹</button><button id="viewerNext" aria-label="下一张">›</button><div id="viewerDots"></div><div id="viewerInfo"><div id="viewerName"></div><div id="viewerIntro"></div><div id="viewerRoute"><span id="viewerDist"></span><button id="viewerNavBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="m7.5 16.5l7-2l2-7l-7 2zm4.5-3q-.625 0-1.062-.437T10.5 12t.438-1.062T12 10.5t1.063.438T13.5 12t-.437 1.063T12 13.5m0 8.5q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg> <span id="viewerNavTxt">导航</span></button></div></div></div>
 <div id="drawerScrim"></div>
 <div id="list"><header><b id="listTitle">景点</b><span id="listCount"></span><button id="listX" aria-label="关闭">×</button></header><div class="locrow"><button id="locBtn">◎ 定位</button><span id="locMsg"></span></div><div class="rows" id="listRows"></div></div>
 <div id="nearby"><header><b id="nearbyTitle">附近推荐</b><button id="nearbyX" aria-label="关闭">×</button></header><div class="note" id="nearbyNote">距峒那屿湾景区中心 · 直线距离（非车程）</div><div class="rows" id="nearbyRows"></div></div>
@@ -3791,49 +3798,59 @@ function pebbleChuan(){
   return g;
 }
 /* ?v=23 (T) (user 2026-12-10 13:13/13:20): tappable models — the 22 spots
-   with a 3D model lose their dot marker; tap the model itself (or its base
-   ripple ring) to open the spot. Registry lives at IIFE level so render3D()
-   (ripple tick) and window.__3D (raycastFirst/tapSpots/tapMeshes) can see it.
+   with a 3D model lose their dot marker; tap the model itself to open the
+   spot (gold sparkle motes mark it as tappable). Registry lives at IIFE
+   level so render3D() (sparkle tick) and window.__3D
+   (raycastFirst/tapSpots/tapMeshes) can see it.
    _tapSpot() is called from place() via its 6th arg, and directly for the
-   dedicated 龙碧滩 group and the bridge decks. */
+   dedicated 龙碧滩 group and the bridge decks.
+   ?v=24 (user 2026-12-10 14:10: 用金色闪光粒子来提醒可点击 — 底座光圈
+   不要了): the base ripple rings are gone; each tappable model gets a few
+   golden sparkle motes (THREE.Points, same AdditiveBlending gold as the
+   wish tree fireflies) drifting around it, gently twinkling and bobbing. */
 var _TAP_SPOTS=new Set(['龙碧滩','瀑上圩场','霞客栈道','川字石林','松鼠长廊','四面厅','花千谷','双鱼台','潮音洞','相思阿秀','候月台','渡槽','咖啡攻略','蚂拐稻田','峒那花屋','农文旅观光产业园','依娜山','安平大桥','文阁桥','十二官田桥','婆皇吊桥','科圩索桥']);
-var _tapMeshes=[], _tapRings=[];
+var _tapMeshes=[], _tapSparkles=[];
+function _mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 var _spotIdxByName={}; D.spots.forEach(function(s,i){_spotIdxByName[s.name]=i;});
 function _tapSpot(g,name){
   if(!_TAP_SPOTS.has(name)) return;
   var idx=_spotIdxByName[name]; if(idx===undefined) return;
-  var cx=g.position.x, cz=g.position.z;
   g.traverse(function(o){ if(o.isMesh){ o.userData.spotIdx=idx; _tapMeshes.push(o); } });
-  /* base ripple ring (user 13:20: 底座光圈, not a flashing model): a soft
-     gold ring flat on the ground/water at the model's feet, expanding and
-     fading like a water ripple, looping. Same ground-follow as the wish
-     tree's ring: vertices lifted by heightAt, never below WATER_Y. */
+  /* ?v=24 golden sparkle motes (user 2026-12-10 14:10: 用金色闪光粒子来
+     提醒可点击; 底座光圈不要了): 6 tiny gold motes drifting around the
+     model, gently twinkling and bobbing — same THREE.Points +
+     AdditiveBlending gold (0xffd76a, the Fu-character gold) as the wish
+     tree fireflies. Sparse and soft (never fully off, never blinding);
+     the model itself never flashes, changes colour or scales. The Points
+     cloud is NOT pushed to _tapMeshes — only the model meshes are
+     tappable, so the motes cannot steal or fake a tap. Positions are
+     seeded (mulberry32 on the spot index) so the layout is identical on
+     every load; they sit in the model's own bounding box, so bridges over
+     water and tall models work the same as ground buildings. */
   var bb=new THREE.Box3().setFromObject(g);
-  var sz=new THREE.Vector3(); bb.getSize(sz);
-  var r0=Math.max(0.7,Math.min(2.0,Math.max(sz.x,sz.z)/2));
-  var baseY=Math.max(heightAt(cx,cz),WATER_Y);
-  var geo=new THREE.RingGeometry(0.82*r0,r0,48,3);
-  geo.rotateX(-Math.PI/2);
-  var pos=geo.attributes.position;
-  for(var v=0;v<pos.count;v++){
-    pos.setY(v,Math.max(heightAt(cx+pos.getX(v),cz+pos.getZ(v)),WATER_Y)+0.1-baseY);
+  var bc=new THREE.Vector3(), bs=new THREE.Vector3(); bb.getCenter(bc); bb.getSize(bs);
+  var _srnd=_mulberry32(idx*2654435761+11);
+  var _spts=[], _srMax=Math.max(0.8,Math.max(bs.x,bs.z)*0.62), _sTop=Math.max(0.6,bs.y+0.6);
+  for(var _spi=0;_spi<6;_spi++){
+    var _sa=_srnd()*Math.PI*2, _srr=0.45+0.75*_srnd();
+    _spts.push(Math.cos(_sa)*_srMax*_srr, 0.25+_srnd()*_sTop, Math.sin(_sa)*_srMax*_srr);
   }
-  var mat=new THREE.MeshBasicMaterial({color:0xe8b64c,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
-  var ring=new THREE.Mesh(geo,mat);
-  ring.position.set(cx,baseY,cz);
-  ring.userData.spotIdx=idx;
-  map.add(ring);
-  _tapMeshes.push(ring);
-  _tapRings.push({m:ring,ph:(idx*0.6180339887)%1});
+  var _sgeo=new THREE.BufferGeometry();
+  _sgeo.setAttribute('position',new THREE.Float32BufferAttribute(_spts,3));
+  var _smat=new THREE.PointsMaterial({color:0xffd76a,size:0.24,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
+  var _sp=new THREE.Points(_sgeo,_smat);
+  _sp.position.set(bc.x,bb.min.y,bc.z);
+  map.add(_sp);
+  _tapSparkles.push({p:_sp,baseY:bb.min.y,ph:(idx*0.6180339887)%1,spd:0.55+0.35*(((idx*7)%5)/4)});
 }
-function _modelRippleTick(){
+function _modelSparkleTick(){
   var t=performance.now()/1000;
-  for(var k=0;k<_tapRings.length;k++){
-    var R=_tapRings[k];
-    var u=((t/3.5)+R.ph)%1;
-    var s=0.85+0.5*u;
-    R.m.scale.set(s,1,s);
-    R.m.material.opacity=0.32*Math.sin(Math.PI*u);
+  for(var k=0;k<_tapSparkles.length;k++){
+    var S=_tapSparkles[k];
+    var w=0.5+0.5*Math.sin(t*S.spd*2.0+S.ph*Math.PI*2);
+    S.p.material.opacity=0.30+0.50*w; /* 0.30..0.80 — always faintly there, never blinding */
+    S.p.rotation.y=t*0.05; /* slow drift around the model, like the wish fireflies */
+    S.p.position.y=S.baseY+Math.sin(t*0.45+S.ph*Math.PI*2)*0.12; /* gentle bob */
   }
 }
 (function buildBuildings(){
@@ -4352,7 +4369,7 @@ function render3D(){
   updateCars();
   updateFlow();
   if(window.__wishTick) window.__wishTick(); // ?v=16 wish tree: tree breathing + ambient lanterns + user lantern flight + camera lift
-  _modelRippleTick(); // ?v=23 (T): base ripple rings under the 22 tappable models
+  _modelSparkleTick(); // ?v=24: golden sparkle motes around the 22 tappable models
   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight);
   renderer.render(scene,cam);
   if(!window.__3DReady){ window.__3DReady=true; window.__errs=window.__errs||[]; }
@@ -4378,6 +4395,10 @@ window.__3D={
   raycastFirst:function(nx,ny){ _ndc.set(nx,ny); _raycaster.setFromCamera(_ndc,cam); var _hh=_raycaster.intersectObjects(_tapMeshes,false); return _hh.length?_hh[0].object.userData.spotIdx:null; },
   tapSpots:_TAP_SPOTS,
   tapMeshes:_tapMeshes,
+  /* ?v=24 probe: sparkle clouds + total mote count + live opacities (rings are gone) */
+  tapSparkles:function(){ return _tapSparkles.length; },
+  tapSparkPoints:function(){ var n=0; for(var k=0;k<_tapSparkles.length;k++) n+=_tapSparkles[k].p.geometry.attributes.position.count; return n; },
+  tapSparkOpacities:function(){ return _tapSparkles.map(function(s){ return +s.p.material.opacity.toFixed(3); }); },
   view:function(){
     return {zoom:+zoom.toFixed(3), visW:+(cam.right-cam.left).toFixed(2),
       rot:+map.rotation.y.toFixed(3), cx:+camTarget.x.toFixed(2), cz:+camTarget.z.toFixed(2)};
@@ -6370,10 +6391,15 @@ function openViewer(spotIdx){
     _vwPhotos=s.photos; _vwIdx=0; _vwRender();
   }
   _vwDetail(si);
-  $('#viewer').classList.add('show');
+  clearTimeout(_vwCloseT);
+  var _vv=$('#viewer');
+  _vv.classList.remove('closing');
+  void _vv.offsetWidth; /* restart the enter keyframe if it was mid-exit */
+  _vv.classList.add('show');
   _vwOpenedAt=Date.now(); // ?v=127-osmroad v9: 记下打开时间（见下面的捕获守卫）。
 }
-function closeViewer(){$('#viewer').classList.remove('show');/* ?v=23 (U): closing the detail page clears the preview route it drew — but never a live spot nav or a running tour's route. */if(!_spotNav&&!window.__tour)clearRoute();}
+var _vwCloseT=0;
+function closeViewer(){var v=$('#viewer');if(v.classList.contains('closing'))return;var wasOpen=v.classList.contains('show');v.classList.remove('show');if(wasOpen){v.classList.add('closing');clearTimeout(_vwCloseT);_vwCloseT=setTimeout(function(){v.classList.remove('closing');},280);}/* ?v=23 (U): closing the detail page clears the preview route it drew — but never a live spot nav or a running tour's route. */if(!_spotNav&&!window.__tour)clearRoute();}
 $('#cardPhoto').addEventListener('click',e=>{e.stopPropagation();openViewer();});
 // 2026-11-29 (user): 弹窗整张可点进实景 — 点弹窗任意地方都打开看图层，
 // 和"查看实景"按钮一样；没照片的点同样走 openViewer()，看图层里显示
@@ -6386,6 +6412,10 @@ $('#card').addEventListener('click',e=>{
   openViewer();
 });
 $('#viewerX').addEventListener('click',e=>{e.stopPropagation();closeViewer();});
+/* ?v=24 (user 2026-12-10 14:17: 大图右上角语音助理下方加定位按钮): close
+   the detail page, then run the shared one-shot locate — the map moves
+   to the user's GPS position via the existing follow logic. */
+$('#viewerLocBtn').addEventListener('click',e=>{e.stopPropagation();closeViewer();_meLocateOnce();});
 $('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer')closeViewer();});
 // ?v=127-osmroad v9 (user 2026-12-06: “实景”按钮要点好多次才弹): 真因不是按钮没点到，
 // 是点按的尾巴——pointerup 先开了 viewer，浏览器随后合成的 click 落在刚盖上来的 viewer
@@ -6545,7 +6575,12 @@ $('#followBtn').addEventListener('click',()=>{
 $('#guideX').addEventListener('click',()=>{$('#guide').classList.remove('show');$('#guideBtn').classList.remove('on');});
 // one-shot geolocation (no background tracking): locate once, drop the
 // "我在这儿" pin, refresh every list distance
-$('#locBtn').addEventListener('click',()=>{
+// ?v=24 (user 2026-12-10 14:17: 大图里也要一个定位按钮): the one-shot
+// locate is shared — the list panel's ◎ 定位 and the detail page's new
+// 定位 button both call _meLocateOnce(): one fresh high-accuracy fix,
+// forced through setMyLocation, then real-time follow moves the map to
+// the user. No second locate system.
+function _meLocateOnce(){
   _meEnsureCompass(); // ?v=126 g38: no-op now — compass removed, cone is GPS-only
   const msg=$('#locMsg');
   const say=t=>{msg.textContent=t;msg.style.display=t?'block':'none';};
@@ -6561,7 +6596,8 @@ $('#locBtn').addEventListener('click',()=>{
     const why=err.code===1?_t('why1'):err.code===2?_t('why2'):_t('why3');
     say(_t('locMsgFail',{why:why}));
   },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); // ?v=98 (user 10:40): same fresh path as nav — no cached/coarse fix; a timeout fails loudly (toast) instead of silently planting a stale dot
-});
+}
+$('#locBtn').addEventListener('click',()=>{_meLocateOnce();});
 // ---- “我在这儿”定位：?v=98 (user 2026-12-02 09:21/09:24/09:25/09:26/09:28, 景区实地真机) ----
 // (1) dot enlarged (CSS above: 16px -> 24px dot, 11px -> 13px label, pulse follows).
 // (2) ◎ 定位 zooms to the tour's near view (_tourCloseZ) instead of fitZoom*2.2.

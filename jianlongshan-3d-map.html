@@ -312,8 +312,9 @@ a{color:#9fc6a8;text-underline-offset:2px}
 .hf-toggle svg{width:15px;height:15px;flex:none}
 #hfToggle.on{color:#f9e79f;border-color:#f9e79f}
 /* v2.11.102: follow toggle gray while there is NO heading (user 2026-12-09 15:14, mountain video: the gray never turned gold — in WeChat permission is never obtainable, so the old permission tint stayed gray forever even while the GPS course was steering the map) — gold while any heading exists, gray at 无朝向 */
-#hfToggle.noperm,#hfToggle.noperm.on{background:rgba(120,120,120,.78);border-color:rgba(255,255,255,.45);color:#ececec}
-#hfToggle.noperm svg path{fill:#c9c9c9}
+#hfToggle.noperm.on{background:rgba(120,120,120,.78)}
+#hfToggle:not(.on){background:rgba(120,120,120,.78);border-color:rgba(255,255,255,.45);color:#ffffff} /* v2.11.103: OFF is always gray bg + white text/border, heading or not (user 2026-12-10: 没得到跟随视角时背景灰、字色和图标为白字) */
+#hfToggle:not(.on) svg path{fill:#ffffff} /* v2.11.103: OFF needle white, heading or not */
 #hfToggle.noperm.on{color:#f9e79f;border-color:#f9e79f}
 #hfToggle.noperm.on svg path{fill:#f9e79f} /* v2.11.102: gray + ON still shows gold text/needle — the background says no heading, the text says follow is on, so the user can always tell (user 2026-12-09 15:20: a tap on the gray button had switched follow off invisibly) */ /* v2.11.93: follow toggle ON goes pale yellow (user 2026-12-08 16:48) — scoped to #hfToggle only; --gold itself is untouched, every other gold use keeps #e8b923 */
 /* ch.10 readout (user 2026-12-08 12:13, white text no background; user
@@ -406,7 +407,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.102
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.103
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>

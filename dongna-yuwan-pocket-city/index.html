@@ -25,13 +25,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;touch-action:none}
 /* ?v=127-osmroad (user 2026-12-06: 贴纸全部先去掉；后纠正“只去掉贴纸，圆点要留着”): 只藏贴纸 .stk（COBE 贴纸那块），绿圆点 .mk i 照常显示、能点；文字标签 .mk span.lb 不动（跟景点标注开关走，默认关着）。#me 蓝点和 #destDot 目的地影子是 #markers 的直接子节点、不在 .mk 里，照常显示。恢复贴纸只删这一行。 */
 #markers .mk .stk{display:none!important}
-/* ?v=27 (user 2026-12-10 18:01: “实景”药丸去掉): the per-spot .rb buttons are gone entirely — CSS, creation, positioning, the show/hide function, the language update, the selftest field and the i18n strings. Tapping a dot/model still opens the detail page with the photos; the tour card's “查看下一站实景” button is untouched. */
+/* ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮；后纠正“只在导航时出现”，再纠正“放点位左边、别被文字标注挡住”): 功能按钮，不算贴纸——它是 #markers 的直接子节点、.mk 的兄弟，不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它。跟着点位走（positionMarkers 每帧定位，JS 再往左放：右缘离点位 30px、中间一根 20px 牵线连着圆点，避开右侧竖排文字标注；CSS margin 只留垂直居中，不盖点位本身）。显隐只跟导航状态走（_rbSyncTour）：平时 47 个全藏，导航/游览时只显下一站（最多一个），当前站不显；visibility 藏时摸不到。纸色底+深绿字，配 Atlas。 */
+#markers .rb{position:absolute;left:0;top:0;margin:-10px 0 0 0;pointer-events:auto;z-index:1;display:flex;align-items:center;gap:2px;background:rgba(255,253,246,.94);color:#2e5d43;border:1px solid #cfc8b4;border-radius:999px;padding:3px 7px;font:600 10px/1.4 var(--sans);white-space:nowrap;box-shadow:0 1px 3px rgba(38,60,53,.25);cursor:pointer;opacity:var(--rbOp,0);visibility:hidden;touch-action:manipulation}
+#markers .rb::before{content:'';position:absolute;inset:-12px -4px -12px -14px;background:transparent} /* ?v=127-osmroad v9 (user 2026-12-06: “实景”按钮要点好多次才弹): 按钮视觉只有约 47×20px，手机上很难点的准；::before 把可点区扩到约 65×44px，视觉不动。visibility:hidden 时 ::before 跟着藏，摸不到。 */
+@keyframes rbFloat{0%,100%{translate:0 -3px}50%{translate:0 3px}} /* ?v=127-osmroad v10 (user 2026-12-06: “实景”按钮做牵线效果，按钮和线一起飘动): 上下 ±3px、3 秒一圈、ease-in-out。飘动走 CSS translate 属性，不动 JS 的 transform（JS 每帧写 transform 定位，两边不打架）；线是按钮的 ::after，生在按钮身上，跟着一起飘。 */
+#markers .rb{animation:rbFloat 3s ease-in-out infinite}
+#markers .rb::after{content:'';position:absolute;left:100%;bottom:50%;width:20px;height:8px;border-top:1px solid rgba(64,80,70,.45);border-left:1px solid rgba(64,80,70,.45);border-right:1px solid rgba(64,80,70,.45)} /* ?v=127-osmroad push 52 (user 2026-12-07 20:19: 实景按钮的牵线不要直线，按用户画的折线走): bent leader — ∩ shape: up 8px from the button's right edge, across 20px, down to the dot's edge (two bends, like the user's red polyline at 潮音洞). Was ?v=127-osmroad v10 straight 20px horizontal. The button's own position is unchanged (left of the dot, right edge 30px from the dot centre); the leader is the button's ::after so it still floats with rbFloat. */
+#markers .rb svg{width:11px;height:11px;flex:none}
+#markers .rb:active{scale:.94}
+/* ?v=30 (user 2026-12-10 19:16: “这个也要出现”): the .rb pill is back, restored verbatim from v26 — paper-white pill + dark-green house icon + “实景”. */
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1}
-.island-name{position:absolute;left:0;top:0;transform:translate(-50%,-50%);color:#2e5d43;font:400 12px sans-serif;text-align:center;pointer-events:none;z-index:0;white-space:nowrap} /* ?v=14 (user 2026-12-10: 地图岛的名字字体用深绿色，字体调大一点): white 10px -> dark green #2e5d43 (the level-1 point dark green, coordinates with the island green) 12px; still centred on the island, always shown, not tied to the 景点标注 switch; size fixed at every zoom (font lives in CSS, _positionIslandNames only moves it) */ /* v9: island names (2D formal, white 10px on the island) */ /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
+.island-name{position:absolute;left:0;top:0;transform:translate(-50%,-50%);color:#2e5d43;font:400 12px sans-serif;text-align:center;pointer-events:none;z-index:0;white-space:nowrap;text-size-adjust:100%;-webkit-text-size-adjust:100%} /* ?v=30 (user 2026-12-10 19:2x: 岛的名字要锁定大小): 12px was already fixed in CSS with no JS size writes and no parent transform — verified, not assumed. text-size-adjust:100% locks it against the one remaining mechanism, WebView/system font scaling (WeChat font-size setting), which inflates px text on a real phone unless the element opts out. */ /* ?v=14 (user 2026-12-10: 地图岛的名字字体用深绿色，字体调大一点): white 10px -> dark green #2e5d43 (the level-1 point dark green, coordinates with the island green) 12px; still centred on the island, always shown, not tied to the 景点标注 switch; size fixed at every zoom (font lives in CSS, _positionIslandNames only moves it) */ /* v9: island names (2D formal, white 10px on the island) */ /* ?v=126: .mk 自成层叠上下文（transform 定位），跨 .mk 只认 .mk 自身 z-index；统一 1，目的地 .mk 提 2（.dest-mk） */
 .mk.dest-mk{z-index:2} /* ?v=126 (user 2026-12-03 17:29: 放大的贴纸被邻点贴纸挡住): 目的地 .mk 提到所有其他 .mk 之上——放大的贴纸不被任何贴纸盖住；目的地自己的圆点由顶层影子 #destDot（z-index:10）保住，仍看得见 */
 #markers.focus .mk:not(.dest-mk) .stk{opacity:0;scale:.8;visibility:hidden;pointer-events:none;animation-play-state:paused;transition:opacity .35s ease,scale .35s ease,filter .35s ease,visibility 0s linear .35s} /* ?v=126 导航聚焦动画 (user 2026-12-03 20:27: 贴纸消失和出现有点突兀，加动画)。淡出 350ms：opacity 1→0 + scale 1→0.8 + 光晕跟着淡；visibility 延迟 350ms 翻 hidden（淡完再藏，不挡点击）；浮动暂停（藏起来后跟 display:none 时一样不跑）。:not(.dest-mk) 让目的地贴纸不走这条（它的 scale:2 在 .stk.dest 里） */
 #markers.focus .mk.dest-mk .stk{opacity:1;visibility:visible;pointer-events:none;animation-play-state:running;transition:opacity .35s ease,scale .45s cubic-bezier(.34,1.3,.64,1),filter .45s ease,visibility 0s} /* ?v=126 g26 (user 2026-12-04 00:16: 贴纸点不开了）: 目的地贴纸也不接点击 — 点穿过去，下面被盖住的圆点才能点到；淡入 350ms（换站时旧目的地走上面那条淡出、新目的地走这条淡入）；scale 不写——.stk.dest 的 scale:2 照旧，放大仍走原来的弹簧曲线 */
-#markers.focus .mk.dest-mk span.lb{display:block;--labelOp:1;--labelScale:1} /* ?v=126 导航聚焦标签 (user 2026-12-03 20:18: 聚焦时也显示目的地的文字标签，哪怕标注开关关着)。--labelOp 直接写在 span 上，盖掉从 .mk 继承的 0；display:block 盖掉 .mk span.lb 的 none。只命中 .dest-mk（当前目的地），其他点照旧；focus 一摘（导航/游览结束）自动恢复跟开关走 */
+#markers.focus .mk.dest-mk span.lb{display:block;--labelOp:1;--labelScale:1}
+body.touring #markers .mk.tour-stop:not(.nolabel) span.lb{display:block;--labelOp:1;--labelScale:1} /* ?v=30 (user 2026-12-10 19:15: 文字标注也要出现！导航时): while a tour is running, every tour stop's text label shows — same treatment as the focus destination label (display:block + --labelOp:1 on the span, so it shows even with the 景点标注 switch off). :not(.nolabel) keeps WC/停车场 label-free. Gated on body.touring, so ending the tour restores switch-following automatically. */ /* ?v=126 导航聚焦标签 (user 2026-12-03 20:18: 聚焦时也显示目的地的文字标签，哪怕标注开关关着)。--labelOp 直接写在 span 上，盖掉从 .mk 继承的 0；display:block 盖掉 .mk span.lb 的 none。只命中 .dest-mk（当前目的地），其他点照旧；focus 一摘（导航/游览结束）自动恢复跟开关走 */
 #destDot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:10} /* ?v=126 ghost dot: 目的地圆点的顶层影子——只画圆点、不挡点击（pointer-events:none），位置/外观由 _destDotSyncPos/_destDotSyncLook 跟着目的地圆点同步，盖在所有贴纸之上（目的地 .mk 现为 z-index:2，仍保留影子做双保险） */
 #destDot i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;position:relative} /* 尺寸/底色/字号/边框/阴影由 JS 从真实圆点复制（getComputedStyle），这里只给定型 */
 .mk i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fffdf6;box-shadow:0 0 0 1.5px rgba(38,60,53,.35),0 1px 4px rgba(38,60,53,.45);position:relative;z-index:2} /* 2026-12-03 ?v=126: 圆标提到贴纸上层（.stk 是定位元素会盖住 static 的圆标；红标 .tour-next i 同一个元素，一并在上） */
@@ -801,7 +810,7 @@ zh:{
  title:'峒那屿湾·景区智慧导览',
  guideBtn:_IC_GBOOK+' 旅游攻略',followBtn:_IC_FOLLOW+' 跟随视角',locate:'◎ 定位',nearbyBtn:_IC_GPIN+' 附近景区推荐',
  dockAll:'全景',dockWest:'西段',dockMid:'中段',dockEast:'东段',
- listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',
+ listBtn:'景点',labelBtn:'景点标注',cardPhoto:_IC_GCAM+' 查看实景',cardNav:_IC_COMPASS+' 导航',realBtn:'实景',
  viewerEmpty:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>实景照片待上传，敬请期待',listTitle:'景点',
  listCount:'共 {n} 处 · 点行可定位',nearbyTitle:'附近推荐',
  nearbyNote:'距峒那屿湾景区中心 · 直线距离（非车程）',nearbyNav:_IC_NAV+' 立即导航',
@@ -880,7 +889,7 @@ en:{
  title:'Dongna Yuwan · Smart Scenic Guide',
  guideBtn:_IC_GBOOK+' Guide',followBtn:_IC_FOLLOW+' Follow',locate:'◎ Locate',nearbyBtn:_IC_GPIN+' Nearby',
  dockAll:'Panorama',dockWest:'West',dockMid:'Central',dockEast:'East',
- listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',
+ listBtn:'Spots',labelBtn:'Spot labels',cardPhoto:_IC_GCAM+' Photos',cardNav:_IC_COMPASS+' Navigate',realBtn:'Photos',
  viewerEmpty:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.2c1.77 0 3.2-1.43 3.2-3.2s-1.43-3.2-3.2-3.2-3.2 1.43-3.2 3.2 1.43 3.2 3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>Real photos coming soon',listTitle:'Spots',
  listCount:'{n} places · tap a row to locate',nearbyTitle:'Nearby',
  nearbyNote:'Straight-line distance from the centre of Dongna Yuwan (not driving distance)',nearbyNav:_IC_NAV+' Navigate',
@@ -1119,6 +1128,8 @@ function _applyLang(){
   // ?v=73: marker labels follow the language — English names (horizontal)
   // in en mode, vertical Chinese strips in zh mode (CSS flips on html[lang]).
   if(typeof markerEls!=='undefined')markerEls.forEach(function(el,i){const sp=el.querySelector('span');if(sp)sp.textContent=_spotName(D.spots[i]);});
+  // ?v=127-osmroad: “实景”按钮文字跟语言走（实景/Photos）
+  if(typeof rbEls!=='undefined')rbEls.forEach(function(rb){const sp=rb.querySelector('span');if(sp)sp.textContent=_t('realBtn');});
   _wcUpdatePanel();_wcUpdateBar();_spotUpdateBar();
   if(document.getElementById('viewer').classList.contains('show')){
     if(_vwPhotos.length)_vwRender();
@@ -2726,15 +2737,15 @@ var GEO = {"win":[0.0,141.0,-1.0,48.0],"spots":{"\u9f99\u78a7\u6ee9":[13.08,13.9
 /* ==== Anywhere palette (Gaode Anywhere reference: soft sun, warm balanced
    colours, a little gloss — style borrowed only, not its globe or UI) ==== */
 var PAPER=0xf4efe2, TABLE=0xeadfc6,
-    GRASS=0x75bc57, GRASS_HIGH=0x96d47c, GRASS_DEEP=0x5da84f, GRASS_LT=0x8fd07a,
+    GRASS=0x69ad4b, GRASS_HIGH=0x86c46c, GRASS_DEEP=0x549c46, GRASS_LT=0x7fbf6b, /* ?v=30 item 10 (user 2026-12-10 19:33: 绿色更真实更好看): palette deepened a notch — same hues, less bleached, less floaty; the Anywhere soft-clean feel stays, no cartoon bright green, no dead dark green */
     SAND=0xf2ddb0, SAND_SIDE=0xdcc39c,
-    SEA=0x2f7fc9, SEA_DEEP=0x2768ad, SEA_SIDE=0x2a6fb8, SHALLOW=0x8fd0e8,
+    SEA=0x2f7fc9, SEA_DEEP=0x2768ad, SEA_SIDE=0x2a6fb8,
     FOAM=0xffffff, WOOD=0xb0824f, WOOD2=0xc69a67, WOODD=0x8a5f36,
     CREAM=0xf7ead0, RED=0xd95a4a, PINK=0xf9b8cc, PINK_D=0xefa9bd,
     WHITE=0xfbf7ee, STONE=0xcfc8ba, CONCRETE=0xb5b5b5, DARK=0x33413a, BROWN=0x6b4a2f,
-    GOLD=0xe8b64c, ROOF=0x62778d, ROOF_RED=0x9d5349, LEAF=0x6fbf5a,
+    GOLD=0xe8b64c, ROOF=0x62778d, ROOF_RED=0x9d5349, LEAF=0x69b554, /* ?v=30 item 10: deepened with the GRASS palette */
     WOOD_B=0x89653e, WOODD_B=0x6c4a2a, CREAM_B=0xc1b7a2, BROWN_B=0x533a25; // ?v=27 (user 2026-12-10 17:49: 建筑物模型的色都调深一些): building-only darker wood/wall, uniform x0.78 of WOOD/WOODD/CREAM/BROWN; ROOF and ROOF_RED darkened in place (building-only already). Boats, bridges, trees, stones, terrain, water and flowers keep the shared constants.
-var LAND_H=0.9, WATER_Y=0.55, SHALLOW_Y=0.60, FOAM_Y=0.64, SAND_TOP=0.95;
+var LAND_H=0.9, WATER_Y=0.55, FOAM_Y=0.64, SAND_TOP=0.95; /* ?v=30 item 11: SHALLOW_Y gone with the white band */
 var WIN=GEO.win; // [0,141,-1,48]
 var CX=(WIN[0]+WIN[1])/2, CZ=(WIN[2]+WIN[3])/2; // (70.5, 23.5)
 
@@ -2862,6 +2873,80 @@ var HGRID=new Int16Array(_hu.buffer), CGRID=_cu; // heights x1000, colours 0-255
     }
   }
 })();
+/* ?v=30 item 11 (user 2026-12-10 19:36: 河道水线更自然、宽窄有变化):
+   the waterline is the WATER_Y contour of HGRID, and the baked banks were
+   nearly straight, so the river read as a machine-cut channel of even
+   width. Wiggle the banks: cells near the waterline (h in [0.35,0.75])
+   move ±0.09u with smooth sine-sum noise (strongest right at the
+   waterline, fading to zero at the band edges), so the waterline wanders
+   organically and the width varies reach by reach. The river's course and
+   position do not move (only the edge wiggles, ~±0.3u horizontally on the
+   gentle bank slope); boats ride the centreline, routes and the levee
+   follow heightAt, so they follow automatically. Cells that rise above
+   the waterline get a land-green colour (nearest green neighbour, else
+   the new GRASS); cells that sink are hidden under the water slab. */
+(function(){
+  function nse(x,z){
+    return Math.sin(x*0.45+2.1)*Math.sin(z*0.52+1.2)*0.55
+         + Math.sin(x*0.17+0.4)*Math.sin(z*0.23+2.6)*0.45;
+  }
+  for(var iz=0;iz<TG.nz;iz++) for(var ix=0;ix<TG.nx;ix++){
+    var k=iz*TG.nx+ix, h=HGRID[k]/1000;
+    if(h<0.35||h>0.75) continue;
+    var w=1-Math.abs(h-0.55)/0.2;
+    var x=TG.x0+ix*TG.step, z=TG.z0+iz*TG.step;
+    var nh=h+nse(x,z)*0.09*w;
+    if(nh>=0.55&&h<0.55){
+      var gc=null;
+      for(var r=1;r<=2&&!gc;r++){
+        for(var dz=-r;dz<=r&&!gc;dz++) for(var dx=-r;dx<=r&&!gc;dx++){
+          if(!dx&&!dz) continue;
+          var jx=ix+dx, jz=iz+dz;
+          if(jx<0||jz<0||jx>=TG.nx||jz>=TG.nz) continue;
+          var q=(jz*TG.nx+jx)*3;
+          if(CGRID[q+1]>CGRID[q]+10&&CGRID[q+1]>CGRID[q+2]+10) gc=[CGRID[q],CGRID[q+1],CGRID[q+2]];
+        }
+      }
+      if(!gc) gc=[105,173,75];
+      CGRID[k*3]=gc[0]; CGRID[k*3+1]=gc[1]; CGRID[k*3+2]=gc[2];
+    }
+    HGRID[k]=Math.round(nh*1000);
+  }
+})();
+/* ?v=30 item 10 (user 2026-12-10 19:33: 绿色更真实更好看): the baked
+   terrain colours were nearly flat — land greens only wobbled ±3% around
+   #75bc57, so the grass read as one uniform sheet. Modulate CGRID in place
+   (same pattern as the 千层红山 IIFE above, runs before buildTerrain, so
+   the mesh, skirt and heightAt all follow it): (a) global deepen + enrich
+   — saturation +12%, lightness x0.96, in step with the GRASS palette
+   change; (b) soft large-scale mottling — a smooth sine-sum noise
+   (patches ~5-15u, never speckles) shifts lightness ±10% and blends the
+   hue, light patches toward sunlit yellow-green, dark patches toward deep
+   shade green. Islands get the same treatment (they are green cells too),
+   so island/land stay in step, no break. Non-green cells (riverbed blues,
+   rock grey, sand) are skipped untouched. */
+(function(){
+  function nse(x,z){
+    return Math.sin(x*0.55+1.7)*Math.sin(z*0.48+0.6)*0.55
+         + Math.sin(x*0.21+2.9)*Math.sin(z*0.26+0.8)*0.45;
+  }
+  var YG=[150,175,80], DG=[70,130,60];
+  for(var iz=0;iz<TG.nz;iz++) for(var ix=0;ix<TG.nx;ix++){
+    var k=iz*TG.nx+ix, r=CGRID[k*3], g=CGRID[k*3+1], b=CGRID[k*3+2];
+    if(!(g>r+10&&g>b+10)) continue;
+    var x=TG.x0+ix*TG.step, z=TG.z0+iz*TG.step;
+    var n=nse(x,z);
+    var m=(r+g+b)/3;
+    var nr=m+(r-m)*1.12, ng=m+(g-m)*1.12, nb=m+(b-m)*1.12;
+    var lf=(1+0.10*n)*0.96;
+    nr*=lf; ng*=lf; nb*=lf;
+    var t=Math.abs(n)*0.22, T=n>0?YG:DG;
+    nr+=(T[0]-nr)*t; ng+=(T[1]-ng)*t; nb+=(T[2]-nb)*t;
+    CGRID[k*3]=Math.max(0,Math.min(255,Math.round(nr)));
+    CGRID[k*3+1]=Math.max(0,Math.min(255,Math.round(ng)));
+    CGRID[k*3+2]=Math.max(0,Math.min(255,Math.round(nb)));
+  }
+})();
 function heightAt(x,z){
   var gx=(x-TG.x0)/TG.step, gz=(z-TG.z0)/TG.step;
   var ix=Math.max(0,Math.min(TG.nx-2,Math.floor(gx))), iz=Math.max(0,Math.min(TG.nz-2,Math.floor(gz)));
@@ -2884,11 +2969,11 @@ var scene=new THREE.Scene();
 scene.background=new THREE.Color(PAPER);
 var hemi=new THREE.HemisphereLight(0xfff6e6,0x9ccb85,1.0); scene.add(hemi); /* ?v=17: more sky bounce — shade is never dead black */
 var sun=new THREE.DirectionalLight(0xffe7bd,1.15);
-sun.position.set(130,200,90); sun.castShadow=true; /* sun POSITION does not move (noon, fixed) */
-sun.target.position.set(CX,0,CZ); scene.add(sun.target); /* ?v=17: aim at the MAP CENTRE, not the default (0,0,0) — the old aim left the whole east third outside the shadow camera (no shadows there at all) and read as afternoon; centre-aimed, the ±85/±60 frustum covers the map almost exactly and the sun reads as true noon, short shadows to the north */
+sun.position.set(130-CX,200,90-CZ); sun.castShadow=true; /* ?v=30 (user 2026-12-10 19:2x: 模型的阴影找回来): sun AND target move by (-CX,0,-CZ) — the light direction is identical, only the shadow frustum recentres. The v17 aim put the target at (CX,0,CZ) in SCENE coords, but after the WORLD_OFF shift the map centre in scene space is (0,0,0); the old target sat ~70u east of the real centre, so the frustum missed the central + western map entirely (tourist centre projected past the +60 top). Sun POSITION still does not move (noon, fixed) — it just lives in the same shifted frame as everything else. */
+sun.target.position.set(0,0,0); scene.add(sun.target); /* ?v=30: aim at the MAP CENTRE in scene coordinates — (0,0,0) after the WORLD_OFF shift. ?v=17 aimed at (CX,0,CZ), which is the centre in MAP coordinates, not scene coordinates; that mis-aim left the central + western map outside the shadow camera (no shadows there at all). Centre-aimed, the frustum covers the map, and the sun still reads as true noon, short shadows to the north */
 sun.shadow.mapSize.set(4096,4096); /* ?v=17: finer texels — less blocky shadow edges */
 sun.shadow.camera.left=-85; sun.shadow.camera.right=85;
-sun.shadow.camera.top=60; sun.shadow.camera.bottom=-60;
+sun.shadow.camera.top=70; sun.shadow.camera.bottom=-70; /* ?v=30: ±70, not ±60 — with the corrected centre the far NW corner projects to +59.6 in shadow-camera-up, so ±60 leaves it exactly on the edge; ±70 gives real margin for the corners + tall peaks */
 sun.shadow.camera.near=1; sun.shadow.camera.far=600;
 sun.shadow.bias=-0.0005;
 sun.shadow.normalBias=0.05; /* ?v=17: kills acne on the sloped terrain without detaching small shadows */
@@ -2917,14 +3002,39 @@ table.castShadow=false; table.receiveShadow=true; map.add(table);
 /* ---- v6 (user: 全景的空地要铺满绿草地，像 2D 正式版): a flat grass apron
    around the terrain so the panorama (and the opening view) shows green grass
    to the screen edges, not the paper background. Four border strips at y=0.88
-   (just below land 0.9), GRASS #75bc57 — the dominant terrain colour. Clean
+   (just below land 0.9), GRASS #69ad4b (?v=30 item 10: deepened) — the dominant terrain colour. Clean
    grass only: no trees, no houses, no roads on it. Extends 300u so even a
    tall portrait panorama is covered (390x844 needs ~245u north/south). */
+/* ?v=30 item 10: the apron was one flat GRASS sheet 300u wide — the biggest
+   flat green in the panorama. A soft blotch texture (same palette, large
+   soft patches, low contrast, seeded so it is identical every load) breaks
+   it up without any speckle/camo. One tile ~28u. */
+var _apronTex=(function(){
+  var cv=document.createElement('canvas'); cv.width=cv.height=256;
+  var g=cv.getContext('2d');
+  g.fillStyle='#69ad4b'; g.fillRect(0,0,256,256);
+  var _s=12345; function rnd(){ _s=(_s*1103515245+12345)&0x7fffffff; return _s/0x7fffffff; }
+  var cols=['#86c46c','#549c46','#7fbf6b','#69ad4b'];
+  for(var i=0;i<46;i++){
+    var x=rnd()*256, y=rnd()*256, r=18+rnd()*46;
+    var gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,cols[(rnd()*cols.length)|0]);
+    gr.addColorStop(1,'rgba(105,173,75,0)');
+    g.globalAlpha=0.10+rnd()*0.10;
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+  g.globalAlpha=1;
+  var tex=new THREE.CanvasTexture(cv);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  return tex;
+})();
 (function(){
   var E=300, y=0.88;
   function strip(x0,z0,x1,z1){
+    var tex=_apronTex.clone(); tex.needsUpdate=true;
+    tex.repeat.set(Math.max(1,(x1-x0)/28),Math.max(1,(z1-z0)/28));
     var m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),
-      new THREE.MeshLambertMaterial({color:GRASS}));
+      new THREE.MeshLambertMaterial({map:tex}));
     m.rotation.x=-Math.PI/2;
     m.position.set((x0+x1)/2,y,(z0+z1)/2);
     m.receiveShadow=true; map.add(m);
@@ -2964,7 +3074,7 @@ table.castShadow=false; table.receiveShadow=true; map.add(table);
     sc.push(c0[0],c0[1],c0[2], c1[0],c1[1],c1[2], c0[0],c0[1],c0[2], c1[0],c1[1],c1[2]);
     si.push(vi,vi+1,vi+2, vi+1,vi+3,vi+2); vi+=4;
   }
-  var SIDE_LAND=[0.486,0.765,0.369], SIDE_SEA=[0.184,0.498,0.788];
+  var SIDE_LAND=[0.436,0.704,0.318], SIDE_SEA=[0.184,0.498,0.788]; /* ?v=30 item 10: SIDE_LAND tracks the deepened GRASS */
   function edgeColorAt(x,z){ return inWaterAt(x,z)?SIDE_SEA:SIDE_LAND; }
   function colAt(ix,iz){ var k=iz*nx+ix; return [CGRID[k*3]/255,CGRID[k*3+1]/255,CGRID[k*3+2]/255]; }
   for(var e=0;e<nx-1;e++){
@@ -2996,6 +3106,81 @@ table.castShadow=false; table.receiveShadow=true; map.add(table);
   b.receiveShadow=true;
   map.add(b);
 })();
+/* ?v=30 item 11 (user 2026-12-10 19:36: 河水做得真实一些): the water was
+   one flat SEA-blue box top. A separate textured water surface sits 2mm
+   above it (y=0.552): a canvas depth texture painted from the true terrain
+   heights — river centre deep blue-green, banks pale shallow aqua, with a
+   soft alpha ramp at the waterline so the water melts into the bank instead
+   of a hard edge (and instead of the removed SHALLOW white band) — plus a
+   tileable ripple normal map, slowly drifting, for sun glints. The box
+   underneath stays as the water body's sides + fallback. River course,
+   WATER_Y (0.55) and banks are untouched; the v9 flow streaks (0.57) and
+   the boats ride above it, unchanged. */
+var _waterTopMat=null, _waterTopMesh=null;
+(function(){
+  var W=1024, H=360;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  var g=cv.getContext('2d');
+  var img=g.createImageData(W,H), d=img.data;
+  var SH=[165,214,222], MD=[74,155,184], DP=[30,107,122];
+  for(var py=0;py<H;py++){
+    var z=WIN[2]+(1-(py+0.5)/H)*(WIN[3]-WIN[2]);
+    for(var px=0;px<W;px++){
+      var x=WIN[0]+(px+0.5)/W*(WIN[1]-WIN[0]);
+      var h=heightAt(x,z), dep=WATER_Y-h, o=(py*W+px)*4;
+      var a=dep<=0?0:Math.min(1,dep/0.10);
+      var t=Math.max(0,Math.min(1,dep/0.45));
+      var c;
+      if(t<0.5){ var f=t/0.5; c=[SH[0]+(MD[0]-SH[0])*f, SH[1]+(MD[1]-SH[1])*f, SH[2]+(MD[2]-SH[2])*f]; }
+      else { var f2=(t-0.5)/0.5; c=[MD[0]+(DP[0]-MD[0])*f2, MD[1]+(DP[1]-MD[1])*f2, MD[2]+(DP[2]-MD[2])*f2]; }
+      var mo=1+0.05*Math.sin(x*0.35+1.1)*Math.sin(z*0.41+2.2);
+      d[o]=Math.round(c[0]*mo); d[o+1]=Math.round(c[1]*mo); d[o+2]=Math.round(c[2]*mo);
+      d[o+3]=Math.round(a*255);
+    }
+  }
+  g.putImageData(img,0,0);
+  var tex=new THREE.CanvasTexture(cv);
+  tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  var nc=document.createElement('canvas'); nc.width=nc.height=128;
+  var ng=nc.getContext('2d');
+  var nimg=ng.createImageData(128,128), nd=nimg.data;
+  function hh(u,v){
+    return Math.sin(6.2831853*(3*u+2*v))*0.5+Math.sin(6.2831853*(5*u-3*v))*0.3+Math.sin(6.2831853*(8*u+5*v))*0.2;
+  }
+  for(var y=0;y<128;y++) for(var xx=0;xx<128;xx++){
+    var u=xx/128, v=y/128, e=1/128;
+    var dx=(hh(u+e,v)-hh(u-e,v))/(2*e), dy=(hh(u,v+e)-hh(u,v-e))/(2*e);
+    var inv=1/Math.sqrt(dx*dx+dy*dy+1), o2=(y*128+xx)*4;
+    nd[o2]=Math.round((-dx*inv*0.5+0.5)*255);
+    nd[o2+1]=Math.round((-dy*inv*0.5+0.5)*255);
+    nd[o2+2]=Math.round((inv*0.5+0.5)*255);
+    nd[o2+3]=255;
+  }
+  ng.putImageData(nimg,0,0);
+  var ntex=new THREE.CanvasTexture(nc);
+  ntex.wrapS=ntex.wrapT=THREE.RepeatWrapping; ntex.repeat.set(18,6);
+  _waterTopMat=new THREE.MeshStandardMaterial({map:tex,roughness:0.15,metalness:0.05,transparent:true,depthWrite:false,normalMap:ntex,normalScale:new THREE.Vector2(0.3,0.3)});
+  var w2=WIN[1]-WIN[0], d2=WIN[3]-WIN[2];
+  var g2=new THREE.BufferGeometry();
+  var pos=[], uv=[], idx=[];
+  var NX=141, NZ=49;
+  for(var j=0;j<=NZ;j++) for(var i=0;i<=NX;i++){
+    var x=WIN[0]+w2*i/NX, z=WIN[2]+d2*j/NZ;
+    pos.push(x,0.552,z); uv.push(i/NX,j/NZ);
+  }
+  for(var jj=0;jj<NZ;jj++) for(var ii=0;ii<NX;ii++){
+    var a=jj*(NX+1)+ii, b=a+1, c=a+NX+1, e2=c+1;
+    idx.push(a,c,b, b,c,e2);
+  }
+  g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g2.setIndex(idx); g2.computeVertexNormals();
+  var wm=new THREE.Mesh(g2,_waterTopMat);
+  wm.receiveShadow=true; wm.renderOrder=1;
+  _waterTopMesh=wm;
+  map.add(wm);
+})();
+
 
 /* ---- shore strips: shallow aqua + sand band, MERGED into
    3 draw calls (full-map river is ~600u of shoreline — the section sample's
@@ -3019,89 +3204,7 @@ function shoreSamples(poly,step){
    band they are just small green bumps (or nothing) and the water stays
    clean blue. Only these 5 lose their band; every other bank keeps its
    white edge (user: 岸边的白带如果别处还有、没圈，就不动). */
-var _SHALLOW_SKIP={'官田码头旁小岛1':1,'官田码头旁小岛2':1,'官田码头旁小岛13':1,'出口旁小岛14':1,'相思阿秀':1};
-(function buildShores(){
-  var all=[{samples:shoreSamples(GEO.river,0.5),river:true,name:'river'}];
-  for(var nm in GEO.islands) all.push({samples:shoreSamples(GEO.islands[nm],0.5),river:false,name:nm});
-  var shPos=[], shIdx=[], saPos=[], saCol=[], saIdx=[];
-  var sandMatTop=mat(SAND,{side:THREE.DoubleSide});
-  var sandMatSide=mat(SAND_SIDE,{side:THREE.DoubleSide});
-  var shallowMat=new THREE.MeshLambertMaterial({color:SHALLOW});
-  all.forEach(function(sh){
-    if(_SHALLOW_SKIP[sh.name]) return; /* ?v=19: no white band on these 5 tiny islets — see above */
-    var sm=sh.samples;
-    var sw=[];
-    /* sand strip: constant 0.3u wide onto the land, 0.1u into the water.
-       (2026-12-09 user: the bank looked "cracked" — the old per-sample
-       random width 0.15–0.5u made the sand edge a sawtooth, and the terrain's
-       own 0.78u sand rim added a second jagged edge. Both are gone now:
-       one smooth ribbon, and the terrain is plain green to the water.) */
-    for(var i=0;i<sm.length;i++){
-      sw.push(0.3);
-    }
-    /* shallow strip: bank line -> 0.2u into the water, one merged mesh.
-       (2026-12-09 user: the white edge along the bank — pull it back
-       toward the bank, and no gap between the bank and the white edge.
-       Was 0.7u wide starting exactly at the bank line, so it floated
-       0.15 above the sloping terrain and left a visible gap. Then 0.35u;
-       user 14:04 asked it narrower still, now 0.2u. It starts 0.25u onto
-       the land, tucked under the bank, so it hugs the shore with no gap.) */
-    var base=shPos.length/3;
-    for(var k=0;k<sm.length;k++){
-      var q=sm[k];
-      shPos.push(q.x-q.nx*0.25,SHALLOW_Y,q.y-q.ny*0.25, q.x+q.nx*0.2,SHALLOW_Y,q.y+q.ny*0.2);
-    }
-    for(var m=0;m<sm.length-1;m++){
-      if(Math.hypot(sm[m+1].x-sm[m].x,sm[m+1].y-sm[m].y)>1.2) continue;
-      var a=base+m*2; shIdx.push(a,a+2,a+1, a+1,a+2,a+3);
-    }
-    /* sand strip: 0.1u into the water -> w u onto the land, top + water-side skirt
-       (2026-12-09 user: pull the beach back — was 0.15u water / 0.3–0.9u land) */
-    /* sand strip: none anywhere now. (2026-12-09 user: first the two
-       islands' sand rings, then the river-bank sand border too — the
-       bank should be clean green meeting the water, like 伦岛.) */
-    var hasSand=false;
-    if(hasSand){
-      for(var s2=0;s2<sm.length-1;s2++){
-        var A=sm[s2], B=sm[s2+1];
-        if(Math.hypot(B.x-A.x,B.y-A.y)>1.2) continue;
-        var wA=sw[s2], wB=sw[s2+1];
-        var v0=saPos.length/3;
-        /* top quad: A+0.1n -> B+0.1n -> B-wB*n -> A-wA*n */
-        saPos.push(A.x+A.nx*0.1,SAND_TOP,A.y+A.ny*0.1,
-                   B.x+B.nx*0.1,SAND_TOP,B.y+B.ny*0.1,
-                   B.x-B.nx*wB,SAND_TOP,B.y-B.ny*wB,
-                   A.x-A.nx*wA,SAND_TOP,A.y-A.ny*wA);
-        for(var c2=0;c2<4;c2++) saCol.push(0.949,0.867,0.690);
-        saIdx.push(v0,v0+1,v0+2, v0,v0+2,v0+3);
-        /* water-side skirt: top edge (A+0.1n, B+0.1n) down to y 0.5 */
-        var v1=saPos.length/3;
-        saPos.push(A.x+A.nx*0.1,SAND_TOP,A.y+A.ny*0.1,
-                   B.x+B.nx*0.1,SAND_TOP,B.y+B.ny*0.1,
-                   B.x+B.nx*0.1,0.5,B.y+B.ny*0.1,
-                   A.x+A.nx*0.1,0.5,A.y+A.ny*0.1);
-        for(var c3=0;c3<4;c3++) saCol.push(0.863,0.765,0.612);
-        saIdx.push(v1,v1+1,v1+2, v1,v1+2,v1+3);
-      }
-    }
-    /* 2026-12-09 user: white foam dashes on the water — removed, water stays clean */
-  });
-  if(shIdx.length){
-    var g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute(shPos,3));
-    g.setIndex(shIdx); g.computeVertexNormals();
-    var mesh=new THREE.Mesh(g,shallowMat);
-    mesh.receiveShadow=true; map.add(mesh);
-  }
-  if(saIdx.length){
-    var g2=new THREE.BufferGeometry();
-    g2.setAttribute('position',new THREE.Float32BufferAttribute(saPos,3));
-    g2.setAttribute('color',new THREE.Float32BufferAttribute(saCol,3));
-    g2.setIndex(saIdx); g2.computeVertexNormals();
-    var sm2=new THREE.Mesh(g2,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
-    sm2.receiveShadow=true; map.add(sm2);
-  }
-})();
+/* ?v=30 item 11 (user 2026-12-10 19:36: 那个白带看起来真的好假): the SHALLOW white band is REMOVED entirely — buildShores (the 0.45u pale band at SHALLOW_Y=0.60 along every bank + island) is deleted, with its _SHALLOW_SKIP list. The water now meets the bank directly; the soft shallow edge comes from the depth-gradient water texture below, never a visible strip. shoreSamples/waterNormal stay — buildLevee still uses them. */
 
 /* ---- v7 (user: 堤岸太高了、河道变小了): the levee is now a thin LOW edge —
    top only ~0.03u above the local terrain (was heightAt+0.10, a ~0.4u wall),
@@ -3114,14 +3217,14 @@ var _SHALLOW_SKIP={'官田码头旁小岛1':1,'官田码头旁小岛2':1,'官田
      grass C(-0.31) -> D(-0.65) GRASS
      land skirt D(-0.65) -> E(-0.77) GRASS, back down to the terrain
    Layers unchanged (grass top, beige edge, dark shadow side on the water face);
-   the thin white waterline is the SHALLOW band — untouched. The levee is gapped
+   the SHALLOW white band is gone in v30 (user: 看起来真的好假) — the water meets the bank directly, the depth-gradient water texture gives the soft shallow edge. The levee is gapped
    at the Tusi Wharf approach (within 1.0u of (37.14,27.85)) so the trail to the
    wharf (kml-04, ends (37.12,27.86)) stays visible. ---- */
 (function buildLevee(){
   var sm=shoreSamples(GEO.river,0.5);
   var pos=[], col=[], idx=[];
-  var GRASS_C=[0.459,0.737,0.341]; /* 0x75bc57 — same green as the land */
-  var DARK_C=[0.310,0.541,0.235];  /* 0x4f8a3c — one shade darker (shadow side) */
+  var GRASS_C=[0.412,0.678,0.294]; /* 0x69ad4b (?v=30 item 10) — same green as the land */
+  var DARK_C=[0.282,0.502,0.220];  /* 0x488038 (?v=30 item 10: deepened with the greens) — one shade darker (shadow side) */
   var BEIGE_C=[0.949,0.867,0.690]; /* SAND 0xf2ddb0 — beige edge */
   function quad(a,b,c,d,cc){
     var v=pos.length/3;
@@ -3333,8 +3436,8 @@ function ringDots(pts,spacing,radius,color,y,closed){
       bp.add(pv);
       m4.compose(bp,q,sc);
       ballMeshes[b].setMatrixAt(i,m4);
-      /* crown balls alternate the two kind colours, like the section sample */
-      var cidx=(b===1||b===3)?1:0;
+      /* ?v=30 item 10: crown balls cycle through ALL THREE kind colours (the old code only ever used cc[0]/cc[1] — GRASS_HIGH sat unused), offset per tree so neighbouring trees read in different shades. */
+      var cidx=(b+((i*7)%3))%3;
       if(kind==='pink') cidx=(b===3)?1:0;
       ballMeshes[b].setColorAt(i,col.setHex(cc[cidx%cc.length]));
     }
@@ -3475,6 +3578,7 @@ function updateFlow(){
     s.mesh.position.set(p[0],0.57,p[1]);
     s.mesh.rotation.y=-p[2];
   }
+  if(_waterTopMat&&_waterTopMat.normalMap){ _waterTopMat.normalMap.offset.x=(el*0.004)%1; _waterTopMat.normalMap.offset.y=(el*0.0025)%1; } /* ?v=30 item 11: ripple shimmer drifts slowly with the flow (the streaks above still follow the ring) */
 }
 var _bm4=new THREE.Matrix4(), _bq=new THREE.Quaternion(), _be=new THREE.Euler(),
     _bs=new THREE.Vector3(), _bp=new THREE.Vector3();
@@ -3829,9 +3933,13 @@ function pebbleChuan(){
    is gone entirely; the detail page's nav button moves out of the route
    row into its own row above the photo, right-aligned, not overlaid.
    ?v=28 (user 2026-12-10 18:35: 底座光圈还是用这个吧，把光圈调小一点，动画顺滑一些): the v27 floating "i" badges are gone; the v23 base ripple rings are back, smaller (r0 x0.7, 0.5-1.4u) and smoother (4.5s cycle, smoothstep expansion, sin^2 opacity envelope so the loop reset is invisible). The rings are NOT in _tapMeshes — only the model meshes are tappable.
-   ?v=29 (user 2026-12-10 19:01: 就要三角！绿色的！他不仅上下晃动！还会立体旋转): the v28 base ripple rings are gone; each of the 22 tappable models gets a small green 3D triangle above its head — a 4-sided pyramid (ConeGeometry r0.32/h0.7, apex down, pointing at the model), deep green 0x2f9e5f with flat shading so the spin reads under the noon sun; it bobs ±0.15u (2.4s sine) and spins around the vertical axis (6s/turn), golden-ratio phase stagger. The triangle IS in _tapMeshes (same spotIdx as its model), so tapping it opens the spot. */
+   ?v=29 (user 2026-12-10 19:01: 就要三角！绿色的！他不仅上下晃动！还会立体旋转): the v28 base ripple rings are gone; each of the 22 tappable models gets a small green 3D triangle above its head — a 4-sided pyramid (ConeGeometry r0.32/h0.7, apex down, pointing at the model), deep green 0x2f9e5f with flat shading so the spin reads under the noon sun; it bobs ±0.15u (2.4s sine) and spins around the vertical axis (6s/turn), golden-ratio phase stagger. The triangle IS in _tapMeshes (same spotIdx as its model), so tapping it opens the spot.
+   ?v=30 (user 2026-12-10 19:15: 导航的时候那个园标还是要出现！文字标注也要出现！导航时): while a tour (全程游/陆路游) is running, every tour stop's dot (.mk) and text label (span.lb) show — v23 hid all 22 model dots, so the route legs looked broken. The stops carry a .tour-stop class (added by _tourApplyMarkerClasses, removed by _tourEnd); the dots return in positionMarkers, the labels return via a body.touring-gated CSS rule. Single-spot navigation untouched; tour end restores switch-following automatically.
+   ?v=30 items 4-7 (user 2026-12-10 19:16-19:20): (4) the .rb “实景” pill is back, restored verbatim from v26 (paper-white pill + dark-green house icon + “实景”, bent leader to the dot; hidden by default, next stop only during tour/nav, tap opens the viewer); (5) tapping a 3D model navigates directly (the detail page's nav-button call) instead of opening the viewer — the 15 NO_ROUTE spots still open the viewer; dots, list, tour card and .rb untouched; (6) the tapped model smoothly enlarges to base*1.25 (300ms easeOutCubic), held during nav, restored on nav/tour end, viewer close (no nav running) or another model tap — bridges excluded, each model from its own base, the green triangle keeps its size but rides up with the taller top; (7) the wish tree grows one notch, _WISH_TREE_S 0.64 -> 0.8 (v17's size); (8) shadows back — the v17 shadow-camera aim was wrong (sun.target at (CX,0,CZ) in scene coords, but the map centre in scene space is (0,0,0) after the WORLD_OFF shift, so the frustum missed the central + western map); sun AND target move by (-CX,0,-CZ), direction identical, frustum recentred, top/bottom widened to ±70; light balance untouched; (9) island names locked at 12px — they already were in CSS with no JS size writes and no parent transform; .island-name now also carries text-size-adjust:100% so WebView/system font scaling cannot inflate them on a real phone; (10) greens go real — GRASS palette deepened a notch, baked CGRID mottled in place (saturate +12%, x0.96, ±10% sine-sum patches with hue drift), apron gets a soft blotch texture, tree crowns cycle all 3 kind colours; (11) river goes real — the SHALLOW white band is REMOVED, water gets a depth-gradient textured surface + drifting ripple normal map, banks wiggle organically near the waterline; WATER_Y stays 0.55. */
 var _TAP_SPOTS=new Set(['龙碧滩','瀑上圩场','霞客栈道','川字石林','松鼠长廊','四面厅','花千谷','双鱼台','潮音洞','相思阿秀','候月台','渡槽','咖啡攻略','蚂拐稻田','峒那花屋','农文旅观光产业园','依娜山','安平大桥','文阁桥','十二官田桥','婆皇吊桥','科圩索桥']);
 var _tapMeshes=[], _tapCones=[];
+var _tapModelGroup={}, _tapModelBase={}, _tapEnlargedIdx=-1, _tapScaleAnims=[]; // ?v=30 item 6: tapped-model enlarge — group + its own base scale per spot, current enlarged idx, active 300ms tweens
+var _TAP_BRIDGES=new Set(['安平大桥','文阁桥','婆皇吊桥','科圩索桥','十二官田桥','水林小桥']); // ?v=30 item 6: bridges never enlarge (水林小桥 is not a tap spot at all — listed for completeness)
 var _spotIdxByName={}; D.spots.forEach(function(s,i){_spotIdxByName[s.name]=i;});
 function _tapSpot(g,name){
   if(!_TAP_SPOTS.has(name)) return;
@@ -3847,15 +3955,54 @@ function _tapSpot(g,name){
   cone.userData.spotIdx=idx;
   map.add(cone);
   _tapMeshes.push(cone);
-  _tapCones.push({m:cone,baseY:top+0.7,ph:(idx*0.6180339887)%1});
+  _tapCones.push({m:cone,g:g,gy:g.position.y,top0:top,base:g.scale.x,ph:(idx*0.6180339887)%1});
+  if(_tapModelGroup[idx]===undefined){ _tapModelGroup[idx]=g; _tapModelBase[idx]=g.scale.x; } // ?v=30 item 6: base scale captured here — place() already set it before calling _tapSpot, and the 龙碧滩 group sets its position (scale 1) before its direct call
 }
 function _tapConeTick(){
   var t=performance.now()/1000;
   for(var k=0;k<_tapCones.length;k++){
     var C=_tapCones[k];
-    C.m.position.y=C.baseY+0.15*Math.sin(2*Math.PI*t/2.4+C.ph*2*Math.PI); /* gentle bob, 2.4s period */
+    var s=C.g.scale.x/C.base; /* 1 normally, 1.25 while this model is enlarged (?v=30 item 6) — the triangle keeps its size but rides up with the model's taller top so it never sinks into it */
+    var topY=C.gy+(C.top0-C.gy)*s;
+    C.m.position.y=topY+0.7+0.15*Math.sin(2*Math.PI*t/2.4+C.ph*2*Math.PI); /* gentle bob, 2.4s period */
     C.m.rotation.y=Math.PI/4+(t/6)*2*Math.PI+C.ph*2*Math.PI; /* steady spin around the vertical axis, 6s per turn (Euler XYZ: Rx(PI) flips the apex down, Ry spins the pyramid around the vertical axis) */
   }
+}
+function _tapScaleTick(){
+  var now=performance.now();
+  for(var k=_tapScaleAnims.length-1;k>=0;k--){
+    var A=_tapScaleAnims[k];
+    var u=Math.min(1,(now-A.t0)/300);
+    var e=1-Math.pow(1-u,3); /* easeOutCubic */
+    A.g.scale.setScalar(A.from+(A.to-A.from)*e);
+    if(u>=1)_tapScaleAnims.splice(k,1);
+  }
+}
+function _tapTweenScale(g,to){
+  var from=g.scale.x;
+  if(Math.abs(from-to)<0.001)return;
+  for(var k=0;k<_tapScaleAnims.length;k++){ if(_tapScaleAnims[k].g===g){ _tapScaleAnims.splice(k,1); break; } }
+  _tapScaleAnims.push({g:g,from:from,to:to,t0:performance.now()});
+}
+function _tapEnlargeSpot(idx){
+  /* ?v=30 item 6 (user 2026-12-10 19:19: 点到哪个模型？哪个模型变大！除了桥不变大): the tapped model smoothly enlarges to its own base scale x1.25 (300ms easeOutCubic, driven by _tapScaleTick in the render loop); only the current one is big — tapping another model shrinks the old one back first. The group origin sits at ground level, so scaling keeps the feet planted. Bridges never enlarge. */
+  var name=D.spots[idx]&&D.spots[idx].name;
+  /* ?v=30 item 6 fix (probe review): restore the previous model BEFORE the
+     bridge check — _spotGo overwrites _spotNav directly without _spotEnd(),
+     so tapping a bridge never restores through the nav path; tapping any
+     other model (bridge included) must shrink the old one back. */
+  if(_tapEnlargedIdx>=0&&_tapEnlargedIdx!==idx){ var og=_tapModelGroup[_tapEnlargedIdx]; if(og)_tapTweenScale(og,_tapModelBase[_tapEnlargedIdx]); _tapEnlargedIdx=-1; }
+  if(!name||_TAP_BRIDGES.has(name))return;
+  var g=_tapModelGroup[idx]; if(!g)return;
+  if(_tapEnlargedIdx===idx)return;
+  _tapEnlargedIdx=idx;
+  _tapTweenScale(g,_tapModelBase[idx]*1.25);
+}
+function _tapRestoreEnlarged(){
+  if(_tapEnlargedIdx<0)return;
+  var g=_tapModelGroup[_tapEnlargedIdx];
+  if(g)_tapTweenScale(g,_tapModelBase[_tapEnlargedIdx]);
+  _tapEnlargedIdx=-1;
 }
 (function buildBuildings(){
   var S=GEO.spots;
@@ -4276,7 +4423,7 @@ var _worldGroup=null; /* v3 B1: _setRibbonMesh adds ribbons here (see below) */
   map.add(world); _worldGroup=world;
 })();
 /* ?v=17 (user: 优化一下地图里的阴影): flat ground-hugging decals must not cast — the old traverse made EVERYTHING cast, so the terrain, grass apron, shore strips, paths, route ribbons and even the transparent boat-route dashes cast solid shadows onto the ground below them (self-shadow acne, patchy black/bright). Only real 3D volumes (Standard-material models) cast now. */
-map.traverse(function(o){ if(o.isMesh){ o.receiveShadow=true; var ms=[].concat(o.material||[]); o.castShadow=!ms.some(function(mm){ return mm&&(mm.isMeshLambertMaterial||mm.isMeshBasicMaterial); }); } });
+map.traverse(function(o){ if(o.isMesh){ o.receiveShadow=true; var ms=[].concat(o.material||[]); o.castShadow=!ms.some(function(mm){ return mm&&(mm.isMeshLambertMaterial||mm.isMeshBasicMaterial); }); if(o===_waterTopMesh) o.castShadow=false; /* ?v=30 item 11: the transparent water surface must never cast (a shadow map ignores material transparency — it would throw a solid shadow over the whole map) */ } });
 
 /* 3D-formal: no sample dots/labels here — the formal .mk dots are the
    markers (positioned via projectPt through the formal toScreen). */
@@ -4374,6 +4521,7 @@ function render3D(){
   updateFlow();
   if(window.__wishTick) window.__wishTick(); // ?v=16 wish tree: tree breathing + ambient lanterns + user lantern flight + camera lift
   _tapConeTick(); // ?v=29: green 3D triangles above the 22 tappable models (bob + spin)
+  _tapScaleTick(); // ?v=30 item 6: tapped-model enlarge tween
   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight);
   renderer.render(scene,cam);
   if(!window.__3DReady){ window.__3DReady=true; window.__errs=window.__errs||[]; }
@@ -4405,6 +4553,14 @@ window.__3D={
   tapConeGeoms:function(){ return _tapCones.map(function(c){ var g=c.m.geometry; return {type:g.type,radial:g.parameters.radialSegments,radius:g.parameters.radius,height:g.parameters.height}; }); },
   tapConeColors:function(){ return _tapCones.map(function(c){ return '0x'+c.m.material.color.getHex().toString(16).padStart(6,'0'); }); },
   tapConeMeshCount:function(){ return _tapMeshes.filter(function(m){ return _tapCones.some(function(c){ return c.m===m; }); }).length; }, // identity match: 花千谷's stoneCluster already puts 3 gray 7-segment cones in _tapMeshes, so a plain ConeGeometry count would read 25, not 22
+  /* ?v=30 item 6 probe: tapped-model enlarge */
+  tapEnlarge:_tapEnlargeSpot,
+  tapRestore:_tapRestoreEnlarged,
+  tapEnlarged:function(){ return _tapEnlargedIdx; },
+  tapModelScale:function(idx){ var g=_tapModelGroup[idx]; return g?{base:_tapModelBase[idx],cur:+g.scale.x.toFixed(3)}:null; },
+  /* ?v=30 item 11 probe: the textured water surface (IIFE-scoped vars, exposed for the probe only) */
+  waterTop:function(){ return _waterTopMesh; },
+  waterTopMat:function(){ return _waterTopMat; },
   /* ?v=26 probe: the v24/v25 sparkle helpers went with the motes — the
      probe asserts the helpers are undefined and no sparkle
      identifiers remain in the page source. */
@@ -5923,8 +6079,9 @@ function positionMarkers(){
     /* ?v=23 (T): model spots have no dot — hide the whole .mk (dot + label
        + sticker, they are one element) and leave the loop running so the
        .rb photo button still tracks the spot for navigation; the dot's
-       click is gone with it. */
-    if(window.__3D&&window.__3D.tapSpots&&window.__3D.tapSpots.has(D.spots[i].name)){el.style.display='none';}
+       click is gone with it.
+       ?v=30 (user 2026-12-10 19:15: 导航的时候那个园标还是要出现！): while a tour (全程游/陆路游) is running, the tour stops' dots come back — with all 22 model dots hidden the route legs hung in the air with nothing at either end, looking broken. A stop shows iff body.touring is on AND the marker carries .tour-stop (added by _tourApplyMarkerClasses, removed by _tourEnd). Single-spot navigation is untouched: only tours show the stops. */
+    if(window.__3D&&window.__3D.tapSpots&&window.__3D.tapSpots.has(D.spots[i].name)&&!(document.body.classList.contains('touring')&&el.classList.contains('tour-stop'))){el.style.display='none';}
     else{el.style.display='flex';}
     const _tr=`translate(${s[0]}px,${s[1]}px)`;
     if(el._tr!==_tr){el.style.transform=_tr;el._tr=_tr;}
@@ -5957,6 +6114,22 @@ function positionMarkers(){
           _lb.style.transform='translate(-50%,-50%) scale(var(--labelScale,1))';
         }
       }
+    }
+    // ?v=30 (user 2026-12-10 19:16: “这个也要出现”): the .rb pill's per-frame follow, restored verbatim from v26.
+    // ?v=127-osmroad: “实景”按钮跟着点位走（同屏坐标，JS 再往左放：右缘离点位 30px、中间一根 20px 牵线连着圆点，避开右侧竖排文字标注；CSS margin 只留垂直居中）。显隐不跟缩放走（旧 _stkOpV 淡入逻辑已删），只跟导航状态走——_rbSyncTour 在 _tourUpdateUI/_tourEnd 里更新 --rbOp/visibility（平时全藏，导航时只显下一站）。这里只跟点位走位 + 离屏藏 display。
+    // ?v=127-osmroad push 53 smoothness: _rb.offsetWidth forces a
+    // synchronous layout — read for all 49 buttons every frame, interleaved
+    // with style writes, it re-forces layout 49x/frame (the drag jank).
+    // The button width only changes when its text/language changes, so it
+    // is cached keyed by textContent; a 0 read (display:none while the
+    // marker is off-screen) keeps the old value, never 0.
+    const _rb=el._rb;
+    if(_rb){
+      if(_rb._disp!=='flex'){_rb.style.display='flex';_rb._disp='flex';}
+      const _rbt=_rb.textContent;
+      if(_rb._owT!==_rbt){_rb._owT=_rbt;const _w=_rb.offsetWidth;_rb._ow=_w>0?_w:(_rb._ow||52);}
+      const _trB=`translate(${s[0]-_rb._ow-30}px,${s[1]}px)`;
+      if(_rb._tr!==_trB){_rb.style.transform=_trB;_rb._tr=_trB;}
     }
     // per-label animated opacity + scale (idle: the final value, 1 or 0).
     // Cached on the element so idle frames do no redundant style writes.
@@ -6164,6 +6337,7 @@ function _stkHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))
 const _stkT0=performance.now();
 const _stkState=[]; // 每点一个：{f:stk-f, img, period, phase, tilt, amp, ox,oy,vx,vy, ex,ey} 或 null（模型点）
 const markerEls=[];
+const rbEls=[]; // ?v=30: restored with the .rb pill (v26) — one photo button per spot, a direct child of #markers
 D.spots.forEach((s,i)=>{
   const b=document.createElement('button');
   // 2026-11-28 23:14: peaks (千层红山/依娜山） take the same green round
@@ -6215,6 +6389,24 @@ D.spots.forEach((s,i)=>{
     const _fz0=fitZoom()||0;const _so0=(_fz0>0?Math.max(0,Math.min(1,((cam.z/_fz0)-2.3)/1.2)):0).toFixed(3);b.style.setProperty('--stkOp',_so0);b._stkOp=_so0;
   }else _stkState[i]=null;
   markersEl.appendChild(b); markerEls.push(b);
+  // ?v=30 (user 2026-12-10 19:16: “这个也要出现”): the .rb pill is back, restored verbatim from v26.
+  // ?v=127-osmroad (user 2026-12-06: 每个景点点位旁加“实景”小按钮): .mk 的兄弟节点（不在 .mk 里，只藏贴纸 .stk 的 CSS 碰不到它）；点它直接开这点的实景查看器（复用 openViewer，有照片翻页、没照片看“待上传”）。
+  const rb=document.createElement('button');
+  rb.className='rb'; rb.type='button'; rb.setAttribute('aria-label',_t('realBtn')+' · '+s.name);
+  rb.innerHTML=_IC_GCAM+'<span>'+_t('realBtn')+'</span>';
+  // ?v=127-osmroad v9 (user 2026-12-06: “实景”按钮要点好多次才弹): 两个病因 —
+  // (a) 按钮只有约 47×20px，手机上很难点的准（CSS ::before 已把可点区扩到约 65×44px）；
+  // (b) 按在按钮上的手势会冒泡到 #stage，pointermove 把它当成拖地图，手指一动超过
+  // 8px 就 suppressClick 300ms、click 被吞掉；游览时相机还在跟 GPS/飞行动画，按钮在
+  // 手指底下走位，更容易拖过 8px。修法：pointerdown/touchstart 在按钮上就
+  // stopPropagation，手势到不了 #stage，地图不跟手、suppressClick 不触发；再加一道
+  // pointerup 轻点识别（移动 <12px 才开），click 兜底。openViewer 幂等，两路同开无害。
+  let _rbDown=null;
+  rb.addEventListener('pointerdown',e=>{_rbDown=[e.clientX,e.clientY];e.stopPropagation();});
+  rb.addEventListener('touchstart',e=>{if(e.touches&&e.touches[0])_rbDown=[e.touches[0].clientX,e.touches[0].clientY];e.stopPropagation();},{passive:true});
+  rb.addEventListener('pointerup',e=>{if(_rbDown&&Math.hypot(e.clientX-_rbDown[0],e.clientY-_rbDown[1])<12){openViewer(i);}_rbDown=null;});
+  rb.addEventListener('click',e=>{e.stopPropagation();openViewer(i);});
+  markersEl.appendChild(rb); rbEls.push(rb); b._rb=rb;
 });
 /* v9 (user: 把 2D 正式版的岛名放上去): the four island names from the 2D formal
    (v127, white 400 10px on the islands) were painted by renderGroundInto,
@@ -6379,7 +6571,7 @@ function openViewer(spotIdx){
   _vwOpenedAt=Date.now(); // ?v=127-osmroad v9: 记下打开时间（见下面的捕获守卫）。
 }
 var _vwCloseT=0;
-function closeViewer(){var v=$('#viewer');if(v.classList.contains('closing'))return;var wasOpen=v.classList.contains('show');v.classList.remove('show');if(wasOpen){v.classList.add('closing');clearTimeout(_vwCloseT);_vwCloseT=setTimeout(function(){v.classList.remove('closing');},170);}/* ?v=23 (U): closing the detail page clears the preview route it drew — but never a live spot nav or a running tour's route. */if(!_spotNav&&!window.__tour)clearRoute();}
+function closeViewer(){var v=$('#viewer');if(v.classList.contains('closing'))return;var wasOpen=v.classList.contains('show');v.classList.remove('show');if(wasOpen){v.classList.add('closing');clearTimeout(_vwCloseT);_vwCloseT=setTimeout(function(){v.classList.remove('closing');},170);}/* ?v=23 (U): closing the detail page clears the preview route it drew — but never a live spot nav or a running tour's route. */if(!_spotNav&&!window.__tour){clearRoute();if(window.__3D&&window.__3D.tapRestore)window.__3D.tapRestore();} /* ?v=30 item 6: closing the detail page with no nav running shrinks the enlarged model back (no-nav model taps) — skipped while a spot nav or tour runs, so the destination highlight survives a .rb/viewer detour */}
 $('#cardPhoto').addEventListener('click',e=>{e.stopPropagation();openViewer();});
 // 2026-11-29 (user): 弹窗整张可点进实景 — 点弹窗任意地方都打开看图层，
 // 和"查看实景"按钮一样；没照片的点同样走 openViewer()，看图层里显示
@@ -8038,7 +8230,7 @@ function tick(now){
    一定放最前面 —— 下一行 _WISH_TREE_Y 马上就要用 _wHeightAt */
 var _wHeightAt = window.__3D.heightAt, _wmat = window.__3D.mat, _wsstep = window.__3D.sstep;
 var _WISH_TREE = {x: 33.84, z: 18.13}; // 婆皇岛中心（小样实测在岛陆地上）
-var _WISH_TREE_S = 0.64; // ?v=20 (user 2026-12-10 10:57: 神秘树还是再调小一点): one more notch, same x0.8 step as v17 (1.0 -> 0.8 -> 0.64) — trunk, canopy, halo, fireflies, magic ring and tap zone all scale together; position (33.84,18.13) and look unchanged; breathing 0.14-0.7 untouched
+var _WISH_TREE_S = 0.8; // ?v=30 (user 2026-12-10 19:20: 神秘树调大点): one notch back up, x1.25 from 0.64 (v17's size: 1.0 -> 0.8 -> 0.64 -> 0.8) — trunk, canopy, halo, fireflies, magic ring and tap zone all scale together; position (33.84,18.13) and look unchanged; breathing 0.14-0.7 untouched; _WISH_TREE_TOP scales with it automatically
 var _WISH_TREE_Y = _wHeightAt(_WISH_TREE.x, _WISH_TREE.z); // 正式版真实地形高程 (~0.93)
 var _WISH_TREE_TOP = _WISH_TREE_Y + 6.45 * _WISH_TREE_S; // 灯从树顶升起 (scales with the tree)
 var _wishCamLift = 0, _wishCamLiftGoal = 0; // ?v=17: camera NO LONGER lifts with the lantern (user: 标注都跟着升上去不好) — goal stays 0, the lift slot + easing stay inert (top-level var = window property; syncFromFormal reads window._wishCamLift)
@@ -8700,7 +8892,12 @@ document.getElementById('stage').addEventListener('pointerup', function (e) {
   if (Math.hypot(e.clientX - _tapDownX, e.clientY - _tapDownY) > 8) return;
   if (!window.__3D || !window.__3D.tapMeshes) return;
   var hit = window.__3D.raycastFirst((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-  if (hit !== null && hit !== undefined) openSpot(hit);
+  if (hit !== null && hit !== undefined) {
+    /* ?v=30 (user 2026-12-10 19:16: 点模型直接导航！就不出大图片了！): tapping a 3D model (or its green triangle — same raycast) starts single-spot navigation directly, with the detail page's nav button's exact call (voice priming + _spotLocateAndGo; _spotGo ends any running tour silently). The 15 NO_ROUTE spots still open the detail page — the only place to see their intro + photos. Dot taps, list taps, the tour card and the .rb pill are untouched. */
+    if (NO_ROUTE.has(D.spots[hit].name)) openSpot(hit);
+    else { _tourInvalidateSpeak(); _tourPrimeVoice(); _spotLocateAndGo(hit); }
+    if (window.__3D && window.__3D.tapEnlarge) window.__3D.tapEnlarge(hit); /* ?v=30 item 6: the tapped model enlarges (bridges excluded inside tapEnlarge) */
+  }
 });
 
 /* ==== 每帧：树 18 秒呼吸显隐 + 灯 + 相机跟随 ====
@@ -8803,7 +9000,7 @@ window.__v126Mag=function(){
 // ---- self test (?selftest=1) ----
 if(q.get('selftest')){
   setTimeout(()=>{
-    const res={spots:D.spots.length,markers:markerEls.length,errors,groundDrawn,loadingHidden:!!(document.getElementById('mapLoading')||{}).classList&&document.getElementById('mapLoading').classList.contains('hide'),
+    const res={spots:D.spots.length,markers:markerEls.length,realBtns:rbEls.length,errors,groundDrawn,loadingHidden:!!(document.getElementById('mapLoading')||{}).classList&&document.getElementById('mapLoading').classList.contains('hide'),
       popupChecks:[],boatMoved:false,mode:document.body.dataset.mode,
       riverPaths:D.riverPath.length,riverPts:D.riverPath.reduce((a,l)=>a+l.length,0),
       rotDefaultDeg:+(defaultRot()*180/Math.PI)};
@@ -8913,7 +9110,7 @@ if(q.get('selftest')){
       const b1=ringAt(boats[0].t).slice();
       res.boatMoved=Math.hypot(b1[0]-b0[0],b1[1]-b0[1])>0.01;
       res.carsMoved=cars.some((c,i)=>Math.abs(c.d-_car0[i])>0.01);
-      res.pass=res.markers===res.spots&&res.popupChecks.every(c=>c[2]===true)&&res.errors.length===0
+      res.pass=res.markers===res.spots&&res.realBtns===res.spots&&res.popupChecks.every(c=>c[2]===true)&&res.errors.length===0
         &&res.riverPaths>0&&_cov===D.ring.length&&res.carsMoved
         // 2026-11-28 KML2 refit: the round-trip (fwd vs the separately
         // fitted inverse IDW table) is 61 m max with 42 control points —
@@ -9561,6 +9758,7 @@ function _tourInvalidateSpeak(){_tourSpeakToken++;}
 function _tourStart(ri,startIdx,note){
   _meStopFollowWatch(); // ?v=98: the tour's own watch takes over follow
   if(_tour)_tourEnd(true);
+  if(window.__3D&&window.__3D.tapRestore)window.__3D.tapRestore(); // ?v=30 item 6: a fresh tour starts with no enlarged model (_tourEnd(true) above is silent, so it does not restore by itself)
   if(window.__wc&&window.__wc.end)window.__wc.end();
   _spotEnd(); // ?v=72: starting a tour ends spot navigation
   const r=TOUR_ROUTES[ri];
@@ -9600,9 +9798,10 @@ function _tourStart(ri,startIdx,note){
 // .tour-now) makes the centre red while the green halo stays.
 function _tourApplyMarkerClasses(){
   if(typeof markerEls==='undefined')return;
-  markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');});
+  markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');el.classList.remove('tour-stop');});
   for(let i=0;i<_tour.stops.length;i++){
     const ii=_tourSpotIdx(_tour.stops[i].def.spot||_tour.stops[i].def.n);
+    if(ii>=0&&ii<markerEls.length)markerEls[ii].classList.add('tour-stop'); // ?v=30: every tour stop is marked, so its dot + label show while touring (see positionMarkers + the tour-stop label rule)
     if(i<_tour.idx&&i>=_tour.startIdx)markerEls[ii].classList.add('tour-done');
   }
   const si=_tourSpotIdx(_tour.stops[_tour.idx].def.spot||_tour.stops[_tour.idx].def.n);
@@ -9792,7 +9991,36 @@ function _tourCurrentLegIdx(){
   const st=_tour.stops[idx].spot;
   return Math.hypot(p[0]-st.x,p[1]-st.y)<=_TOUR_ARRIVE_U?idx:idx-1;
 }
-/* ?v=27: the “实景” pill's show/hide function is gone with the pill — navigation/tour no longer shows any per-spot photo button. */
+// ?v=30 (user 2026-12-10 19:16: “这个也要出现”): _rbSyncTour is back, restored verbatim from v26.
+// ?v=127-osmroad (user 2026-12-06: “实景”按钮只在导航时出现): 平时（没导航）47 个全藏；导航/游览时只显下一站（最多一个），往前走一站就跟着挪一站；导航结束全收掉。当前站/下一站的算法跟 _tourUpdateUI/_tourApplyMarkerClasses 同一套（cur=_tourCurrentLegIdx()，ni=cur===idx?idx+1:idx）。显隐走 --rbOp/visibility（visibility:hidden 摸不到），display 留给 positionMarkers 管离屏。
+function _rbSyncTour(){
+  let show=null;
+  if(typeof _tour!=='undefined'&&_tour){
+    const cur=_tourCurrentLegIdx();
+    const ni=cur===_tour.idx?_tour.idx+1:_tour.idx;
+    show=new Set();
+    // ?v=127-osmroad v9 (user 2026-12-06: 当前位置不要放“实景”按钮): 只显下一站，
+    // 当前站不显（用户已在当前站身临其境，不需要看照片；下一站才需要预览）。
+    // 最后一站没有下一站 → 一个都不显。
+    if(ni<_tour.stops.length){
+      const n2=_tourSpotIdx(_tour.stops[ni].def.spot||_tour.stops[ni].def.n);
+      if(n2>=0)show.add(n2);
+    }
+  } else if(typeof _spotNav!=='undefined'&&_spotNav){
+    // ?v=127 push-45 (2026-12-07, user: 实景按钮被去掉了): 单点导航时 _tour
+    // 不存在、_spotGo 从不调 _rbSyncTour，按钮永远不显示。在目的地显示一个
+    // （就是导航目标本身；游览时只显下一站，单点导航时目的地就是下一站）。
+    show=new Set([_spotNav.idx]);
+  }
+  if(typeof rbEls!=='undefined'){
+    rbEls.forEach((rb,i)=>{
+      const on=show&&show.has(i);
+      const op=on?'1':'0', vs=on?'visible':'hidden';
+      if(rb._rbOp!==op){rb.style.setProperty('--rbOp',op);rb._rbOp=op;}
+      if(rb._rbVis!==vs){rb.style.visibility=vs;rb._rbVis=vs;}
+    });
+  }
+}
 function _tourUpdateUI(){
   const t=_tour; if(!t)return;
   // ?v=126 g28 (user 2026-12-04 01:15: 游览条上面显示当下位置、下面显示下一站）:
@@ -9847,12 +10075,14 @@ function _tourUpdateUI(){
   document.getElementById('tourNextPhotoBtn').style.display=last?'none':'inline-block'; // ?v=71: last stop has no next stop, hide the button
   document.getElementById('tourPrev').disabled=t.idx===0;
   _tourApplyNavBtns(); // ?v=126 g36: 园内简洁版 — 有园内定位时藏上下站按钮（卡住再露）
+  _rbSyncTour(); // ?v=127-osmroad: 换站/腿变时“实景”按钮跟着下一站走（最多一个）
   if(typeof _voicePlace==='function')_voicePlace(); // ?v=126 g16: 换站可能改游览条高（备注行），语音圆钮跟下去
   if(typeof _wcPlace==='function')_wcPlace(); // ?v=126 g30: 换站可能改卡片高，厕所按钮跟上去
 }
 function _tourEnd(silent){
   if(!_tour)return;
   _tour=null;
+  _rbSyncTour(); // ?v=127-osmroad: 游览结束，“实景”按钮全收掉
   _navOverview=null; // ?v=126: 游览结束，总览状态清掉
   _tourStopWatch(); // ?v=69: stop arrive-and-advance tracking
   _tourStopSpeak(); // ?v=69: stop any announcement
@@ -9867,7 +10097,8 @@ function _tourEnd(silent){
   const _tb=document.getElementById('tourBar'),_tc=document.getElementById('tourCard');
   if(_tb)_tb.classList.remove('simple'); if(_tc)_tc.classList.remove('simple');
   document.body.classList.remove('touring');
-  if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');});
+  if(!silent&&window.__3D&&window.__3D.tapRestore)window.__3D.tapRestore(); // ?v=30 item 6: the tour really ended (button/dwell/next-at-last), the enlarged model shrinks back — silent ends (new tour starting, or _spotGo switching to spot nav) do NOT restore here: a fresh tour restores in _tourStart, and a spot nav's tapped model is enlarged after _spotLocateAndGo returns
+  if(typeof markerEls!=='undefined')markerEls.forEach(el=>{el.classList.remove('tour-now');el.classList.remove('tour-done');el.classList.remove('tour-next');el.classList.remove('tour-stop');}); // ?v=30: tour-stop goes with the other tour classes; body.touring is already off above, so dots + labels restore switch-following even if this line were missed
   _destSet(-1); // ?v=126: 游览结束，目的地贴纸恢复原样
   document.getElementById('tourBar').style.display='none';
   if(typeof _voicePlace==='function')_voicePlace(); // ?v=126 g16: 游览结束，语音圆钮回右上角原位
@@ -10751,8 +10982,10 @@ function _spotGo(idx){
   _tourStopSpeak(); // ?v=73: cancel any line still speaking from the previous target (reroute)
   _tourSpeak(_t('spotGoIntro',{name:_spotName(s),dist:fmtDist(leg.lenM)})); // ?v=73: opening line for spot nav
   _wcFrame(leg.pts);
+  _rbSyncTour(); // ?v=127 push-45: 单点导航开始，在目的地显示一个“实景”按钮
 }
 function _spotEnd(){
+  if(window.__3D&&window.__3D.tapRestore)window.__3D.tapRestore(); // ?v=30 item 6: navigation ended, the enlarged model shrinks back
   _spotStopWatch(); // ?v=73: stop arrive-and-announce tracking
   _tourStopSpeak(); // ?v=73: cancel any spot-nav line still speaking (end / takeover by tour or toilet nav)
   _spotNav=null;
@@ -10760,6 +10993,7 @@ function _spotEnd(){
   _destSet(-1); // ?v=126: 导航结束，目的地贴纸恢复原样
   clearRoute();
   document.getElementById('spotBar').classList.remove('show');
+  _rbSyncTour(); // ?v=127 push-45: 单点导航结束，“实景”按钮全收掉
 }
 // ---- 景点导航到达播报 (?v=73, 2026-12-01 user: 单独景点导航也要语音) ----
 // Mirror the tour's watch: track the user's position while navigating to a

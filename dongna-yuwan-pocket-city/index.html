@@ -107,9 +107,9 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #nearbyBtn{margin-left:auto} /* ?v=73: the auto margin puts the right group (附近/附近厕所/中|EN) on the right */
 #langBtn{white-space:nowrap}
 #langBtn.on{background:var(--green);color:#fff;border-color:var(--green)}
-/* ?v=20 (user 2026-12-10 10:44): 旅游攻略/附近景区推荐/中|EN 去药丸边 — 无边框透明底，只留图标文字浮在地图上；跟随视角（.chip）不动；.on 态也不再出绿药丸（面板开着就是状态，语言靠加粗字） */
-#guideBtn,#nearbyBtn,#langBtn{background:transparent;border:0;box-shadow:none}
-#guideBtn.on,#nearbyBtn.on,#langBtn.on{background:transparent;color:inherit;border:0}
+/* ?v=20 (user 2026-12-10 10:44): 旅游攻略/附近景区推荐/中|EN 去药丸边 — 只去边框，底留米白；?v=29 (user 2026-12-10 19:03: 白色背景找回来): v20 的实现过度了，把背景也清成了透明底，文字浮在地图上看不清 — 背景改回米白 rgba(255,253,246,.94)（.chip 底色），border:0 保留（去边原意不动）；.on 态也不再出绿药丸（面板开着就是状态，语言靠加粗字），背景同样米白；跟随视角（.chip）不动 */
+#guideBtn,#nearbyBtn,#langBtn{background:rgba(255,253,246,.94);border:0;box-shadow:none}
+#guideBtn.on,#nearbyBtn.on,#langBtn.on{background:rgba(255,253,246,.94);color:inherit;border:0}
 .dock{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;display:flex;gap:6px;align-items:center;justify-content:space-evenly;background:rgba(255,253,246,.95);border:1px solid #ddd6c0;border-radius:24px;padding:6px;box-shadow:0 2px 10px rgba(38,60,53,.2);overflow-x:auto} /* 2026-11-28 21:19 dock reorder: buttons evenly spread across the box (was flex-start, bunched left) */
 .dock button{white-space:nowrap;padding:7px 11px;border-radius:18px;font-size:14px} /* 2026-11-28 20:02 dock font -1px (was 15px) */
 .dock [data-v].on,#labelBtn.on{background:var(--green);color:#fff} /* 2026-11-28 21:39: #labelBtn joins the green-pill rule — ON means a green button, like the section buttons (glow removed) */
@@ -566,8 +566,8 @@ body.touring #card{z-index:45}
 #wcWrap:active{transform:scale(.96)}
 #wcBtn{position:relative;z-index:1;display:flex;align-items:center;gap:6px;background:rgba(255,253,246,.94);color:var(--green);border:1px solid #ddd6c0;border-radius:20px;padding:6px 10px;font-size:12px;box-shadow:0 2px 8px rgba(38,60,53,.18)} /* ?v=126 g30: 回到底部浮动按钮，阴影跟全程游/陆路游一致；米白底、边、圆角、字号、WC 图标不动 */
 #wcBtn .wc-btn-inner{display:inline-flex;align-items:center;gap:6px;transition:transform .2s ease}
-/* ?v=20 (user 2026-12-10 10:44): WC 附近厕所去药丸边 — 无边框透明底，只留 WC 图标和文字浮在地图上；字色/图标/内边距不动 */
-#wcBtn{background:transparent;border:0;box-shadow:none}
+/* ?v=20 (user 2026-12-10 10:44): WC 附近厕所去药丸边 — 只去边框，底留米白；?v=29 (user 2026-12-10 19:03: 白色背景找回来): v20 的实现过度了，把背景也清成了透明底 — 背景改回米白 rgba(255,253,246,.94)（#wcBtn 底色），border:0 与 box-shadow:none 保留；字色/图标/内边距不动 */
+#wcBtn{background:rgba(255,253,246,.94);border:0;box-shadow:none}
 #wcPanel{position:fixed;left:12px;bottom:calc(106px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));max-height:62vh;background:var(--card);border:1px solid #ddd6c0;border-radius:16px;box-shadow:0 8px 28px rgba(38,60,53,.3);display:none;flex-direction:column;overflow:hidden} /* ?v=126 g30: 按钮在左下角了，面板改从按钮上方往上弹（按钮高约 31px，106 = 66 + 31 + 9 空隙），不盖底部工具条 */
 @media (max-width:600px){
   #wcWrap{bottom:calc(62px + env(safe-area-inset-bottom))} /* ?v=126 g30: 手机上跟游览按钮同高 62px；必须放基规则之后，前面 267 行那块 media 在基规则之前、会被盖掉 */
@@ -3808,8 +3808,8 @@ function pebbleChuan(){
 }
 /* ?v=23 (T) (user 2026-12-10 13:13/13:20): tappable models — the 22 spots
    with a 3D model lose their dot marker; tap the model itself to open the
-   spot (a small soft gold ripple ring at the model's feet marks it as
-   tappable — v28, see below). Registry lives at IIFE level so
+   spot (a small green 3D triangle floats above the model's head, bobbing
+   and spinning, marks it as tappable — v29, see below). Registry lives at IIFE level so
    window.__3D
    (raycastFirst/tapSpots/tapMeshes) can see it.
    _tapSpot() is called from place() via its 6th arg, and directly for the
@@ -3828,42 +3828,33 @@ function pebbleChuan(){
    navigate directly (DIRECT_NAV in openSpot); the per-spot .rb “实景” pill
    is gone entirely; the detail page's nav button moves out of the route
    row into its own row above the photo, right-aligned, not overlaid.
-   ?v=28 (user 2026-12-10 18:35: 底座光圈还是用这个吧，把光圈调小一点，动画顺滑一些): the v27 floating "i" badges are gone; the v23 base ripple rings are back, smaller (r0 x0.7, 0.5-1.4u) and smoother (4.5s cycle, smoothstep expansion, sin^2 opacity envelope so the loop reset is invisible). The rings are NOT in _tapMeshes — only the model meshes are tappable. */
+   ?v=28 (user 2026-12-10 18:35: 底座光圈还是用这个吧，把光圈调小一点，动画顺滑一些): the v27 floating "i" badges are gone; the v23 base ripple rings are back, smaller (r0 x0.7, 0.5-1.4u) and smoother (4.5s cycle, smoothstep expansion, sin^2 opacity envelope so the loop reset is invisible). The rings are NOT in _tapMeshes — only the model meshes are tappable.
+   ?v=29 (user 2026-12-10 19:01: 就要三角！绿色的！他不仅上下晃动！还会立体旋转): the v28 base ripple rings are gone; each of the 22 tappable models gets a small green 3D triangle above its head — a 4-sided pyramid (ConeGeometry r0.32/h0.7, apex down, pointing at the model), deep green 0x2f9e5f with flat shading so the spin reads under the noon sun; it bobs ±0.15u (2.4s sine) and spins around the vertical axis (6s/turn), golden-ratio phase stagger. The triangle IS in _tapMeshes (same spotIdx as its model), so tapping it opens the spot. */
 var _TAP_SPOTS=new Set(['龙碧滩','瀑上圩场','霞客栈道','川字石林','松鼠长廊','四面厅','花千谷','双鱼台','潮音洞','相思阿秀','候月台','渡槽','咖啡攻略','蚂拐稻田','峒那花屋','农文旅观光产业园','依娜山','安平大桥','文阁桥','十二官田桥','婆皇吊桥','科圩索桥']);
-var _tapMeshes=[], _tapRings=[];
+var _tapMeshes=[], _tapCones=[];
 var _spotIdxByName={}; D.spots.forEach(function(s,i){_spotIdxByName[s.name]=i;});
 function _tapSpot(g,name){
   if(!_TAP_SPOTS.has(name)) return;
   var idx=_spotIdxByName[name]; if(idx===undefined) return;
-  var cx=g.position.x, cz=g.position.z;
   g.traverse(function(o){ if(o.isMesh){ o.userData.spotIdx=idx; _tapMeshes.push(o); } });
-  /* ?v=28 (user 2026-12-10 18:35: 底座光圈还是用这个吧，把光圈调小一点，动画顺滑一些): the v23 base ripple rings are back, smaller and smoother — a soft gold ring flat on the ground/water at the model's feet, expanding and fading like a water ripple, looping. Same ground-follow as the wish tree's ring: vertices lifted by heightAt, never below WATER_Y. Smaller than v23 (r0 x0.7: 0.5-1.4u). The ring is NOT pushed to _tapMeshes — only the model meshes are tappable, so the ring can never steal or fake a tap. */
+  /* ?v=29 (user 2026-12-10 19:01: 就要三角！绿色的！他不仅上下晃动！还会立体旋转): the v28 base ripple rings are gone; each tappable model gets a small green 3D triangle floating above its head — a 4-sided pyramid (ConeGeometry, apex down, pointing at the model), deep green 0x2f9e5f, flat-shaded so the spin reads under the noon sun. It bobs ±0.15u and spins around the vertical axis; golden-ratio phase stagger so they don't all move in step. The triangle IS in _tapMeshes with the model's spotIdx — tapping it opens the spot, same as tapping the model (the #stage pointerup -> raycastFirst -> openSpot flow is unchanged; the cone can only resolve to its own model's spot). */
   var bb=new THREE.Box3().setFromObject(g);
-  var sz=new THREE.Vector3(); bb.getSize(sz);
-  var r0=Math.max(0.5,Math.min(1.4,Math.max(sz.x,sz.z)/2*0.7));
-  var baseY=Math.max(heightAt(cx,cz),WATER_Y);
-  var geo=new THREE.RingGeometry(0.82*r0,r0,48,3);
-  geo.rotateX(-Math.PI/2);
-  var pos=geo.attributes.position;
-  for(var v=0;v<pos.count;v++){
-    pos.setY(v,Math.max(heightAt(cx+pos.getX(v),cz+pos.getZ(v)),WATER_Y)+0.1-baseY);
-  }
-  var mat=new THREE.MeshBasicMaterial({color:0xe8b64c,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
-  var ring=new THREE.Mesh(geo,mat);
-  ring.position.set(cx,baseY,cz);
-  ring.userData.spotIdx=idx;
-  map.add(ring);
-  _tapRings.push({m:ring,ph:(idx*0.6180339887)%1});
+  var cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2, top=bb.max.y;
+  var cone=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.7,4),mat(0x2f9e5f,{flatShading:true}));
+  cone.rotation.x=Math.PI; /* apex down, pointing at the model */
+  cone.rotation.y=Math.PI/4; /* a flat face toward the camera at rest */
+  cone.position.set(cx,top+0.7,cz); /* centre 0.7u above the head: the apex hangs 0.35u above it, bobbing ±0.15u, never touching the model */
+  cone.userData.spotIdx=idx;
+  map.add(cone);
+  _tapMeshes.push(cone);
+  _tapCones.push({m:cone,baseY:top+0.7,ph:(idx*0.6180339887)%1});
 }
-function _modelRippleTick(){
+function _tapConeTick(){
   var t=performance.now()/1000;
-  for(var k=0;k<_tapRings.length;k++){
-    var R=_tapRings[k];
-    var u=((t/4.5)+R.ph)%1;
-    var e=u*u*(3-2*u); /* smoothstep: eased expansion, no abrupt speed change */
-    R.m.scale.set(0.8+0.4*e,1,0.8+0.4*e);
-    var s=Math.sin(Math.PI*u);
-    R.m.material.opacity=0.30*s*s; /* sin^2 envelope: zero slope at both ends, so the loop reset at u=1 is invisible */
+  for(var k=0;k<_tapCones.length;k++){
+    var C=_tapCones[k];
+    C.m.position.y=C.baseY+0.15*Math.sin(2*Math.PI*t/2.4+C.ph*2*Math.PI); /* gentle bob, 2.4s period */
+    C.m.rotation.y=Math.PI/4+(t/6)*2*Math.PI+C.ph*2*Math.PI; /* steady spin around the vertical axis, 6s per turn (Euler XYZ: Rx(PI) flips the apex down, Ry spins the pyramid around the vertical axis) */
   }
 }
 (function buildBuildings(){
@@ -4382,7 +4373,7 @@ function render3D(){
   updateCars();
   updateFlow();
   if(window.__wishTick) window.__wishTick(); // ?v=16 wish tree: tree breathing + ambient lanterns + user lantern flight + camera lift
-  _modelRippleTick(); // ?v=28: small soft gold ripple rings under the 22 tappable models
+  _tapConeTick(); // ?v=29: green 3D triangles above the 22 tappable models (bob + spin)
   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight);
   renderer.render(scene,cam);
   if(!window.__3DReady){ window.__3DReady=true; window.__errs=window.__errs||[]; }
@@ -4408,11 +4399,12 @@ window.__3D={
   raycastFirst:function(nx,ny){ _ndc.set(nx,ny); _raycaster.setFromCamera(_ndc,cam); var _hh=_raycaster.intersectObjects(_tapMeshes,false); return _hh.length?_hh[0].object.userData.spotIdx:null; },
   tapSpots:_TAP_SPOTS,
   tapMeshes:_tapMeshes,
-  /* ?v=28 probe: base ripple rings + live opacities/scales/radii (the "i" badges are gone) */
-  tapRings:function(){ return _tapRings.length; },
-  tapRingOpacities:function(){ return _tapRings.map(function(r){ return +r.m.material.opacity.toFixed(3); }); },
-  tapRingScales:function(){ return _tapRings.map(function(r){ return +r.m.scale.x.toFixed(3); }); },
-  tapRingRadii:function(){ return _tapRings.map(function(r){ var g=r.m.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); return +g.boundingSphere.radius.toFixed(2); }); },
+  /* ?v=29 probe: green 3D triangles above the 22 tappable models (the base rings are gone) */
+  tapCones:function(){ return _tapCones.length; },
+  tapConeInfo:function(){ return _tapCones.map(function(c){ var p=c.m.position; return {idx:c.m.userData.spotIdx,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),rotY:+c.m.rotation.y.toFixed(3)}; }); },
+  tapConeGeoms:function(){ return _tapCones.map(function(c){ var g=c.m.geometry; return {type:g.type,radial:g.parameters.radialSegments,radius:g.parameters.radius,height:g.parameters.height}; }); },
+  tapConeColors:function(){ return _tapCones.map(function(c){ return '0x'+c.m.material.color.getHex().toString(16).padStart(6,'0'); }); },
+  tapConeMeshCount:function(){ return _tapMeshes.filter(function(m){ return _tapCones.some(function(c){ return c.m===m; }); }).length; }, // identity match: 花千谷's stoneCluster already puts 3 gray 7-segment cones in _tapMeshes, so a plain ConeGeometry count would read 25, not 22
   /* ?v=26 probe: the v24/v25 sparkle helpers went with the motes — the
      probe asserts the helpers are undefined and no sparkle
      identifiers remain in the page source. */

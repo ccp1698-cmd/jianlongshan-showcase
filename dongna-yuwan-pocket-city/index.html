@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#fdfcf7">
 <title>峒那屿湾·景区智慧导览</title>
-<!-- v32 (?v=151, 2026-12-10): 按最终版 KML 重建点位和路线: 东段三岛移位 (海马岛/七星屿/星屿湾), 龙碧滩挪上北岸, kml-08 断开绕田, L10 走实桥, L35 走主路, 删 4 个水面旁小岛, 加 F2 岛 + A 岛, 婆皇岛环西扩包 v28, 安平游客中心北移约 10 米; 地形网格手术式打补丁 (122 格) -->
+<!-- v33 (?v=152, 2026-12-10): 长廊 B 跟着安平游客中心一起北移: (38.09,31.18)->(37.51,30.75), 与游客中心同一位移 (-0.58,-0.43); 相对偏移回到 (-0.71,+0.76)、中心距 1.04、西北方向; rot 1.081、scale 0.4 不动; 其余一字不动 -->
 <style>
 :root{--paper:#fdfcf7;--ink:#263c35;--muted:#626c60;--rust:#ac4931;--green:#1e4d3a;--gold:#e8b923;--gold2:#d4a017;--card:#fffdf6;
 --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
@@ -4450,7 +4450,7 @@ function _tapRestoreEnlarged(){
       lg.add(cyl(0.05,0.06,0.8,WOODD_B,x,0.9,0.35,6));
       lg.add(cyl(0.05,0.06,0.8,WOODD_B,x,0.9,-0.35,6)); });
     var rf=gableRoof(3.3,1.2,0.4,ROOF); rf.position.y=1.35; lg.add(rf);
-    place(lg,38.09,31.18,1.081,0.4); /* v9 (user: 长廊放长红圈里): centre (37.75,29.61) -> (38.09,31.18) (long-loop centre, red-circle screenshot, calibrated RMS 0.92px), rot 0.889 -> 1.081 (long-loop axis, plane dir (0.471,-0.882)), scale 0.4 unchanged. */ /* v7 (user: 长廊调大回 0.4、和游客中心左边并排): rot 0.889 (parallel to the centre), centre 0.60u from the centre along its local -Z (roof half-depth 0.295 + corridor roof half-depth 0.24 + 0.06 gap), snug on its left hand side. Scale 0.2 -> 0.4. */
+    place(lg,37.51,30.75,1.081,0.4); /* v33 (2026-12-10, user: 长廊 B 跟着游客中心一起北移): (38.09,31.18)->(37.51,30.75), 与游客中心同一位移 (-0.58,-0.43); 相对游客中心偏移回到 (-0.71,+0.76)、中心距 1.04、西北方向; rot 1.081、scale 0.4 不动 */ /* v9 (user: 长廊放长红圈里): centre (37.75,29.61) -> (38.09,31.18) (long-loop centre, red-circle screenshot, calibrated RMS 0.92px), rot 0.889 -> 1.081 (long-loop axis, plane dir (0.471,-0.882)), scale 0.4 unchanged. */ /* v7 (user: 长廊调大回 0.4、和游客中心左边并排): rot 0.889 (parallel to the centre), centre 0.60u from the centre along its local -Z (roof half-depth 0.295 + corridor roof half-depth 0.24 + 0.06 gap), snug on its left hand side. Scale 0.2 -> 0.4. */
   })();
 })();
 

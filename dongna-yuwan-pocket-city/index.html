@@ -72,7 +72,7 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 .mk.gate span.lb{left:25px}
 #markers.labels .mk span.lb{display:block}
 #markers.labels .mk.nolabel span.lb{display:none}
-#markers.focus .mk.dest-mk.nolabel span.lb{display:none} /* ?v=127-osmroad push 52 (user 2026-12-07: WC/停车场不要文字标注；push 53: 四座岛名已恢复，不再 nolabel）: nolabel also suppresses the navigation-focus label (line 39), so these spots never show a name strip on the map — popup names are untouched. */
+#markers.focus .mk.dest-mk.nolabel span.lb{display:block;--labelOp:1;--labelScale:1} /* ?v=31 item 4 (user 2026-12-10 20:44: 导航的目的地都要加上文字标注): REVERSED — the destination label shows for ALL destinations during nav, including WC/停车场 (the old display:none here hid it even as the active destination). The switch-time nolabel rule (line 74) is untouched: nolabel spots still never show labels via the 景点标注 switch, only as the navigation destination. */
 /* ?v=127-osmroad push 52 (user 2026-12-07): facility/boat markers.
    WC×2 / 停车场: the old tile icons (_IC_WC/_IC_PARK are self-contained
    blue #2b7cd3 circle SVGs, 20px, same set as before — no new style).
@@ -407,6 +407,19 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 /* ?v=20: .avaFace removed — hollow circle, no default face */
 #wishShare .ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #wishShare .uname{margin-top:8px;font-size:15px;font-weight:800;color:#ffd97a;letter-spacing:2px;cursor:pointer;text-shadow:0 1px 0 rgba(120,20,20,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ?v=31 item 5 (user 2026-12-10 21:04: 确定和取消换个位置): the fortune-card name input is a custom dialog — the native window.prompt puts 确定 left / 取消 right and cannot be reordered. Same .wishPop centring/show mechanics as the other wish popups, one layer above the share card (mask 71, dialog 72; share card is 70 over mask 69), red-gold fortune style; 取消 first in the flex row = left, 确定 second = right. */
+#wishNameMask{position:fixed;inset:0;z-index:71;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#wishNameMask.show{opacity:1;pointer-events:auto}
+#wishNamePop{z-index:72}
+#wishNamePop.fu{background:linear-gradient(180deg,#8f1d1d,#c02727 60%,#e8a13c)}
+#wishNamePop.fu h2{color:#ffd97a;text-shadow:0 2px 0 rgba(120,20,20,.55)}
+#wishNameInput{display:block;width:100%;box-sizing:border-box;margin:16px 0 12px;padding:12px 14px;border:2px solid #f5c542;border-radius:12px;background:#fffdf6;color:#5a2d0c;font-size:16px;outline:none}
+#wishNameInput:focus{border-color:#ffd97a;box-shadow:0 0 0 3px rgba(255,217,122,.35)}
+#wishNamePop .nbtns{display:flex;gap:10px}
+#wishNamePop .nbtns button{flex:1;padding:12px 0;border:none;border-radius:12px;font-size:16px;font-weight:800;letter-spacing:4px;cursor:pointer}
+#wishNamePop .nbtns button:active{transform:scale(.98)}
+#wishNameCancel{background:rgba(255,255,255,.16);color:#ffd9a0;box-shadow:inset 0 0 0 1.5px rgba(255,217,122,.55)}
+#wishNameOk{background:linear-gradient(180deg,#f7cf5e,#e0a92e);color:#7a1f1f;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #wishShare .udate{margin-top:4px;font-size:12px;color:#ffd9a0;letter-spacing:2px}
 #wishShare .uloc{margin-top:4px;font-size:11px;color:rgba(255,217,160,.85);letter-spacing:1px} /* ?v=19 (user 2026-12-10: 日期下面写一段小字：显示峒那屿湾的地理位置信息 — 写法按用户纠正：广西崇左·大新县·峒那屿湾景区内): location line below the date, small gold, centred */
 #wishToast{position:fixed;left:50%;bottom:calc(122px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);z-index:80;background:rgba(31,65,46,.94);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:92vw}
@@ -719,6 +732,12 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
   <button class="wghost" id="againBtn">返回地图</button>
   <div class="wm"><span class="wmLogo"><img id="wishWmLogo" alt="峒那屿湾"></span><span>神秘树抽签祈福</span></div>
   <button id="wishShareX" aria-label="关闭">✕</button>
+</div>
+<div id="wishNameMask"></div>
+<div id="wishNamePop" class="wishPop fu">
+  <h2>请输入你的名字</h2>
+  <input id="wishNameInput" type="text" placeholder="你的名字" autocomplete="off">
+  <div class="nbtns"><button id="wishNameCancel" type="button">取消</button><button id="wishNameOk" type="button">确定</button></div>
 </div>
 <div id="wishImgPrev"><div class="wipBox"><img id="wishImgPrevImg" alt="神秘树抽签祈福分享图"><div class="wipHint">长按图片保存到相册</div><button id="wishImgPrevX" aria-label="关闭">✕</button></div></div>
 <div id="wishToast"></div>
@@ -2737,15 +2756,15 @@ var GEO = {"win":[0.0,141.0,-1.0,48.0],"spots":{"\u9f99\u78a7\u6ee9":[13.08,13.9
 /* ==== Anywhere palette (Gaode Anywhere reference: soft sun, warm balanced
    colours, a little gloss — style borrowed only, not its globe or UI) ==== */
 var PAPER=0xf4efe2, TABLE=0xeadfc6,
-    GRASS=0x69ad4b, GRASS_HIGH=0x86c46c, GRASS_DEEP=0x549c46, GRASS_LT=0x7fbf6b, /* ?v=30 item 10 (user 2026-12-10 19:33: 绿色更真实更好看): palette deepened a notch — same hues, less bleached, less floaty; the Anywhere soft-clean feel stays, no cartoon bright green, no dead dark green */
+    GRASS=0x75bc57, GRASS_HIGH=0x96d47c, GRASS_DEEP=0x5da84f, GRASS_LT=0x8fd07a,
     SAND=0xf2ddb0, SAND_SIDE=0xdcc39c,
-    SEA=0x2f7fc9, SEA_DEEP=0x2768ad, SEA_SIDE=0x2a6fb8,
+    SEA=0x2f7fc9, SEA_DEEP=0x2768ad, SEA_SIDE=0x2a6fb8, SHALLOW=0x8fd0e8, /* ?v=31 (user 2026-12-10 20:40: 白带恢复原状): the white band is back, verbatim v29 — the v30 depth-gradient water-top surface stays, the band sits above it at y=0.60 */
     FOAM=0xffffff, WOOD=0xb0824f, WOOD2=0xc69a67, WOODD=0x8a5f36,
     CREAM=0xf7ead0, RED=0xd95a4a, PINK=0xf9b8cc, PINK_D=0xefa9bd,
     WHITE=0xfbf7ee, STONE=0xcfc8ba, CONCRETE=0xb5b5b5, DARK=0x33413a, BROWN=0x6b4a2f,
-    GOLD=0xe8b64c, ROOF=0x62778d, ROOF_RED=0x9d5349, LEAF=0x69b554, /* ?v=30 item 10: deepened with the GRASS palette */
+    GOLD=0xe8b64c, ROOF=0x62778d, ROOF_RED=0x9d5349, LEAF=0x6fbf5a,
     WOOD_B=0x89653e, WOODD_B=0x6c4a2a, CREAM_B=0xc1b7a2, BROWN_B=0x533a25; // ?v=27 (user 2026-12-10 17:49: 建筑物模型的色都调深一些): building-only darker wood/wall, uniform x0.78 of WOOD/WOODD/CREAM/BROWN; ROOF and ROOF_RED darkened in place (building-only already). Boats, bridges, trees, stones, terrain, water and flowers keep the shared constants.
-var LAND_H=0.9, WATER_Y=0.55, FOAM_Y=0.64, SAND_TOP=0.95; /* ?v=30 item 11: SHALLOW_Y gone with the white band */
+var LAND_H=0.9, WATER_Y=0.55, SHALLOW_Y=0.60, FOAM_Y=0.64, SAND_TOP=0.95;
 var WIN=GEO.win; // [0,141,-1,48]
 var CX=(WIN[0]+WIN[1])/2, CZ=(WIN[2]+WIN[3])/2; // (70.5, 23.5)
 
@@ -2913,40 +2932,6 @@ var HGRID=new Int16Array(_hu.buffer), CGRID=_cu; // heights x1000, colours 0-255
     HGRID[k]=Math.round(nh*1000);
   }
 })();
-/* ?v=30 item 10 (user 2026-12-10 19:33: 绿色更真实更好看): the baked
-   terrain colours were nearly flat — land greens only wobbled ±3% around
-   #75bc57, so the grass read as one uniform sheet. Modulate CGRID in place
-   (same pattern as the 千层红山 IIFE above, runs before buildTerrain, so
-   the mesh, skirt and heightAt all follow it): (a) global deepen + enrich
-   — saturation +12%, lightness x0.96, in step with the GRASS palette
-   change; (b) soft large-scale mottling — a smooth sine-sum noise
-   (patches ~5-15u, never speckles) shifts lightness ±10% and blends the
-   hue, light patches toward sunlit yellow-green, dark patches toward deep
-   shade green. Islands get the same treatment (they are green cells too),
-   so island/land stay in step, no break. Non-green cells (riverbed blues,
-   rock grey, sand) are skipped untouched. */
-(function(){
-  function nse(x,z){
-    return Math.sin(x*0.55+1.7)*Math.sin(z*0.48+0.6)*0.55
-         + Math.sin(x*0.21+2.9)*Math.sin(z*0.26+0.8)*0.45;
-  }
-  var YG=[150,175,80], DG=[70,130,60];
-  for(var iz=0;iz<TG.nz;iz++) for(var ix=0;ix<TG.nx;ix++){
-    var k=iz*TG.nx+ix, r=CGRID[k*3], g=CGRID[k*3+1], b=CGRID[k*3+2];
-    if(!(g>r+10&&g>b+10)) continue;
-    var x=TG.x0+ix*TG.step, z=TG.z0+iz*TG.step;
-    var n=nse(x,z);
-    var m=(r+g+b)/3;
-    var nr=m+(r-m)*1.12, ng=m+(g-m)*1.12, nb=m+(b-m)*1.12;
-    var lf=(1+0.10*n)*0.96;
-    nr*=lf; ng*=lf; nb*=lf;
-    var t=Math.abs(n)*0.22, T=n>0?YG:DG;
-    nr+=(T[0]-nr)*t; ng+=(T[1]-ng)*t; nb+=(T[2]-nb)*t;
-    CGRID[k*3]=Math.max(0,Math.min(255,Math.round(nr)));
-    CGRID[k*3+1]=Math.max(0,Math.min(255,Math.round(ng)));
-    CGRID[k*3+2]=Math.max(0,Math.min(255,Math.round(nb)));
-  }
-})();
 function heightAt(x,z){
   var gx=(x-TG.x0)/TG.step, gz=(z-TG.z0)/TG.step;
   var ix=Math.max(0,Math.min(TG.nx-2,Math.floor(gx))), iz=Math.max(0,Math.min(TG.nz-2,Math.floor(gz)));
@@ -3002,39 +2987,14 @@ table.castShadow=false; table.receiveShadow=true; map.add(table);
 /* ---- v6 (user: 全景的空地要铺满绿草地，像 2D 正式版): a flat grass apron
    around the terrain so the panorama (and the opening view) shows green grass
    to the screen edges, not the paper background. Four border strips at y=0.88
-   (just below land 0.9), GRASS #69ad4b (?v=30 item 10: deepened) — the dominant terrain colour. Clean
+   (just below land 0.9), GRASS #75bc57 — the dominant terrain colour. Clean
    grass only: no trees, no houses, no roads on it. Extends 300u so even a
    tall portrait panorama is covered (390x844 needs ~245u north/south). */
-/* ?v=30 item 10: the apron was one flat GRASS sheet 300u wide — the biggest
-   flat green in the panorama. A soft blotch texture (same palette, large
-   soft patches, low contrast, seeded so it is identical every load) breaks
-   it up without any speckle/camo. One tile ~28u. */
-var _apronTex=(function(){
-  var cv=document.createElement('canvas'); cv.width=cv.height=256;
-  var g=cv.getContext('2d');
-  g.fillStyle='#69ad4b'; g.fillRect(0,0,256,256);
-  var _s=12345; function rnd(){ _s=(_s*1103515245+12345)&0x7fffffff; return _s/0x7fffffff; }
-  var cols=['#86c46c','#549c46','#7fbf6b','#69ad4b'];
-  for(var i=0;i<46;i++){
-    var x=rnd()*256, y=rnd()*256, r=18+rnd()*46;
-    var gr=g.createRadialGradient(x,y,0,x,y,r);
-    gr.addColorStop(0,cols[(rnd()*cols.length)|0]);
-    gr.addColorStop(1,'rgba(105,173,75,0)');
-    g.globalAlpha=0.10+rnd()*0.10;
-    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
-  }
-  g.globalAlpha=1;
-  var tex=new THREE.CanvasTexture(cv);
-  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
-  return tex;
-})();
 (function(){
   var E=300, y=0.88;
   function strip(x0,z0,x1,z1){
-    var tex=_apronTex.clone(); tex.needsUpdate=true;
-    tex.repeat.set(Math.max(1,(x1-x0)/28),Math.max(1,(z1-z0)/28));
     var m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),
-      new THREE.MeshLambertMaterial({map:tex}));
+      new THREE.MeshLambertMaterial({color:GRASS}));
     m.rotation.x=-Math.PI/2;
     m.position.set((x0+x1)/2,y,(z0+z1)/2);
     m.receiveShadow=true; map.add(m);
@@ -3074,7 +3034,7 @@ var _apronTex=(function(){
     sc.push(c0[0],c0[1],c0[2], c1[0],c1[1],c1[2], c0[0],c0[1],c0[2], c1[0],c1[1],c1[2]);
     si.push(vi,vi+1,vi+2, vi+1,vi+3,vi+2); vi+=4;
   }
-  var SIDE_LAND=[0.436,0.704,0.318], SIDE_SEA=[0.184,0.498,0.788]; /* ?v=30 item 10: SIDE_LAND tracks the deepened GRASS */
+  var SIDE_LAND=[0.486,0.765,0.369], SIDE_SEA=[0.184,0.498,0.788];
   function edgeColorAt(x,z){ return inWaterAt(x,z)?SIDE_SEA:SIDE_LAND; }
   function colAt(ix,iz){ var k=iz*nx+ix; return [CGRID[k*3]/255,CGRID[k*3+1]/255,CGRID[k*3+2]/255]; }
   for(var e=0;e<nx-1;e++){
@@ -3204,7 +3164,89 @@ function shoreSamples(poly,step){
    band they are just small green bumps (or nothing) and the water stays
    clean blue. Only these 5 lose their band; every other bank keeps its
    white edge (user: 岸边的白带如果别处还有、没圈，就不动). */
-/* ?v=30 item 11 (user 2026-12-10 19:36: 那个白带看起来真的好假): the SHALLOW white band is REMOVED entirely — buildShores (the 0.45u pale band at SHALLOW_Y=0.60 along every bank + island) is deleted, with its _SHALLOW_SKIP list. The water now meets the bank directly; the soft shallow edge comes from the depth-gradient water texture below, never a visible strip. shoreSamples/waterNormal stay — buildLevee still uses them. */
+var _SHALLOW_SKIP={'官田码头旁小岛1':1,'官田码头旁小岛2':1,'官田码头旁小岛13':1,'出口旁小岛14':1,'相思阿秀':1};
+(function buildShores(){
+  var all=[{samples:shoreSamples(GEO.river,0.5),river:true,name:'river'}];
+  for(var nm in GEO.islands) all.push({samples:shoreSamples(GEO.islands[nm],0.5),river:false,name:nm});
+  var shPos=[], shIdx=[], saPos=[], saCol=[], saIdx=[];
+  var sandMatTop=mat(SAND,{side:THREE.DoubleSide});
+  var sandMatSide=mat(SAND_SIDE,{side:THREE.DoubleSide});
+  var shallowMat=new THREE.MeshLambertMaterial({color:SHALLOW});
+  all.forEach(function(sh){
+    if(_SHALLOW_SKIP[sh.name]) return; /* ?v=19: no white band on these 5 tiny islets — see above */
+    var sm=sh.samples;
+    var sw=[];
+    /* sand strip: constant 0.3u wide onto the land, 0.1u into the water.
+       (2026-12-09 user: the bank looked "cracked" — the old per-sample
+       random width 0.15–0.5u made the sand edge a sawtooth, and the terrain's
+       own 0.78u sand rim added a second jagged edge. Both are gone now:
+       one smooth ribbon, and the terrain is plain green to the water.) */
+    for(var i=0;i<sm.length;i++){
+      sw.push(0.3);
+    }
+    /* shallow strip: bank line -> 0.2u into the water, one merged mesh.
+       (2026-12-09 user: the white edge along the bank — pull it back
+       toward the bank, and no gap between the bank and the white edge.
+       Was 0.7u wide starting exactly at the bank line, so it floated
+       0.15 above the sloping terrain and left a visible gap. Then 0.35u;
+       user 14:04 asked it narrower still, now 0.2u. It starts 0.25u onto
+       the land, tucked under the bank, so it hugs the shore with no gap.) */
+    var base=shPos.length/3;
+    for(var k=0;k<sm.length;k++){
+      var q=sm[k];
+      shPos.push(q.x-q.nx*0.25,SHALLOW_Y,q.y-q.ny*0.25, q.x+q.nx*0.2,SHALLOW_Y,q.y+q.ny*0.2);
+    }
+    for(var m=0;m<sm.length-1;m++){
+      if(Math.hypot(sm[m+1].x-sm[m].x,sm[m+1].y-sm[m].y)>1.2) continue;
+      var a=base+m*2; shIdx.push(a,a+2,a+1, a+1,a+2,a+3);
+    }
+    /* sand strip: 0.1u into the water -> w u onto the land, top + water-side skirt
+       (2026-12-09 user: pull the beach back — was 0.15u water / 0.3–0.9u land) */
+    /* sand strip: none anywhere now. (2026-12-09 user: first the two
+       islands' sand rings, then the river-bank sand border too — the
+       bank should be clean green meeting the water, like 伦岛.) */
+    var hasSand=false;
+    if(hasSand){
+      for(var s2=0;s2<sm.length-1;s2++){
+        var A=sm[s2], B=sm[s2+1];
+        if(Math.hypot(B.x-A.x,B.y-A.y)>1.2) continue;
+        var wA=sw[s2], wB=sw[s2+1];
+        var v0=saPos.length/3;
+        /* top quad: A+0.1n -> B+0.1n -> B-wB*n -> A-wA*n */
+        saPos.push(A.x+A.nx*0.1,SAND_TOP,A.y+A.ny*0.1,
+                   B.x+B.nx*0.1,SAND_TOP,B.y+B.ny*0.1,
+                   B.x-B.nx*wB,SAND_TOP,B.y-B.ny*wB,
+                   A.x-A.nx*wA,SAND_TOP,A.y-A.ny*wA);
+        for(var c2=0;c2<4;c2++) saCol.push(0.949,0.867,0.690);
+        saIdx.push(v0,v0+1,v0+2, v0,v0+2,v0+3);
+        /* water-side skirt: top edge (A+0.1n, B+0.1n) down to y 0.5 */
+        var v1=saPos.length/3;
+        saPos.push(A.x+A.nx*0.1,SAND_TOP,A.y+A.ny*0.1,
+                   B.x+B.nx*0.1,SAND_TOP,B.y+B.ny*0.1,
+                   B.x+B.nx*0.1,0.5,B.y+B.ny*0.1,
+                   A.x+A.nx*0.1,0.5,A.y+A.ny*0.1);
+        for(var c3=0;c3<4;c3++) saCol.push(0.863,0.765,0.612);
+        saIdx.push(v1,v1+1,v1+2, v1,v1+2,v1+3);
+      }
+    }
+    /* 2026-12-09 user: white foam dashes on the water — removed, water stays clean */
+  });
+  if(shIdx.length){
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(shPos,3));
+    g.setIndex(shIdx); g.computeVertexNormals();
+    var mesh=new THREE.Mesh(g,shallowMat);
+    mesh.receiveShadow=true; map.add(mesh);
+  }
+  if(saIdx.length){
+    var g2=new THREE.BufferGeometry();
+    g2.setAttribute('position',new THREE.Float32BufferAttribute(saPos,3));
+    g2.setAttribute('color',new THREE.Float32BufferAttribute(saCol,3));
+    g2.setIndex(saIdx); g2.computeVertexNormals();
+    var sm2=new THREE.Mesh(g2,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+    sm2.receiveShadow=true; map.add(sm2);
+  }
+})();
 
 /* ---- v7 (user: 堤岸太高了、河道变小了): the levee is now a thin LOW edge —
    top only ~0.03u above the local terrain (was heightAt+0.10, a ~0.4u wall),
@@ -3217,14 +3259,14 @@ function shoreSamples(poly,step){
      grass C(-0.31) -> D(-0.65) GRASS
      land skirt D(-0.65) -> E(-0.77) GRASS, back down to the terrain
    Layers unchanged (grass top, beige edge, dark shadow side on the water face);
-   the SHALLOW white band is gone in v30 (user: 看起来真的好假) — the water meets the bank directly, the depth-gradient water texture gives the soft shallow edge. The levee is gapped
+   the thin white waterline is the SHALLOW band — untouched. The levee is gapped
    at the Tusi Wharf approach (within 1.0u of (37.14,27.85)) so the trail to the
    wharf (kml-04, ends (37.12,27.86)) stays visible. ---- */
 (function buildLevee(){
   var sm=shoreSamples(GEO.river,0.5);
   var pos=[], col=[], idx=[];
-  var GRASS_C=[0.412,0.678,0.294]; /* 0x69ad4b (?v=30 item 10) — same green as the land */
-  var DARK_C=[0.282,0.502,0.220];  /* 0x488038 (?v=30 item 10: deepened with the greens) — one shade darker (shadow side) */
+  var GRASS_C=[0.459,0.737,0.341]; /* 0x75bc57 — same green as the land */
+  var DARK_C=[0.310,0.541,0.235];  /* 0x4f8a3c — one shade darker (shadow side) */
   var BEIGE_C=[0.949,0.867,0.690]; /* SAND 0xf2ddb0 — beige edge */
   function quad(a,b,c,d,cc){
     var v=pos.length/3;
@@ -3436,8 +3478,8 @@ function ringDots(pts,spacing,radius,color,y,closed){
       bp.add(pv);
       m4.compose(bp,q,sc);
       ballMeshes[b].setMatrixAt(i,m4);
-      /* ?v=30 item 10: crown balls cycle through ALL THREE kind colours (the old code only ever used cc[0]/cc[1] — GRASS_HIGH sat unused), offset per tree so neighbouring trees read in different shades. */
-      var cidx=(b+((i*7)%3))%3;
+      /* crown balls alternate the two kind colours, like the section sample */
+      var cidx=(b===1||b===3)?1:0;
       if(kind==='pink') cidx=(b===3)?1:0;
       ballMeshes[b].setColorAt(i,col.setHex(cc[cidx%cc.length]));
     }
@@ -3935,7 +3977,8 @@ function pebbleChuan(){
    ?v=28 (user 2026-12-10 18:35: 底座光圈还是用这个吧，把光圈调小一点，动画顺滑一些): the v27 floating "i" badges are gone; the v23 base ripple rings are back, smaller (r0 x0.7, 0.5-1.4u) and smoother (4.5s cycle, smoothstep expansion, sin^2 opacity envelope so the loop reset is invisible). The rings are NOT in _tapMeshes — only the model meshes are tappable.
    ?v=29 (user 2026-12-10 19:01: 就要三角！绿色的！他不仅上下晃动！还会立体旋转): the v28 base ripple rings are gone; each of the 22 tappable models gets a small green 3D triangle above its head — a 4-sided pyramid (ConeGeometry r0.32/h0.7, apex down, pointing at the model), deep green 0x2f9e5f with flat shading so the spin reads under the noon sun; it bobs ±0.15u (2.4s sine) and spins around the vertical axis (6s/turn), golden-ratio phase stagger. The triangle IS in _tapMeshes (same spotIdx as its model), so tapping it opens the spot.
    ?v=30 (user 2026-12-10 19:15: 导航的时候那个园标还是要出现！文字标注也要出现！导航时): while a tour (全程游/陆路游) is running, every tour stop's dot (.mk) and text label (span.lb) show — v23 hid all 22 model dots, so the route legs looked broken. The stops carry a .tour-stop class (added by _tourApplyMarkerClasses, removed by _tourEnd); the dots return in positionMarkers, the labels return via a body.touring-gated CSS rule. Single-spot navigation untouched; tour end restores switch-following automatically.
-   ?v=30 items 4-7 (user 2026-12-10 19:16-19:20): (4) the .rb “实景” pill is back, restored verbatim from v26 (paper-white pill + dark-green house icon + “实景”, bent leader to the dot; hidden by default, next stop only during tour/nav, tap opens the viewer); (5) tapping a 3D model navigates directly (the detail page's nav-button call) instead of opening the viewer — the 15 NO_ROUTE spots still open the viewer; dots, list, tour card and .rb untouched; (6) the tapped model smoothly enlarges to base*1.25 (300ms easeOutCubic), held during nav, restored on nav/tour end, viewer close (no nav running) or another model tap — bridges excluded, each model from its own base, the green triangle keeps its size but rides up with the taller top; (7) the wish tree grows one notch, _WISH_TREE_S 0.64 -> 0.8 (v17's size); (8) shadows back — the v17 shadow-camera aim was wrong (sun.target at (CX,0,CZ) in scene coords, but the map centre in scene space is (0,0,0) after the WORLD_OFF shift, so the frustum missed the central + western map); sun AND target move by (-CX,0,-CZ), direction identical, frustum recentred, top/bottom widened to ±70; light balance untouched; (9) island names locked at 12px — they already were in CSS with no JS size writes and no parent transform; .island-name now also carries text-size-adjust:100% so WebView/system font scaling cannot inflate them on a real phone; (10) greens go real — GRASS palette deepened a notch, baked CGRID mottled in place (saturate +12%, x0.96, ±10% sine-sum patches with hue drift), apron gets a soft blotch texture, tree crowns cycle all 3 kind colours; (11) river goes real — the SHALLOW white band is REMOVED, water gets a depth-gradient textured surface + drifting ripple normal map, banks wiggle organically near the waterline; WATER_Y stays 0.55. */
+   ?v=30 items 4-7 (user 2026-12-10 19:16-19:20): (4) the .rb “实景” pill is back, restored verbatim from v26 (paper-white pill + dark-green house icon + “实景”, bent leader to the dot; hidden by default, next stop only during tour/nav, tap opens the viewer); (5) tapping a 3D model navigates directly (the detail page's nav-button call) instead of opening the viewer — the 15 NO_ROUTE spots still open the viewer; dots, list, tour card and .rb untouched; (6) the tapped model smoothly enlarges to base*1.25 (300ms easeOutCubic), held during nav, restored on nav/tour end, viewer close (no nav running) or another model tap — bridges excluded, each model from its own base, the green triangle keeps its size but rides up with the taller top; (7) the wish tree grows one notch, _WISH_TREE_S 0.64 -> 0.8 (v17's size); (8) shadows back — the v17 shadow-camera aim was wrong (sun.target at (CX,0,CZ) in scene coords, but the map centre in scene space is (0,0,0) after the WORLD_OFF shift, so the frustum missed the central + western map); sun AND target move by (-CX,0,-CZ), direction identical, frustum recentred, top/bottom widened to ±70; light balance untouched; (9) island names locked at 12px — they already were in CSS with no JS size writes and no parent transform; .island-name now also carries text-size-adjust:100% so WebView/system font scaling cannot inflate them on a real phone; (10) greens go real — GRASS palette deepened a notch, baked CGRID mottled in place (saturate +12%, x0.96, ±10% sine-sum patches with hue drift), apron gets a soft blotch texture, tree crowns cycle all 3 kind colours; (11) river goes real — the SHALLOW white band is REMOVED, water gets a depth-gradient textured surface + drifting ripple normal map, banks wiggle organically near the waterline; WATER_Y stays 0.55.
+   ?v=31 (user 2026-12-10 20:40, after seeing v30 on their phone): two v30 changes REVERTED to v29 — (1) the greens go back (GRASS #69ad4b family -> #75bc57 family, CGRID mottle IIFE removed, apron blotch texture removed back to one flat GRASS sheet, tree crowns back to alternating two kind colours; the waterline-wiggle IIFE stays, it is a river change); (2) the SHALLOW white band is back, restored verbatim from v29 (buildShores + _SHALLOW_SKIP + SHALLOW=0x8fd0e8 + SHALLOW_Y=0.60) — the v30 depth-gradient water-top surface stays, the band sits above it at y=0.60. Plus three additions: (3) dot taps navigate directly (same call as the v30 model tap; the 15 NO_ROUTE spots still open the viewer; openSpot/list/tour card/.rb untouched); (4) navigation destinations ALWAYS show their text label — positionMarkers gains a .dest-mk exception (the v23 hide had none, so single-spot nav to a model spot showed no destination label), and the nolabel suppression for the destination label is reversed (user: 导航的目的地都要加上文字标注); (5) the fortune-card name prompt becomes a custom dialog, 取消 left / 确定 right (user 2026-12-10 21:04: 确定和取消换个位置 — the native window.prompt cannot be reordered, so it is replaced). */
 var _TAP_SPOTS=new Set(['龙碧滩','瀑上圩场','霞客栈道','川字石林','松鼠长廊','四面厅','花千谷','双鱼台','潮音洞','相思阿秀','候月台','渡槽','咖啡攻略','蚂拐稻田','峒那花屋','农文旅观光产业园','依娜山','安平大桥','文阁桥','十二官田桥','婆皇吊桥','科圩索桥']);
 var _tapMeshes=[], _tapCones=[];
 var _tapModelGroup={}, _tapModelBase={}, _tapEnlargedIdx=-1, _tapScaleAnims=[]; // ?v=30 item 6: tapped-model enlarge — group + its own base scale per spot, current enlarged idx, active 300ms tweens
@@ -6060,7 +6103,7 @@ function positionMarkers(){
   // is also cached per element, so slow motion only writes what changed.
   const _moved=(cam.cx!==positionMarkers._cx||cam.cy!==positionMarkers._cy||cam.z!==positionMarkers._cz);
   positionMarkers._cx=cam.cx;positionMarkers._cy=cam.cy;positionMarkers._cz=cam.z;
-  if(_moved||labelAnim.active){
+  if(_moved||labelAnim.active||positionMarkers._force){positionMarkers._force=false; /* ?v=31 item 4 (user 2026-12-10 20:44: 导航的目的地都要加上文字标注): _destSet sets this flag when the destination changes, so the marker loop runs once even with a static camera — the .dest-mk display change (show on nav start, hide on nav end) applies on the very next positionMarkers() call instead of waiting for a camera move. The 2026-11-29 skip optimisation is untouched for every other call. */
   // ?v=126 g32 (user 2026-12-04 08:18: 全景下贴纸不出现，拉近才慢慢出来):
   // 贴纸透明度随相对缩放连续渐显：r = cam.z / fitZoom()（1.0 = 全景，
   // ~4.3 = 分段，~5.8 = 导航近景）；r<=2.3 全藏，r>=3.5 全显，中间线性。
@@ -6081,7 +6124,7 @@ function positionMarkers(){
        .rb photo button still tracks the spot for navigation; the dot's
        click is gone with it.
        ?v=30 (user 2026-12-10 19:15: 导航的时候那个园标还是要出现！): while a tour (全程游/陆路游) is running, the tour stops' dots come back — with all 22 model dots hidden the route legs hung in the air with nothing at either end, looking broken. A stop shows iff body.touring is on AND the marker carries .tour-stop (added by _tourApplyMarkerClasses, removed by _tourEnd). Single-spot navigation is untouched: only tours show the stops. */
-    if(window.__3D&&window.__3D.tapSpots&&window.__3D.tapSpots.has(D.spots[i].name)&&!(document.body.classList.contains('touring')&&el.classList.contains('tour-stop'))){el.style.display='none';}
+    if(window.__3D&&window.__3D.tapSpots&&window.__3D.tapSpots.has(D.spots[i].name)&&!(document.body.classList.contains('touring')&&el.classList.contains('tour-stop'))&&!el.classList.contains('dest-mk')){el.style.display='none';} /* ?v=31 item 4 (user 2026-12-10 20:44: 导航的目的地都要加上文字标注): the destination .mk shows during nav — the v23 hide had no .dest-mk exception, so single-spot nav to a model spot left the destination dot (and its label) invisible. _destSet(-1) on nav/tour end removes .dest-mk, so the dot hides again under the v23 rule automatically. */
     else{el.style.display='flex';}
     const _tr=`translate(${s[0]}px,${s[1]}px)`;
     if(el._tr!==_tr){el.style.transform=_tr;el._tr=_tr;}
@@ -6365,7 +6408,7 @@ D.spots.forEach((s,i)=>{
   const _nolabel=_fac==='wc'||_fac==='park';
   b.className='mk '+cls+(s.level===1?'':' lv2')+(_fac?' fac-'+_fac:'')+(_nolabel?' nolabel':''); b.setAttribute('aria-label',s.name);
   b.innerHTML=_fac==='wc'?`<i>${_IC_WC}</i><span class="lb">${_spotName(s)}</span>`:_fac==='park'?`<i>${_IC_PARK}</i><span class="lb">${_spotName(s)}</span>`:_fac==='boat'?`<i>${_IC_GBOAT}</i><span class="lb">${_spotName(s)}</span>`:s.level===1?`<i>${s.lv}</i><span class="lb">${_spotName(s)}</span>`:`<i></i><span class="lb">${_spotName(s)}</span>`; // ?v=73: label follows the language (en names, horizontal — see html[lang="en"] .mk span)
-  b.addEventListener('click',e=>{e.stopPropagation();openSpot(i);});
+  b.addEventListener('click',e=>{e.stopPropagation(); /* ?v=31 item 3 (user 2026-12-10 20:40: 点那些有导航的圆点标注也是直接是导航功能): a dot tap navigates directly when the spot has a route — the same call as the v30 model tap (voice priming + _spotLocateAndGo; _spotGo ends any running tour silently, so tapping a dot mid-tour cuts the tour and navigates, exactly like tapping a model). The 15 NO_ROUTE spots still open the detail page (the only place to see their intro + photos). WC x2 / 停车场 were already direct via DIRECT_NAV in openSpot; they take the same direct path here. List taps, the tour card and the .rb pill still open the viewer — only the dot handler changes. */ if(NO_ROUTE.has(D.spots[i].name)) openSpot(i); else { _tourInvalidateSpeak(); _tourPrimeVoice(); _spotLocateAndGo(i); } });
   // ?v=126 COBE 贴纸：非模型点加一个贴纸子节点（?v=126 g26 改：贴纸不接点击，pointer-events:none，点穿过去 — 圆点/标签的点击在 .mk 上，照旧）。
   // 编号只留绿圆点（.mk i 里本来就有），贴纸上不加徽章。
   const _sh=_STK_SHAPE[s.name];
@@ -8692,12 +8735,23 @@ function _wishPickAvatar() { /* entry 1 (mini-program swap point: chooseAvatar) 
 }
 function _wishEditName() { /* entry 2 (mini-program swap point: nickname input) */
   var cur = _wishAvatarName === '游客' ? '' : _wishAvatarName;
-  var n = window.prompt('请输入你的名字', cur);
-  if (n === null) return; /* cancelled: keep the old name */
-  n = (n || '').trim();
+  /* ?v=31 item 5 (user 2026-12-10 21:04: 确定和取消换个位置): the native window.prompt puts 确定 left / 取消 right and the page cannot reorder it, so the prompt is replaced by this in-page dialog — 取消 left, 确定 right, red-gold fortune style. Cancel = prompt returning null (name unchanged); OK = the old prompt post-processing (trim, empty becomes 游客). */
+  var inp = document.getElementById('wishNameInput');
+  inp.value = cur;
+  document.getElementById('wishNamePop').classList.add('show');
+  document.getElementById('wishNameMask').classList.add('show');
+  inp.focus();
+}
+function _wishNameClose() { /* cancel / mask tap: name unchanged */
+  document.getElementById('wishNamePop').classList.remove('show');
+  document.getElementById('wishNameMask').classList.remove('show');
+}
+function _wishNameOk() { /* confirm: trim, empty becomes 游客 */
+  var n = (document.getElementById('wishNameInput').value || '').trim();
   if (!n) n = '游客';
   _wishAvatarName = n;
   document.getElementById('wishName').textContent = n;
+  _wishNameClose();
 }
 document.getElementById('wishAvatarFile').addEventListener('change', function () {
   var f = this.files && this.files[0]; if (!f) return;
@@ -8713,6 +8767,11 @@ document.getElementById('wishAvatarFile').addEventListener('change', function ()
 document.getElementById('wishAvatar').addEventListener('click', _wishPickAvatar);
 document.getElementById('wishName').addEventListener('click', _wishEditName);
 document.getElementById('wishName').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); _wishEditName(); } });
+/* ?v=31 item 5: name dialog wiring — mask tap cancels, Enter confirms. */
+document.getElementById('wishNameCancel').addEventListener('click', _wishNameClose);
+document.getElementById('wishNameOk').addEventListener('click', _wishNameOk);
+document.getElementById('wishNameMask').addEventListener('click', _wishNameClose);
+document.getElementById('wishNameInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); _wishNameOk(); } });
 /* probe hooks: set avatar / name directly (the real file-input + prompt paths are also probed) */
 window._wishSetAvatar = function (dataURL) { var im = new Image(); im.onload = function () { _wishApplyAvatar(im); }; im.src = dataURL; };
 window._wishSetName = function (n) { _wishAvatarName = (n || '').trim() || '游客'; document.getElementById('wishName').textContent = _wishAvatarName; };
@@ -9873,6 +9932,7 @@ function _destSet(spotIdx){
   _destIdx=spotIdx;
   markersEl.classList.toggle('focus',spotIdx>=0); // ?v=126 导航聚焦 (user 2026-12-03 20:05): 有目的地 → 只留目的地贴纸（CSS #markers.focus 藏其余 .stk）；无目的地（导航/游览结束）→ 全部恢复
   _destDotSyncLook(); _destDotSyncPos(); // ?v=126: 影子圆点跟上新目的地（外观 + 位置）
+  if(typeof positionMarkers==='function')positionMarkers._force=true; /* ?v=31 item 4: destination changed — force one positionMarkers loop so the .dest-mk display (show/hide) applies immediately, not on the next camera move. */
 }
 function _destTourSync(){
   if(typeof _tour==='undefined'||!_tour){_destSet(-1);return;}

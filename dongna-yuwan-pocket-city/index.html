@@ -1271,10 +1271,10 @@ function planeToReal(x,y){
 // branch, replaced by the port below); the ground river is DIO_RIVER.
 const DIO_RIVER='#D3ECEA', // ?v=127 Atlas: EveryCityMap Atlas palette (user 2026-12-06: Atlas 风格用到正式版) — river fill; stroke #789A9D added in renderGroundInto; was #8ec9e8
   DIO_ISLAND='#fdfcf7', // ?v=127 formal (user 2026-12-07: 陆地的绿去掉，陆地跟纸底融成一片）— land base = paper #fdfcf7 (was a light green, one shade lighter than islands); the ring fill below uses this, so any ring land outside the river reads as paper, not green. Islands stay DIO_ISLAND_FLAT #58B268.
-  DIO_ISLAND_FLAT='#4B9758', // ?v=13 (user 2026-12-10 01:04: 岛的绿色深一点点 — ~8% darker than #58B268, still light green, not dark green; all 15 islands read this one constant) — was #58B268 per user 2026-12-06 colour card; was Atlas park #B8BE9D. ?v=14 (user 2026-12-10: 再绿些 — one more ×0.92 step: #51A460 -> #4B9758 (R 81->75, G 164->151, B 96->88); land paper, 千层红山, river, grass untouched)
+  DIO_ISLAND_FLAT='#7ba889', // ?v=13 (user 2026-12-10 01:04: 岛的绿色深一点点 — ~8% darker than #58B268, still light green, not dark green; all 15 islands read this one constant) — was #58B268 per user 2026-12-06 colour card; was Atlas park #B8BE9D. ?v=14 (user 2026-12-10: 再绿些 — one more ×0.92 step: #51A460 -> #4B9758 (R 81->75, G 164->151, B 96->88); land paper, 千层红山, river, grass untouched)
   DIO_ROAD='#A9A396', DIO_ROAD_EDGE='#A9A396', DIO_TRAIL='#D8D4CC', // ?v=127 gapfix (user 2026-12-07: 步道线条调淡）— Atlas roads lightened: secondary/primary #A9A396, minor #C6C1B8; was #57534C/#37332F/#98938B // ?v=127 bridge+trail (user 2026-12-07: 步道再调淡）— trail #C6C1B8 -> #D8D4CC, one notch paler; road untouched
   DIO_WOOD='#d9b47c', DIO_WOOD_EDGE='#b98f5e', DIO_BRIDGE='#f2ead8', DIO_BRIDGE_EDGE='#cfc2a4',
-  DIO_LEAF='#58b368', DIO_TRUNK='#8a6a42';
+  DIO_LEAF='#8aa87e', DIO_TRUNK='#8a6a42';
 // low-poly helpers: shade a #rrggbb by factor f (clamped), and fill a polygon.
 function shade(hex,f){
   const n=parseInt(hex.slice(1),16);
@@ -2769,13 +2769,13 @@ var GEO = {"win":[0.0,141.0,-1.0,48.0],"spots":{"\u9f99\u78a7\u6ee9":[12.7,13.8,
 /* ==== Anywhere palette (Gaode Anywhere reference: soft sun, warm balanced
    colours, a little gloss — style borrowed only, not its globe or UI) ==== */
 var PAPER=0xf4efe2, TABLE=0xeadfc6,
-    GRASS=0x75bc57, GRASS_HIGH=0x96d47c, GRASS_DEEP=0x5da84f, GRASS_LT=0x8fd07a,
+    GRASS=0x93ae86, GRASS_HIGH=0xa3bd94, GRASS_DEEP=0x7d9a72, GRASS_LT=0xa8c19a, /* v43 Gaode: soft sage */
     SAND=0xf2ddb0, SAND_SIDE=0xdcc39c,
-    SEA=0x2f7fc9, SEA_DEEP=0x2768ad, SEA_SIDE=0x2a6fb8, SHALLOW=0x8fd0e8, /* ?v=31 (user 2026-12-10 20:40: 白带恢复原状): the white band is back, verbatim v29 — the v30 depth-gradient water-top surface stays, the band sits above it at y=0.60 */
+    SEA=0x7fb0a8, SEA_DEEP=0x6a9a94, SEA_SIDE=0x74a49c, SHALLOW=0xa9cbc4, /* v43 Gaode: soft grey-teal */ /* ?v=31 (user 2026-12-10 20:40: 白带恢复原状): the white band is back, verbatim v29 — the v30 depth-gradient water-top surface stays, the band sits above it at y=0.60 */
     FOAM=0xffffff, WOOD=0xb0824f, WOOD2=0xc69a67, WOODD=0x8a5f36,
-    CREAM=0xf7ead0, RED=0xd95a4a, PINK=0xf9b8cc, PINK_D=0xefa9bd,
+    CREAM=0xf7ead0, RED=0xd95a4a, PINK=0xeec6cf, PINK_D=0xe0b3bd,
     WHITE=0xfbf7ee, STONE=0xcfc8ba, CONCRETE=0xb5b5b5, DARK=0x33413a, BROWN=0x6b4a2f,
-    GOLD=0xe8b64c, ROOF=0x62778d, ROOF_RED=0x9d5349, LEAF=0x6fbf5a,
+    GOLD=0xe8b64c, ROOF=0x62778d, ROOF_RED=0x9d5349, LEAF=0x8aa87e,
     WOOD_B=0x89653e, WOODD_B=0x6c4a2a, CREAM_B=0xc1b7a2, BROWN_B=0x533a25; // ?v=27 (user 2026-12-10 17:49: 建筑物模型的色都调深一些): building-only darker wood/wall, uniform x0.78 of WOOD/WOODD/CREAM/BROWN; ROOF and ROOF_RED darkened in place (building-only already). Boats, bridges, trees, stones, terrain, water and flowers keep the shared constants.
 var LAND_H=0.9, WATER_Y=0.55, SHALLOW_Y=0.60, FOAM_Y=0.64, SAND_TOP=0.95;
 var WIN=GEO.win; // [0,141,-1,48]
@@ -2954,6 +2954,25 @@ var HGRID=new Int16Array(_hu.buffer), CGRID=_cu; // heights x1000, colours 0-255
   }
 })();
 function heightAt(x,z){
+/* v43 (user 2026-12-11 19:01: 渲染炫得又难看，改高德 Anywhere 风 — 柔和不炫):
+   desaturate the baked terrain greens toward a soft sage, in place, same
+   pattern as the v42 Anping CGRID patch. Only green-dominant cells
+   (G>R+10 && G>B+10: grass + islands) are touched; water blue, rock grey
+   and sand are left alone. Colours only — HGRID, routes, points, models,
+   heights and navigation are untouched. Runs after all other CGRID patches,
+   before buildTerrain reads the grid. */
+(function(){
+  var TR=[168,184,158]; /* pale sage lift target */
+  for(var k=0;k<CGRID.length;k+=3){
+    var r=CGRID[k], g=CGRID[k+1], b=CGRID[k+2];
+    if(!(g>r+10&&g>b+10)) continue;
+    var gy=0.299*r+0.587*g+0.114*b;
+    var nr=gy+(r-gy)*0.45, ng=gy+(g-gy)*0.45, nb=gy+(b-gy)*0.45;
+    CGRID[k]  =Math.round(nr*0.7+TR[0]*0.3);
+    CGRID[k+1]=Math.round(ng*0.7+TR[1]*0.3);
+    CGRID[k+2]=Math.round(nb*0.7+TR[2]*0.3);
+  }
+})();
   var gx=(x-TG.x0)/TG.step, gz=(z-TG.z0)/TG.step;
   var ix=Math.max(0,Math.min(TG.nx-2,Math.floor(gx))), iz=Math.max(0,Math.min(TG.nz-2,Math.floor(gz)));
   var fx=Math.max(0,Math.min(1,gx-ix)), fz=Math.max(0,Math.min(1,gz-iz));
@@ -2970,11 +2989,11 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.18;
+renderer.toneMappingExposure=1.02; /* v43: softer exposure */
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(PAPER);
-var hemi=new THREE.HemisphereLight(0xfff6e6,0x9ccb85,1.0); scene.add(hemi); /* ?v=17: more sky bounce — shade is never dead black */
-var sun=new THREE.DirectionalLight(0xffe7bd,1.15);
+var hemi=new THREE.HemisphereLight(0xfffaf2,0xa9bfa4,1.15); scene.add(hemi); /* v43: softer sky bounce, greyer ground — shade is never dead black */
+var sun=new THREE.DirectionalLight(0xfff1dd,0.9); /* v43: weaker, less warm — softer highlights */
 sun.position.set(130-CX,200,90-CZ); sun.castShadow=true; /* ?v=30 (user 2026-12-10 19:2x: 模型的阴影找回来): sun AND target move by (-CX,0,-CZ) — the light direction is identical, only the shadow frustum recentres. The v17 aim put the target at (CX,0,CZ) in SCENE coords, but after the WORLD_OFF shift the map centre in scene space is (0,0,0); the old target sat ~70u east of the real centre, so the frustum missed the central + western map entirely (tourist centre projected past the +60 top). Sun POSITION still does not move (noon, fixed) — it just lives in the same shifted frame as everything else. */
 sun.target.position.set(0,0,0); scene.add(sun.target); /* ?v=30: aim at the MAP CENTRE in scene coordinates — (0,0,0) after the WORLD_OFF shift. ?v=17 aimed at (CX,0,CZ), which is the centre in MAP coordinates, not scene coordinates; that mis-aim left the central + western map outside the shadow camera (no shadows there at all). Centre-aimed, the frustum covers the map, and the sun still reads as true noon, short shadows to the north */
 sun.shadow.mapSize.set(4096,4096); /* ?v=17: finer texels — less blocky shadow edges */
@@ -2984,7 +3003,7 @@ sun.shadow.camera.near=1; sun.shadow.camera.far=600;
 sun.shadow.bias=-0.0005;
 sun.shadow.normalBias=0.05; /* ?v=17: kills acne on the sloped terrain without detaching small shadows */
 scene.add(sun);
-var fill=new THREE.DirectionalLight(0xdfeaf5,0.45); /* ?v=17: stronger cool fill from the opposite side — lifts the shade, keeps the sun side warm */
+var fill=new THREE.DirectionalLight(0xe8eef2,0.55); /* v43: a touch more cool fill — softer contrast */
 fill.position.set(-120,90,-140);
 scene.add(fill);
 
@@ -3069,7 +3088,7 @@ table.castShadow=false; table.receiveShadow=true; map.add(table);
     sc.push(c0[0],c0[1],c0[2], c1[0],c1[1],c1[2], c0[0],c0[1],c0[2], c1[0],c1[1],c1[2]);
     si.push(vi,vi+1,vi+2, vi+1,vi+3,vi+2); vi+=4;
   }
-  var SIDE_LAND=[0.486,0.765,0.369], SIDE_SEA=[0.184,0.498,0.788];
+  var SIDE_LAND=[0.576,0.682,0.525], SIDE_SEA=[0.498,0.690,0.659]; /* v43: match soft sage + soft teal */
   function edgeColorAt(x,z){ return inWaterAt(x,z)?SIDE_SEA:SIDE_LAND; }
   function colAt(ix,iz){ var k=iz*nx+ix; return [CGRID[k*3]/255,CGRID[k*3+1]/255,CGRID[k*3+2]/255]; }
   for(var e=0;e<nx-1;e++){
@@ -3091,10 +3110,10 @@ table.castShadow=false; table.receiveShadow=true; map.add(table);
   map.add(new THREE.Mesh(sg,new THREE.MeshLambertMaterial({vertexColors:true})));
 })();
 
-/* ---- water slab: glossy Anywhere blue (sun glints on it) ---- */
+/* ---- water slab: soft matte Anywhere blue-grey teal (v43: no glare) ---- */
 (function(){
   var w=(WIN[1]-WIN[0])-0.1, d=(WIN[3]-WIN[2])-0.1;
-  var topM=new THREE.MeshStandardMaterial({color:SEA,roughness:0.16,metalness:0.08,flatShading:false});
+  var topM=new THREE.MeshStandardMaterial({color:SEA,roughness:0.5,metalness:0.0,flatShading:false}); /* v43: matte, no sun glare */
   var sideM=mat(SEA_SIDE);
   var b=new THREE.Mesh(new THREE.BoxGeometry(w,0.58,d),[sideM,sideM,topM,sideM,sideM,sideM]);
   b.position.set(CX,0.26,CZ);
@@ -3211,8 +3230,8 @@ function shoreSamples(poly,step){
 (function buildLevee(){
   var sm=shoreSamples(GEO.river,0.5);
   var pos=[], col=[], idx=[];
-  var GRASS_C=[0.459,0.737,0.341]; /* 0x75bc57 — same green as the land */
-  var DARK_C=[0.310,0.541,0.235];  /* 0x4f8a3c — one shade darker (shadow side) */
+  var GRASS_C=[0.576,0.682,0.525]; /* v43 0x93ae86 — same soft sage as the land */
+  var DARK_C=[0.490,0.604,0.447];  /* v43 0x7d9a72 — one shade darker (shadow side) */
   var BEIGE_C=[0.949,0.867,0.690]; /* SAND 0xf2ddb0 — beige edge */
   function quad(a,b,c,d,cc){
     var v=pos.length/3;
@@ -3259,7 +3278,7 @@ function shoreSamples(poly,step){
 
 /* ---- v40: island grass skirts (diagnosis scheme B) — the island shape is
    set by the smooth vector ring, not the 0.5u terrain grid, so the edge
-   reads as one smooth curve instead of a staircase. Green 0x75bc57, top at
+   reads as one smooth curve instead of a staircase. Green 0x93ae86, top at
    max(heightAt+0.03,0.65) like the levee (above the river white band at
    0.60), land skirt down to the terrain. Gapped at trail crossings and
    boat-dock points (_SKIRT_GAPS, 1.0u radius) so the bridge landing, the
@@ -3272,7 +3291,7 @@ var _NALAN_SHORE=[[109.3,13.9],[110,13.3],[110.8,12.7],[111.6,12.2],[112.4,11.6]
 var _NALAN_MASK=[[109.3,13.9],[110,13.3],[110.8,12.7],[111.6,12.2],[112.4,11.6],[113.2,11],[114.3,10.9],[115.5,11],[116.3,11.6],[116.8,12.2],[118.2,12.8],[119,13.8],[119.4,14.7],[119.5,15.2],[119.6,16.1],[119.4,17.4],[119,18.3],[118.8,19],[117.6,19.4],[115.9,19.6],[114,19.7],[112,19.7],[110.25,19.57],[108.75,19.32],[107.7,18.95],[107.1,18.45],[109.3,13.9]];
 var _SKIRT_GAPS={"\u5a46\u7687\u5c9b":[[36.41,24.48],[27.01,16.65],[39.05,21.43],[27.08,16.63],[34.48,24.27],[28.01,20.61]],"\u4f26\u5c9b":[[78.59,20.57],[69.38,22.91]],"\u84ec\u83b1\u5c9b":[[38.88,23.67]],"\u4e03\u661f\u5c7f":[[125.37,12.41]],"\u6d77\u9a6c\u5c9b":[[117.73,9.76]],"\u90a3\u5170\u5c9b":[]};
 (function buildIslandSkirts(){
-  var GRASS_C=[0.459,0.737,0.341]; /* 0x75bc57 — same green as the land */
+  var GRASS_C=[0.576,0.682,0.525]; /* v43 0x93ae86 — same soft sage as the land */
   var list=[
     {name:'婆皇岛',ring:GEO.islands['婆皇岛'],w:0.65,open:false},
     {name:'伦岛',ring:GEO.islands['伦岛'],w:0.65,open:false},
@@ -3379,8 +3398,8 @@ function ribbonMesh(pts,width,color,lift,basic){
      0.6->0.45u — thinner but still readable at the default zoom; the nav
      orange ribbon (0.85u) and tour green leg (0.7u) stay wide. */
   if(GEO.road.length){
-    map.add(ribbonMesh(GEO.road,0.50,0xa9a396)); /* v7 (user: 马路再调大一点点): road edge 0.45->0.50u */
-    map.add(ribbonMesh(GEO.road,0.35,0xf2eee5,0.02)); /* v7: road face 0.30->0.35u */
+    map.add(ribbonMesh(GEO.road,0.50,0x9a958a)); /* v7: road edge 0.45->0.50u (v43: softer grey) */
+    map.add(ribbonMesh(GEO.road,0.35,0xe9e5db,0.02)); /* v7: road face 0.30->0.35u (v43: softer off-white) */
   }
   for(var k in GEO.trails) map.add(ribbonMesh(GEO.trails[k],0.15,0xd8d4cc)); /* v7 (user: 步道再调大一点点): trail 0.125->0.15u */
   (GEO.trailsDrawOnly||[]).forEach(function(t){ map.add(ribbonMesh(t,0.15,0xd8d4cc)); }); /* v7: draw-only trail same 0.15u */
@@ -3789,7 +3808,7 @@ function flowerTreehouse(){ // ?v=13 (user 2026-12-10 01:17: 峒那花屋按实�
   // one model only — the v115 map-wide flower removal is untouched.)
   var g=new THREE.Group();
   var CABIN_D=0x3a291f; // ?v=27: treehouse flat roof, same x0.78 darkening // dark roof (photo: near-black brown)
-  var FL_PINK=0xe78fb8, FL_PURP=0x9b7ed9, FL_WHITE=0xffffff; // flower bushes
+  var FL_PINK=0xd8a8b8, FL_PURP=0xa89ec2, FL_WHITE=0xffffff; // flower bushes (v43: muted rose/lavender)
   // --- big tree: thick trunk + fork branches up to the cabin ---
   g.add(cyl(0.13,0.20,1.5,BROWN_B,0,0.75,0,8)); // trunk, 1.5 tall
   var br=cyl(0.06,0.08,0.65,BROWN_B,-0.28,1.25,0.05,6); br.rotation.z=0.6; g.add(br); // diagonal branch, trunk -> cabin floor (photo)
@@ -8325,19 +8344,19 @@ function _wishBarkTexture() {
 }
 var _WISH_BARK_TEX = _wishBarkTexture();
 /* 树干：更粗壮苍劲，带树皮纹理 */
-var _wishTrunkMat = _wishRegFade(new THREE.MeshStandardMaterial({map: _WISH_BARK_TEX, color: 0xffffff, roughness: .9, metalness: 0, emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.72);
+var _wishTrunkMat = _wishRegFade(new THREE.MeshStandardMaterial({map: _WISH_BARK_TEX, color: 0xffffff, roughness: .9, metalness: 0, emissive: 0x2a1a08, emissiveIntensity: 0.25}), 0.72);
 var _wishTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42*_WISH_TREE_S, 0.80*_WISH_TREE_S, 3.6*_WISH_TREE_S, 14), _wishTrunkMat);
 _wishTrunk.position.set(_WISH_TREE.x, _WISH_TREE_Y + 1.8*_WISH_TREE_S, _WISH_TREE.z);
 _wishTreeGroup.add(_wishTrunk);
 /* 盘根：底部根盘 + 6 条向外伸展的根 */
-var _wishFlareMat = _wishRegFade(_wmat(0x6b4423, {emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.72);
+var _wishFlareMat = _wishRegFade(_wmat(0x6b4423, {emissive: 0x2a1a08, emissiveIntensity: 0.25}), 0.72);
 var _wishFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.80*_WISH_TREE_S, 1.25*_WISH_TREE_S, 1.0*_WISH_TREE_S, 14), _wishFlareMat);
 _wishFlare.position.set(_WISH_TREE.x, _WISH_TREE_Y + 0.5*_WISH_TREE_S, _WISH_TREE.z);
 _wishTreeGroup.add(_wishFlare);
 for (var _wri = 0; _wri < 6; _wri++) {
   var _wang = _wri / 6 * Math.PI * 2 + 0.3;
   var _wroot = new THREE.Mesh(new THREE.SphereGeometry(0.55*_WISH_TREE_S, 12, 8),
-    _wishRegFade(_wmat(0x6b4423, {emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.72));
+    _wishRegFade(_wmat(0x6b4423, {emissive: 0x2a1a08, emissiveIntensity: 0.25}), 0.72));
   _wroot.scale.set(1.6, 0.45, 0.7);
   _wroot.position.set(_WISH_TREE.x + Math.cos(_wang) * 1.25*_WISH_TREE_S, _WISH_TREE_Y + 0.12*_WISH_TREE_S, _WISH_TREE.z + Math.sin(_wang) * 1.25*_WISH_TREE_S);
   _wroot.rotation.y = -_wang;
@@ -8346,13 +8365,13 @@ for (var _wri = 0; _wri < 6; _wri++) {
 /* 树枝：5 条更粗的枝，伸进树冠 */
 [[0.9, 0.5, 0.5], [-0.8, 0.6, -0.6], [0.1, 0.4, 1.0], [-0.5, 0.7, 0.9], [0.6, 0.8, -0.8]].forEach(function (b) {
   var br = new THREE.Mesh(new THREE.CylinderGeometry(0.13*_WISH_TREE_S, 0.24*_WISH_TREE_S, 2.1*_WISH_TREE_S, 8),
-    _wishRegFade(_wmat(0x7a5230, {emissive: 0x2a1a08, emissiveIntensity: 0.4}), 0.7));
+    _wishRegFade(_wmat(0x7a5230, {emissive: 0x2a1a08, emissiveIntensity: 0.25}), 0.7));
   br.position.set(_WISH_TREE.x + b[0] * 0.5*_WISH_TREE_S, _WISH_TREE_Y + 3.55*_WISH_TREE_S, _WISH_TREE.z + b[2] * 0.5*_WISH_TREE_S);
   br.rotation.set(b[2] * 0.5, 0, -b[0] * 0.5);
   _wishTreeGroup.add(br);
 });
 /* 树冠：11 团，更蓬松有层次，带两团金光 */
-var _wishCanopyCols = [0x6fbf5a, 0x8fd07a, 0x9ed67e, 0x6fbf5a, 0x8fd07a, 0xd8b25e, 0x7cc46a, 0xf0c75e, 0x8fd07a, 0x6fbf5a, 0x9ed67e];
+var _wishCanopyCols = [0x8aa87e, 0xa8c19a, 0xadbda0, 0x8aa87e, 0xa8c19a, 0xcbb27e, 0x93b18a, 0xdcc084, 0xa8c19a, 0x8aa87e, 0xadbda0]; /* v43: soft sage + pale gold */
 var _wishCanopySpots = [[0, 5.4, 0, 2.0], [1.5, 4.9, 0.6, 1.3], [-1.4, 5.0, -0.7, 1.35],
   [0.7, 6.1, -0.9, 1.25], [-0.8, 6.0, 0.9, 1.2], [0.2, 4.7, 1.5, 1.15], [-0.3, 6.3, 0.1, 1.1],
   [0, 6.4, 0, 1.1], [1.9, 5.5, -0.4, 1.05], [-1.9, 5.6, 0.5, 1.05], [0.9, 5.2, 1.6, 1.0]];
@@ -8360,15 +8379,15 @@ var _wishCanopyMeshes = [];
 _wishCanopySpots.forEach(function (c, i) {
   var gold = (i === 5 || i === 7);
   var m = new THREE.Mesh(new THREE.SphereGeometry(c[3]*_WISH_TREE_S, 20, 15),
-    _wishRegFade(_wmat(_wishCanopyCols[i], {emissive: gold ? 0x6a4a00 : 0x1e3d12, emissiveIntensity: gold ? 0.7 : 0.5}), 0.55));
+    _wishRegFade(_wmat(_wishCanopyCols[i], {emissive: gold ? 0x6a4a00 : 0x1e3d12, emissiveIntensity: gold ? 0.35 : 0.3 /* v43: dimmer canopy glow */}), 0.55));
   m.material.depthWrite = false; m.renderOrder = 2;
   m.position.set(_WISH_TREE.x + c[0]*_WISH_TREE_S, _WISH_TREE_Y + c[1]*_WISH_TREE_S, _WISH_TREE.z + c[2]*_WISH_TREE_S);
   _wishTreeGroup.add(m); _wishCanopyMeshes.push(m);
 });
 var _wishGlowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: _WISH_GLOW_TEX, color: 0xffe9a8, transparent: true, opacity: 0.6,
+  map: _WISH_GLOW_TEX, color: 0xffe9a8, transparent: true, opacity: 0.3, /* v43: dimmer tree halo */
   blending: THREE.AdditiveBlending, depthWrite: false}));
-_wishGlowSprite.scale.set(13*_WISH_TREE_S, 13*_WISH_TREE_S, 1);
+_wishGlowSprite.scale.set(10*_WISH_TREE_S, 10*_WISH_TREE_S, 1); /* v43: smaller halo */
 _wishGlowSprite.position.set(_WISH_TREE.x, _WISH_TREE_Y + 5.0*_WISH_TREE_S, _WISH_TREE.z);
 _wishTreeGroup.add(_wishGlowSprite);
 /* 地面光晕 + 法阵光环：贴着正式版真实地形走（婆皇岛向东南起坡，中心
@@ -8383,7 +8402,7 @@ function _wishGroundFollow(geo, lift) {
   pos.needsUpdate = true;
 }
 var _wishRingMat = new THREE.MeshBasicMaterial({
-  map: _WISH_GLOW_TEX, color: 0xffe9a8, transparent: true, opacity: 0.32,
+  map: _WISH_GLOW_TEX, color: 0xffe9a8, transparent: true, opacity: 0.15, /* v43: fainter ground halo */
   blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
 var _wishGroundRingGeo = new THREE.PlaneGeometry(9.5*_WISH_TREE_S, 9.5*_WISH_TREE_S, 10, 10);
 _wishGroundRingGeo.rotateX(-Math.PI / 2);
@@ -8391,9 +8410,9 @@ _wishGroundFollow(_wishGroundRingGeo, 0.03);
 var _wishGroundRing = new THREE.Mesh(_wishGroundRingGeo, _wishRingMat);
 _wishGroundRing.position.set(_WISH_TREE.x, _WISH_TREE_Y, _WISH_TREE.z);
 _wishTreeGroup.add(_wishGroundRing);
-var _wishRingGlowMat = new THREE.MeshBasicMaterial({color: 0xffd97a, transparent: true, opacity: 0.5,
+var _wishRingGlowMat = new THREE.MeshBasicMaterial({color: 0xffd97a, transparent: true, opacity: 0.25, /* v43: fainter magic ring */
   blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
-_wishFadeMats.push({m: _wishRingGlowMat, base: 0.5});
+_wishFadeMats.push({m: _wishRingGlowMat, base: 0.25});
 var _wishRingGlowGeo = new THREE.RingGeometry(2.9*_WISH_TREE_S, 3.35*_WISH_TREE_S, 48);
 _wishRingGlowGeo.rotateX(-Math.PI / 2);
 _wishGroundFollow(_wishRingGlowGeo, 0.04);
@@ -8409,7 +8428,7 @@ for (var _wsi = 0; _wsi < 44; _wsi++) {
 }
 _wishSporeGeo.setAttribute('position', new THREE.Float32BufferAttribute(_wishSporePos, 3));
 var _wishSporeMat = new THREE.PointsMaterial({
-  color: 0xffe9a8, size: 0.26*_WISH_TREE_S, transparent: true, opacity: 0.85,
+  color: 0xffe9a8, size: 0.2*_WISH_TREE_S, transparent: true, opacity: 0.45, /* v43: dimmer, smaller fireflies */
   blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true});
 var _wishSpores = new THREE.Points(_wishSporeGeo, _wishSporeMat);
 _wishTreeGroup.add(_wishSpores);
@@ -8478,17 +8497,17 @@ function _wishMakeLantern(scale, bright, own) {
     new THREE.MeshBasicMaterial({color: own ? 0xffc040 : 0xfff3a0, transparent: true, opacity: 0.98}));
   core.scale.set(1, 1.6, 1); core.position.y = -0.3; g.add(core);
   var glow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: _WISH_GLOW_TEX, color: own ? 0xff7a1a : 0xffc06a, transparent: true, opacity: 0.7 * bright,
+    map: _WISH_GLOW_TEX, color: own ? 0xff7a1a : 0xffc06a, transparent: true, opacity: 0.4 * bright, /* v43: dimmer lantern halo */
     blending: THREE.AdditiveBlending, depthWrite: false}));
-  glow.scale.set(3.4, 3.4, 1); g.add(glow);
+  glow.scale.set(2.6, 2.6, 1); g.add(glow); /* v43: smaller halo */
   var light = null;
   if (bright >= 1) {
-    light = new THREE.PointLight(own ? 0xff7a00 : 0xff9a3c, own ? 2.4 : 1.6, 7, 2);
+    light = new THREE.PointLight(own ? 0xff7a00 : 0xff9a3c, own ? 1.2 : 0.8, 7, 2); /* v43: dimmer lantern light */
     light.position.y = -0.3; g.add(light);
   }
   g.scale.setScalar(scale);
   g.userData = {bodyMat: bodyMat, domeMat: domeMat, rimT: rimT, rimB: rimB, flame: flame, core: core,
-    glow: glow, light: light, lightBase: own ? 2.4 : 1.6, bright: bright, baseScale: scale};
+    glow: glow, light: light, lightBase: own ? 1.2 : 0.8, bright: bright, baseScale: scale};
   return g;
 }
 function _wishSetLanternOpacity(L, o) {
@@ -8499,7 +8518,7 @@ function _wishSetLanternOpacity(L, o) {
   u.rimB.material.opacity = 0.95 * o;
   u.flame.material.opacity = 0.95 * o;
   u.core.material.opacity = 0.98 * o;
-  u.glow.material.opacity = 0.7 * u.bright * o;
+  u.glow.material.opacity = 0.4 * u.bright * o; /* v43 */
 }
 function _wishDisposeLantern(g) {
   g.traverse(function (o) {

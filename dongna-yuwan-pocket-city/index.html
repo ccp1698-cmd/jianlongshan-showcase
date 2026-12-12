@@ -1440,16 +1440,17 @@ renderer.outputEncoding=THREE.sRGBEncoding; /* fix17: sample has sRGB output, fo
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.0; /* fix17 sample */ /* v45 fix 2026-12-12: sample render pass 1.02 (was 1.10) — warm light, soft shadows, colour grading so flowers/grass/trees/buildings blend */
 var scene=new THREE.Scene();
-scene.background=new THREE.Color(0x76a55a); /* fix17 sample bg (no fog: formal ortho cam sits 240u away, sample fog 70-115 would fog everything) */ /* v45 fix 2026-12-12 (user: 地面接缝): backstop = the lit land average (measured (165,193,99) in the panorama) so any background that ever peeks through blends with the land instead of a dark seam */ /* v44: ground green — the 300u grass apron died with the terrain, and the panorama on portrait phones shows far beyond the 200x95 ground; green reads as grass */
+scene.background=new THREE.Color(0x76a55a); /* fix17 sample bg */
+scene.fog=new THREE.Fog(0x76a55a,252,330); /* fix18: sample top fade (Fog 0x76a55a 70-115 on its perspective cam) adapted to formal ortho cam 240u from target, EL 35.26deg: depth ~= 240+north*cos(EL), so centre stays clear and the top/north ground melts into deep green, stronger the further zoomed out, seamless vs bg. User 2026-12-12: 拉大后上方的那个效果也没有加上去 */ /* v45 fix 2026-12-12 (user: 地面接缝): backstop = the lit land average (measured (165,193,99) in the panorama) so any background that ever peeks through blends with the land instead of a dark seam */ /* v44: ground green — the 300u grass apron died with the terrain, and the panorama on portrait phones shows far beyond the 200x95 ground; green reads as grass */
 var hemi=new THREE.HemisphereLight(0xffe9c4,0x5d6e42,0.82); /* fix17 sample */ scene.add(hemi); /* v45 fix 2026-12-12: sample render pass 1.05 (was 0.95) */
 var sun=new THREE.DirectionalLight(0xffd28a,1.28); /* fix17 sample */ /* v45 fix 2026-12-12: sample render pass 1.15 (was 1.40) */
-sun.position.set(130-CX,200,90-CZ); sun.castShadow=true; /* ?v=30 (user 2026-12-10 19:2x: 模型的阴影找回来): sun AND target move by (-CX,0,-CZ) — the light direction is identical, only the shadow frustum recentres. The v17 aim put the target at (CX,0,CZ) in SCENE coords, but after the WORLD_OFF shift the map centre in scene space is (0,0,0); the old target sat ~70u east of the real centre, so the frustum missed the central + western map entirely (tourist centre projected past the +60 top). Sun POSITION still does not move (noon, fixed) — it just lives in the same shifted frame as everything else. */
+sun.position.set(100,140,72); sun.castShadow=true; /* fix20 sample sun dir (+25,35,+18)x4, follows cam centre in applyCam3D */ /* ?v=30 (user 2026-12-10 19:2x: 模型的阴影找回来): sun AND target move by (-CX,0,-CZ) — the light direction is identical, only the shadow frustum recentres. The v17 aim put the target at (CX,0,CZ) in SCENE coords, but after the WORLD_OFF shift the map centre in scene space is (0,0,0); the old target sat ~70u east of the real centre, so the frustum missed the central + western map entirely (tourist centre projected past the +60 top). Sun POSITION still does not move (noon, fixed) — it just lives in the same shifted frame as everything else. */
 sun.target.position.set(0,0,0); scene.add(sun.target); /* ?v=30: aim at the MAP CENTRE in scene coordinates — (0,0,0) after the WORLD_OFF shift. ?v=17 aimed at (CX,0,CZ), which is the centre in MAP coordinates, not scene coordinates; that mis-aim left the central + western map outside the shadow camera (no shadows there at all). Centre-aimed, the frustum covers the map, and the sun still reads as true noon, short shadows to the north */
 sun.shadow.mapSize.set(2048,2048); /* v45: softer shadow texels (was 4096) */ /* ?v=17: finer texels — less blocky shadow edges */
-sun.shadow.camera.left=-85; sun.shadow.camera.right=85;
-sun.shadow.camera.top=70; sun.shadow.camera.bottom=-70; /* ?v=30: ±70, not ±60 — with the corrected centre the far NW corner projects to +59.6 in shadow-camera-up, so ±60 leaves it exactly on the edge; ±70 gives real margin for the corners + tall peaks */
+sun.shadow.camera.left=-60; sun.shadow.camera.right=60; /* fix20 texel 120/2048=0.059u = sample 60/1024 */
+sun.shadow.camera.top=50; sun.shadow.camera.bottom=-50; /* ?v=30: ±70, not ±60 — with the corrected centre the far NW corner projects to +59.6 in shadow-camera-up, so ±60 leaves it exactly on the edge; ±70 gives real margin for the corners + tall peaks */
 sun.shadow.camera.near=1; sun.shadow.camera.far=600;
-sun.shadow.bias=-0.0005;
+sun.shadow.bias=-0.0006; /* fix20 sample */
 sun.shadow.normalBias=0.05; /* ?v=17: kills acne on the sloped terrain without detaching small shadows */
 scene.add(sun);
 var fill=new THREE.DirectionalLight(0xffe9d0,0.2); /* fix17 sample */ /* v45 fix 2026-12-12: sample render pass 0.30 (was 0.22) */
@@ -1627,9 +1628,9 @@ var _riverEdgeMat=new THREE.LineBasicMaterial({color:0x4a90b8});
 (function riverDashes(){
   var dashMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.32,side:THREE.DoubleSide});
   var geo=new THREE.PlaneGeometry(0.7,0.05);
-  var dashMesh=new THREE.InstancedMesh(geo,dashMat,36); /* v45: finer river dashes (was 18) */
+  var dashMesh=new THREE.InstancedMesh(geo,dashMat,48); /* fix20 sample count */
   var dummy=new THREE.Object3D(), rnd=_seededRand(20261211), placed=0, tries=0;
-  while(placed<36&&tries<800){
+  while(placed<48&&tries<1000){
     tries++;
     var x=5+rnd()*130, y=2+rnd()*40;
     if(!inWaterAt(x,y)) continue;
@@ -1665,6 +1666,45 @@ var _islMat=new THREE.MeshStandardMaterial({map:_grainTex,roughness:1,side:THREE
     flatPoly(isl.pts,_islMat,0.91,true);
   }
 });
+
+/* --- fix19 bank skirt: sample banks are coplanar tree-to-water; formal
+   land 0.90 / water 0.55 left a cliff gap + hard waterline (user:
+   岸边和岛边完全就是旧版的). Slope every river/island ring from the
+   land edge down into the water, grass -> bank soil -> wet soil. */
+(function buildBankSkirt(){
+  var rows=[[0,0.905,new THREE.Color(0x4a7a3e)],
+            [0.16,0.74,new THREE.Color(0x557f42)],
+            [0.30,0.545,new THREE.Color(0x77694c)]]; /* fix20: grass-dominant, soil only at waterline (fix19 read as pale beach) */
+  var mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});
+  function skirt(pts){
+    var n=pts.length, pos=[], col=[], idx=[];
+    for(var i=0;i<n;i++){
+      var p=pts[i], a=pts[(i+n-1)%n], b=pts[(i+1)%n];
+      var dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz)||1;
+      var nx=-dz/L, nz=dx/L;
+      if(!inWaterAt(p[0]+nx*0.3,p[1]+nz*0.3)){ nx=-nx; nz=-nz; } /* waterward */
+      for(var r=0;r<rows.length;r++){
+        pos.push(p[0]+nx*rows[r][0], rows[r][1], p[1]+nz*rows[r][0]);
+        col.push(rows[r][2].r, rows[r][2].g, rows[r][2].b);
+      }
+      var j=(i+1)%n;
+      for(var r2=0;r2<rows.length-1;r2++){
+        var A=i*3+r2, B=j*3+r2;
+        idx.push(A,B,A+1, B,B+1,A+1);
+      }
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    var m=new THREE.Mesh(geo,mat);
+    m.castShadow=false; m.receiveShadow=true;
+    map.add(m);
+  }
+  (_G.rivers||[]).forEach(skirt);
+  (_G.islands||[]).forEach(function(isl){ skirt(scaledRing(isl.pts,1.03)); });
+  window.__v45bank={skirt:true};
+})();
 /* --- rice paddy plots (Maguai): flat rects, alternating greens + levee border --- */
 /* --- one irregular paddy (user 2026-12-12 06:42: the 蚂拐稻田 is NOT square —
    draw it from the satellite outline; sample paddyPoly, 12 pts, wedge wide
@@ -2058,7 +2098,7 @@ window.__v44ground={rivers:(_G.rivers||[]).length,islands:(_G.islands||[]).lengt
    0.93, outlines 0.932 (below the 3D road ribbons 0.95). */
 var _flat2DMats=[];
 function _flat2DMat(color,maxOp,order){
-  var m=new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+  var m=new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,fog:false}); /* fix18 sample flat2D fog:false */
   _flat2DMats.push({mat:m,max:maxOp,order:order});
   return m;
 }
@@ -2089,7 +2129,7 @@ function _flatRibbon(pts,width,y,mat){
      white) — the far view is the green 3D ground itself, with only the
      pale-blue river + green road ribbons + outlines fading in. */
   var riverMat2D=_flat2DMat(0xa9cfe2,0.95,2);
-  var riverEdge2D=new THREE.LineBasicMaterial({color:0x7fa8b8,transparent:true,opacity:0});
+  var riverEdge2D=new THREE.LineBasicMaterial({color:0x7fa8b8,transparent:true,opacity:0,fog:false});
   _flat2DMats.push({mat:riverEdge2D,max:0.8,order:4});
   (_G.rivers||[]).forEach(function(ring){
     flatPoly(ring,riverMat2D,0.928).renderOrder=2;
@@ -2103,14 +2143,14 @@ function _flatRibbon(pts,width,y,mat){
   (DATA.roads.stubs||[]).forEach(function(st){ lines2D.push(st.pts); });
   (DATA.roads.connectors||[]).forEach(function(c){ lines2D.push(c.pts); });
   lines2D.forEach(function(pts){ _flatRibbon(pts,0.24,0.93,roadMat2D); });
-  var blockMat=new THREE.LineBasicMaterial({color:0x8a9a7a,transparent:true,opacity:0});
+  var blockMat=new THREE.LineBasicMaterial({color:0x8a9a7a,transparent:true,opacity:0,fog:false});
   _flat2DMats.push({mat:blockMat,max:0.7,order:4});
   (_G.islands||[]).forEach(function(isl){
     var pts=isl.pts.map(function(p){ return new THREE.Vector3(p[0],0.932,p[1]); });
     var loop=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),blockMat);
     loop.renderOrder=4; map.add(loop);
   });
-  var paddyMat=new THREE.LineBasicMaterial({color:0x9db98a,transparent:true,opacity:0});
+  var paddyMat=new THREE.LineBasicMaterial({color:0x9db98a,transparent:true,opacity:0,fog:false});
   _flat2DMats.push({mat:paddyMat,max:0.6,order:4});
   (_G.paddyPoly||[]).length&& (function(){
     var pts=_G.paddyPoly.map(function(xy){ return new THREE.Vector3(xy[0],0.932,xy[1]); });
@@ -2455,7 +2495,7 @@ function updateFlat2D(z){
       return selfClear(x,z);
     }
     function plant(x,z,seed,sMin,sMax){
-      if(out.length>=1600) return;
+      if(out.length>=2600) return; /* fix21 density cap */
       if(!accept(x,z)) return;
       var k=Math.floor(x/0.32)+','+Math.floor(z/0.32);
       (planted[k]=planted[k]||[]).push([x,z]);
@@ -2488,24 +2528,24 @@ function updateFlat2D(z){
     }
     var G=DATA.ground||{};
     (G.rivers||[]).forEach(function(ring,ri){
-      ringRow(ring,0.5,0.14,0.32,100+ri*17,0.92);   /* edge row: crowns to water */
-      ringRow(ring,0.9,0.55,0.95,300+ri*23,0.75);   /* second row */
+      ringRow(ring,0.55,0.10,0.34,100+ri*17,0.95);   /* fix19 sample inner row */
+      ringRow(ring,0.8,0.38,0.78,300+ri*23,0.8);   /* fix19 sample outer row */
     });
     (G.islands||[]).forEach(function(isl,ii){
       if(isl.name==='龙碧滩') return; /* sand-beach island keeps its dressing */
-      ringRow(isl.pts,0.48,0.13,0.30,500+ii*19,0.92);
-      ringRow(isl.pts,0.85,0.5,0.85,700+ii*29,0.75);
+      ringRow(isl.pts,0.55,0.10,0.34,500+ii*19,0.95); /* fix19 sample inner row */
+      ringRow(isl.pts,0.8,0.38,0.78,700+ii*29,0.8); /* fix19 sample outer row */
       var xs=isl.pts.map(function(p){return p[0];});
       var zs=isl.pts.map(function(p){return p[1];});
       var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs);
       var z0=Math.min.apply(null,zs), z1=Math.max.apply(null,zs);
       if((x1-x0)*(z1-z0)<2.2) return;
-      for(var gx=x0+0.45;gx<x1;gx+=0.92) for(var gz=z0+0.45;gz<z1;gz+=0.92){
+      for(var gx=x0+0.35;gx<x1;gx+=0.62) for(var gz=z0+0.35;gz<z1;gz+=0.62){ /* fix21 sample interior spacing */
         var seed=900+ii*131+gx*7.3+gz*3.9;
-        if(hash(seed*1.7)>0.78) continue;
+        if(hash(seed*1.7)>0.9) continue;
         var x=gx+(hash(seed)-0.5)*0.5, z=gz+(hash(seed*2.3)-0.5)*0.5;
         if(!inPoly(x,z,isl.pts)) continue;
-        plant(x,z,seed,0.32,0.54);
+        plant(x,z,seed,0.34,0.60); /* fix21 sample s */
       }
     });
     return out;
@@ -2967,10 +3007,22 @@ function shingleTex(){
   g.fillStyle='#8a7a68'; g.fillRect(0,0,128,128);
   var r,c;
   for(r=0;r<128;r+=14){
+    for(c=-16;c<128;c+=16){ var off=(r/14%2)*8;
+      g.globalAlpha=Math.random()*0.22;
+      g.fillStyle=Math.random()<0.5?'#5e5142':'#b3a48c';
+      g.fillRect(c+off,r,16,14); }
+    g.globalAlpha=1;
     g.fillStyle='rgba(110,95,78,0.8)'; g.fillRect(0,r,128,2);
     g.fillStyle='rgba(160,148,130,0.5)'; g.fillRect(0,r+2,128,2);
     for(c=(r/14%2)*8;c<128;c+=16){ g.fillStyle='rgba(110,95,78,0.6)'; g.fillRect(c,r,2,14); }
   }
+  for(var i2=0;i2<900;i2++){ g.globalAlpha=0.08+Math.random()*0.18;
+    g.fillStyle=['#5e5142','#c2b49a','#776854'][(Math.random()*3)|0];
+    g.fillRect(Math.random()*128,Math.random()*128,1.4,1.4); }
+  for(var i3=0;i3<90;i3++){ g.globalAlpha=0.15+Math.random()*0.25;
+    g.fillStyle='#6d8a52';
+    g.fillRect(Math.random()*128,((Math.random()*9)|0)*14+Math.random()*3,2.2,1.6); }
+  g.globalAlpha=1;
   var tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; return tex;
 }
 function coffeeSignTex(){
@@ -4176,39 +4228,31 @@ function _tapRestoreEnlarged(){
     var L2=L+extA+extB, sh=(extB-extA)/2;
     var br=new THREE.Group();
     if(b.susp && b.name==='婆皇吊桥'){
-      /* STONE suspension bridge (2026-12-09 14:43 user: "这个桥是石头制的
-         桥。不是木头的"): stone plank deck 0.60u wide, flat on the banks
-         (local 0.35 = absolute 0.90, land height), twin stone towers,
-         catenary main cables + suspenders, piers pressed into the banks. */
-      var W=0.60, step=(L-0.3)/10, nPl=Math.max(2,Math.round((L2-0.3)/step)+1), i;
-      for(i=0;i<nPl;i++){
-        var x=sh-L2/2+0.15+i*(L2-0.3)/(nPl-1);
-        sBox(0.32,0.07,W,_bridgeMats45.stone,x,0.35,0,br);
-      }
-      [-L/4,L/4].forEach(function(tx){
-        sBox(0.14,1.5,0.14,_bridgeMats45.stone,tx,1.1,0.35,br);
-        sBox(0.14,1.5,0.14,_bridgeMats45.stone,tx,1.1,-0.35,br);
-        sBox(0.16,0.16,0.95,_bridgeMats45.stone,tx,1.82,0,br);
+      /* fix21 strict sample (user: 严格按小样): wood plank deck W0.34,
+         woodDark twin towers 0.85, catenary cables — sample buildBridges3D
+         verbatim proportions, deck kept at formal land level local 0.35. */
+      var W=0.34;
+      _bridgeBase45(br,L2,W,_bridgeMats45.wood,_bridgeMats45.woodDark,0.35);
+      [-1,1].forEach(function(sg){
+        var tx=sg*L*0.28;
+        [-1,1].forEach(function(sz){
+          sBox(0.08,0.85,0.08,_bridgeMats45.woodDark,tx,0.35+0.425-0.1,sz*(W/2+0.02),br);
+        });
+        sBox(0.08,0.07,W+0.16,_bridgeMats45.woodDark,tx,0.35+0.72,0,br);
       });
-      [0.38,-0.38].forEach(function(z){
-        /* catenary between the tower tops (local y 1.82 at x=±L/4), dipping
-           to 0.6 mid-span; straight anchor runs from each tower down to
-           the deck ends (local 0.35). */
-        var cableY=function(xx){ return 0.6+1.22*Math.pow(xx/(L/4),2); };
-        var pts=[[-L2/2,0.35],[-L/4,1.82]];
-        for(var k=-4;k<=4;k++){ var cx=k*L/16; pts.push([cx,cableY(cx)]); }
-        pts.push([L/4,1.82],[L2/2,0.35]);
-        for(var s2=0;s2<pts.length-1;s2++)
-          _strut45(pts[s2][0],pts[s2][1],z,pts[s2+1][0],pts[s2+1][1],z,0.02,_bridgeMats45.steel,br);
-        for(var s3=-3;s3<=3;s3++){
-          var sx=s3*L/16;
+      [-1,1].forEach(function(sz){
+        var z=sz*(W/2+0.02);
+        var cableY=function(x){ return 0.35+0.45+0.33*Math.pow(x/(L*0.28),2); };
+        var pts=[[-L2/2,0.35]];
+        for(var k=-4;k<=4;k++) pts.push([k*L*0.28/4,cableY(k*L*0.28/4)]);
+        pts.push([L2/2,0.35]);
+        for(var k2=0;k2<pts.length-1;k2++)
+          _strut45(pts[k2][0],pts[k2][1],z,pts[k2+1][0],pts[k2+1][1],z,0.02,_bridgeMats45.steel,br);
+        for(var k3=-3;k3<=3;k3++){
+          var sx=k3*L*0.28/4;
           _strut45(sx,cableY(sx),z,sx,0.39,z,0.012,_bridgeMats45.steel,br);
         }
       });
-      /* 2026-12-09 14:42 user: "上下两个桥墩都移到岸边压在地里" — piers
-         1.0u in from the deck ends, sunk so their tops are flush with land. */
-      sBox(0.55,0.3,0.7,_bridgeMats45.stone,sh-L2/2+1.0,0.2,0,br);
-      sBox(0.55,0.3,0.7,_bridgeMats45.stone,sh+L2/2-1.0,0.2,0,br);
     } else if(b.susp){
       /* 科圩索桥 (user 2026-12-10: 按图片的桥做模型 — flat slender dark
          deck, railings both sides, thin cables fanning from the deck up
@@ -4300,7 +4344,7 @@ function _tapRestoreEnlarged(){
     if(name==='瀑上圩场'){ place(marketRow(),p[0],p[1],ROT[name],undefined,name); return; } /* v44 photo: two-storey Zhuang stilt house + front corridor + banana trees (replaces pavilionS) */
     if(name==='咖啡攻略'){ place(cafeCabin(),p[0],p[1],ROT[name],undefined,name); return; } /* v44 photo: shingle-roof wooden cafe + Coffee game sign + paddy + pink flowers (replaces stiltHouse) */
     if(name==='天空之镜'){ place(hilltopMirror(),p[0],p[1],undefined,undefined,name); return; } /* v44 photo: grassy hilltop + stone steps (new model; spot had none) */ // ?v=13 (user 2026-12-10 01:17: 按实拍重做树屋）: tree + cabin + balcony + deck + steps + flowers at the same spot (24.78,17.63), front (+z) south to kml-06. ?v=14 (user 2026-12-10 06:08: 大小按候月台的): measured live at formal z=30 — 候月台 38.7px tall / 31.5px wide, treehouse @0.85 62.9px / 49.0px (1.63x / 1.56x); 0.85 -> 0.55 so height 40.7px (105%) and width 31.7px (101%) match 候月台. Look, position, front unchanged; feet stay planted (place origin at heightAt-0.05, uniform scale)
-    if(HOUSE[name]){ place(stiltHouse(HOUSE[name],HOUSE[name]*0.68,name==='安平游客中心',name==='安平游客中心',name==='安平游客中心'),p[0],p[1],ROT[name],name==='安平游客中心'?0.5:undefined /* v45 fix 2026-12-12 (user 08:12: 调小一倍，变一半大 — sample-aligned, sample 1.1x0.7 -> 0.55x0.35): 0.56 -> 0.5 (x0.5 of the model's natural size) */,name) /* v44: generic house -> Zhuang stilt house (sample builder); w/d from the HOUSE dict, d=w*0.68, two-storey only for Anping */; return; } /* v5 (user: 游客中心太大、挡住后面的路线): Anping Visitor Center uniformly x0.7 (whole model incl. roof/door); door still faces the entrance, position unchanged; other houses untouched */
+    if(HOUSE[name]){ place(stiltHouse(HOUSE[name],HOUSE[name]*0.68,name==='安平游客中心',name==='安平游客中心',name==='安平游客中心'),p[0],p[1],ROT[name],name==='安平游客中心'?0.61:undefined /* fix21 sample w0.55 */ /* v45 fix 2026-12-12 (user 08:12: 调小一倍，变一半大 — sample-aligned, sample 1.1x0.7 -> 0.55x0.35): 0.56 -> 0.5 (x0.5 of the model's natural size) */,name) /* v44: generic house -> Zhuang stilt house (sample builder); w/d from the HOUSE dict, d=w*0.68, two-storey only for Anping */; return; } /* v5 (user: 游客中心太大、挡住后面的路线): Anping Visitor Center uniformly x0.7 (whole model incl. roof/door); door still faces the entrance, position unchanged; other houses untouched */
     if(name==='候月台'){ place(hallStepsS(0.25),p[0],p[1],ROT[name],undefined,name); return; } /* v45 fix 2026-12-12 (user: 两个亭子互换 — sample-aligned): west-shore spot now gets the hall-with-steps model (r 0.25, railing gap + 2 stone steps, front to the kml-05 shore path south, rot 2.92); the big generic pavilion moved to 四面厅 */
     if(PAV[name]){ place(pavilionS(PAV[name]/2),p[0],p[1],ROT[name],undefined,name) /* v44: generic pavilion -> sample pavilion (stone platform + columns + double-tier cone roof); r=PAV/2 so the footprint diameter matches the old platform width */; return; }
     if(name==='松鼠长廊'){
@@ -4588,7 +4632,7 @@ function _tapRestoreEnlarged(){
       lg.add(cyl(0.025,0.03,0.26,WOODD_B,x,0.23,-0.14,6)); });
     lg.add(box(0.66,0.025,0.025,WOODD_B,0,0.30,0.14));
     lg.add(box(0.66,0.025,0.025,WOODD_B,0,0.30,-0.14));
-    var rf=gableRoof(0.76,0.5,0.14,ROOF); rf.position.y=0.36; lg.add(rf);
+    var rf=gableRoofTex(0.76,0.5,0.14,new THREE.MeshStandardMaterial({map:shingleTex(),roughness:0.9}),WOOD_DARK); rf.position.y=0.36; lg.add(rf); /* fix21 sample corridor shingle roof (was grey ROOF) */
     place(lg,38.32,30.27,0.82,undefined,null); /* v39 (2026-12-11, v39-trace: 长廊 B 跟游客中心同向位移 (+3.42,-3.92)): (34.29,34.26)->(37.71,30.34); 相对游客中心偏移 (-0.71,+0.76)、中心距 1.04、西北方向不变; rot 1.081、scale 0.4 不动 (v33: (38.09,31.18)->(37.51,30.75), 同一位移规则) */ /* v9 (user: 长廊放长红圈里): centre (37.75,29.61) -> (38.09,31.18) (long-loop centre, red-circle screenshot, calibrated RMS 0.92px), rot 0.889 -> 1.081 (long-loop axis, plane dir (0.471,-0.882)), scale 0.4 unchanged. */ /* v7 (user: 长廊调大回 0.4、和游客中心左边并排): rot 0.889 (parallel to the centre), centre 0.60u from the centre along its local -Z (roof half-depth 0.295 + corridor roof half-depth 0.24 + 0.06 gap), snug on its left hand side. Scale 0.2 -> 0.4. */
   })();
 })();
@@ -4665,9 +4709,10 @@ function syncFromFormal(cx,cy,z){
      portrait maps to zoom 0.53, the sample's whole-map default (0.52). */
   var w=canvas.clientWidth||window.innerWidth, h=canvas.clientHeight||window.innerHeight;
   var aspect=w/h, halfHFit=Math.max(10,38/aspect);
-  zoom=Math.max(0.5,Math.min(14, z*2*halfHFit/h ));
+  zoom=Math.max(0.5,Math.min(21, z*2*halfHFit/h )); /* fix21 cap for MAXZOOM72 */
   if(typeof updateFlat2D==='function') updateFlat2D(z); /* v45: far-view 2D base fade */ /* v6 (user: 最近的视角要和 2D 正式版一样近): old cap 6 clipped max zoom on phones (z=48 needs zoom 9.4 on 390px portrait) — closest view stopped at effective z~31, not 48. Cap 14 lets formal MAXZOOM 48 through; setCam is still the real limit. */
-  camTarget.set(cx-CX,0.6+(window._wishCamLift||0),cy-CZ); // ?v=17: _wishCamLift stays 0 (the v16 flight lift is removed — labels must not drift with the lantern); the +0.6 base and the lift slot are untouched
+  camTarget.set(cx-CX,0.6+(window._wishCamLift||0),cy-CZ);
+  sun.position.set(cx-CX+100,140,cy-CZ+72); sun.target.position.set(cx-CX,0,cy-CZ); /* fix20 sample: sun+shadow box follow target */ // ?v=17: _wishCamLift stays 0 (the v16 flight lift is removed — labels must not drift with the lantern); the +0.6 base and the lift slot are untouched
   map.rotation.y=BASE_ROT;
   map.updateMatrixWorld(true); /* projection (projectPt) reads map.matrixWorld */
   fitCamera();
@@ -4792,7 +4837,7 @@ const cam={cx:70,cy:20,z:2.5,tx:70,ty:20,tz:2.5,rot:0,trot:0,vx:0,vy:0,vrot:0};
 // blank green with nothing to read. At 48 the phone still shows ~8 units
 // (~450 m): a proper close-up of one island/spot with context. The label
 // close-up needs z>=~21 on a phone, so 48 keeps headroom above it.
-const MAXZOOM=48;
+const MAXZOOM=72; /* fix21 strict sample: sample dist>=14 FOV40 => z~72 phone */
 let CW=0,CH=0,DPR=1, lastT=0;
 // view cache: an OVERSIZED canvas holding the ground (vector-drawn at the
 // exact current device resolution), centred on the cache camera.
@@ -8095,7 +8140,12 @@ stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.s
     // from the clamped position — a no-op when nothing was clamped — so
     // the finger stays glued to the map in both directions.
     downCam[0]=cam.tx+wx; downCam[1]=cam.ty+wy;
-    cam.cx=cam.tx; cam.cy=cam.ty;
+    /* fix18 sample smoothness: drag moves the TARGET only; the live
+       camera lerps after it at 8/s in tick (sample kPan), giving the
+       sample's smooth trailing feel instead of the old rigid 1:1.
+       Markers project through the same live camera, so they stay
+       glued to the terrain (the 2026-11-28 float was markers vs
+       terrain, not finger lag). */
     // track flick velocity (screen px/s -> plane units/s) for release inertia
     const now=performance.now(), dt=Math.max(1,now-lastMoveT)/1000;
     if(lastMovePos){
@@ -8139,20 +8189,22 @@ stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.s
     // a clamped pinch-pan left the anchor stale, deadening the return.
     pinch0.world[0]=cam.tx+rx; pinch0.world[1]=cam.ty+ry;
     cam.tz=nz;
-    cam.cx=cam.tx; cam.cy=cam.ty; cam.z=cam.tz; cam.rot=0; cam.trot=0;
+    /* fix18 sample smoothness: pinch sets targets only; tick lerps
+       pan at 8/s and zoom at 6/s (sample kPan/kZoom). */
+    cam.rot=0; cam.trot=0;
   }});
 function ptrUp(e){
   const wasPan=ptrs.size===1&&downPos;
   const wasPinch=pinch0!==null;
   ptrs.delete(e.pointerId);
-  if(wasPan&&Math.hypot(panVel[0],panVel[1])>2){
-    // flick inertia: keep sliding, friction decays it (loop applies it).
-    // Cap the speed: the velocity is measured from the last two move
-    // events, so a burst of synthetic / very fast events must not fling
-    // the map across the world (realistic flicks stay well under this).
-    let vx=panVel[0]*0.6, vy=panVel[1]*0.6;
+  if(wasPan&&performance.now()-lastMoveT<90&&Math.hypot(panVel[0],panVel[1])>0.02){
+    // fix18 sample glide: release velocity as measured, capped at
+    // 12 u/s (sample MAXV; a fast flick carries ~4u), decay 3.2/s in
+    // tick, stop <0.02 u/s. Was *0.6 capped 150 (old feel / fling).
+    // Stale guard: holding still before release must not fling.
+    let vx=panVel[0], vy=panVel[1];
     const sp=Math.hypot(vx,vy);
-    if(sp>150){vx*=150/sp; vy*=150/sp;}
+    if(sp>12){vx*=12/sp; vy*=12/sp;}
     cam.vx=vx; cam.vy=vy;
   }
   if(ptrs.size===1){const p=[...ptrs.values()][0];downPos=[p[0],p[1]];downCam=[cam.tx,cam.ty];lastMoveT=performance.now();lastMovePos=[p[0],p[1]];panVel=[0,0];}
@@ -8301,7 +8353,7 @@ function tick(now){
     if((_ic[1]<cam.ty&&cam.vy>0)||(_ic[1]>cam.ty&&cam.vy<0))cam.vy=0;
     cam.tx=_ic[0]; cam.ty=_ic[1];
     const dec=Math.exp(-dt*3.2); cam.vx*=dec; cam.vy*=dec; /* v45: fine-sample glide (was 15/s — see comment above) */
-    if(Math.hypot(cam.vx,cam.vy)<0.4){cam.vx=cam.vy=0;}
+    if(Math.hypot(cam.vx,cam.vy)<0.02){cam.vx=cam.vy=0;} /* fix18 sample glide stop */
   }
   // v45: eased camera flight — while a flight runs, both the target and
   // the live camera are written directly (the 0.12 s damping would
@@ -8312,7 +8364,7 @@ function tick(now){
     const _fe=_fp<0.5?4*_fp*_fp*_fp:1-Math.pow(-2*_fp+2,3)/2;
     const _fx=_camFlight.from.x+(_camFlight.to.x-_camFlight.from.x)*_fe;
     const _fy=_camFlight.from.y+(_camFlight.to.y-_camFlight.from.y)*_fe;
-    const _fz=_camFlight.from.z+(_camFlight.to.z-_camFlight.from.z)*_fe;
+    const _fz=1/((1/_camFlight.from.z)+((1/_camFlight.to.z)-(1/_camFlight.from.z))*_fe); /* fix18: sample flight lerps dist; z~1/dist */
     cam.tx=cam.cx=_fx; cam.ty=cam.cy=_fy; cam.tz=cam.z=_fz;
     cam.vx=cam.vy=0;
     if(_fp>=1) _camFlight=null;
@@ -8322,8 +8374,8 @@ function tick(now){
   cam.rot=0; cam.trot=0; cam.vrot=0;
   _meSmoothHeading(dt); // ?v=100: ease the cone heading toward the latest reading (shortest arc); the map stays north-up
   // damped follow (frame-rate independent: same feel at 60 Hz and 120 Hz)
-  const k=1-Math.exp(-dt/0.12);
-  cam.cx+=(cam.tx-cam.cx)*k; cam.cy+=(cam.ty-cam.cy)*k; cam.z+=(cam.tz-cam.z)*k;
+  const kPan=1-Math.exp(-dt*8), kZoom=1-Math.exp(-dt*6); /* fix18 sample kPan/kZoom */
+  cam.cx+=(cam.tx-cam.cx)*kPan; cam.cy+=(cam.ty-cam.cy)*kPan; cam.z+=(cam.tz-cam.z)*kZoom;
   // pan clamp (defensive): the damped camera can only leave the bounds if
   // a resize moved them or a path above missed a clamp — pull it back.
   const _dc3=clampCentre(cam.cx,cam.cy,cam.z); cam.cx=_dc3[0]; cam.cy=_dc3[1];

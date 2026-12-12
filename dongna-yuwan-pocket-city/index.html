@@ -1326,7 +1326,7 @@ renderer.toneMappingExposure = 1.0;   // user 2026-12-12 06:49: full render
 // of each glaring on its own (was 1.10).
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xa9d18c); /* v46 S119 land lighter */ /* v46 S97 land backdrop light green */
+scene.background = new THREE.Color(0x8cbb6e); /* v46 S123 grey reverted, sample green backdrop */ /* v46 S97 land backdrop light green */
 /* v46 S42: fog gradient removed per user */ window.__fogRemoved = true;
 
 const camera = new THREE.PerspectiveCamera(40, 1, 1, 300); /* v46 S72 depth precision */
@@ -1419,8 +1419,8 @@ function grainTexture(base, tones){
 // island green so the islands read as the deeper layer, still soft and
 // uniform, not washed white and nowhere near the river blue. Islands
 // keep the current #76a55a family unchanged (below).
-const grainTex = grainTexture('#a9d18c', /* v46 S119 land lighter, islands unchanged */ /* v46 S93 land colour back to sample, islands unchanged */
-  ['#9ac67c', '#82b163', '#7aa95c', '#a5cd86', '#90bd72']);
+const grainTex = grainTexture('#8cbb6e', /* v46 S123 grey reverted, sample green land, islands unchanged */ /* v46 S93 land colour back to sample, islands unchanged */
+  ['#9ac67c', '#82b163', '#7aa95c', '#a5cd86', '#90bd72'] /* v46 S123 sample green grain tones */);
 grainTex.repeat.set(600, 450); /* v46 F58 same grain scale on bigger plane */   // land plane UV 0..1 over 400x300u
 // Land plane is 400x300u (plane x -130..270, y -127.5..172.5) — far larger
 // than the 140x45 map on purpose. The old 200x95 plane ended at plane
@@ -5059,6 +5059,145 @@ window.__updateSmallTreeFade=function(){
   });
   window.__pbr={standardMats:std,aces:true,exposure:1.0,softShadow:true,
     wholeMap:true,hemisphere:0.9,sun:1.26,shadowRadius:6,anisotropy:8};
+})();
+/* v46 S122 rendering sample params + anti-lag tiers */
+(function(){
+  const isMobileTier = !!((navigator.userAgentData && navigator.userAgentData.mobile) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    (window.matchMedia && matchMedia('(pointer: coarse)').matches &&
+     Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 820));
+  const shadowSize = isMobileTier ? 1024 : 2048;
+  const anisotropyCap = isMobileTier ? 4 : 8;
+  const pixelRatioCap = 2;
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, pixelRatioCap);
+
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.03;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight, true);
+  scene.fog = null; window.__fogRemoved = true;
+
+  /* Main light: colour/intensity from the sample; SUN_OFF angle untouched. */
+  sun.color.set(0xffd9a3); sun.intensity = 1.7;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  sun.shadow.normalBias = 0.02;
+  /* Hemisphere: cold sky + existing green ground bounce. */
+  scene.traverse(function(o){
+    if(o.isHemisphereLight){
+      o.color.set(0xd6ecff); o.groundColor.set(0x5d6e42); o.intensity = 0.36;
+    }
+  });
+  fill.color.set(0xd6ecff); fill.intensity = 0.12;      /* cold fill */
+  bounce.color.set(0xffc98a); bounce.intensity = 0.22;  /* SW warm bounce */
+
+  /* Tiny gradient environment (64x32 equirect -> PMREM), no fog. */
+  const envCanvas = document.createElement('canvas');
+  envCanvas.width = 64; envCanvas.height = 32;
+  const eg = envCanvas.getContext('2d');
+  const grad = eg.createLinearGradient(0, 0, 0, 32);
+  grad.addColorStop(0, '#d6ecff');
+  grad.addColorStop(0.52, '#ffd9a3');
+  grad.addColorStop(1, '#5d6e42');
+  eg.fillStyle = grad; eg.fillRect(0, 0, 64, 32);
+  const envTex = new THREE.CanvasTexture(envCanvas);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.encoding = THREE.sRGBEncoding;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromEquirectangular(envTex);
+  scene.environment = envRT.texture;
+  envTex.dispose(); pmrem.dispose();
+
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  function applyRenderMaterials(){
+    const seenMats = new Set(), seenTex = new Set();
+    let standardMats = 0, textures = 0;
+    scene.traverse(function(o){
+      if(!o.isMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){
+        if(!m || seenMats.has(m)) return;
+        seenMats.add(m);
+        if(m.isMeshStandardMaterial){
+          standardMats++;
+          m.envMapIntensity = 0.18;
+        }
+        Object.keys(m).forEach(function(k){
+          const v = m[k];
+          if(v && v.isTexture && !seenTex.has(v)){
+            seenTex.add(v); textures++;
+            v.anisotropy = Math.min(anisotropyCap, maxAnisotropy);
+            v.needsUpdate = true;
+          }
+        });
+      });
+    });
+    /* Water colour/map untouched; only roughness + env reflection. */
+    riverMat.roughness = 0.42;
+    riverMat.envMapIntensity = 0.5;
+    return {standardMats:standardMats, textures:textures};
+  }
+  let applied = applyRenderMaterials();
+  /* Later formal scripts add a few materials after this block; re-apply
+     once they have run so their env intensity/anisotropy match too. */
+  [0, 600, 2000].forEach(function(ms){
+    setTimeout(function(){ applied = applyRenderMaterials(); syncRenderTune(); }, ms);
+  });
+
+  let lowFpsSamples = 0, pixelRatioDropped = false;
+  const tuneStart = performance.now();
+  function syncRenderTune(){
+    window.__renderTune = {
+      layer:'S122', mobileTier:isMobileTier,
+      exposure:renderer.toneMappingExposure,
+      sunColor:'0xffd9a3', sunIntensity:sun.intensity,
+      sunOffset:SUN_OFF.toArray(),
+      hemisphereSky:'0xd6ecff', hemisphereGround:'0x5d6e42',
+      hemisphereIntensity:0.36,
+      fillColor:'0xd6ecff', fillIntensity:fill.intensity,
+      bounceColor:'0xffc98a', bounceIntensity:bounce.intensity,
+      shadowType:'PCFSoft', shadowMapSize:sun.shadow.mapSize.x,
+      shadowNormalBias:sun.shadow.normalBias, shadowRadius:sun.shadow.radius,
+      environment:'tiny-gradient-pmrem', environmentIntensity:0.18,
+      waterRoughness:riverMat.roughness,
+      waterEnvMapIntensity:riverMat.envMapIntensity,
+      anisotropyCap:anisotropyCap,
+      anisotropyApplied:Math.min(anisotropyCap, maxAnisotropy),
+      pixelRatioCap:pixelRatioCap, pixelRatio:pixelRatio,
+      pixelRatioDropped:pixelRatioDropped,
+      fog:!!scene.fog, standardMats:applied.standardMats,
+      textures:applied.textures
+    };
+    if(window.__pbr){
+      window.__pbr.exposure = 1.03; window.__pbr.sun = 1.7;
+      window.__pbr.hemisphere = 0.36;
+      window.__pbr.anisotropy = anisotropyCap;
+      window.__pbr.environmentIntensity = 0.18;
+    }
+  }
+  syncRenderTune();
+
+  /* Anti-lag: mobile starts at pixelRatio cap 2; only a sustained low
+     frame rate (3 one-second samples under 28fps after warm-up) drops
+     it to 1.5, once, with no oscillation back up. */
+  if(isMobileTier && pixelRatio > 1.5){
+    const lagTimer = setInterval(function(){
+      if(performance.now() - tuneStart < 6000) return;
+      if(fps > 0 && fps < 28){
+        lowFpsSamples++;
+        if(lowFpsSamples >= 3){
+          pixelRatio = 1.5; pixelRatioDropped = true;
+          renderer.setPixelRatio(pixelRatio);
+          renderer.setSize(window.innerWidth, window.innerHeight, true);
+          syncRenderTune();
+          clearInterval(lagTimer);
+        }
+      } else {
+        lowFpsSamples = 0;
+      }
+    }, 1000);
+  }
 })();
 function tick(){
   requestAnimationFrame(tick);

@@ -42,13 +42,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #markers.focus .mk.dest-mk .stk{opacity:1;visibility:visible;pointer-events:none;animation-play-state:running;transition:opacity .35s ease,scale .45s cubic-bezier(.34,1.3,.64,1),filter .45s ease,visibility 0s} /* ?v=126 g26 (user 2026-12-04 00:16: 贴纸点不开了）: 目的地贴纸也不接点击 — 点穿过去，下面被盖住的圆点才能点到；淡入 350ms（换站时旧目的地走上面那条淡出、新目的地走这条淡入）；scale 不写——.stk.dest 的 scale:2 照旧，放大仍走原来的弹簧曲线 */
 #markers.focus .mk.dest-mk span.lb{display:block;--labelOp:1;--labelScale:1}
 #markers.focus .mk.dest-mk span.lb,#markers .mk.tour-stop span.lb{left:calc(-15px - var(--rbHalf,26px))!important;top:calc(100% + 2px)!important;transform:translateX(-50%) scale(var(--labelScale,1))!important;transform-origin:center!important} /* v46 S144 nav label under the 实景 button, uniform */
-body.touring #markers .mk.tour-stop:not(.nolabel) span.lb{display:block;--labelOp:1;--labelScale:1} /* ?v=30 (user 2026-12-10 19:15: 文字标注也要出现！导航时): while a tour is running, every tour stop's text label shows — same treatment as the focus destination label (display:block + --labelOp:1 on the span, so it shows even with the 景点标注 switch off). :not(.nolabel) keeps WC/停车场 label-free. Gated on body.touring, so ending the tour restores switch-following automatically. */ /* ?v=126 导航聚焦标签 (user 2026-12-03 20:18: 聚焦时也显示目的地的文字标签，哪怕标注开关关着)。--labelOp 直接写在 span 上，盖掉从 .mk 继承的 0；display:block 盖掉 .mk span.lb 的 none。只命中 .dest-mk（当前目的地），其他点照旧；focus 一摘（导航/游览结束）自动恢复跟开关走 */
+body.touring #markers .mk.tour-next:not(.nolabel) span.lb{display:block;--labelOp:1;--labelScale:1} /* v46 S207 only next stop label */ /* ?v=30 (user 2026-12-10 19:15: 文字标注也要出现！导航时): while a tour is running, every tour stop's text label shows — same treatment as the focus destination label (display:block + --labelOp:1 on the span, so it shows even with the 景点标注 switch off). :not(.nolabel) keeps WC/停车场 label-free. Gated on body.touring, so ending the tour restores switch-following automatically. */ /* ?v=126 导航聚焦标签 (user 2026-12-03 20:18: 聚焦时也显示目的地的文字标签，哪怕标注开关关着)。--labelOp 直接写在 span 上，盖掉从 .mk 继承的 0；display:block 盖掉 .mk span.lb 的 none。只命中 .dest-mk（当前目的地），其他点照旧；focus 一摘（导航/游览结束）自动恢复跟开关走 */
 #destDot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:10} /* ?v=126 ghost dot: 目的地圆点的顶层影子——只画圆点、不挡点击（pointer-events:none），位置/外观由 _destDotSyncPos/_destDotSyncLook 跟着目的地圆点同步，盖在所有贴纸之上（目的地 .mk 现为 z-index:2，仍保留影子做双保险） */
 #destDot i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;position:relative} /* 尺寸/底色/字号/边框/阴影由 JS 从真实圆点复制（getComputedStyle），这里只给定型 */
 .mk i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fffdf6;box-shadow:0 0 0 1.5px rgba(38,60,53,.35),0 1px 4px rgba(38,60,53,.45);position:relative;z-index:2} /* 2026-12-03 ?v=126: 圆标提到贴纸上层（.stk 是定位元素会盖住 static 的圆标；红标 .tour-next i 同一个元素，一并在上） */
 .mk.major i{width:22px;height:22px;background:#2e5d43;color:#fff;font:700 11px/1 var(--sans)}
 .mk.minor i{width:14px;height:14px;background:#4a7a5c}
-.mk.visitor-star i{width:20px;height:20px;background:transparent;border:none;border-radius:50%;box-shadow:none;clip-path:none;filter:none} /* v46 S149+S169 visitor centre: parking-style red disc */
+.mk.visitor-star i{width:26px;height:26px;background:transparent;border:none;border-radius:0;box-shadow:none;clip-path:none;filter:none} /* v46 S198+S199 visitor style6 icon bigger */
 .mk.visitor-star i svg{width:100%;height:100%;display:block}
 /* 2026-11-28 23:14: the two peaks (千层红山/依娜山） used to be brown
    22px squares (.mk.peak) — user asked for the same green round dot as
@@ -80,7 +80,12 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 .mk.gate span.lb{left:25px}
 .mk.gate span.lb{color:#8a2f27;border-color:#b03a2e;background:rgba(255,246,230,.94)} /* v45 fix: 入口 label red, like the sample .isl.ent */
 .mk[aria-label="相思阿秀"] span.lb{left:50%;top:calc(100% + 6px);transform:translateX(-50%) scale(var(--labelScale,1));transform-origin:top center} /* v45 fix: 相思阿秀 label sits below the dot/island (sample dy:32), not over the island */
-#markers.labels .mk span.lb{display:block}
+#markers.labels .mk span.lb{display:block;font-size:13px;padding:3px 9px;border-radius:12px} /* v46 S216 all-labels bigger */
+html[lang="en"] #markers .island-name[data-island="婆皇岛"],html[lang="en"] #markers .island-name[data-island="蓬莱岛"]{width:80px!important;min-width:80px!important;max-width:80px!important;height:48px!important;min-height:48px!important;max-height:48px!important} /* v46 S217 EN long island name taller box */
+html[lang="en"] #markers .island-name[data-island="婆皇岛"] .isl-tx,html[lang="en"] #markers .island-name[data-island="蓬莱岛"] .isl-tx{white-space:normal!important;text-align:center;line-height:1.15!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important} /* v46 S217+S219 EN long name two rows wrap */
+html[lang="en"] #markers .island-name[data-island="伦岛"]{width:96px!important;min-width:96px!important;max-width:96px!important} /* v46 S217 EN Lun Island widened */
+html[lang="en"] #markers .island-name[data-island="那兰岛"]{width:108px!important;min-width:108px!important;max-width:108px!important} /* v46 S217 EN Nalan Island widened */
+html[lang="en"] #markers.labels .mk span.lb{font-size:12px;padding:3px 9px} /* v46 S216 EN labels bigger */
 #markers.labels .mk.nolabel span.lb{display:none}
 #markers.focus .mk.dest-mk.nolabel span.lb{display:block;--labelOp:1;--labelScale:1} /* ?v=31 item 4 (user 2026-12-10 20:44: 导航的目的地都要加上文字标注): REVERSED — the destination label shows for ALL destinations during nav, including WC/停车场 (the old display:none here hid it even as the active destination). The switch-time nolabel rule (line 74) is untouched: nolabel spots still never show labels via the 景点标注 switch, only as the navigation destination. */
 /* ?v=127-osmroad push 52 (user 2026-12-07): facility/boat markers.
@@ -113,6 +118,7 @@ html[lang="en"] .mk span.lb{writing-mode:horizontal-tb;text-orientation:mixed;le
 #me{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;display:none;align-items:center;justify-content:center;z-index:5} /* ?v=98: dot enlarged (was 30px box / 16px dot) — readable at a glance on the phone */
 #meDir{position:absolute;width:56px;height:56px;left:50%;top:50%;margin:-28px 0 0 -28px;border-radius:50%;background:conic-gradient(from 328deg,rgba(26,115,232,.45) 0deg,rgba(26,115,232,.45) 64deg,rgba(26,115,232,0) 64deg);transform:rotate(var(--meHead,0deg));z-index:0;pointer-events:none} /* ?v=98: heading cone — 64° sector centred on north (0° = up); the map is always north-up so heading degrees map 1:1 to CSS rotate. ?v=100: NO CSS transition here — the heading is smoothed in JS (_meSmoothHeading, shortest-arc exponential); a linear CSS transition would spin 359°->1° the long way round and double-smooth the JS easing */
 #meAcc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid rgba(26,115,232,.35);background:rgba(26,115,232,.07);border-radius:50%;pointer-events:none;display:none;z-index:0} /* ?v=98: GPS accuracy ring — shown when the fix is poor (accuracy > 25 m); diameter set per frame in positionMarkers (2*accuracy, 1u = cam.z px, capped at 400 px). It says "you are somewhere in this circle" instead of a confidently-wrong dot. */
+#me i{display:none} /* v46 S199 blue round dot deleted per user */
 #me i{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 3px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4);animation:mepulse 2s infinite}
 #me.stale i{background:#9aa0a6;box-shadow:0 0 0 3px rgba(154,160,166,.4),0 1px 6px rgba(0,0,0,.4);animation:none} /* ?v=98: stale dot — grey, no pulse: the fix is old/coarse, don't trust it (user 2026-12-02 10:48) */
 @keyframes mepulse{0%{box-shadow:0 0 0 3px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 12px rgba(26,115,232,.15),0 1px 6px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 3px rgba(26,115,232,.4),0 1px 6px rgba(0,0,0,.4)}}
@@ -678,7 +684,7 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 #stage{background:#ffffff}
 /* user 2026-12-12: entrance red square removed, sample pill label
    always shown, shifted right so it does not cover the road */
-.mk.gate i{display:flex!important;width:20px;height:20px;background:transparent;border:none;border-radius:50%;box-shadow:none;filter:none} /* v46 S150+S169 entrance: parking-style red disc */
+.mk.gate i{display:flex!important;width:26px;height:26px;background:transparent;border:none;border-radius:0;box-shadow:none;filter:none} /* v46 S198+S199 entrance style6 icon bigger */
 .mk.gate i svg{width:100%;height:100%;display:block}
 .mk.gate span.lb{display:none!important} /* v46 S150 pill label replaced by circular badge */
 /* user 2026-12-12: voice-assistant panel tour buttons removed */
@@ -689,7 +695,8 @@ html[lang="en"] #labelBtn .lbl{font-size:9px;line-height:1.15;max-width:34px;whi
 #wishHint{font-size:10px;padding:4px 8px}
 /* F56 user 2026-12-12: tour current dot red, next dot grey */
 .mk.tour-now i{background:#e60012;box-shadow:0 0 0 7px rgba(230,0,18,.14)}
-.mk.tour-next i{background:#808080}
+.mk.tour-next i{background:#e8542f;box-shadow:0 0 0 7px rgba(232,84,47,.28)} /* v46 S205+S208 next-stop dot picture-line red-orange */
+.mk.visitor-star i,.mk.gate i,.mk.visitor-star.tour-done i,.mk.gate.tour-done i,.mk.visitor-star.tour-now i,.mk.gate.tour-now i,.mk.visitor-star.tour-next i,.mk.gate.tour-next i{border:none!important;outline:none!important;box-shadow:none!important;background:transparent!important} /* v46 S209+S219 no edge on square icons */
 /* F55 user 2026-12-12: 签筒图片调大一点 104x126 -> 142x172 */
 #lotTube{width:142px;height:172px}
 #lotArea{padding-top:34px;min-height:238px}
@@ -706,7 +713,7 @@ body.pano-clean #markers .mk,body.pano-clean #markers .island-name,body.pano-cle
 /* F66: nav destination stays visible even in far/panorama framing */
 body.pano-clean #markers.focus .mk.dest-mk,body.pano-clean #markers.focus #destDot{opacity:1!important;visibility:visible!important}
 /* F63 user 2026-12-12: island-name size never changes on zoom */
-#markers .island-name{width:80px!important;height:32px!important;min-width:80px!important;max-width:80px!important;min-height:32px!important;max-height:32px!important;padding:0!important;box-sizing:border-box!important;flex:none!important;align-items:center!important;justify-content:center!important;font-size:15px!important;line-height:1.15!important;scale:1!important;zoom:1!important;transform-origin:center!important;text-size-adjust:100%!important;-webkit-text-size-adjust:100%!important} /* v46 S162+S185 island sign locked 80x32px at every zoom */#markers .island-name .isl-tx{font-size:15px!important;line-height:1.15!important;white-space:nowrap!important;flex:none!important;scale:1!important;zoom:1!important;text-size-adjust:100%!important;-webkit-text-size-adjust:100%!important} /* v46 S186 text fixed at every zoom */
+#markers .island-name{width:80px!important;height:32px!important;min-width:80px!important;max-width:80px!important;min-height:32px!important;max-height:32px!important;padding:0!important;box-sizing:border-box!important;flex:none!important;align-items:center!important;justify-content:center!important;font-size:15px!important;line-height:1.15!important;scale:1!important;zoom:1!important;transform-origin:0 0!important;text-size-adjust:100%!important;-webkit-text-size-adjust:100%!important} /* v46 S162+S185+S200 sign locked, origin 0 0: no drift off pole */#markers .island-name .isl-tx{font-size:15px!important;line-height:1.15!important;white-space:nowrap!important;flex:none!important;scale:1!important;zoom:1!important;text-size-adjust:100%!important;-webkit-text-size-adjust:100%!important} /* v46 S186 text fixed at every zoom */
 /* F37 user: white loading page, smooth fade into map when loaded */
 html,body{background:#ffffff}
 #mapLoading{inset:0;left:0;top:0;transform:none;background:#ffffff;justify-content:center;z-index:50;opacity:1;transition:opacity .8s ease}
@@ -866,9 +873,9 @@ const _IC_PARK='<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">
 // ?v=126 g22 (user 2026-12-03 22:49: 攻略面板红圈 emoji 换线条图标）: 6 个 Material
 // Icons (Apache 2.0) 单色 currentColor 图标，跟导航栏/UI 图标同款画法；
 // 翠绿由 CSS 定（#guide h3/.gfly/.ginfo 用 --green，求助按钮里跟白字走）。
-const _IC_STAR='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#d92d20"/></svg>'; /* v46 S169+S191 visitor icon: plain red dot, same size */
-const _IC_GATE='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><clipPath id="gtC"><circle cx="12" cy="12" r="10.4"/></clipPath></defs><circle cx="12" cy="12" r="12" fill="#d92d20"/><g clip-path="url(#gtC)"><rect x="9.6" y="1.6" width="4.8" height="20.8" rx="1.2" fill="#fff"/><rect x="1.6" y="9.6" width="20.8" height="4.8" rx="1.2" fill="#fff"/><path d="M12 2.4v6.4M12 15.2v6.4" stroke="#d92d20" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="2.1 1.9"/><path d="M2.4 12h6.4M15.2 12h6.4" stroke="#d92d20" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="2.1 1.9"/><circle cx="12" cy="12" r="1.35" fill="#d92d20"/></g></svg>'; /* v46 S169 entrance badge: parking style, red */
-window.__gateBadge={circle:true,red:true,junction:true,size:20}; /* v46 S150+S169 */
+const _IC_STAR='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="20" fill="#1e6fd9"/><rect x="4" y="4" width="92" height="92" rx="20" fill="none" stroke="#ffffff" stroke-width="4"/><g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 48 L50 26 L76 48"/><path d="M32 42 L32 74 L68 74 L68 42"/><path d="M44 74 L44 58 L56 58 L56 74"/></g></svg>'; /* v46 S198 visitor icon style6 blue square house */
+const _IC_GATE='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="20" fill="#1e6fd9"/><rect x="4" y="4" width="92" height="92" rx="20" fill="none" stroke="#ffffff" stroke-width="4"/><g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 36 Q50 26 80 36"/><path d="M30 38 L30 76"/><path d="M70 38 L70 76"/><path d="M50 54 L50 72"/><path d="M41 63 L50 54 L59 63"/></g></svg>'; /* v46 S198 entrance icon style6 blue square gate */
+window.__gateBadge={square:true,blue:true,gate:true,size:20,style:6}; /* v46 S198 */
 const _IC_GMAP='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>';
 const _IC_GPIN='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>';
 const _IC_GINFO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
@@ -4391,7 +4398,8 @@ function dockAt(px, py, dirX, dirY, len, withShelter, scale){
   return g;
 }
 dockAt(38.47, 28.02, 0, -1, 1.0, true);    // 土司码头 (water N)
-dockAt(25.5, 20.9, 0, 1, 0.9, true, 1.4);  // 官田码头 bigger (user 2026-12-12)
+dockAt(25.5, 20.9, 0.82, 0.57, 0.9, true, 1.4);  // 官田码头 bigger + S204 axis NW-SE per user red line
+window.__guantianDock={x:25.5,y:20.9,dir:[0.82,0.57]}; /* v46 S204 */
 dockAt(18.5, 25.2, 0, -1, 0.9, false);     // 百辣码头 (water N)
 dockAt(21.2, 25.64, 0, -1, 0.9, false);    // 桃花渡码头 (water N)
 dockAt(110.1, 23.4, 0, -1, 1.1, true);     // 岂零码头 (pier from south bank)
@@ -4999,15 +5007,15 @@ window.__updateSmallTreeFade=function(){
   window.__islandSticks=[['婆皇岛',36.4,18.2],['蓬莱岛',40.32,24.04],['伦岛',74.9,22.7],['那兰岛',114.96,16.19]].map(function(a){
     const g2=new THREE.Group();
     const wood=new THREE.MeshStandardMaterial({color:0x8a5a34,roughness:0.9});
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.065,1.3,10),wood);
-    pole.position.y=0.65; pole.castShadow=true; g2.add(pole);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.09,0.8,10),wood); /* v46 S200+S212 shorter pole h0.8 */
+    pole.position.y=0.4; pole.castShadow=true; g2.add(pole);
     const mound=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,8),
       new THREE.MeshStandardMaterial({color:0x6e7d4a,roughness:1}));
     mound.scale.y=0.35; mound.position.y=0.02; mound.receiveShadow=true; g2.add(mound);
-    const knob=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),wood);
-    knob.position.y=1.3; g2.add(knob);
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(0.085,10,8),wood); /* v46 S200 knob under pill bottom */
+    knob.position.y=0.8; g2.add(knob); /* v46 S212 knob at new pole top */
     placeFine(g2,a[1],a[2],0);
-    return {name:a[0],x:a[1],y:a[2],h:1.3}; });
+    return {name:a[0],x:a[1],y:a[2],h:0.8}; }); /* v46 S212 */
   /* floating music notes */
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const cx2 = cv.getContext('2d'); cx2.font = '96px serif';
@@ -5109,8 +5117,8 @@ window.__updateSmallTreeFade=function(){
     blob.position.set(PX(33.84)+0.3,0.045,PZ(18.13)+0.18);blob.renderOrder=3;scene.add(blob);window.__sacredShadowMax=0.34;
     window.__sacredShadowBlob=blob;
     window.__updateSacredFade=function(t){ /* S80 user 2026-12-12 add invisibility; S81 superseded: fixed 50% opacity, no cycle, isolated cloned mats only */
-      const op=0.5; /* S81 user 2026-12-12 fixed 50% opacity, no flashing/cycle */
-      window.__sacredOpacity=op;window.__sacredFade={fixed:0.5};
+      const op=0.25; /* S81+S213+S215 user 2026-12-13 tree shows 25% = opacity 0.25, fixed */
+      window.__sacredOpacity=op;window.__sacredFade={fixed:0.25,transparent:0.75,display:0.25};
       mats.forEach(function(m){m.opacity=op;m.depthWrite=op>0.02;});
       blob.material.opacity=0; /* S80 no base disc/shadow under tree */
     };
@@ -5231,9 +5239,9 @@ window.__updateSmallTreeFade=function(){
     f.position.set(st[0]+(rnd()<0.5?-0.24:0.24),0.09,st[1]+rnd()*(st[2]-st[1]));
     f.scale.y=0.6;g.add(f);
   }
-  g.scale.setScalar(0.333); /* v46 S109+S111 chuanzi smaller 1.5x then 0.5x again */
+  g.scale.setScalar(0.45); /* v46 S218 chuanzi bigger a bit 0.333 -> 0.45 */
   placeFine(g,21.78,22.17,0);
-  window.__chuanziSmall={scale:0.333,basePlate:false,treeClearR:1.9};
+  window.__chuanziSmall={scale:0.45,basePlate:false,treeClearR:1.9}; /* v46 S218 */
   window.__chuanziStones=stones;
 })();
 /* v46 S115 Yina Mountain karst peak from user photo */
@@ -5893,6 +5901,8 @@ const _tapScaleAnims = [];
       _mat(0xffffff, {flatShading: true, transparent: false, opacity: 1})); /* user 2026-12-12: 100% opaque, smaller */
     cone.rotation.x = Math.PI;
     cone.rotation.y = Math.PI / 4;
+    cone.castShadow = true; /* v46 S214 inverted triangles cast shadow */
+    window.__tapConeShadow = (window.__tapConeShadow || 0) + 1;
     const _islAnchor={'婆皇岛':[36.4,18.2],'蓬莱岛':[40.32,24.04],'伦岛':[72.8,23.0],'那兰岛':[77.8,23.6]}[s.name]; /* v46 S161+S160 cone at island name */
     cone.position.set(PX(_islAnchor?_islAnchor[0]:s.name==='依娜山'?6.43:s.name==='瀑上圩场'?6.2:s.name==='蚂拐稻田'?20.3:s.name==='十二官田桥'?26.77:s.x), top + 0.7, PZ(_islAnchor?_islAnchor[1]:s.name==='依娜山'?7.72:s.name==='瀑上圩场'?11.2:s.name==='蚂拐稻田'?20.5:s.name==='十二官田桥'?16.38:s.y)); /* v46 S132+S136+S145+S161+S163 cone anchors */
     cone.userData.spotIdx = idx;
@@ -5902,10 +5912,11 @@ const _tapScaleAnims = [];
     const proxy = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.9, 10),
       new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
     proxy.material.colorWrite = false;
-    proxy.position.set(PX(_islAnchor?_islAnchor[0]:s.x), 0.95, PZ(_islAnchor?_islAnchor[1]:s.y)); /* v46 S161 tap proxy at island name */
+    proxy.position.set(PX(_islAnchor?_islAnchor[0]:s.name==='瀑上圩场'?6.2:s.x), 0.95, PZ(_islAnchor?_islAnchor[1]:s.name==='瀑上圩场'?11.2:s.y)); /* v46 S161+S210 market tap proxy at green marker */
     proxy.userData.spotIdx = idx;
     scene.add(proxy);
     _tapMeshes.push(proxy);
+    if(s.name==='瀑上圩场'){const hp=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,1.9,10),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hp.material.colorWrite=false;hp.position.set(PX(3.9),0.95,PZ(12.55));hp.userData.spotIdx=idx;scene.add(hp);_tapMeshes.push(hp);window.__marketTap={proxy:[6.2,11.2],hallProxy:[3.9,12.55],oldProxy:[s.x,s.y]};} /* v46 S210 hall tap proxy */
   });
 })();
 function _tapTweenScale(g, to){
@@ -6298,6 +6309,203 @@ window.__3D = {
 window.__v46 = {version: 'v46', base: 'simian-base-map-fine', pedestrians: window.__pedestrians,
   fineBuilt3: window.__fineBuilt3, tapInfo: _tapInfo};
 window.__v45 = window.__v46;
+/* v46 S206 tour legs as 3D ground ribbons (user 2026-12-13 14:03:
+   全程游/陆路游 navigation back to the pre-basemap-change way, and
+   the nav line must sit UNDER trees and boats). Old way (v45):
+   walked legs grey solid, leg to next stop = pulse band (white
+   underlay + glow + solid core + red-orange travelling point/tail),
+   following leg dashed. Now the band is real 3D geometry lying on
+   the ground/water/deck with depthTest on, so tree canopies,
+   trunks, buildings and boat hulls occlude it — it can no longer
+   paint over trees/boats like the 2D overlay did. Core was yellow #f5b301 (14:00-14:04); S208 user 14:25
+   screenshot: next leg uses the line in the picture (single-nav
+   red-orange #e8542f pulse band), pressed onto the road surface. Only tour legs; single-spot nav untouched. */
+(function(){
+  const grp = new THREE.Group();
+  grp.name = 'tourLegs3D';
+  scene.add(grp);
+  const mats = {};
+  function mat(color, opacity){
+    const k = color + '|' + opacity;
+    if (!mats[k]) mats[k] = new THREE.MeshBasicMaterial({
+      color: color, transparent: true, opacity: opacity,
+      side: THREE.DoubleSide, depthTest: true, depthWrite: false});
+    return mats[k];
+  }
+  function inPoly(x, y, poly){
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++){
+      const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function inWater(x, y){
+    const R = DATA.ground.rivers || [], I = DATA.ground.islands || [];
+    for (let k = 0; k < R.length; k++) if (inPoly(x, y, R[k])){
+      for (let j = 0; j < I.length; j++) if (inPoly(x, y, I[j].pts)) return false;
+      return true;
+    }
+    return false;
+  }
+  function bridgeDist(x, y){
+    let best = 1e9;
+    const bs = (typeof D !== 'undefined' && D.bridges) ? D.bridges : [];
+    for (const b of bs){
+      const dx = b.b[0] - b.a[0], dy = b.b[1] - b.a[1], L2 = dx * dx + dy * dy;
+      let t = L2 ? ((x - b.a[0]) * dx + (y - b.a[1]) * dy) / L2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      best = Math.min(best, Math.hypot(x - (b.a[0] + dx * t), y - (b.a[1] + dy * t)));
+    }
+    return best;
+  }
+  // sample-world heights: water 0.01, island fill 0.045, trails 0.07,
+  // bridge deck top ~0.13. Land legs ride just over the trail/deck;
+  // boat legs float just over the water, under hulls and decks.
+  function yAt(x, y, boat){
+    if (boat) return 0.03;
+    if (bridgeDist(x, y) < 0.32) return 0.145;
+    return inWater(x, y) ? 0.03 : 0.085;
+  }
+  function densify(pts, step){
+    const out = [];
+    for (let i = 0; i < pts.length - 1; i++){
+      const a = pts[i], b = pts[i + 1];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.max(1, Math.ceil(L / step));
+      for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+  // flat ribbon along pts; dash=[on,off] in plane units or null
+  function ribbon(pts, width, color, opacity, order, boat, dash, yOff){
+    if (!pts || pts.length < 2) return null;
+    const P = densify(pts, dash ? 0.12 : 0.4);
+    const pos = [], idx = [];
+    let arc = 0;
+    for (let i = 0; i < P.length; i++){
+      const p = P[i];
+      const q = P[Math.min(i + 1, P.length - 1)], r = P[Math.max(i - 1, 0)];
+      let dx = q[0] - r[0], dy = q[1] - r[1];
+      const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const nx = -dy * width / 2, ny = dx * width / 2;
+      const y = yAt(p[0], p[1], boat) + (yOff || 0);
+      pos.push(PX(p[0] - nx), y, PZ(p[1] - ny), PX(p[0] + nx), y, PZ(p[1] + ny));
+      if (i > 0) arc += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]);
+      if (i < P.length - 1){
+        const segLen = Math.hypot(P[i + 1][0] - p[0], P[i + 1][1] - p[1]);
+        const mid = arc + segLen / 2;
+        if (!dash || (mid % (dash[0] + dash[1])) < dash[0]){
+          const a = i * 2;
+          idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
+      }
+    }
+    if (!idx.length) return null;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, mat(color, opacity));
+    m.renderOrder = order;
+    m.castShadow = false; m.receiveShadow = false;
+    m.frustumCulled = false;
+    grp.add(m);
+    return m;
+  }
+  // travelling yellow point (old pulse): halo + core + white centre,
+  // flat discs on the ground so trees/boats occlude them too
+  const point = new THREE.Group();
+  [[0.30, 0xe8542f, 0.28, 7], [0.17, 0xe8542f, 0.95, 8], [0.09, 0xffffff, 1, 9]]
+    .forEach(function(c){
+      const d = new THREE.Mesh(new THREE.CircleGeometry(c[0], 24), mat(c[1], c[2]));
+      d.rotation.x = -Math.PI / 2; d.renderOrder = c[3]; d.frustumCulled = false;
+      point.add(d);
+    });
+  point.visible = false;
+  grp.add(point);
+  let cur = null, curCum = null, curLen = 0, tailMesh = null, lastD = -1, key = '';
+  function clearGroup(){
+    for (let i = grp.children.length - 1; i >= 0; i--){
+      const c = grp.children[i];
+      if (c === point) continue;
+      grp.remove(c);
+      if (c.geometry) c.geometry.dispose();
+    }
+    tailMesh = null; lastD = -1;
+  }
+  function atDist(d){
+    d = Math.max(0, Math.min(curLen, d));
+    let j = 1;
+    while (j < cur.length - 1 && curCum[j] < d) j++;
+    const seg = (curCum[j] - curCum[j - 1]) || 1, f = (d - curCum[j - 1]) / seg;
+    return [cur[j - 1][0] + (cur[j][0] - cur[j - 1][0]) * f,
+            cur[j - 1][1] + (cur[j][1] - cur[j - 1][1]) * f];
+  }
+  window.__tourLegs3D = {
+    set: function(spec){
+      if (!spec){ this.clear(); return; }
+      if (spec.key === key) return;
+      key = spec.key;
+      clearGroup();
+      (spec.walked || []).forEach(function(leg){ // walked: grey (走过变灰)
+        ribbon(leg.pts, 0.18, 0xffffff, 0.9, 2, leg.boat, null, 0);
+        ribbon(leg.pts, 0.11, 0xc9c9c9, 1, 3, leg.boat, null, 0.004);
+      });
+      if (spec.next){ // following leg: dashed, old way
+        ribbon(spec.next.pts, 0.18, 0xffffff, 0.55, 2, spec.next.boat, null, 0);
+        ribbon(spec.next.pts, 0.11, 0x8a9a8f, 1, 3, spec.next.boat, [0.9, 0.45], 0.004);
+      }
+      cur = null; curCum = null; curLen = 0;
+      if (spec.current){ // leg to next stop: red-orange pulse band (picture line)
+        // S208 picture line: red-orange #e8542f pulse band pressed on road
+        ribbon(spec.current.pts, 0.22, 0xffffff, 0.85, 4, spec.current.boat, null, 0.001);
+        ribbon(spec.current.pts, 0.30, 0xe8542f, 0.16, 5, spec.current.boat, null, 0.002);
+        ribbon(spec.current.pts, 0.16, 0xe8542f, 0.98, 6, spec.current.boat, null, 0.003);
+        cur = spec.current.pts;
+        curCum = [0];
+        for (let i = 1; i < cur.length; i++)
+          curCum.push(curCum[i - 1] + Math.hypot(cur[i][0] - cur[i - 1][0], cur[i][1] - cur[i - 1][1]));
+        curLen = curCum[curCum.length - 1];
+        this._boat = !!spec.current.boat;
+      }
+      point.visible = !!cur && curLen > 0;
+      window.__tourLegs3DInfo = {key: key, layer: '3d-ground-under-trees-boats',
+        depthTest: true, walked: (spec.walked || []).length,
+        current: !!spec.current, next: !!spec.next,
+        lineColor: '#e8542f', walkedColor: '#c9c9c9', meshes: grp.children.length};
+    },
+    clear: function(){
+      if (!key && !cur) return;
+      key = ''; cur = null; curLen = 0;
+      clearGroup();
+      point.visible = false;
+      window.__tourLegs3DInfo = {key: '', layer: '3d-ground-under-trees-boats',
+        depthTest: true, walked: 0, current: false, next: false, meshes: grp.children.length};
+    },
+    tick: function(now){
+      if (!cur || curLen <= 0) return;
+      const speed = Math.max(1.5, Math.min(8, curLen / 6)); // ~6 s per lap, old way
+      const d = (now * speed) % curLen;
+      const p = atDist(d);
+      point.position.set(PX(p[0]), yAt(p[0], p[1], this._boat) + 0.012, PZ(p[1]));
+      const halo = point.children[0];
+      const s = 1 + 0.17 * Math.sin(now * 4); // breathing halo
+      halo.scale.set(s, s, 1);
+      if (Math.abs(d - lastD) > 0.03){
+        lastD = d;
+        if (tailMesh){ grp.remove(tailMesh); tailMesh.geometry.dispose(); tailMesh = null; }
+        const tailLen = Math.max(1.0, Math.min(4.5, curLen * 0.10));
+        const d0 = Math.max(0, d - tailLen), tp = [];
+        for (let s2 = d0; s2 < d; s2 += 0.3) tp.push(atDist(s2));
+        tp.push(atDist(d));
+        if (tp.length > 1) tailMesh = ribbon(tp, 0.17, 0xf08a1d, 0.80, 6, this._boat, null, 0.004);
+      }
+      window.__tourPulse = {x: +p[0].toFixed(2), y: +p[1].toFixed(2),
+        d: +d.toFixed(2), L: +curLen.toFixed(2), layer: '3d-ground'};
+    }
+  };
+})();
 
 })();
 </script>
@@ -6499,10 +6707,10 @@ function _frameBoth59(ux,uy,dx,dy){ /* v46 F59 frame own + destination */
   const bw=Math.max(Math.abs(dx-ux),1),bh=Math.max(Math.abs(dy-uy),1);
   let z=Math.min(closeZ,CW*0.78/bw,(band.bottom-band.top)*0.78/(bh*1.12)); /* v46 F66 screen dy per plane y ~1.12z (probe-measured) */
   z=Math.max(0.02,z); /* v46 F66 far user: zoom out past panorama so BOTH own dot and destination are in frame */
-  const _panoZ124=fitZoom()*0.9; /* v46 S124 nav-blank guard */
-  if(z<_panoZ124){window.__farFrame59=false;
-    window.__navBlankGuard={mode:'panorama-cap',ux:ux,uy:uy,dx:dx,dy:dy,rawZ:+z.toFixed(4)};
-    return {cx:(_cb.x0+_cb.x1)/2,cy:(_cb.y0+_cb.y1)/2,z:_panoZ124};}
+  const _nearFloor203=window.__3D?window.__3D.zFromDist(50):fitZoom()*4; /* v46 S203 nav never pulls to panorama */
+  if(z<_nearFloor203){window.__farFrame59=false;
+    window.__navBlankGuard={mode:'near-dest',ux:ux,uy:uy,dx:dx,dy:dy,rawZ:+z.toFixed(4)};
+    return {cx:dx,cy:dy-(band.cy-CH/2)/closeZ,z:closeZ};}
   const _cx66=(ux+dx)/2,_cy66=(uy+dy)/2-(band.cy-CH/2)/z;
   window.__farFrame59=z<fitZoom()||_cx66<0||_cx66>140||_cy66<0||_cy66>45; /* centre outside map: no clampTarget */
   return {cx:_cx66,cy:_cy66,z:z};
@@ -7244,7 +7452,7 @@ function chooseNode(px,py,dist){
 function planRoute(toIdx){
   // start: my location if set, else the main entrance (KML 入口)
   const spot=D.spots[toIdx];
-  const _dx=spot.name==='停车场'?39.3:spot.name==='龙碧滩'?14.35:spot.name==='瀑上圩场'?6.2:spot.x, _dy=spot.name==='停车场'?32.12:spot.name==='龙碧滩'?13.3:spot.name==='瀑上圩场'?11.2:spot.y; /* v46 S148+S151+S158+S179 dest = green marker */
+  const _dx=spot.name==='停车场'?39.3:spot.name==='龙碧滩'?14.35:spot.name==='瀑上圩场'?6.2:spot.x, _dy=spot.name==='停车场'?31.25:spot.name==='龙碧滩'?13.3:spot.name==='瀑上圩场'?11.2:spot.y; /* v46 S211 parking dest = P icon, no overshoot */
   let sx,sy,fromLabel;
   if(meLoc){
     const p=realToPlane(meLoc.lon,meLoc.lat); sx=p[0]; sy=p[1]; fromLabel='我的位置';
@@ -7431,7 +7639,7 @@ function _drawRoutes(ctx){
       if(_ds.name==='瀑上圩场'){_gx=6.2;_gy=11.2;}
       else if(_ds.name==='龙碧滩'){_gx=14.35;_gy=13.3;}
       else if(_ds.name==='停车场'){_gx=39.3;_gy=31.2;}}
-    const _rx=_gx,_ry=(_ds&&_ds.name==='WC')?_gy:_gy+0.62;
+    const _rx=_gx,_ry=_gy; /* v46 S199 red dot centred on destination, no drift */
     window.__navEndDot={name:_ds?_ds.name:'',x:_rx,y:_ry,greenX:_gx,greenY:_gy,below:_ry>_gy};
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(_rx,_ry,0.48,0,7); ctx.fill();
     ctx.strokeStyle='#e60012'; ctx.lineWidth=0.17; ctx.beginPath(); ctx.arc(_rx,_ry,0.35,0,7); ctx.stroke();
@@ -7658,7 +7866,7 @@ function _pulseBandScreen(ctx,pts,color,now,opts){
         if(_ds2.name==='瀑上圩场'){_ax=6.2;_ay=11.2;}
         else if(_ds2.name==='龙碧滩'){_ax=14.35;_ay=13.3;}
         else if(_ds2.name==='停车场'){_ax=39.3;_ay=31.2;}
-        var _gs=toScreen(_ax,_ay);_ex=_gs[0];_ey=_gs[1]+34;
+        var _gs=toScreen(_ax,_ay);_ex=_gs[0];_ey=_gs[1]; /* v46 S199 red dot centred */
         window.__navEndDot={name:_ds2.name,greenX:_ax,greenY:_ay,screenX:_ex,screenY:_ey,greenScreenY:_gs[1],below:_ey>_gs[1]};}}catch(e){}
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(_ex,_ey,0.30*ppu,0,7); ctx.fill();
     ctx.fillStyle='#e8542f'; ctx.beginPath(); ctx.arc(_ex,_ey,0.26*ppu,0,7); ctx.fill();
@@ -7890,6 +8098,8 @@ function positionMarkers(){
   // 特异性更高，导航聚焦时仍按聚焦走。不碰 visibility：贴纸 pointer-events:none
   // 不挡点击，opacity 0 足够。本帧算一次，循环里只套用。
   const _stkOpV=Math.max(0,Math.min(1,((cam.z/fitZoom())-2.3)/1.2)).toFixed(3);
+  const _msc=Math.max(0.45,Math.min(1,30/Math.max((window.__3D&&window.__3D.getCam)?window.__3D.getCam().dist:30,1))); /* v46 S201 markers capped, shrink zooming out, no drift */
+  window.__markerPin={scale:+_msc.toFixed(3)};
   for(let i=0;i<D.spots.length;i++){
     const el=markerEls[i], s=spotScreen(D.spots[i]);
     // all 46 spots have a dot (18:14 revert of the 17:56 no-dot rule), so
@@ -7902,7 +8112,7 @@ function positionMarkers(){
        ?v=30 (user 2026-12-10 19:15: 导航的时候那个园标还是要出现！): while a tour (全程游/陆路游) is running, the tour stops' dots come back — with all 22 model dots hidden the route legs hung in the air with nothing at either end, looking broken. A stop shows iff body.touring is on AND the marker carries .tour-stop (added by _tourApplyMarkerClasses, removed by _tourEnd). Single-spot navigation is untouched: only tours show the stops. */
     if(!labelOn&&window.__3D&&window.__3D.tapSpots&&window.__3D.tapSpots.has(D.spots[i].name)&&!(document.body.classList.contains('touring')&&el.classList.contains('tour-stop'))&&!el.classList.contains('dest-mk')){el.style.display='none';} /* ?v=31 item 4 (user 2026-12-10 20:44: 导航的目的地都要加上文字标注): the destination .mk shows during nav — the v23 hide had no .dest-mk exception, so single-spot nav to a model spot left the destination dot (and its label) invisible. _destSet(-1) on nav/tour end removes .dest-mk, so the dot hides again under the v23 rule automatically. */
     else{el.style.display='flex';}
-    const _tr=`translate(${s[0]}px,${s[1]}px)`;
+    const _tr=`translate(${s[0]}px,${s[1]}px) scale(${_msc.toFixed(3)})`; /* v46 S201 anchor centre pinned */
     if(el._tr!==_tr){el.style.transform=_tr;el._tr=_tr;}
     // ?v=127 label-offsets: label strip centre -> toScreen(spot + LABEL_OFF).
     // .mk is a 30px box centred on the spot; span.lb is absolutely
@@ -7947,7 +8157,8 @@ function positionMarkers(){
       if(_rb._disp!=='flex'){_rb.style.display='flex';_rb._disp='flex';}
       const _rbt=_rb.textContent;
       if(_rb._owT!==_rbt){_rb._owT=_rbt;const _w=_rb.offsetWidth;_rb._ow=_w>0?_w:(_rb._ow||52);el.style.setProperty('--rbHalf',(_rb._ow/2)+'px');} /* v46 S144 label centred under rb */
-      const _trB=`translate(${s[0]-_rb._ow-30}px,${s[1]}px)`;
+      _rb.style.transformOrigin='100% 50%';
+      const _trB=`translate(${s[0]-_rb._ow-30}px,${s[1]}px) scale(${_msc.toFixed(3)})`; /* v46 S201 rb shrinks about right edge */
       if(_rb._tr!==_trB){_rb.style.transform=_trB;_rb._tr=_trB;}
     }
     // per-label animated opacity + scale (idle: the final value, 1 or 0).
@@ -8236,7 +8447,7 @@ D.spots.forEach((s,i)=>{
    to the 景点标注 switch, like the 2D ground text. */
 var ISLAND_NAMES=[['蓬莱岛',40.32,24.04] /* v46 S154 island centre (polygon centroid) */,['伦岛',74.9,22.7] /* v46 S166 lun island centre */,['那兰岛',114.96,16.19] /* v46 S166 nalan east big island centre, user circled */,['婆皇岛',36.4,18.2] /* fix15 user red circle east of sacred tree */ /* v45 fix6 (sample round 2: 岛西南 kml-34 路口 (33.0,21.5); fix5 camera-match (32.1,20.1) superseded; old (36.05,17.01) was next to the sacred tree) */]; /* v46 F51 F2 placeholder label removed */
 var _islEls=ISLAND_NAMES.map(function(nm){
-  var d=document.createElement('div'); d.className='island-name';
+  var d=document.createElement('div'); d.className='island-name'; d.dataset.island=nm[0]; /* v46 S217 EN box per island */
   d.innerHTML='<span class="isl-tri"></span><span class="isl-tx"></span>'; /* v46 S155 triangle + name */
   d.querySelector('.isl-tx').textContent=_lang==='en'?(SPOT_EN[nm[0]]?SPOT_EN[nm[0]][0]:nm[0]):nm[0];
   /* v46 F27: label tap = old dot tap */
@@ -8255,7 +8466,7 @@ function _positionIslandNames(){
   for(var k=0;k<ISLAND_NAMES.length;k++){
     var nm=ISLAND_NAMES[k], el2=_islEls[k];
     if(el2._lang!==_lang){ var _tx=el2.querySelector('.isl-tx'); if(_tx)_tx.textContent=_lang==='en'?(SPOT_EN[nm[0]]?SPOT_EN[nm[0]][0]:nm[0]):nm[0]; el2._lang=_lang; } /* v46 S155 keep triangle on language switch */
-    var s2=(window.__3D&&window.__3D.projectToScreen)?window.__3D.projectToScreen(nm[1],nm[2],window.__3D.heightAt(nm[1],nm[2])+1.25):null; /* v46 S167 pill stands on the 3D stick top */
+    var s2=(window.__3D&&window.__3D.projectToScreen)?window.__3D.projectToScreen(nm[1],nm[2],window.__3D.heightAt(nm[1],nm[2])+0.80):null; /* v46 S212 exact pole top h0.8 */
     if(!s2)s2=toScreen(nm[1],nm[2]);
     if(s2[0]<-60||s2[0]>CW+60||s2[1]<-60||s2[1]>CH+60){ if(el2._d!=='n'){el2.style.display='none';el2._d='n';} continue; }
     /* v45 fix 2026-12-12: clamp the pill inside the viewport (12-88% / 8-90%, sample rule) so it is never cut in half */
@@ -8268,8 +8479,8 @@ function _positionIslandNames(){
        island point at all zooms, still 12px (?v=14: 10px -> 12px). */
     var _cd=(window.__3D&&window.__3D.getCam)?window.__3D.getCam().dist:30;
     var _sc=Math.max(0.45,Math.min(1,30/Math.max(_cd,1))); /* v46 S195 capped 80x32, only shrinks when zooming out */
-    var tr2='translate('+s2[0]+'px,'+s2[1]+'px) scale('+_sc.toFixed(3)+') translate(-50%,-50%)';
-    window.__islandSignFixed={w:80,h:32,font:15,scale:+_sc.toFixed(3),dist:+_cd.toFixed(1),cap:1,refDist:30};
+    var tr2='translate('+s2[0]+'px,'+s2[1]+'px) scale('+_sc.toFixed(3)+') translate(-50%,-100%)'; /* v46 S200 pill bottom-centre pinned on pole top */
+    window.__islandSignFixed={w:80,h:32,font:15,scale:+_sc.toFixed(3),dist:+_cd.toFixed(1),cap:1,refDist:30,pinned:'pole-top'};
     if(el2._tr!==tr2){el2.style.transform=tr2;el2._tr=tr2;}
   }
 }
@@ -12308,6 +12519,46 @@ window.__tour={
       legs:_tour.legs.map(function(l){return {n:l.pts.length,lenM:Math.round(l.lenM),boat:!!l.boat,dashed:!!l.dashed};})};
   }
 };
+
+/* v46 S206 user 2026-12-13 14:00-14:04: 全程游/陆路游 navigation
+   back to the pre-basemap-change way; next stop picture line (S208 red-orange #e8542f, on road),
+   walked legs turn grey; nav line under trees and boats; only
+   these two tours change (single-spot nav untouched). The old
+   _tourDrawLegs above painted 2D screen-space on the overlay
+   canvas (over trees/boats). This override feeds the same leg
+   split (walked / current-to-next / following) to the 3D ground
+   ribbons in tour-legs3d-inject.js and draws nothing in 2D. */
+window._tourDrawLegs = function(ctx){
+  if (!_tour || !_tour.legs){
+    if (window.__tourLegs3D) window.__tourLegs3D.clear();
+    return;
+  }
+  const now = performance.now() / 1000;
+  const cur = _tourCurrentLegIdx();
+  const walked = [], spec = {walked: walked, current: null, next: null};
+  _tour.legs.forEach(function(leg, li){
+    if (!leg.pts || leg.pts.length < 2) return;
+    const item = {pts: leg.pts, boat: _legBoat(leg)};
+    if (li >= _tour.startIdx && li < cur) walked.push(item);       // walked -> grey
+    else if (li === cur) spec.current = item;                      // to next stop -> picture red-orange line
+    else if (li === cur + 1) spec.next = item;                     // following -> dashed
+  });
+  spec.key = _tour.route.name + '|' + _tour.startIdx + '|' + _tour.idx + '|' + cur +
+    '|' + _tour.legs.map(function(l){ return l.pts ? l.pts.length : 0; }).join(',');
+  if (window.__tourLegs3D){
+    window.__tourLegs3D.set(spec);
+    window.__tourLegs3D.tick(now);
+  }
+  const _here = (cur === _tour.idx) ? _tour.stops[_tour.idx] : null;
+  const _ni = (cur === _tour.idx) ? _tour.idx + 1 : _tour.idx;
+  const _next = (_ni < _tour.stops.length) ? _tour.stops[_ni] : null;
+  window.__tourLineDisplay = {cur: cur, idx: _tour.idx, futureLegsDrawn: spec.next ? 1 : 0,
+    currentStyle: 'picture-redorange-pulse-3d-on-road', lineColor: '#e8542f',
+    walkedColor: '#c9c9c9', walkedLegs: walked.length,
+    nextLegStyle: 'dashed', layer: '3d-ground-under-trees-boats', depthTest: true,
+    hereLabel: null, nextLabel: null, hereDotColor: '#e60012', nextDotColor: '#e8542f',
+    hereStop: _here ? _here.def.n : null, nextStop: _next ? _next.def.n : null};
+};
 </script>
 <script>
 // ---- 最近厕所 (?v=68, 2026-11-30 user) ----
@@ -12793,7 +13044,7 @@ function _spotUpdateBar(){
 }
 function _spotGo(idx){
   const _s0=D.spots[idx];
-  const s=_s0.name==='龙碧滩'?Object.assign({},_s0,{x:14.35,y:13.3,lon:107.044357,lat:22.726503}):_s0.name==='停车场'?Object.assign({},_s0,{x:39.3,y:32.12}):_s0.name==='瀑上圩场'?Object.assign({},_s0,{x:6.2,y:11.2}):_s0; /* v46 F22+S148+S158+S179 market dest green marker */
+  const s=_s0.name==='龙碧滩'?Object.assign({},_s0,{x:14.35,y:13.3,lon:107.044357,lat:22.726503}):_s0.name==='停车场'?Object.assign({},_s0,{x:39.3,y:31.25}) /* v46 S211 */:_s0.name==='瀑上圩场'?Object.assign({},_s0,{x:6.2,y:11.2}):_s0; /* v46 F22+S148+S158+S179 market dest green marker */
   const ent=D.spots.find(x=>x.name==='入口');
   let sx,sy,fromLabel;
   if(meLoc){
@@ -12893,7 +13144,7 @@ function _spotStopWatch(){
 function _spotOnPosition(lon,lat){
   if(!_spotNav)return;
   const _s0=D.spots[_spotNav.idx];
-  const s=_s0.name==='停车场'?Object.assign({},_s0,{x:39.3,y:32.12}):_s0.name==='龙碧滩'?Object.assign({},_s0,{x:14.35,y:13.3,lon:107.044357,lat:22.726503}):_s0.name==='瀑上圩场'?Object.assign({},_s0,{x:6.2,y:11.2}):_s0; /* v46 S148+S151+S158+S179 */
+  const s=_s0.name==='停车场'?Object.assign({},_s0,{x:39.3,y:31.25}):_s0.name==='龙碧滩'?Object.assign({},_s0,{x:14.35,y:13.3,lon:107.044357,lat:22.726503}):_s0.name==='瀑上圩场'?Object.assign({},_s0,{x:6.2,y:11.2}):_s0; /* v46 S211 parking dest P icon */
   const p=realToPlane(lon,lat);
   if(Math.hypot(s.x-p[0],s.y-p[1])*55.5<5){ // ?v=99: 5 m (was 30 m in ?v=98) — same rule as the tour (user 2026-12-02 12:31: 所有点位到点 5 米才算到)
     // end first (stops the watch, cancels any line still speaking), then
@@ -13107,7 +13358,7 @@ document.getElementById('spotBarEnd').addEventListener('click',()=>{
 window.__spotDraw=function(ctx){
   if(!_spotNav)return;
   const _s0=D.spots[_spotNav.idx];
-  const s=_s0.name==='停车场'?Object.assign({},_s0,{x:39.3,y:32.12}):_s0.name==='龙碧滩'?Object.assign({},_s0,{x:14.35,y:13.3}):_s0.name==='瀑上圩场'?Object.assign({},_s0,{x:6.2,y:11.2}):_s0; /* v46 S148+S151+S158+S179 pulse ring at green marker */
+  const s=_s0.name==='停车场'?Object.assign({},_s0,{x:39.3,y:31.25}):_s0.name==='龙碧滩'?Object.assign({},_s0,{x:14.35,y:13.3}):_s0.name==='瀑上圩场'?Object.assign({},_s0,{x:6.2,y:11.2}):_s0; /* v46 S211 pulse ring at P icon */
   const now=performance.now()/1000;
   const pr=0.55+0.22*Math.sin(now*3);
   ctx.save();

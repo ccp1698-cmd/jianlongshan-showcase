@@ -1243,7 +1243,7 @@ function _applyLang(){
   // the current stop in the new language
   try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
   if(typeof _aiStopSpeak==='function'){try{_aiStopSpeak();}catch(e){}} // AI 导游播报也停（只复位按钮状态和 token，音频上面已经 cancel 了）
-  if(_tour)_tourSpeak(_tourAnnounceText(_tour.stops[_tour.idx]));
+  if(_tour)_tourSpeak(_tourAnnounceText(_tourCurrentStop())); /* v46 S225 language re-say current stop */
 }
 // ---- ?v=126 按钮内容同步（_applyLang 用；定义在这里是因为 _applyLang 在脚本很前面被定义，
 // 状态变量必须在它第一次被调用（脚本末尾 _applyLang()）之前就初始化，不能等后面的代码块） ----
@@ -1326,7 +1326,7 @@ const DATA = {"ground": {"rivers": [[[105.643, 0.38], [105.928, 0.507], [106.296
 'use strict';
 // ---------- renderer / scene (Simian Hall warm soft look) ----------
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:false, powerPreference:'high-performance'}); /* v46 S220 desktop anti-lag */
 // preserveDrawingBuffer: the sample is verified with headless screenshots
 // (SwiftShader frames take seconds); without it the capture reads the
 // cleared buffer and every screenshot comes out black. Negligible cost
@@ -5574,8 +5574,8 @@ window.__updateSmallTreeFade=function(){
     (window.matchMedia && matchMedia('(pointer: coarse)').matches &&
      Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 820));
   const shadowSize = isMobileTier ? 1024 : 2048;
-  const anisotropyCap = isMobileTier ? 4 : 8;
-  const pixelRatioCap = isMobileTier ? 1.75 : 2; /* v46 S130 anti-lag */
+  const anisotropyCap = 4; /* v46 S220 desktop anisotropy 8->4 */
+  const pixelRatioCap = isMobileTier ? 1.75 : Math.max(1, Math.min(2, Math.sqrt(3200000 / Math.max(1, window.innerWidth * window.innerHeight)))); /* v46 S130+S220 desktop buffer cap ~3.2MP */
   let pixelRatio = Math.min(window.devicePixelRatio || 1, pixelRatioCap);
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -5583,6 +5583,7 @@ window.__updateSmallTreeFade=function(){
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; /* v46 S220 shadow every other frame (tick toggles needsUpdate) */
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, true);
   scene.fog = null; window.__fogRemoved = true;
@@ -5673,7 +5674,8 @@ window.__updateSmallTreeFade=function(){
       anisotropyApplied:Math.min(anisotropyCap, maxAnisotropy),
       pixelRatioCap:pixelRatioCap, pixelRatio:pixelRatio,
       pixelRatioDropped:pixelRatioDropped,
-      fog:!!scene.fog, standardMats:applied.standardMats,
+      fog:!!scene.fog, standardMats:applied.standardMats, /* v46 S220 */
+      desktopPerf:{desktop:!isMobileTier, bufferMP:+(window.innerWidth*window.innerHeight*pixelRatio*pixelRatio/1e6).toFixed(2), shadowEveryOtherFrame:true, powerPreference:'high-performance'},
       textures:applied.textures
     };
     if(window.__pbr){
@@ -5684,21 +5686,28 @@ window.__updateSmallTreeFade=function(){
     }
   }
   syncRenderTune();
+  window.__desktopPerf = {desktop:!isMobileTier, pixelRatioCap:+pixelRatioCap.toFixed(2), pixelRatio:pixelRatio, bufferMP:+(window.innerWidth*window.innerHeight*pixelRatio*pixelRatio/1e6).toFixed(2), shadowMapSize:shadowSize, shadowEveryOtherFrame:true, anisotropyCap:anisotropyCap, powerPreference:'high-performance', preserveDrawingBuffer:false}; /* v46 S220 */
 
   /* Anti-lag: mobile starts at pixelRatio cap 2; only a sustained low
      frame rate (3 one-second samples under 28fps after warm-up) drops
      it to 1.5, once, with no oscillation back up. */
-  if(isMobileTier && pixelRatio > 1.35){ /* v46 S130 */
+  if((isMobileTier && pixelRatio > 1.35) || !isMobileTier){ /* v46 S130+S220 desktop auto-drop too */
     const lagTimer = setInterval(function(){
       if(performance.now() - tuneStart < 4000) return; /* v46 S130 */
-      if(fps > 0 && fps < 32){
+      if(fps > 0 && fps < (isMobileTier ? 32 : 45)){ /* v46 S220 */
         lowFpsSamples++;
-        if(lowFpsSamples >= 2){
-          pixelRatio = 1.35; pixelRatioDropped = true;
+        if(lowFpsSamples >= (isMobileTier ? 2 : 3)){
+          if(!isMobileTier && pixelRatio <= 1.01 && sun.shadow.mapSize.x > 1024){
+            sun.shadow.mapSize.set(1024, 1024); /* v46 S220 last step: shadow 2048->1024 */
+            if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
+            lowFpsSamples = 0; syncRenderTune(); return;
+          }
+          pixelRatio = isMobileTier ? 1.35 : Math.max(1, +(pixelRatio * 0.8).toFixed(2)); pixelRatioDropped = true; /* v46 S220 step down */
           renderer.setPixelRatio(pixelRatio);
           renderer.setSize(window.innerWidth, window.innerHeight, true);
           syncRenderTune();
-          clearInterval(lagTimer);
+          lowFpsSamples = 0; /* v46 S220 keep watching for further steps */
+          if(isMobileTier || (pixelRatio <= 1.01 && sun.shadow.mapSize.x <= 1024)) clearInterval(lagTimer);
         }
       } else {
         lowFpsSamples = 0;
@@ -5744,6 +5753,7 @@ function tick(){
   updateFlat2D();
   if(window.__updateSmallTreeFade)window.__updateSmallTreeFade(); /* v46 S98 */
   applyCam();
+  renderer.shadowMap.needsUpdate = (frames % 2 === 0); /* v46 S220 shadow every other frame */
   renderer.render(scene, camera);
   updateLabels();
   if (window.__formalTick) window.__formalTick(now); // v46: formal features, same frame
@@ -6319,7 +6329,39 @@ window.__v45 = window.__v46;
    trunks, buildings and boat hulls occlude it — it can no longer
    paint over trees/boats like the 2D overlay did. Core was yellow #f5b301 (14:00-14:04); S208 user 14:25
    screenshot: next leg uses the line in the picture (single-nav
-   red-orange #e8542f pulse band), pressed onto the road surface. Only tour legs; single-spot nav untouched. */
+   red-orange #e8542f pulse band), pressed onto the road surface.
+   S224 user 2026-12-13 15:54: 全程游/陆路游 line must use the
+   single-spot nav line style exactly, pressed on the road. So the
+   current leg now copies _pulseBandScreen parameters verbatim:
+   white underlay 0.18u alpha .8, glow 0.26u alpha .16, core
+   0.13u alpha .95 (#e8542f); gold #f5b301 tail 0.14u alpha .75
+   and travelling point halo/core/centre 0.30/0.17/0.09. It stays
+   a 3D ribbon on the road/deck/water surface (depthTest on, under
+   trees/boats) rather than the single-nav 2D overlay. Walked grey
+   and following dashed legs unchanged; single-spot nav untouched.
+   S226 user 2026-12-13 16:11 screenshot (single nav to 土司码头,
+   thick saturated red-orange line, gold tail + white/gold point):
+   "还要用他这条导航线的样式" — S224 copied the coefficients but
+   not the LOOK: (1) ribbon materials were ACES tone-mapped, so
+   #e8542f rendered pale salmon vs the canvas line's saturated
+   red-orange -> toneMapped:false on every tour ribbon material;
+   (2) single-nav width is screen-space coeff*clamp(ppu,8,40) px,
+   ribbon width was fixed world units -> widths now scale by
+   clamp(ppu,8,40)/ppu so the on-screen thickness matches the
+   single-nav line at every zoom (rebuild on zoom-bucket change);
+   (3) canvas line has round joins/caps, ribbon bends gapped ->
+   flat discs at leg vertices for underlay/glow/core. Core/glow/
+   tail nudged up (0.15/0.30/0.16) because a ground ribbon
+   foreshortens where the canvas stroke does not. Still 3D on the
+   road surface, depthTest on, under trees/boats.
+   S227 user 2026-12-13 16:15: "导航线要在步道上面" — screenshot
+   proof: line showed on the bridge deck but vanished on land
+   trails. Trail ribbons carry polygonOffset -2 (S127), which at
+   this grazing angle pulled trail depth in front of the nav
+   ribbon at y=0.085. Fix: nav materials polygonOffset -6
+   (stronger than trails) and ribbon heights raised clear of the
+   trail surface (land 0.105, deck 0.165, boat water 0.045) —
+   still below tree canopies/boat hulls, depthTest stays on. */
 (function(){
   const grp = new THREE.Group();
   grp.name = 'tourLegs3D';
@@ -6328,7 +6370,8 @@ window.__v45 = window.__v46;
   function mat(color, opacity){
     const k = color + '|' + opacity;
     if (!mats[k]) mats[k] = new THREE.MeshBasicMaterial({
-      color: color, transparent: true, opacity: opacity,
+      color: color, transparent: true, opacity: opacity, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6,
       side: THREE.DoubleSide, depthTest: true, depthWrite: false});
     return mats[k];
   }
@@ -6363,9 +6406,9 @@ window.__v45 = window.__v46;
   // bridge deck top ~0.13. Land legs ride just over the trail/deck;
   // boat legs float just over the water, under hulls and decks.
   function yAt(x, y, boat){
-    if (boat) return 0.03;
-    if (bridgeDist(x, y) < 0.32) return 0.145;
-    return inWater(x, y) ? 0.03 : 0.085;
+    if (boat) return 0.045;
+    if (bridgeDist(x, y) < 0.32) return 0.165;
+    return inWater(x, y) ? 0.045 : 0.105;
   }
   function densify(pts, step){
     const out = [];
@@ -6413,10 +6456,36 @@ window.__v45 = window.__v46;
     grp.add(m);
     return m;
   }
-  // travelling yellow point (old pulse): halo + core + white centre,
+  // S226 screen-equivalent width: single-nav stroke px = coeff *
+  // clamp(ppu,8,40); ribbon world width = coeff * clamp(ppu,8,40)/ppu
+  let ws = 1, ppuNow = 0;
+  function widthScale(pts){
+    try{
+      const mid = pts[(pts.length / 2) | 0];
+      const a = window.__3D.projectToScreen(mid[0], mid[1], 0.95);
+      const b = window.__3D.projectToScreen(mid[0] + 1, mid[1], 0.95);
+      if (a && b){
+        ppuNow = Math.hypot(b[0] - a[0], b[1] - a[1]) || 0;
+        if (ppuNow > 0) return Math.max(8, Math.min(40, ppuNow)) / ppuNow;
+      }
+    }catch(e){}
+    ppuNow = 0;
+    return 1;
+  }
+  // S226 round joins/caps like the canvas stroke: flat discs at vertices
+  function discs(pts, radius, color, opacity, order, boat, yOff){
+    pts.forEach(function(p){
+      const d = new THREE.Mesh(new THREE.CircleGeometry(radius, 20), mat(color, opacity));
+      d.rotation.x = -Math.PI / 2;
+      d.position.set(PX(p[0]), yAt(p[0], p[1], boat) + (yOff || 0), PZ(p[1]));
+      d.renderOrder = order; d.frustumCulled = false;
+      grp.add(d);
+    });
+  }
+  // travelling gold point (single-nav style): halo + core + white centre,
   // flat discs on the ground so trees/boats occlude them too
   const point = new THREE.Group();
-  [[0.30, 0xe8542f, 0.28, 7], [0.17, 0xe8542f, 0.95, 8], [0.09, 0xffffff, 1, 9]]
+  [[0.30, 0xf5b301, 0.28, 7], [0.17, 0xf5b301, 0.9, 8], [0.09, 0xffffff, 1, 9]]
     .forEach(function(c){
       const d = new THREE.Mesh(new THREE.CircleGeometry(c[0], 24), mat(c[1], c[2]));
       d.rotation.x = -Math.PI / 2; d.renderOrder = c[3]; d.frustumCulled = false;
@@ -6445,23 +6514,30 @@ window.__v45 = window.__v46;
   window.__tourLegs3D = {
     set: function(spec){
       if (!spec){ this.clear(); return; }
-      if (spec.key === key) return;
-      key = spec.key;
+      const ref = spec.current || spec.next || (spec.walked || [])[0];
+      ws = ref ? widthScale(ref.pts) : 1;
+      const zkey = spec.key + '|w' + Math.round(ws * 20);
+      if (zkey === key) return;
+      key = zkey;
       clearGroup();
       (spec.walked || []).forEach(function(leg){ // walked: grey (走过变灰)
-        ribbon(leg.pts, 0.18, 0xffffff, 0.9, 2, leg.boat, null, 0);
-        ribbon(leg.pts, 0.11, 0xc9c9c9, 1, 3, leg.boat, null, 0.004);
+        ribbon(leg.pts, 0.18 * ws, 0xffffff, 0.9, 2, leg.boat, null, 0);
+        ribbon(leg.pts, 0.11 * ws, 0xc9c9c9, 1, 3, leg.boat, null, 0.004);
+        discs(leg.pts, 0.055 * ws, 0xc9c9c9, 1, 3, leg.boat, 0.004);
       });
       if (spec.next){ // following leg: dashed, old way
-        ribbon(spec.next.pts, 0.18, 0xffffff, 0.55, 2, spec.next.boat, null, 0);
-        ribbon(spec.next.pts, 0.11, 0x8a9a8f, 1, 3, spec.next.boat, [0.9, 0.45], 0.004);
+        ribbon(spec.next.pts, 0.18 * ws, 0xffffff, 0.55, 2, spec.next.boat, null, 0);
+        ribbon(spec.next.pts, 0.11 * ws, 0x8a9a8f, 1, 3, spec.next.boat, [0.9, 0.45], 0.004);
       }
       cur = null; curCum = null; curLen = 0;
-      if (spec.current){ // leg to next stop: red-orange pulse band (picture line)
-        // S208 picture line: red-orange #e8542f pulse band pressed on road
-        ribbon(spec.current.pts, 0.22, 0xffffff, 0.85, 4, spec.current.boat, null, 0.001);
-        ribbon(spec.current.pts, 0.30, 0xe8542f, 0.16, 5, spec.current.boat, null, 0.002);
-        ribbon(spec.current.pts, 0.16, 0xe8542f, 0.98, 6, spec.current.boat, null, 0.003);
+      if (spec.current){ // leg to next stop: screenshot single-nav line style
+        // S226 saturated (toneMapped off) + screen-equivalent width + round joins
+        ribbon(spec.current.pts, 0.18 * ws, 0xffffff, 0.8, 4, spec.current.boat, null, 0.001);
+        ribbon(spec.current.pts, 0.26 * ws, 0xe8542f, 0.16, 5, spec.current.boat, null, 0.002);
+        ribbon(spec.current.pts, 0.15 * ws, 0xe8542f, 0.98, 6, spec.current.boat, null, 0.003);
+        discs(spec.current.pts, 0.09 * ws, 0xffffff, 0.8, 4, spec.current.boat, 0.001);
+        discs(spec.current.pts, 0.13 * ws, 0xe8542f, 0.16, 5, spec.current.boat, 0.002);
+        discs(spec.current.pts, 0.075 * ws, 0xe8542f, 0.98, 6, spec.current.boat, 0.003);
         cur = spec.current.pts;
         curCum = [0];
         for (let i = 1; i < cur.length; i++)
@@ -6470,10 +6546,15 @@ window.__v45 = window.__v46;
         this._boat = !!spec.current.boat;
       }
       point.visible = !!cur && curLen > 0;
+      point.scale.set(ws, 1, ws);
       window.__tourLegs3DInfo = {key: key, layer: '3d-ground-under-trees-boats',
         depthTest: true, walked: (spec.walked || []).length,
         current: !!spec.current, next: !!spec.next,
-        lineColor: '#e8542f', walkedColor: '#c9c9c9', meshes: grp.children.length};
+        lineColor: '#e8542f', walkedColor: '#c9c9c9', meshes: grp.children.length,
+        style: 'screenshot-single-nav-line-on-road', underlayW: 0.18, glowW: 0.26,
+        coreW: 0.15, tailW: 0.16, pointColor: '#f5b301', toneMapped: false,
+        widthScale: +ws.toFixed(3), ppu: +ppuNow.toFixed(2), roundJoins: true,
+        aboveTrail: true, landY: 0.105, deckY: 0.165, polygonOffset: -6};
     },
     clear: function(){
       if (!key && !cur) return;
@@ -6490,7 +6571,7 @@ window.__v45 = window.__v46;
       const p = atDist(d);
       point.position.set(PX(p[0]), yAt(p[0], p[1], this._boat) + 0.012, PZ(p[1]));
       const halo = point.children[0];
-      const s = 1 + 0.17 * Math.sin(now * 4); // breathing halo
+      const s = 1 + (0.05 / 0.30) * Math.sin(now * 4); // single-nav halo 0.30±0.05
       halo.scale.set(s, s, 1);
       if (Math.abs(d - lastD) > 0.03){
         lastD = d;
@@ -6499,7 +6580,7 @@ window.__v45 = window.__v46;
         const d0 = Math.max(0, d - tailLen), tp = [];
         for (let s2 = d0; s2 < d; s2 += 0.3) tp.push(atDist(s2));
         tp.push(atDist(d));
-        if (tp.length > 1) tailMesh = ribbon(tp, 0.17, 0xf08a1d, 0.80, 6, this._boat, null, 0.004);
+        if (tp.length > 1) tailMesh = ribbon(tp, 0.16 * ws, 0xf5b301, 0.85, 7, this._boat, null, 0.004);
       }
       window.__tourPulse = {x: +p[0].toFixed(2), y: +p[1].toFixed(2),
         d: +d.toFixed(2), L: +curLen.toFixed(2), layer: '3d-ground'};
@@ -11675,7 +11756,7 @@ function _tourRenderVoiceList(){
       try{localStorage.setItem(_tourVoiceKey(),v.voiceURI);}catch(e){}
       _tourRenderVoiceList();
       _tourPrimeVoice();
-      if(_tour)_tourSpeak(_tourStopName(_tour.stops[_tour.idx].def),true); // 试听：用新声音念当前站名
+      if(_tour)_tourSpeak(_tourStopName(_tourCurrentStop().def),true); // 试听：用新声音念当前站名 /* v46 S225 */
       box.style.display='none'; // ?v=72: picking a voice closes the list
     });
     box.appendChild(b);
@@ -11712,10 +11793,15 @@ let _tourSpeakToken=0;
 // Auto-announce and 重听 both read "名字。介绍内容" (name as shown on the
 // card, incl. 仙家渡口（伦岛西南）). The route intro
 // ("景区导航已开启：……") is separate and unaffected.
+function _tourCurrentStop(){ /* v46 S225 broadcast = current stop, not target idx */
+  return _tour.stops[_tourCurrentLegIdx()];
+}
 function _tourAnnounceText(st){
   const nm=_tourStopName(st.def);
   const tx=_spotText(st.spot);
-  return tx?nm+(_lang==='en'?'. ':'。')+tx:nm;
+  const text=tx?nm+(_lang==='en'?'. ':'。')+tx:nm;
+  window.__tourAnnounce={name:nm,text:text,idx:_tour?_tour.idx:null,cur:_tour?_tourCurrentLegIdx():null}; /* v46 S225 probe record */
+  return text;
 }
 function _tourSpeak(text,force,onDone){
   try{
@@ -11942,10 +12028,10 @@ function _tourGo(k,withIntro){
     // _tourStart (first stop, incl. nearest-stop starts — the intro names
     // the route only, never the start station).
     _tourSpeak(_t('tourIntro',{route:_tourRouteName(_tour.route),time:_tourRouteTimeSpeak(_tour.route)}),false,function(){
-      if(_tour)_tourSpeak(_tourAnnounceText(_tour.stops[_tour.idx]));
+      if(_tour)_tourSpeak(_tourAnnounceText(_tourCurrentStop())); /* v46 S225 current stop */
     });
   }else{
-    _tourSpeak(_tourAnnounceText(st)); // ?v=69/?v=71: read this stop's name + intro aloud
+    _tourSpeak(_tourAnnounceText(_tourCurrentStop())); // v46 S225: read the CURRENT stop (where the user is), not target idx
   }
 }
 // ?v=108 (user 2026-12-02 17:23): is the user inside the park, for the
@@ -12338,7 +12424,7 @@ _tourSyncVoiceBtns(); /* ?v=73: voxel — the voice toggles are not rewritten by
 document.getElementById('tourReplayBtn').addEventListener('click',function(){
   if(!_tour)return;
   _tourPrimeVoice();
-  _tourSpeak(_tourAnnounceText(_tour.stops[_tour.idx]),true);
+  _tourSpeak(_tourAnnounceText(_tourCurrentStop()),true); /* v46 S225 replay current stop */
 });
 // ?v=71: voice picker — list this device's voices for the current
 // language (?v=72), let the visitor pick one; the pick is remembered
@@ -12521,7 +12607,7 @@ window.__tour={
 };
 
 /* v46 S206 user 2026-12-13 14:00-14:04: 全程游/陆路游 navigation
-   back to the pre-basemap-change way; next stop picture line (S208 red-orange #e8542f, on road),
+   back to the pre-basemap-change way; next stop single-nav line style (S224 exact _pulseBandScreen params, on road),
    walked legs turn grey; nav line under trees and boats; only
    these two tours change (single-spot nav untouched). The old
    _tourDrawLegs above painted 2D screen-space on the overlay
@@ -12549,11 +12635,11 @@ window._tourDrawLegs = function(ctx){
     window.__tourLegs3D.set(spec);
     window.__tourLegs3D.tick(now);
   }
-  const _here = (cur === _tour.idx) ? _tour.stops[_tour.idx] : null;
+  const _here = _tour.stops[cur]; /* S225 current stop = stops[cur] */
   const _ni = (cur === _tour.idx) ? _tour.idx + 1 : _tour.idx;
   const _next = (_ni < _tour.stops.length) ? _tour.stops[_ni] : null;
   window.__tourLineDisplay = {cur: cur, idx: _tour.idx, futureLegsDrawn: spec.next ? 1 : 0,
-    currentStyle: 'picture-redorange-pulse-3d-on-road', lineColor: '#e8542f',
+    currentStyle: 'screenshot-single-nav-line-3d-on-road', lineColor: '#e8542f',
     walkedColor: '#c9c9c9', walkedLegs: walked.length,
     nextLegStyle: 'dashed', layer: '3d-ground-under-trees-boats', depthTest: true,
     hereLabel: null, nextLabel: null, hereDotColor: '#e60012', nextDotColor: '#e8542f',

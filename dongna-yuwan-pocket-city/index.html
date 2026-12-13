@@ -3380,12 +3380,17 @@ function hallSteps(px, py, r, rotY){
 // keeps the front toward the bridgehead (atan2(36.35-35.97, 24.24-22.88)).
 // The hallSteps() function above is the old 四面廳 build, kept for the
 // west-shore spot. ---
-// ---------- v46 S331 Simian Hall stone platform ----------
+// ---------- v46 S331+S333 Simian Hall stone platform ----------
 // User 2026-12-14 00:53: "四面厅模型下面有一层石头漆的高台"
 // (石头砌的高台) -- the hall sat on a thin 0.08 stone disc.
 // Now: octagonal stone-masonry terrace under the hall, hall
-// lifted onto it (position/rotation/size unchanged), three
-// stone steps on the bridgehead (+z local) side.
+// lifted onto it (position/rotation/size unchanged).
+// S333 user 2026-12-14 01:03 red line: "四面体是从这里上去的！"
+// "所以那个石台阶也要建到这个地方" -- entrance is NOT the
+// south/bridgehead face; from the bridge you walk northwest to
+// the path junction west of the hall, then up the SOUTHWEST
+// face. Steps moved one octagon face west (45 deg) to that
+// face; platform/hall/position/size unchanged.
 (function simianStonePlatform(){
   const hall = pavilion(35.97, 22.88, 0.42, 0.27, true); /* v46 S13 Simian four-corner roof */
   hall.name = 'simian-hall';
@@ -3440,15 +3445,17 @@ function hallSteps(px, py, r, rotY){
   cyl(0.64, 0.68, 0.04, plinthMat, 0, 0.02, 0, plat, 8);        // bottom plinth
   cyl(0.54, 0.60, 0.18, masonryMat, 0, 0.13, 0, plat, 8);       // masonry body
   cyl(0.57, 0.57, 0.04, capMat, 0, 0.24, 0, plat, 8);           // cap slab, top y=0.26
-  // three stone steps down toward the bridgehead (+z local)
+  // three stone steps down the southwest face (S333 red line)
   box(0.30, 0.195, 0.14, capMat, 0, 0.195/2, 0.62, plat);
   box(0.32, 0.13, 0.14, masonryMat, 0, 0.13/2, 0.75, plat);
   box(0.34, 0.065, 0.14, plinthMat, 0, 0.065/2, 0.88, plat);
-  plat.rotation.y = 0.27 + Math.PI / 8; // hall facing + flat octagon face to steps
-  // steps were laid before the octagon alignment rotation would
-  // swing them off-axis, so counter-rotate step meshes back:
+  plat.rotation.y = 0.27 + Math.PI / 8; // hall facing + flat octagon faces
+  // Step meshes counter-rotate off the octagon alignment, then
+  // one more face (45 deg) west: net step direction in plane
+  // coords (-0.49, +0.87) = southwest face normal, foot landing
+  // by the west path junction the red line bends at.
   plat.children.slice(3).forEach(m => {
-    const a = -Math.PI / 8, z = m.position.z;
+    const a = -Math.PI / 8 - Math.PI / 4, z = m.position.z;
     m.position.x = Math.sin(a) * z;
     m.position.z = Math.cos(a) * z;
     m.rotation.y = a;
@@ -3456,7 +3463,8 @@ function hallSteps(px, py, r, rotY){
   plat.position.set(PX(35.97), 0, PZ(22.88));
   scene.add(plat);
   window.__simianPlatform = {x: 35.97, y: 22.88, height: H, radius: 0.60,
-    steps: 3, hallLifted: hall.position.y, masonry: true};
+    steps: 3, stepsSide: 'southwest', stepsDir: [-0.492, 0.870],
+    hallLifted: hall.position.y, masonry: true};
 })(); /* v46 S331 stone platform under Simian Hall */
 // Anping visitor centre (38.69,29.87 in the sample; user quotes 38.8,30.42
 // from the formal — same building, position NOT moved): two-storey stilt

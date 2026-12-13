@@ -6691,8 +6691,8 @@ function _shotViewNow(){ // ?v=13: the screenshot view (user 01:05 reference), r
   // fitZoom (R=30/2.75) so the horizontal framing holds on any viewport
   // (clamped to MAXZOOM on very wide screens — same centre, wider framing).
   const base=fitZoom();
-  const fz=Math.min(MAXZOOM,Math.max(minZoom(),base*(30/2.75)));
-  const fc=clampCentre(36.81,25.9,fz); // v38 (2026-12-11): 开场改指新桥心 (36.81,25.90)
+  const fz=Math.min(MAXZOOM,Math.max(minZoom(),base*(35/2.75))); /* v46 S197 landing view */
+  const fc=clampCentre(38.2,23.9,fz); /* v46 S197 landing centre per user screenshot */ // v38 (2026-12-11): 开场改指新桥心 (36.81,25.90)
   return {x:fc[0],y:fc[1],z:fz};
 }
 function _introLegs(){ // ?v=13: the two flight legs, recomputed live each frame

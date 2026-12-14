@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>景区轨迹采集 · 网页小样</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#cfdcc9;color:#243024}
+  .phone{position:relative;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;background:#e9f0df;box-shadow:0 0 40px rgba(30,50,30,.25)}
+  #map{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .topbar{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  .title{font-size:19px;font-weight:800;letter-spacing:.5px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .title small{display:block;font-size:11px;font-weight:600;color:#5b6b58;margin-top:2px}
+  .status{pointer-events:auto;background:rgba(255,255,255,.92);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;box-shadow:0 2px 10px rgba(40,60,40,.18)}
+  .status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9aa79a;margin-right:6px;vertical-align:1px}
+  .status.rec .dot{background:#e23b2e;animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .stats{position:absolute;top:calc(74px + env(safe-area-inset-top));left:14px;right:108px;background:rgba(255,255,255,.92);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;box-shadow:0 4px 16px rgba(40,60,40,.16)}
+  .stat{text-align:center}
+  .stat b{display:block;font-size:16px;line-height:1.15}
+  .stat span{font-size:10px;color:#6a7a68;font-weight:600}
+  .compass{position:absolute;top:calc(74px + env(safe-area-inset-top));right:14px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 4px 16px rgba(40,60,40,.2)}
+  .dial{position:absolute;inset:4px;border-radius:50%;border:1px solid #d5ddcf;transition:transform .25s linear}
+  .dial i{position:absolute;font-style:normal;font-size:11px;font-weight:800;line-height:1}
+  .dial .n{color:#d63a2c;left:50%;top:3px;transform:translateX(-50%)}
+  .dial .e{right:5px;top:50%;transform:translateY(-50%)}
+  .dial .s{left:50%;bottom:3px;transform:translateX(-50%)}
+  .dial .w{left:5px;top:50%;transform:translateY(-50%)}
+  .needle{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:15px solid #d63a2c;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+  .compass .deg{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#fff;box-shadow:0 2px 8px rgba(40,60,40,.18);border-radius:99px;padding:2px 8px;text-align:center;font-size:10px;font-weight:800;white-space:nowrap}
+  .panel{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(250,252,246,.97) 78%,rgba(250,252,246,0))}
+  .hint{font-size:11px;color:#68755f;text-align:center;margin:0 0 10px;line-height:1.5}
+  .record{width:100%;border:0;border-radius:18px;padding:16px;font-size:18px;font-weight:800;color:#fff;background:#2e7d46;box-shadow:0 6px 18px rgba(46,125,70,.35);cursor:pointer}
+  .record.rec{background:#d63a2c;box-shadow:0 6px 18px rgba(214,58,44,.35)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+  .grid button{border:0;border-radius:15px;padding:12px 2px;background:#fff;font-size:14px;font-weight:800;color:#2c3a2c;box-shadow:0 3px 12px rgba(40,60,40,.14);cursor:pointer}
+  .grid button small{display:block;font-size:10px;color:#7b8a76;font-weight:600;margin-top:3px}
+  .grid button:active,.record:active{transform:scale(.98)}
+  .sheet{position:absolute;inset:0;background:rgba(25,35,25,.45);display:none;align-items:flex-end;z-index:20}
+  .sheet.open{display:flex}
+  .card{background:#fff;width:100%;max-height:88dvh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+  .card h2{margin:0 0 4px;font-size:19px}
+  .card p{margin:0 0 14px;font-size:12px;color:#6a7a68;line-height:1.6}
+  .card label{font-size:12px;font-weight:800;color:#5b6b58;display:block;margin:12px 0 6px}
+  .card input[type=text],.card textarea{width:100%;border:1.5px solid #d8e0d2;border-radius:12px;padding:12px;font-size:16px;font-family:inherit;outline:none}
+  .card input:focus,.card textarea:focus{border-color:#2e7d46}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid #d8e0d2;background:#f6f9f2;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer}
+  .chip.on{background:#2e7d46;color:#fff;border-color:#2e7d46}
+  .meta{background:#f2f6ec;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.7;color:#43543f;margin-top:14px;word-break:break-all}
+  .actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px}
+  .actions button{border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+  .cancel{background:#eef2e8;color:#43543f}
+  .save{background:#2e7d46;color:#fff}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:6px}
+  .slot{position:relative;border:1.5px dashed #b9c8ae;border-radius:14px;min-height:78px;background:#f7faf3 center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:8px 4px;text-align:center}
+  .slot b{font-size:14px}
+  .slot span{font-size:10px;color:#7b8a76;font-weight:700}
+  .slot.done{border-style:solid;border-color:#2e7d46;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+  .slot.done span{color:#eaffea}
+  .bar{height:8px;background:#e6edde;border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;width:0;background:#2e7d46;border-radius:99px;transition:width .3s}
+  .exportbtns{display:grid;gap:9px;margin-top:6px}
+  .exportbtns button{border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;background:#eef2e8;color:#2c3a2c;text-align:left}
+  .exportbtns button.main{background:#2e7d46;color:#fff}
+  .exportbtns small{display:block;font-size:11px;font-weight:600;opacity:.75;margin-top:2px}
+  .toast{position:absolute;left:50%;bottom:196px;transform:translateX(-50%) translateY(8px);background:rgba(30,42,30,.92);color:#fff;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap;max-width:92%}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <canvas id="map"></canvas>
+
+  <div class="topbar">
+    <div class="title">景区轨迹采集<small>网页小样 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">未开始</span></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stAcc">—</b><span>定位精度</span></div>
+    <div class="stat"><b id="stDist">0 m</b><span>轨迹距离</span></div>
+    <div class="stat"><b id="stTime">00:00</b><span>录制时长</span></div>
+    <div class="stat"><b id="stPts">0</b><span>景点点位</span></div>
+  </div>
+
+  <div class="compass" title="指南针">
+    <div class="dial" id="dial"><i class="n">北</i><i class="e">东</i><i class="s">南</i><i class="w">西</i></div>
+    <div class="needle"></div>
+    <div class="deg" id="deg">—°</div>
+  </div>
+
+  <div class="panel">
+    <p class="hint">先点「模拟演示」看流程；真机定位需 HTTPS 打开。</p>
+    <button class="record" id="btnRecord">开始录制轨迹</button>
+    <div class="grid">
+      <button id="btnPoint">打点<small>景点 / 路口</small></button>
+      <button id="btnModel">建模拍照<small>多角度清单</small></button>
+      <button id="btnDemo">模拟演示<small>走一圈看看</small></button>
+      <button id="btnExport">导出<small>给 AI 的数据包</small></button>
+    </div>
+  </div>
+
+  <!-- 打点 -->
+  <div class="sheet" id="sheetPoint">
+    <div class="card">
+      <h2>标记这个点</h2>
+      <p>站在景点入口或路口中心再保存。导航终点落在入口，路线才不会直穿景点。</p>
+      <label>点位名称</label>
+      <input type="text" id="ptName" placeholder="例如：婆皇吊桥东桥头">
+      <label>点位类型</label>
+      <div class="chips" id="ptTypes"></div>
+      <label>备注（可不填）</label>
+      <textarea id="ptNote" rows="2" placeholder="例如：入口朝东，旁边有售票亭"></textarea>
+      <div class="meta" id="ptMeta"></div>
+      <div class="actions">
+        <button class="cancel" data-close>取消</button>
+        <button class="save" id="ptSave">保存打点</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 建模拍照 -->
+  <div class="sheet" id="sheetModel">
+    <div class="card">
+      <h2>景点建模采集</h2>
+      <p>按清单绕景点拍一圈，照片自动记录拍摄位置和指南针朝向。拍得越全，模型还原越像。</p>
+      <label>景点名称</label>
+      <input type="text" id="mdName" placeholder="例如：四面厅">
+      <div class="bar"><i id="mdBar"></i></div>
+      <p id="mdCount" style="margin-top:8px"></p>
+      <div class="slots" id="mdSlots"></div>
+      <div class="meta">小提示：原图拍摄、不开滤镜；屋顶和底座拍全；请一个人站在建筑旁当尺度参照；招牌文字单独特写一张。</div>
+      <div class="actions">
+        <button class="cancel" data-close>稍后再拍</button>
+        <button class="save" id="mdSave">完成采集</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出 -->
+  <div class="sheet" id="sheetExport">
+    <div class="card">
+      <h2>导出数据包</h2>
+      <p id="exSummary"></p>
+      <div class="exportbtns">
+        <button class="main" id="exZip">下载完整数据包 ZIP<small>轨迹 + 点位 + 建模照片 + 说明，直接丢给 AI</small></button>
+        <button id="exGpx">轨迹文件 GPX<small>两步路、户外助手等都能打开</small></button>
+        <button id="exKml">轨迹文件 KML<small>Google Earth、QGIS 打开</small></button>
+        <button id="exGeo">点位文件 GeoJSON<small>景点、路口、桥头等节点</small></button>
+      </div>
+      <div class="actions" style="grid-template-columns:1fr">
+        <button class="cancel" data-close>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <input type="file" id="filePhoto" accept="image/*" capture="environment" style="display:none">
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TYPES=["景点","景点入口","路口","桥头","码头","检票口","WC","停车场","观景点","其他"];
+const SLOTS=["环境全景","正面","左前方","右前方","左侧","右侧","背面","屋顶/高处","入口","招牌特写"];
+const state={
+  recording:false,demo:false,watchId:null,demoTimer:null,demoStep:0,
+  track:[],waypoints:[],photos:{},current:null,heading:null,
+  origin:null,startAt:null,elapsed:0,ptType:"景点",activeSlot:null,wakeLock:null
+};
+// 模拟演示的起点（广西一带，仅作演示坐标）
+const DEMO_ORIGIN={lat:22.85,lng:106.98};
+state.origin={...DEMO_ORIGIN};
+state.current={lat:DEMO_ORIGIN.lat,lng:DEMO_ORIGIN.lng,acc:null};
+state.heading=35;
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function fmtDist(m){return m>=1000?(m/1000).toFixed(2)+" km":Math.round(m)+" m"}
+function fmtTime(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h))}
+function trackDist(){let d=0;for(let i=1;i<state.track.length;i++)d+=hav(state.track[i-1],state.track[i]);return d}
+function cardinal(h){return ["北","东北","东","东南","南","西南","西","西北"][Math.round(((h%360)+360)%360/45)%8]}
+
+/* ---------- 地图绘制（相对坐标投影，主体居中） ---------- */
+const canvas=$("map"),ctx=canvas.getContext("2d");
+function resize(){const dpr=Math.min(devicePixelRatio||1,3),r=canvas.getBoundingClientRect();
+  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);draw()}
+addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,200));
+if(window.visualViewport)visualViewport.addEventListener("resize",resize);
+function proj(p){const o=state.origin;
+  return{x:(p.lng-o.lng)*111320*Math.cos(o.lat*Math.PI/180),y:(p.lat-o.lat)*110540}}
+function draw(){
+  const W=canvas.width,H=canvas.height;if(!W)return;const u=W/Math.max(canvas.getBoundingClientRect().width,1);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#eef4e2");g.addColorStop(1,"#dde9cf");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // 收集要框住的点，主体居中
+  const pts=[proj(state.current),...state.track.map(proj),...state.waypoints.map(proj)];
+  let minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x));
+  let minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));
+  const spanX=Math.max(maxX-minX,120),spanY=Math.max(maxY-minY,120);
+  const padTop=H*0.24,padBot=H*0.30,padSide=W*0.12;
+  const scale=Math.min((W-padSide*2)/spanX,(H-padTop-padBot)/spanY);
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  const viewCx=W/2,viewCy=padTop+(H-padTop-padBot)/2;
+  const X=p=>viewCx+(p.x-cx)*scale, Y=p=>viewCy-(p.y-cy)*scale;
+  // 河流装饰带
+  ctx.strokeStyle="rgba(120,190,215,.42)";ctx.lineCap="round";
+  ctx.lineWidth=Math.max(13*scale,10*u);
+  ctx.beginPath();
+  const river=[{x:cx-spanX*.75,y:cy-spanY*.42},{x:cx-spanX*.25,y:cy-spanY*.18},{x:cx+spanX*.15,y:cy-spanY*.34},{x:cx+spanX*.75,y:cy-spanY*.12}];
+  ctx.moveTo(X(river[0]),Y(river[0]));
+  ctx.bezierCurveTo(X(river[1]),Y(river[1]),X(river[2]),Y(river[2]),X(river[3]),Y(river[3]));ctx.stroke();
+  // 网格
+  ctx.strokeStyle="rgba(90,120,80,.10)";ctx.lineWidth=1;
+  const step=50*scale;
+  if(step>18){for(let x=viewCx%step;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=viewCy%step;y<H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
+  // 轨迹
+  if(state.track.length>1){
+    for(const[lw,col]of[[9*u,"rgba(255,255,255,.9)"],[5*u,"#f06423"]]){
+      ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineJoin="round";ctx.beginPath();
+      state.track.forEach((p,i)=>{const q=proj(p);i?ctx.lineTo(X(q),Y(q)):ctx.moveTo(X(q),Y(q))});ctx.stroke()}
+  }
+  // 点位
+  ctx.textAlign="center";
+  state.waypoints.forEach((w,i)=>{const q=proj(w),x=X(q),y=Y(q);
+    ctx.fillStyle="#d63a2c";ctx.beginPath();ctx.arc(x,y-14*u,11*u,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x-7*u,y-8*u);ctx.lineTo(x+7*u,y-8*u);ctx.lineTo(x,y+3*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="bold "+11*u+"px sans-serif";ctx.fillText(String(i+1),x,y-10*u);
+    ctx.font="bold "+12*u+"px sans-serif";
+    const label=w.name,tw=ctx.measureText(label).width+14*u;
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    ctx.beginPath();ctx.roundRect(x-tw/2,y+6*u,tw,20*u,10*u);ctx.fill();
+    ctx.fillStyle="#333f30";ctx.fillText(label,x,y+20*u);
+  });
+  // 当前位置：精度圈 + 朝向扇形 + 蓝点
+  const c=proj(state.current),cxp=X(c),cyp=Y(c);
+  if(state.current.acc){ctx.fillStyle="rgba(60,140,255,.14)";
+    ctx.beginPath();ctx.arc(cxp,cyp,Math.max(state.current.acc*scale,16*u),0,7);ctx.fill()}
+  if(state.heading!=null){const a=(state.heading-90)*Math.PI/180;
+    ctx.fillStyle="rgba(60,140,255,.28)";ctx.beginPath();ctx.moveTo(cxp,cyp);
+    ctx.arc(cxp,cyp,44*u,a-.42,a+.42);ctx.closePath();ctx.fill()}
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(cxp,cyp,11*u,0,7);ctx.fill();
+  ctx.fillStyle="#2f7bff";ctx.beginPath();ctx.arc(cxp,cyp,8*u,0,7);ctx.fill();
+}
+
+/* ---------- 状态刷新 ---------- */
+function refresh(){
+  $("stAcc").textContent=state.current&&state.current.acc?("±"+Math.round(state.current.acc)+" m"):"—";
+  $("stDist").textContent=fmtDist(trackDist());
+  $("stPts").textContent=state.waypoints.length;
+  if(state.heading!=null){const h=Math.round(((state.heading%360)+360)%360);
+    $("deg").textContent=h+"° "+cardinal(h);$("dial").style.transform="rotate("+(-h)+"deg)"}
+  const st=$("status");
+  st.classList.toggle("rec",state.recording);
+  $("statusText").textContent=state.recording?(state.demo?"模拟录制中":"录制中"):(state.track.length?"已暂停":"未开始");
+  $("btnRecord").textContent=state.recording?"暂停录制":(state.track.length?"继续录制":"开始录制轨迹");
+  $("btnRecord").classList.toggle("rec",state.recording);
+  draw();
+}
+setInterval(()=>{if(state.recording&&state.startAt)state.elapsed=(Date.now()-state.startAt)/1000;
+  $("stTime").textContent=fmtTime(state.elapsed)},500);
+
+function addTrackPoint(p){
+  const last=state.track[state.track.length-1];
+  if(last&&hav(last,p)<1.2)return;
+  state.track.push({...p,heading:state.heading,time:new Date().toISOString()});
+}
+
+/* ---------- 真机定位与指南针 ---------- */
+async function requestOrientation(){
+  try{
+    if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=="granted"){toast("未允许方向权限，指南针不可用");return}
+    }
+    addEventListener("deviceorientation",e=>{
+      let h=null;
+      if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
+      else if(e.absolute&&typeof e.alpha==="number")h=(360-e.alpha)%360;
+      if(h!=null&&!state.demo){state.heading=h;refresh()}
+    });
+  }catch(err){/* 忽略，GPS 方向兜底 */}
+}
+function startGPS(){
+  if(!("geolocation" in navigator)){toast("此浏览器不支持定位，先看模拟演示");return}
+  state.watchId=navigator.geolocation.watchPosition(pos=>{
+    const c=pos.coords;
+    if(!state.track.length&&!state.waypoints.length)state.origin={lat:c.latitude,lng:c.longitude};
+    state.current={lat:c.latitude,lng:c.longitude,acc:c.accuracy};
+    if(typeof c.heading==="number"&&!isNaN(c.heading)&&c.speed>0.5)state.heading=c.heading;
+    if(state.recording)addTrackPoint(state.current);
+    refresh();
+  },err=>{
+    toast(err.code===1?"定位被拒绝，请允许定位权限":"定位失败："+err.message);
+    if(state.recording&&!state.demo)toggleRecord(false);
+  },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
+async function toggleRecord(force){
+  const want=typeof force==="boolean"?force:!state.recording;
+  if(want){
+    state.recording=true;state.startAt=Date.now()-state.elapsed*1000;
+    if(!state.demo){await requestOrientation();if(state.watchId==null)startGPS();
+      try{state.wakeLock=await navigator.wakeLock?.request("screen")}catch(e){}}
+    toast(state.demo?"模拟录制开始":"录制开始，保持屏幕常亮");
+  }else{
+    state.recording=false;state.elapsed=state.startAt?(Date.now()-state.startAt)/1000:state.elapsed;
+    try{await state.wakeLock?.release()}catch(e){}
+    toast("已暂停，轨迹已保存");
+  }
+  refresh();
+}
+$("btnRecord").onclick=()=>toggleRecord();
+
+/* ---------- 模拟演示：沿一圈步道走 ---------- */
+const DEMO_PATH=[[0,-70],[55,-62],[92,-28],[88,22],[48,58],[-5,72],[-58,52],[-90,8],[-72,-42],[-30,-66],[0,-70]];
+const DEMO_NAMES=[["检票口","检票口"],["婆皇吊桥","桥头"],["观景台","观景点"],["四面厅","景点"],["咖啡攻略","景点"]];
+function demoTick(){
+  const total=DEMO_PATH.length-1,seg=Math.floor(state.demoStep)%total,frac=state.demoStep%1;
+  const[a,b]=[DEMO_PATH[seg],DEMO_PATH[seg+1]];
+  const x=a[0]+(b[0]-a[0])*frac,y=a[1]+(b[1]-a[1])*frac;
+  state.heading=(Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI+360)%360;
+  state.current={lat:DEMO_ORIGIN.lat+y/110540,
+    lng:DEMO_ORIGIN.lng+x/(111320*Math.cos(DEMO_ORIGIN.lat*Math.PI/180)),
+    acc:3.5+((state.demoStep*7)%3)};
+  if(state.recording)addTrackPoint(state.current);
+  const markAt=[0,2,4,6,8];
+  markAt.forEach((s,i)=>{if(seg===s&&!state.waypoints.some(w=>w.name===DEMO_NAMES[i][0])){
+    state.waypoints.push({name:DEMO_NAMES[i][0],type:DEMO_NAMES[i][1],note:"模拟演示点位",
+      lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,heading:state.heading,
+      time:new Date().toISOString()});
+    toast("已自动打点："+DEMO_NAMES[i][0]);
+  }});
+  state.demoStep+=0.11;
+  if(state.demoStep>=total){stopDemo();toast("模拟走完一圈，可以点导出看数据包")}
+  refresh();
+}
+function stopDemo(){clearInterval(state.demoTimer);state.demoTimer=null;state.demo=false;
+  if(state.recording)toggleRecord(false)}
+$("btnDemo").onclick=async()=>{
+  if(state.demo){stopDemo();toast("模拟演示已停止");refresh();return}
+  state.demo=true;state.demoStep=0;state.origin={...DEMO_ORIGIN};
+  if(!state.recording)await toggleRecord(true);
+  state.demoTimer=setInterval(demoTick,350);
+  toast("模拟演示：正在沿步道走一圈");
+};
+
+/* ---------- 打点 ---------- */
+const chipsBox=$("ptTypes");
+TYPES.forEach(t=>{const b=document.createElement("button");b.className="chip"+(t===state.ptType?" on":"");
+  b.textContent=t;b.onclick=()=>{state.ptType=t;[...chipsBox.children].forEach(c=>c.classList.toggle("on",c.textContent===t))};
+  chipsBox.appendChild(b)});
+function openSheet(id){$(id).classList.add("open")}
+function closeSheets(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("open"))}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheets);
+document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)closeSheets()}));
+$("btnPoint").onclick=()=>{
+  const c=state.current;
+  $("ptMeta").innerHTML="坐标 "+c.lat.toFixed(6)+", "+c.lng.toFixed(6)+
+    "<br>精度 "+(c.acc?"±"+Math.round(c.acc)+" m":"未知")+
+    "　朝向 "+(state.heading!=null?Math.round(state.heading)+"° "+cardinal(state.heading):"未知")+
+    "<br>坐标系 WGS-84（与 KML / 卫星图一致）";
+  openSheet("sheetPoint");setTimeout(()=>$("ptName").focus(),250);
+};
+$("ptSave").onclick=()=>{
+  const name=$("ptName").value.trim()||("点位"+(state.waypoints.length+1));
+  state.waypoints.push({name,type:state.ptType,note:$("ptNote").value.trim(),
+    lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,
+    heading:state.heading,time:new Date().toISOString()});
+  $("ptName").value="";$("ptNote").value="";closeSheets();refresh();
+  toast("已打点："+name);
+};
+
+/* ---------- 建模拍照清单 ---------- */
+const slotsBox=$("mdSlots");
+SLOTS.forEach(slot=>{
+  const d=document.createElement("div");d.className="slot";d.dataset.slot=slot;
+  d.innerHTML="<b>"+slot+"</b><span>点击拍摄</span>";
+  d.onclick=()=>{state.activeSlot=slot;$("filePhoto").click()};
+  slotsBox.appendChild(d);
+});
+function refreshSlots(){
+  let done=0;
+  [...slotsBox.children].forEach(d=>{
+    const p=state.photos[d.dataset.slot];
+    d.classList.toggle("done",!!p);
+    if(p){done++;d.style.backgroundImage="url("+p.url+")";
+      d.innerHTML="<b>"+d.dataset.slot+"</b><span>✓ 朝向 "+Math.round(p.heading||0)+"°</span>"}
+    else{d.style.backgroundImage="";d.innerHTML="<b>"+d.dataset.slot+"</b><span>点击拍摄</span>"}
+  });
+  $("mdBar").style.width=(done/SLOTS.length*100)+"%";
+  $("mdCount").textContent="已拍 "+done+" / "+SLOTS.length+" 张"+(done<4?"，至少拍全环境全景、正面和两侧":"，角度比较全了");
+}
+$("filePhoto").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f||!state.activeSlot)return;
+  state.photos[state.activeSlot]={blob:f,url:URL.createObjectURL(f),
+    heading:state.heading,lat:state.current.lat,lng:state.current.lng,
+    time:new Date().toISOString()};
+  refreshSlots();toast(state.activeSlot+" 已保存");
+});
+$("btnModel").onclick=()=>{refreshSlots();openSheet("sheetModel")};
+$("mdSave").onclick=()=>{
+  const name=$("mdName").value.trim();
+  const count=Object.keys(state.photos).length;
+  if(name&&count&&!state.waypoints.some(w=>w.name===name)){
+    state.waypoints.push({name,type:"景点",note:"建模采集 "+count+" 张照片",
+      lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,
+      heading:state.heading,time:new Date().toISOString()});
+  }
+  closeSheets();refresh();
+  toast(count?"建模采集完成："+count+" 张照片，导出时一起打包":"还没拍照片，点格子即可拍摄");
+};
+
+/* ---------- 导出 ---------- */
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function buildGPX(){
+  const wpts=state.waypoints.map(w=>`  <wpt lat="${w.lat}" lon="${w.lng}"><name>${esc(w.name)}</name><desc>${esc(w.type)} ${esc(w.note)}</desc><time>${w.time}</time></wpt>`).join("\n");
+  const trk=state.track.map(p=>`      <trkpt lat="${p.lat}" lon="${p.lng}"><time>${p.time}</time></trkpt>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="景区轨迹采集" xmlns="http://www.topografix.com/GPX/1/1">\n${wpts}\n  <trk><name>景区轨迹</name><trkseg>\n${trk}\n  </trkseg></trk>\n</gpx>`;
+}
+function buildKML(){
+  const pts=state.waypoints.map(w=>`  <Placemark><name>${esc(w.name)}</name><description>${esc(w.type)} ${esc(w.note)}</description><Point><coordinates>${w.lng},${w.lat},0</coordinates></Point></Placemark>`).join("\n");
+  const line=state.track.map(p=>`${p.lng},${p.lat},0`).join(" ");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>景区轨迹</name>\n${pts}\n  <Placemark><name>轨迹路线</name><LineString><coordinates>${line}</coordinates></LineString></Placemark>\n</Document></kml>`;
+}
+function buildGeoJSON(){
+  return JSON.stringify({type:"FeatureCollection",features:[
+    ...state.waypoints.map(w=>({type:"Feature",
+      geometry:{type:"Point",coordinates:[w.lng,w.lat]},
+      properties:{name:w.name,type:w.type,note:w.note,accuracy_m:w.acc,heading_deg:w.heading,time:w.time}})),
+    {type:"Feature",geometry:{type:"LineString",coordinates:state.track.map(p=>[p.lng,p.lat])},
+     properties:{name:"轨迹路线",distance_m:Math.round(trackDist())}}
+  ]},null,2);
+}
+function buildManifest(){
+  return JSON.stringify({
+    说明:"景区轨迹采集数据包：轨迹生成导航路网，点位为景点/路口节点，photos 为建模采集照片",
+    坐标系:"WGS-84",导出时间:new Date().toISOString(),
+    轨迹点数:state.track.length,轨迹距离_m:Math.round(trackDist()),
+    点位:state.waypoints,
+    建模照片:Object.entries(state.photos).map(([slot,p])=>({角度:slot,朝向_deg:p.heading,
+      拍摄坐标:[p.lng,p.lat],时间:p.time,文件:"photos/"+slot+".jpg"}))
+  },null,2);
+}
+function download(blob,name){const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+/* 极简 ZIP（store 方式，无压缩） */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;
+  for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(buf){let c=0xFFFFFFFF;for(let i=0;i<buf.length;i++)c=CRC_TABLE[(c^buf[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function buildZip(files){
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name),data=new Uint8Array(await f.blob.arrayBuffer()),crc=crc32(data);
+    const head=new DataView(new ArrayBuffer(30));
+    head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+    head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+    head.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(head.buffer),name,data);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true);cen.setUint32(16,crc,true);
+    cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+    cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+data.length;
+  }
+  const cenSize=central.reduce((s,c)=>s+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:"application/zip"});
+}
+$("btnExport").onclick=()=>{
+  $("exSummary").textContent="轨迹 "+state.track.length+" 个点 · "+fmtDist(trackDist())+
+    "，点位 "+state.waypoints.length+" 个，建模照片 "+Object.keys(state.photos).length+
+    " 张。完整数据包丢给 AI 即可生成导航路线和景点模型。";
+  openSheet("sheetExport");
+};
+$("exZip").onclick=async()=>{
+  const files=[
+    {name:"track.gpx",blob:new Blob([buildGPX()],{type:"application/gpx+xml"})},
+    {name:"track.kml",blob:new Blob([buildKML()],{type:"application/vnd.google-earth.kml+xml"})},
+    {name:"points.geojson",blob:new Blob([buildGeoJSON()],{type:"application/geo+json"})},
+    {name:"manifest.json",blob:new Blob([buildManifest()],{type:"application/json"})},
+    ...Object.entries(state.photos).map(([slot,p])=>({name:"photos/"+slot+".jpg",blob:p.blob}))
+  ];
+  download(await buildZip(files),"景区轨迹数据包.zip");
+  toast("数据包已下载");
+};
+$("exGpx").onclick=()=>download(new Blob([buildGPX()],{type:"application/gpx+xml"}),"track.gpx");
+$("exKml").onclick=()=>download(new Blob([buildKML()],{type:"application/vnd.google-earth.kml+xml"}),"track.kml");
+$("exGeo").onclick=()=>download(new Blob([buildGeoJSON()],{type:"application/geo+json"}),"points.geojson");
+
+resize();refresh();
+if(new URLSearchParams(location.search).has("demo"))setTimeout(()=>$("btnDemo").click(),400);
+</script>
+</body>
+</html>

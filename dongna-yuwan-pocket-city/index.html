@@ -3377,12 +3377,24 @@ function hallSteps(px, py, r, rotY){
     C(0.15,0.15*1.15,3.0,p[0]*2.85,0.36+1.5,p[1]*1.95,WOOD);
     B(0.34,0.18,0.34,p[0]*2.85,0.42,p[1]*1.95,WOOD3);});
   B(6.9,0.22,0.3,0,3.45,-1.95,WOOD3);B(6.9,0.22,0.3,0,3.45,1.95,WOOD3);
-  for(let i=0;i<13;i++)box(0.24,0.14,4.9,new THREE.MeshStandardMaterial({map: shingleTexShared, roughness: 0.9}),-3.1+i*0.52,3.62,0,g); /* S357 dem11 pergola top */
-  B(6.9,0.16,0.24,0,3.78,-2.25,WOOD3);B(6.9,0.16,0.24,0,3.78,2.25,WOOD3);
+  /* v46 S360 Simian-Hall-style double-tier four-corner roof */
+  const _roofMat=new THREE.MeshStandardMaterial({map:shingleTexShared,roughness:0.9});
+  const _eave=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.65,0.14,4),M(WOOD3));
+  _eave.position.y=3.52;_eave.rotation.y=Math.PI/4;_eave.scale.set(1,1,0.74);
+  _eave.castShadow=true;g.add(_eave);
+  const _roof1=new THREE.Mesh(new THREE.ConeGeometry(3.6,2.1,4),_roofMat);
+  _roof1.position.y=3.52+1.05;_roof1.rotation.y=Math.PI/4;_roof1.scale.set(1,1,0.74);
+  _roof1.castShadow=_roof1.receiveShadow=true;g.add(_roof1);
+  const _roof2=new THREE.Mesh(new THREE.ConeGeometry(2.0,1.6,4),_roofMat);
+  _roof2.position.y=5.32+0.8;_roof2.rotation.y=Math.PI/4;_roof2.scale.set(1,1,0.74);
+  _roof2.castShadow=_roof2.receiveShadow=true;g.add(_roof2);
+  const _fin=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),
+    new THREE.MeshStandardMaterial({color:0xc9a227,roughness:0.4,metalness:0.6}));
+  _fin.position.y=7.05;_fin.castShadow=true;g.add(_fin);
   B(1.5,0.5,0.08,0,2.95,2.0,0xa83226);
   g.scale.setScalar(0.085); /* v46 S182 half size */
   placeFine(g,29.475,20.94,2.92);
-  window.__houyuetai={variant:1,name:'四柱平顶木格栅棚',x:29.475,y:20.94,scale:0.085};
+  window.__houyuetai={variant:2,name:'四柱四面厅同款双层四角顶',x:29.475,y:20.94,scale:0.085,roof:'simian-double-four-corner',shingle:true}; /* v46 S360 */
 })();
 
 // --- 四面廳 spot (35.97,22.88): SWAP 2026-12-12 (user: "我画的这两个模型交换
@@ -12746,7 +12758,7 @@ function _visBand(){
 // not arrived yet) do we fall back to the ?v=105 stop box. The anchor is
 // placed at the visible-band centre (see _visBand).
 window.__navFrameBoth=null; /* v46 S347 frame me+dest until move */
-function _navFrameBothCompute(ax,ay,dx,dy){
+function _navFrameBothCompute(ax,ay,dx,dy,tour){ /* v46 S358 tour margin */
   const f=_frameBoth59(ax,ay,dx,dy);
   /* S347: _frameBoth59's S203 dist-50 cap returns dest-only near
      view on long legs; the user explicitly wants BOTH in frame.
@@ -12756,8 +12768,9 @@ function _navFrameBothCompute(ax,ay,dx,dy){
   if(ax>-6&&ax<143&&ay>-6&&ay<53){
     const band=_visBand(),closeZ=_tourCloseZ();
     const bw=Math.max(Math.abs(dx-ax),1),bh=Math.max(Math.abs(dy-ay),1);
-    if(bw*closeZ>CW*0.78||bh*1.12*closeZ>(band.bottom-band.top)*0.78){
-      let z=Math.min(closeZ,CW*0.70/bw,(band.bottom-band.top)*0.72/(bh*1.12)); /* S347 margin: screen x scale > z */
+    const _mx=tour?0.50:0.70,_my=tour?0.56:0.72; /* v46 S358 */
+    if(bw*closeZ>CW*_mx||bh*1.12*closeZ>(band.bottom-band.top)*_my){
+      let z=Math.min(closeZ,CW*_mx/bw,(band.bottom-band.top)*_my/(bh*1.12)); /* S347+S358 margin */
       z=Math.max(z,fitZoom());
       window.__farFrame59=false;
       return {cx:(ax+dx)/2,cy:(ay+dy)/2-(band.cy-CH/2)/z,z:z,longLeg347:true};
@@ -12781,7 +12794,9 @@ function _navFrameBothArm(s){ /* v46 S351 inside: Amap 7s; outside: no timer */
       s._timer=setTimeout(fire,7000-(Date.now()-_tourManualAt));return;
     }
     var x=s.ax,y=s.ay;
-    if(s.kind==='tour'&&_tourMyPos){x=_tourMyPos[0];y=_tourMyPos[1];}
+    if(s.kind==='tour'){ /* v46 S358 near = in-park me, else current stop */
+      if(_tourMyPos&&_navInPark349(_tourMyPos[0],_tourMyPos[1])){x=_tourMyPos[0];y=_tourMyPos[1];}
+      else if(s.curX!==undefined){x=s.curX;y=s.curY;}}
     else if(meLoc){try{var p=realToPlane(meLoc.lon,meLoc.lat);
       if(p[0]>-6&&p[0]<143&&p[1]>-6&&p[1]<53){x=p[0];y=p[1];}}catch(e){}}
     window.__navFrameBoth=null;
@@ -12793,7 +12808,7 @@ function _navFrameBothArm(s){ /* v46 S351 inside: Amap 7s; outside: no timer */
   s._timer=setTimeout(fire,7000);
 }
 function _navFrameBothStart(kind,ax,ay,dx,dy,idx,real){
-  const f=_navFrameBothCompute(ax,ay,dx,dy);
+  const f=_navFrameBothCompute(ax,ay,dx,dy,kind==='tour'); /* v46 S358 */
   window.__navFrameBoth={kind:kind,ax:ax,ay:ay,dx:dx,dy:dy,
     idx:(idx===undefined?-1:idx),real:!!real,frame:f,at:Date.now(),moved:false,
     outside:!!real&&!_navInPark349(ax,ay)}; /* v46 S349 */
@@ -12808,10 +12823,18 @@ function _navFrameBothStart(kind,ax,ay,dx,dy,idx,real){
 function _navFrameBothCheck(p){ /* true = just moved, caller goes near own */
   const s=window.__navFrameBoth;
   if(!s||!p)return false;
+  if(s.kind==='tour'&&!_navInPark349(p[0],p[1])){ /* v46 S358 */
+    if(s.real&&s.curX!==undefined){ /* fix left park: back to logical current stop */
+      s.ax=s.curX;s.ay=s.curY;s.real=false;s.outside=false;
+      s.frame=_navFrameBothCompute(s.ax,s.ay,s.dx,s.dy,s.kind==='tour'); /* v46 S358 */
+      _navFrameBothArm(s);setCam(s.frame.cx,s.frame.cy,s.frame.z,true);
+      window.__navFrameBothLog={mode:'tour-outside-current-stop',kind:s.kind,
+        ax:+s.ax.toFixed(2),ay:+s.ay.toFixed(2)};}
+    return false; /* outside fix never re-anchors tour on GPS+next */}
   if(!s.real){ /* first real fix: re-anchor on me, reframe me+dest */
     s.ax=p[0];s.ay=p[1];s.real=true;
     s.outside=!_navInPark349(p[0],p[1]); /* v46 S349 first fix classifies */
-    s.frame=_navFrameBothCompute(s.ax,s.ay,s.dx,s.dy);
+    s.frame=_navFrameBothCompute(s.ax,s.ay,s.dx,s.dy,s.kind==='tour'); /* v46 S358 */
     _navFrameBothArm(s); /* v46 S348 re-anchor restarts auto-lock clock */
     setCam(s.frame.cx,s.frame.cy,s.frame.z,true);
     window.__navFrameBothLog={mode:'frame-both-reanchor',kind:s.kind,
@@ -12827,7 +12850,7 @@ function _navFrameBothCheck(p){ /* true = just moved, caller goes near own */
     }
     if(Math.hypot(p[0]-s.ax,p[1]-s.ay)*55.5>3){ /* moved: re-frame both */
       s.ax=p[0];s.ay=p[1];
-      s.frame=_navFrameBothCompute(s.ax,s.ay,s.dx,s.dy);
+      s.frame=_navFrameBothCompute(s.ax,s.ay,s.dx,s.dy,s.kind==='tour'); /* v46 S358 */
       if(Date.now()-_tourManualAt>7000)
         setCam(s.frame.cx,s.frame.cy,s.frame.z,true);
       window.__navFrameBothLog={mode:'outside-frame-both',kind:s.kind,
@@ -12854,8 +12877,11 @@ function _navFrameBothTour(){ /* current stop/me + next stop */
   else if(_tourMyPos)own=_tourMyPos;
   else if(meLoc){try{own=realToPlane(meLoc.lon,meLoc.lat);}catch(e){own=null;}}
   if(own&&(own[0]<=-6||own[0]>=143||own[1]<=-6||own[1]>=53))own=null;
+  if(own&&!_navInPark349(own[0],own[1]))own=null; /* v46 S358 outside fix: anchor current stop, not GPS+next */
   _navFrameBothStart('tour',own?own[0]:cs.x,own?own[1]:cs.y,
     ns.x,ns.y,_tour.idx,!!own);
+  if(window.__navFrameBoth){window.__navFrameBoth.curX=cs.x;
+    window.__navFrameBoth.curY=cs.y;window.__navFrameBoth.curName=_tour.stops[cur].def.n;}
   window.__navFrameBothLog.cur=_tour.stops[cur].def.n;
   window.__navFrameBothLog.next=_tour.stops[ni].def.n;
 }
@@ -12879,7 +12905,8 @@ function _tourFrameTarget(){
   const _cur57=_tourCurrentLegIdx();
   const _cs57=_tour.stops[_cur57].spot;
   let _ax57=_cs57.x,_ay57=_cs57.y,_mode57='current-stop';
-  if(_tourMyPos&&_tourMyPos[0]>-6&&_tourMyPos[0]<143&&_tourMyPos[1]>-6&&_tourMyPos[1]<53){
+  if(_tourMyPos&&_tourMyPos[0]>-6&&_tourMyPos[0]<143&&_tourMyPos[1]>-6&&_tourMyPos[1]<53
+     &&_navInPark349(_tourMyPos[0],_tourMyPos[1])){ /* v46 S358 outside fix: near = current stop */
     _ax57=_tourMyPos[0];_ay57=_tourMyPos[1];_mode57='own-coord';}
   _navOverview=null; /* tour overview framing retired by F57 */
   if(_mode57==='own-coord'&&typeof _inPark59==='function'&&!_inPark59(_ax57,_ay57)){
@@ -13224,11 +13251,13 @@ let _tourSpeakToken=0;
 function _tourCurrentStop(){ /* v46 S225 broadcast = current stop, not target idx */
   return _tour.stops[_tourCurrentLegIdx()];
 }
+let _tourLastAnnounceText=''; /* v46 S359 dedupe auto re-announce */
 function _tourAnnounceText(st){
   const nm=_tourStopName(st.def);
   const tx=_spotText(st.spot);
   const text=tx?nm+(_lang==='en'?'. ':'。')+tx:nm;
   window.__tourAnnounce={name:nm,text:text,idx:_tour?_tour.idx:null,cur:_tour?_tourCurrentLegIdx():null}; /* v46 S225 probe record */
+  _tourLastAnnounceText=text; /* v46 S359 */
   return text;
 }
 
@@ -13352,6 +13381,7 @@ function _tourStart(ri,startIdx,note){
     legs.push(i===0&&stops[0].def.n==='安平游客中心'?_tourGateLeg(a,b):from.boat?_tourBoatLeg(a,b,!!from.boatBack):_tourLandLeg(a,b)); /* v46 S319 departure via ticket gate */
   }
   _tour={route:r,ri:ri,stops:stops,legs:legs,idx:startIdx,startIdx:startIdx,note:note||''};
+  _tourLastAnnounceText=''; /* v46 S359 fresh tour announces its first stop */
   clearRoute();
   const card=document.getElementById('card'); if(card)card.classList.remove('show');
   const g=document.getElementById('guide'); if(g)g.classList.remove('show');
@@ -13473,7 +13503,7 @@ function _destTourSync(){
   const nidx=_tourSpotIdx(_tour.stops[ni].def.spot||_tour.stops[ni].def.n);
   _destSet(nidx);
 }
-function _tourGo(k,withIntro){
+function _tourGo(k,withIntro,autoAdvance){ /* v46 S359 autoAdvance=dwell/rejump */
   if(!_tour)return;
   _tourDwellSince=0; // re-arm the arrive-and-advance dwell for this stop
   _tourIdxSince=Date.now(); // ?v=126 g36: stuck clock — same idx >2 min with an in-park fix re-shows "下一站"
@@ -13504,7 +13534,10 @@ function _tourGo(k,withIntro){
       if(_tour)_tourSpeak(_tourAnnounceText(_tourCurrentStop())); /* v46 S225 current stop */
     });
   }else{
-    _tourSpeak(_tourAnnounceText(_tourCurrentStop())); // v46 S225: read the CURRENT stop (where the user is), not target idx
+    const _prevAnn=_tourLastAnnounceText; /* v46 S359 */
+    const _ann=_tourAnnounceText(_tourCurrentStop()); // v46 S225 current stop
+    if(!(autoAdvance&&_ann===_prevAnn))_tourSpeak(_ann); /* v46 S359 no identical repeat on auto advance */
+    else window.__tourAnnounceDeduped={text:_ann,idx:_tour.idx,cur:_tourCurrentLegIdx()};
   }
 }
 // ?v=108 (user 2026-12-02 17:23): is the user inside the park, for the
@@ -13750,7 +13783,7 @@ function _tourOnPosition(px,py){
       _tour.stops.forEach(function(s,si){const sp=s.spot;const d=Math.hypot(sp.x-px,sp.y-py);if(d<bd){bd=d;best=si;}});
       if(best>0&&Math.round(bd*55.5)<=_TOUR_NEAR_M){
         _tour.note={k:'nearest',idx:best,distM:Math.round(bd*55.5)};
-        _tourGo(best);
+        _tourGo(best,false,true); /* v46 S359 first-fix rejump is auto */
       }
     }
   }
@@ -13773,7 +13806,7 @@ function _tourOnPosition(px,py){
       _tourDwellSince=0;
       if(_tour.idx<_tour.stops.length-1){
         showLocToast(_t('arrivedNext'));
-        _tourGo(_tour.idx+1);
+        _tourGo(_tour.idx+1,false,true); /* v46 S359 dwell advance is auto */
       }else{
         _tourEnd(false); // ?v=104: 3 s dwell at the LAST stop /* v46 S353 */ ends the tour (same rule as the other stops) — nav closes, closing line plays, back to panorama
       }

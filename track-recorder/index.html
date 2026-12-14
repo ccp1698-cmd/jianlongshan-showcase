@@ -75,7 +75,7 @@
   <canvas id="map"></canvas>
 
   <div class="topbar">
-    <div class="title">景区轨迹采集<small>网页小样 v4 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
+    <div class="title">景区轨迹采集<small>网页小样 v5 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">未开始</span></div>
   </div>
 
@@ -181,7 +181,7 @@ const DEMO_ORIGIN={lat:22.85,lng:106.98};
 state.origin={...DEMO_ORIGIN};
 state.current=null;
 state.heading=null;
-state.gps="idle";state.orientationSeen=false;
+state.gps="idle";state.orientationSeen=false;state.anchor=null;state.settle=[];state.suspects=[];state.filtered=0;state.lastFixAt=0;
 
 /* ---------- 本地存储：IndexedDB 落盘，刷新不丢 ---------- */
 let dbPromise=null;
@@ -242,7 +242,7 @@ function fmtTime(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,"
 function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
   const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
   return 2*R*Math.asin(Math.sqrt(h))}
-function trackDist(){let d=0;for(let i=1;i<state.track.length;i++)d+=hav(state.track[i-1],state.track[i]);return d}
+function trackDist(){let d=0;for(let i=1;i<state.track.length;i++){if(state.track[i].break)continue;d+=hav(state.track[i-1],state.track[i])}return d}
 function altStats(){
   const alts=state.track.map(p=>p.alt).filter(a=>typeof a==="number"&&isFinite(a));
   if(alts.length<2)return null;
@@ -291,7 +291,7 @@ function draw(){
   if(state.track.length>1){
     for(const[lw,col]of[[9*u,"rgba(255,255,255,.9)"],[5*u,"#f06423"]]){
       ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineJoin="round";ctx.beginPath();
-      state.track.forEach((p,i)=>{const q=proj(p);i?ctx.lineTo(X(q),Y(q)):ctx.moveTo(X(q),Y(q))});ctx.stroke()}
+      state.track.forEach((p,i)=>{const q=proj(p);(i&&!p.break)?ctx.lineTo(X(q),Y(q)):ctx.moveTo(X(q),Y(q))});ctx.stroke()}
   }
   // 点位
   ctx.textAlign="center";
@@ -337,20 +337,68 @@ function refresh(){
   st.classList.toggle("rec",state.recording);
   $("statusText").textContent=state.demo&&state.recording?"模拟录制中":
     state.gps==="locating"?"正在定位…":
+    state.gps==="settling"?"定位稳定中…":
     state.gps==="denied"?"定位被拒绝":
     state.gps==="timeout"?"定位超时":
     state.recording?"录制中":(state.track.length?"已暂停":"未开始");
   $("btnRecord").textContent=state.recording?"暂停录制":(state.track.length?"继续录制":"开始录制轨迹");
   $("btnRecord").classList.toggle("rec",state.recording);
+  if(state.filtered>0&&state.recording)
+    $("hint").textContent="已拦截 "+state.filtered+" 个漂移定位点，蓝点定在可信位置，不乱跑。";
   draw();
 }
 setInterval(()=>{if(state.recording&&state.startAt)state.elapsed=(Date.now()-state.startAt)/1000;
   $("stTime").textContent=fmtTime(state.elapsed)},500);
 
-function addTrackPoint(p){
+function addTrackPoint(p,brk){
   const last=state.track[state.track.length-1];
-  if(last&&hav(last,p)<1.2)return;
-  state.track.push({...p,heading:state.heading,time:new Date().toISOString()});saveSession();
+  if(last&&!brk&&hav(last,p)<1.2)return;
+  state.track.push({...p,break:!!brk,heading:state.heading,time:new Date().toISOString()});saveSession();
+}
+/* 防漂移：精度太差不用；静止不动不记点；突然跳远先扣下，
+   连续 3 个点都在新位置才认是真移动，并断开线段不算假距离 */
+function acceptFix(raw){
+  const now=Date.now();
+  if(raw.acc&&raw.acc>25){state.filtered++;return null}
+  if(!state.anchor){
+    state.settle.push(raw);
+    if(state.settle.length>5)state.settle.shift();
+    const near=state.settle.filter(q=>hav(q,raw)<=20);
+    if(near.length<3){state.gps="settling";return null}
+    state.anchor={...raw};state.lastFixAt=now;state.gps="ok";
+    if(state.recording)addTrackPoint(state.anchor);
+    return state.anchor;
+  }
+  const d=hav(state.anchor,raw);
+  const dt=Math.max((now-state.lastFixAt)/1000,0.5);
+  const stillRadius=Math.max(4,(raw.acc||6)*0.8);
+  if(d<=stillRadius){
+    state.suspects=[];
+    state.anchor.lat+=(raw.lat-state.anchor.lat)*0.08;
+    state.anchor.lng+=(raw.lng-state.anchor.lng)*0.08;
+    if(typeof raw.alt==="number")
+      state.anchor.alt=typeof state.anchor.alt==="number"?
+        state.anchor.alt+(raw.alt-state.anchor.alt)*0.15:raw.alt;
+    state.anchor.acc=raw.acc;state.anchor.altAcc=raw.altAcc;
+    state.lastFixAt=now;state.gps="ok";
+    return state.anchor;
+  }
+  if(d/dt<=3.5){
+    state.suspects=[];state.anchor={...raw};state.lastFixAt=now;state.gps="ok";
+    if(state.recording)addTrackPoint(state.anchor);
+    return state.anchor;
+  }
+  state.suspects.push(raw);
+  if(state.suspects.length>4)state.suspects.shift();
+  const near=state.suspects.filter(q=>hav(q,raw)<=15);
+  if(near.length>=3){
+    state.anchor={...raw};state.lastFixAt=now;state.suspects=[];state.gps="ok";
+    if(state.recording)addTrackPoint(state.anchor,true);
+    toast("定位跳到新位置，已断开线段，假距离不计入");
+    return state.anchor;
+  }
+  state.filtered++;
+  return state.anchor;
 }
 
 /* ---------- 真机定位与指南针 ---------- */
@@ -375,10 +423,11 @@ function startGPS(){
   state.watchId=navigator.geolocation.watchPosition(pos=>{
     const c=pos.coords;
     if(!state.track.length&&!state.waypoints.length)state.origin={lat:c.latitude,lng:c.longitude};
-    state.gps="ok";
-    state.current={lat:c.latitude,lng:c.longitude,acc:c.accuracy,alt:c.altitude,altAcc:c.altitudeAccuracy};
-    if(typeof c.heading==="number"&&!isNaN(c.heading)&&c.speed>0.5)state.heading=c.heading;
-    if(state.recording)addTrackPoint(state.current);
+    const raw={lat:c.latitude,lng:c.longitude,acc:c.accuracy,alt:c.altitude,altAcc:c.altitudeAccuracy};
+    if(typeof c.heading==="number"&&!isNaN(c.heading)&&c.speed>0.5&&!state.orientationSeen)state.heading=c.heading;
+    const accepted=acceptFix(raw);
+    if(accepted)state.current=accepted;
+    else if(!state.current)state.current=null;
     refresh();
   },err=>{
     state.gps=err.code===1?"denied":"timeout";
@@ -439,6 +488,7 @@ function stopDemo(){clearInterval(state.demoTimer);state.demoTimer=null;state.de
 $("btnDemo").onclick=async()=>{
   if(state.demo){stopDemo();toast("模拟演示已停止");refresh();return}
   state.demo=true;state.demoStep=0;state.origin={...DEMO_ORIGIN};
+  state.anchor=null;state.settle=[];state.suspects=[];state.filtered=0;
   if(!state.recording)await toggleRecord(true);
   state.demoTimer=setInterval(demoTick,350);
   toast("模拟演示：正在沿步道走一圈");
@@ -534,19 +584,29 @@ function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").
 function buildGPX(){
   const wpts=state.waypoints.map(w=>`  <wpt lat="${w.lat}" lon="${w.lng}">${typeof w.alt==="number"?`<ele>${w.alt.toFixed(1)}</ele>`:""}<name>${esc(w.name)}</name><desc>${esc(w.type)} ${esc(w.note)}</desc><time>${w.time}</time></wpt>`).join("\n");
   const trk=state.track.map(p=>`      <trkpt lat="${p.lat}" lon="${p.lng}">${typeof p.alt==="number"?`<ele>${p.alt.toFixed(1)}</ele>`:""}<time>${p.time}</time></trkpt>`).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="景区轨迹采集" xmlns="http://www.topografix.com/GPX/1/1">\n${wpts}\n  <trk><name>景区轨迹</name><trkseg>\n${trk}\n  </trkseg></trk>\n</gpx>`;
+  const segs=[];let cur=[];
+  state.track.forEach((p,i)=>{if(p.break&&cur.length){segs.push(cur);cur=[]}cur.push(trk.split("\n")[i])});
+  if(cur.length)segs.push(cur);
+  const segXml=segs.map(g=>"  <trkseg>\n"+g.join("\n")+"\n  </trkseg>").join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="景区轨迹采集" xmlns="http://www.topografix.com/GPX/1/1">\n${wpts}\n  <trk><name>景区轨迹</name>\n${segXml}\n  </trk>\n</gpx>`;
 }
 function buildKML(){
   const pts=state.waypoints.map(w=>`  <Placemark><name>${esc(w.name)}</name><description>${esc(w.type)} ${esc(w.note)}</description><Point><coordinates>${w.lng},${w.lat},${typeof w.alt==="number"?w.alt.toFixed(1):0}</coordinates></Point></Placemark>`).join("\n");
-  const line=state.track.map(p=>`${p.lng},${p.lat},${typeof p.alt==="number"?p.alt.toFixed(1):0}`).join(" ");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>景区轨迹</name>\n${pts}\n  <Placemark><name>轨迹路线</name><LineString><coordinates>${line}</coordinates></LineString></Placemark>\n</Document></kml>`;
+  const segPts=[];let curPts=[];
+  state.track.forEach(p=>{if(p.break&&curPts.length){segPts.push(curPts);curPts=[]}curPts.push(p)});
+  if(curPts.length)segPts.push(curPts);
+  const lines=segPts.map(g=>`  <Placemark><name>轨迹路线</name><LineString><coordinates>${g.map(p=>`${p.lng},${p.lat},${typeof p.alt==="number"?p.alt.toFixed(1):0}`).join(" ")}</coordinates></LineString></Placemark>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>景区轨迹</name>\n${pts}\n${lines}\n</Document></kml>`;
 }
 function buildGeoJSON(){
   return JSON.stringify({type:"FeatureCollection",features:[
     ...state.waypoints.map(w=>({type:"Feature",
       geometry:{type:"Point",coordinates:typeof w.alt==="number"?[w.lng,w.lat,w.alt]:[w.lng,w.lat]},
       properties:{name:w.name,type:w.type,note:w.note,accuracy_m:w.acc,altitude_m:w.alt,vertical_accuracy_m:w.altAcc,heading_deg:w.heading,time:w.time}})),
-    {type:"Feature",geometry:{type:"LineString",coordinates:state.track.map(p=>typeof p.alt==="number"?[p.lng,p.lat,p.alt]:[p.lng,p.lat])},
+    {type:"Feature",geometry:{type:"MultiLineString",coordinates:(()=>{const gs=[];let g=[];
+      state.track.forEach(p=>{if(p.break&&g.length){gs.push(g);g=[]}
+        g.push(typeof p.alt==="number"?[p.lng,p.lat,p.alt]:[p.lng,p.lat])});
+      if(g.length)gs.push(g);return gs})()},
      properties:{name:"轨迹路线",distance_m:Math.round(trackDist()),altitude:altStats()}}
   ]},null,2);
 }
@@ -617,6 +677,7 @@ $("exClear").onclick=async()=>{
   if(!confirm("确定清空本地的轨迹、点位和全部照片吗？导出确认收到后再清。"))return;
   await dbClearAll().catch(()=>{});
   state.track=[];state.waypoints=[];state.photos={};state.elapsed=0;
+  state.anchor=null;state.settle=[];state.suspects=[];state.filtered=0;state.current=null;
   closeSheets();refreshSlots();refresh();toast("本地数据已清空");
 };
 async function restore(){

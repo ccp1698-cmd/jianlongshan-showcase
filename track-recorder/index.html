@@ -75,7 +75,7 @@
   <canvas id="map"></canvas>
 
   <div class="topbar">
-    <div class="title">景区轨迹采集<small>网页小样 v5 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
+    <div class="title">景区轨迹采集<small>网页小样 v6 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">未开始</span></div>
   </div>
 
@@ -136,7 +136,7 @@
       <p id="mdCount" style="margin-top:8px"></p>
       <div class="slots" id="mdSlots"></div>
       <div class="meta" id="mdStorage"></div>
-      <div class="meta">小提示：不开滤镜；屋顶和底座拍全；请一个人站在建筑旁当尺度参照；招牌文字单独特写一张。照片自动压到长边 2048 并存进手机本地，刷新页面不丢。</div>
+      <div class="meta">小提示：不开滤镜；屋顶和底座拍全；请一个人站在建筑旁当尺度参照；招牌文字单独特写一张。照片自动压到长边 1600 并存进手机本地，刷新页面不丢。</div>
       <div class="actions">
         <button class="cancel" data-close>稍后再拍</button>
         <button class="save" id="mdSave">完成采集</button>
@@ -226,12 +226,12 @@ async function compressImage(file){
     if(window.createImageBitmap)bmp=await createImageBitmap(file);
     else bmp=await new Promise((res,rej)=>{const img=new Image();
       img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file)});
-    const w=bmp.width,h=bmp.height,scale=Math.min(1,2048/Math.max(w,h));
+    const w=bmp.width,h=bmp.height,scale=Math.min(1,1600/Math.max(w,h));
     if(scale===1&&file.size<700000)return file;
     const c=document.createElement("canvas");
     c.width=Math.round(w*scale);c.height=Math.round(h*scale);
     c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",0.82));
+    const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",0.75));
     return blob&&blob.size<file.size?blob:file;
   }catch(e){return file}
 }
@@ -383,7 +383,7 @@ function acceptFix(raw){
     state.lastFixAt=now;state.gps="ok";
     return state.anchor;
   }
-  if(d/dt<=3.5){
+  if(d/dt<=2.5){
     state.suspects=[];state.anchor={...raw};state.lastFixAt=now;state.gps="ok";
     if(state.recording)addTrackPoint(state.anchor);
     return state.anchor;
@@ -566,8 +566,17 @@ $("filePhoto").addEventListener("change",async e=>{
 $("btnModel").onclick=()=>{
   if(!state.current&&!state.demo){toast("还没定位成功，照片会没有坐标，先开始录制等蓝点出现");return}
   refreshSlots();openSheet("sheetModel")};
-$("mdSave").onclick=()=>{
+$("mdSave").onclick=async()=>{
   const name=$("mdName").value.trim();
+  if(name){
+    for(const p of photoList().filter(p=>p.spot==="未命名景点")){
+      delete state.photos[p.id];
+      p.spot=name;p.id=name+"|"+p.slot;
+      state.photos[p.id]=p;
+      dbPut("photos",{id:p.id,spot:p.spot,slot:p.slot,blob:p.blob,heading:p.heading,
+        lat:p.lat,lng:p.lng,time:p.time,origSize:p.origSize}).catch(()=>{});
+    }
+  }
   const count=photoList().filter(p=>p.spot===(name||"未命名景点")).length;
   if(name&&count&&!state.waypoints.some(w=>w.name===name)){
     state.waypoints.push({name,type:"景点",note:"建模采集 "+count+" 张照片",

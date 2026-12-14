@@ -75,7 +75,7 @@
   <canvas id="map"></canvas>
 
   <div class="topbar">
-    <div class="title">景区轨迹采集<small>网页小样 v6 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
+    <div class="title">景区轨迹采集<small>网页小样 v7 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">未开始</span></div>
   </div>
 
@@ -129,14 +129,16 @@
   <div class="sheet" id="sheetModel">
     <div class="card">
       <h2>景点建模采集</h2>
-      <p>按清单绕景点拍一圈，照片自动记录拍摄位置和指南针朝向。拍得越全，模型还原越像。</p>
+      <p>每个景点只拍四张：站在景点四边，朝景点各拍一张，屋顶和底座拍全。照片自动记录拍摄位置和指南针朝向。</p>
       <label>景点名称</label>
       <input type="text" id="mdName" placeholder="例如：四面厅">
       <div class="bar"><i id="mdBar"></i></div>
       <p id="mdCount" style="margin-top:8px"></p>
-      <div class="slots" id="mdSlots"></div>
+      <div class="slots" id="mdSlots" style="grid-template-columns:repeat(2,1fr)"></div>
+      <button class="chip" id="mdMore" style="margin-top:12px">＋ 可选角度（重要建筑再拍）</button>
+      <div class="slots" id="mdExtra" style="display:none;margin-top:10px"></div>
       <div class="meta" id="mdStorage"></div>
-      <div class="meta">小提示：不开滤镜；屋顶和底座拍全；请一个人站在建筑旁当尺度参照；招牌文字单独特写一张。照片自动压到长边 1600 并存进手机本地，刷新页面不丢。</div>
+      <div class="meta">小提示：正面尽量把入口和招牌一起拍进去；请一个人站在建筑旁当尺度参照。照片自动压到长边 1600 并存进手机本地，刷新页面不丢。</div>
       <div class="actions">
         <button class="cancel" data-close>稍后再拍</button>
         <button class="save" id="mdSave">完成采集</button>
@@ -170,7 +172,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const TYPES=["景点","景点入口","路口","桥头","台阶上口","台阶下口","码头","检票口","WC","停车场","观景点","其他"];
-const SLOTS=["环境全景","正面","左前方","右前方","左侧","右侧","背面","屋顶/高处","入口","招牌特写"];
+const SLOTS=["正面","背面","左侧","右侧"];
+const EXTRA_SLOTS=["环境全景","入口","招牌特写","屋顶/高处"];
 const state={
   recording:false,demo:false,watchId:null,demoTimer:null,demoStep:0,
   track:[],waypoints:[],photos:{},current:null,heading:null,
@@ -525,26 +528,33 @@ $("ptSave").onclick=()=>{
 };
 
 /* ---------- 建模拍照清单 ---------- */
-const slotsBox=$("mdSlots");
-SLOTS.forEach(slot=>{
+const slotsBox=$("mdSlots"),extraBox=$("mdExtra");
+function makeSlot(slot,box){
   const d=document.createElement("div");d.className="slot";d.dataset.slot=slot;
   d.innerHTML="<b>"+slot+"</b><span>点击拍摄</span>";
   d.onclick=()=>{state.activeSlot=slot;$("filePhoto").click()};
-  slotsBox.appendChild(d);
-});
+  box.appendChild(d);
+}
+SLOTS.forEach(slot=>makeSlot(slot,slotsBox));
+EXTRA_SLOTS.forEach(slot=>makeSlot(slot,extraBox));
+$("mdMore").onclick=()=>{
+  const open=extraBox.style.display==="none";
+  extraBox.style.display=open?"grid":"none";
+  $("mdMore").textContent=open?"－ 收起可选角度":"＋ 可选角度（重要建筑再拍）";
+};
 function refreshSlots(){
   let done=0;const spot=spotName();
-  [...slotsBox.children].forEach(d=>{
+  [...slotsBox.children,...extraBox.children].forEach(d=>{
     const p=state.photos[spot+"|"+d.dataset.slot];
     d.classList.toggle("done",!!p);
-    if(p){done++;d.style.backgroundImage="url("+p.url+")";
+    if(p){if(SLOTS.includes(d.dataset.slot))done++;d.style.backgroundImage="url("+p.url+")";
       d.innerHTML="<b>"+d.dataset.slot+"</b><span>✓ 朝向 "+Math.round(p.heading||0)+"°</span>"}
     else{d.style.backgroundImage="";d.innerHTML="<b>"+d.dataset.slot+"</b><span>点击拍摄</span>"}
   });
   $("mdBar").style.width=(done/SLOTS.length*100)+"%";
-  $("mdCount").textContent="「"+spot+"」已拍 "+done+" / "+SLOTS.length+" 张"+(done<4?"，至少拍全环境全景、正面和两侧":"，角度比较全了");
+  $("mdCount").textContent="「"+spot+"」已拍 "+done+" / 4 张"+(done<4?"，前后左右拍全就行":"，四张齐了，可以完成采集");
   $("mdStorage").textContent="本地已存照片 "+photoList().length+" 张 · 约 "+photoMB().toFixed(1)+
-    " MB（已压缩落盘，刷新不丢）。换景点改上面的名称，清单会自动切换到那个景点的照片。";
+    " MB（已压缩落盘，刷新不丢）。换景点改上面的名称，清单会自动切换。";
 }
 $("mdName").addEventListener("input",refreshSlots);
 $("filePhoto").addEventListener("change",async e=>{

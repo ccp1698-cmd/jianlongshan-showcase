@@ -16,9 +16,9 @@
   .status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9aa79a;margin-right:6px;vertical-align:1px}
   .status.rec .dot{background:#e23b2e;animation:blink 1.2s infinite}
   @keyframes blink{50%{opacity:.25}}
-  .stats{position:absolute;top:calc(74px + env(safe-area-inset-top));left:14px;right:108px;background:rgba(255,255,255,.92);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;box-shadow:0 4px 16px rgba(40,60,40,.16)}
+  .stats{position:absolute;top:calc(74px + env(safe-area-inset-top));left:14px;right:108px;background:rgba(255,255,255,.92);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;box-shadow:0 4px 16px rgba(40,60,40,.16)}
   .stat{text-align:center}
-  .stat b{display:block;font-size:16px;line-height:1.15}
+  .stat b{display:block;font-size:14px;line-height:1.15;white-space:nowrap}
   .stat span{font-size:10px;color:#6a7a68;font-weight:600}
   .compass{position:absolute;top:calc(74px + env(safe-area-inset-top));right:14px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 4px 16px rgba(40,60,40,.2)}
   .dial{position:absolute;inset:4px;border-radius:50%;border:1px solid #d5ddcf;transition:transform .25s linear}
@@ -75,7 +75,7 @@
   <canvas id="map"></canvas>
 
   <div class="topbar">
-    <div class="title">景区轨迹采集<small>网页小样 v3 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
+    <div class="title">景区轨迹采集<small>网页小样 v4 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">未开始</span></div>
   </div>
 
@@ -83,6 +83,7 @@
     <div class="stat"><b id="stAcc">—</b><span>定位精度</span></div>
     <div class="stat"><b id="stDist">0 m</b><span>轨迹距离</span></div>
     <div class="stat"><b id="stTime">00:00</b><span>录制时长</span></div>
+    <div class="stat"><b id="stAlt">—</b><span>海拔高度</span></div>
     <div class="stat"><b id="stPts">0</b><span>景点点位</span></div>
   </div>
 
@@ -115,7 +116,7 @@
       <label>点位类型</label>
       <div class="chips" id="ptTypes"></div>
       <label>备注（可不填）</label>
-      <textarea id="ptNote" rows="2" placeholder="例如：入口朝东，旁边有售票亭"></textarea>
+      <textarea id="ptNote" rows="2" placeholder="例如：入口朝东；台阶共 18 级"></textarea>
       <div class="meta" id="ptMeta"></div>
       <div class="actions">
         <button class="cancel" data-close>取消</button>
@@ -168,7 +169,7 @@
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const TYPES=["景点","景点入口","路口","桥头","码头","检票口","WC","停车场","观景点","其他"];
+const TYPES=["景点","景点入口","路口","桥头","台阶上口","台阶下口","码头","检票口","WC","停车场","观景点","其他"];
 const SLOTS=["环境全景","正面","左前方","右前方","左侧","右侧","背面","屋顶/高处","入口","招牌特写"];
 const state={
   recording:false,demo:false,watchId:null,demoTimer:null,demoStep:0,
@@ -242,6 +243,14 @@ function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng
   const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
   return 2*R*Math.asin(Math.sqrt(h))}
 function trackDist(){let d=0;for(let i=1;i<state.track.length;i++)d+=hav(state.track[i-1],state.track[i]);return d}
+function altStats(){
+  const alts=state.track.map(p=>p.alt).filter(a=>typeof a==="number"&&isFinite(a));
+  if(alts.length<2)return null;
+  let up=0,down=0,base=alts[0];
+  for(const a of alts){const d=a-base;
+    if(d>=1){up+=d;base=a}else if(d<=-1){down+=-d;base=a}}
+  return{min:Math.min(...alts),max:Math.max(...alts),up,down};
+}
 function cardinal(h){return ["北","东北","东","东南","南","西南","西","西北"][Math.round(((h%360)+360)%360/45)%8]}
 
 /* ---------- 地图绘制（相对坐标投影，主体居中） ---------- */
@@ -319,6 +328,8 @@ function refresh(){
   $("stAcc").textContent=state.current&&state.current.acc?("±"+Math.round(state.current.acc)+" m"):"—";
   $("stDist").textContent=fmtDist(trackDist());
   $("stPts").textContent=state.waypoints.length;
+  $("stAlt").textContent=state.current&&typeof state.current.alt==="number"?
+    Math.round(state.current.alt)+" m":"—";
   if(state.heading!=null){const h=Math.round(((state.heading%360)+360)%360);
     $("deg").textContent=h+"° "+cardinal(h);$("dial").style.transform="rotate("+(-h)+"deg)"}
   else $("deg").textContent="—°";
@@ -365,7 +376,7 @@ function startGPS(){
     const c=pos.coords;
     if(!state.track.length&&!state.waypoints.length)state.origin={lat:c.latitude,lng:c.longitude};
     state.gps="ok";
-    state.current={lat:c.latitude,lng:c.longitude,acc:c.accuracy};
+    state.current={lat:c.latitude,lng:c.longitude,acc:c.accuracy,alt:c.altitude,altAcc:c.altitudeAccuracy};
     if(typeof c.heading==="number"&&!isNaN(c.heading)&&c.speed>0.5)state.heading=c.heading;
     if(state.recording)addTrackPoint(state.current);
     refresh();
@@ -399,20 +410,23 @@ $("btnRecord").onclick=()=>toggleRecord();
 
 /* ---------- 模拟演示：沿一圈步道走 ---------- */
 const DEMO_PATH=[[0,-70],[55,-62],[92,-28],[88,22],[48,58],[-5,72],[-58,52],[-90,8],[-72,-42],[-30,-66],[0,-70]];
+const DEMO_ALT=[210,214,222,235,242,238,228,218,212,209,210];
 const DEMO_NAMES=[["检票口","检票口"],["婆皇吊桥","桥头"],["观景台","观景点"],["四面厅","景点"],["咖啡攻略","景点"]];
 function demoTick(){
   const total=DEMO_PATH.length-1,seg=Math.floor(state.demoStep)%total,frac=state.demoStep%1;
   const[a,b]=[DEMO_PATH[seg],DEMO_PATH[seg+1]];
   const x=a[0]+(b[0]-a[0])*frac,y=a[1]+(b[1]-a[1])*frac;
   state.heading=(Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI+360)%360;
-  state.current={lat:DEMO_ORIGIN.lat+y/110540,
+  state.current={alt:DEMO_ALT[seg]+(DEMO_ALT[seg+1]-DEMO_ALT[seg])*frac,altAcc:5,
+    lat:DEMO_ORIGIN.lat+y/110540,
     lng:DEMO_ORIGIN.lng+x/(111320*Math.cos(DEMO_ORIGIN.lat*Math.PI/180)),
     acc:3.5+((state.demoStep*7)%3)};
   if(state.recording)addTrackPoint(state.current);
   const markAt=[0,2,4,6,8];
   markAt.forEach((s,i)=>{if(seg===s&&!state.waypoints.some(w=>w.name===DEMO_NAMES[i][0])){
     state.waypoints.push({name:DEMO_NAMES[i][0],type:DEMO_NAMES[i][1],note:"模拟演示点位",
-      lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,heading:state.heading,
+      lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,
+      alt:state.current.alt,altAcc:state.current.altAcc,heading:state.heading,
       time:new Date().toISOString()});
     toast("已自动打点："+DEMO_NAMES[i][0]);
   }});
@@ -445,6 +459,8 @@ $("btnPoint").onclick=()=>{
   $("ptMeta").innerHTML="坐标 "+c.lat.toFixed(6)+", "+c.lng.toFixed(6)+
     "<br>精度 "+(c.acc?"±"+Math.round(c.acc)+" m":"未知")+
     "　朝向 "+(state.heading!=null?Math.round(state.heading)+"° "+cardinal(state.heading):"未知")+
+    "<br>海拔 "+(typeof c.alt==="number"?c.alt.toFixed(1)+" m":"暂无（等定位稳定）")+
+    (typeof c.altAcc==="number"&&c.altAcc?"（垂直精度 ±"+Math.round(c.altAcc)+" m）":"")+
     "<br>坐标系 WGS-84（与 KML / 卫星图一致）";
   openSheet("sheetPoint");setTimeout(()=>$("ptName").focus(),250);
 };
@@ -452,6 +468,7 @@ $("ptSave").onclick=()=>{
   const name=$("ptName").value.trim()||("点位"+(state.waypoints.length+1));
   state.waypoints.push({name,type:state.ptType,note:$("ptNote").value.trim(),
     lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,
+    alt:state.current.alt,altAcc:state.current.altAcc,
     heading:state.heading,time:new Date().toISOString()});
   $("ptName").value="";$("ptNote").value="";closeSheets();saveSession();refresh();
   toast("已打点："+name);
@@ -505,6 +522,7 @@ $("mdSave").onclick=()=>{
   if(name&&count&&!state.waypoints.some(w=>w.name===name)){
     state.waypoints.push({name,type:"景点",note:"建模采集 "+count+" 张照片",
       lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,
+      alt:state.current.alt,altAcc:state.current.altAcc,
       heading:state.heading,time:new Date().toISOString()});
   }
   closeSheets();saveSession();refresh();
@@ -514,29 +532,29 @@ $("mdSave").onclick=()=>{
 /* ---------- 导出 ---------- */
 function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function buildGPX(){
-  const wpts=state.waypoints.map(w=>`  <wpt lat="${w.lat}" lon="${w.lng}"><name>${esc(w.name)}</name><desc>${esc(w.type)} ${esc(w.note)}</desc><time>${w.time}</time></wpt>`).join("\n");
-  const trk=state.track.map(p=>`      <trkpt lat="${p.lat}" lon="${p.lng}"><time>${p.time}</time></trkpt>`).join("\n");
+  const wpts=state.waypoints.map(w=>`  <wpt lat="${w.lat}" lon="${w.lng}">${typeof w.alt==="number"?`<ele>${w.alt.toFixed(1)}</ele>`:""}<name>${esc(w.name)}</name><desc>${esc(w.type)} ${esc(w.note)}</desc><time>${w.time}</time></wpt>`).join("\n");
+  const trk=state.track.map(p=>`      <trkpt lat="${p.lat}" lon="${p.lng}">${typeof p.alt==="number"?`<ele>${p.alt.toFixed(1)}</ele>`:""}<time>${p.time}</time></trkpt>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="景区轨迹采集" xmlns="http://www.topografix.com/GPX/1/1">\n${wpts}\n  <trk><name>景区轨迹</name><trkseg>\n${trk}\n  </trkseg></trk>\n</gpx>`;
 }
 function buildKML(){
-  const pts=state.waypoints.map(w=>`  <Placemark><name>${esc(w.name)}</name><description>${esc(w.type)} ${esc(w.note)}</description><Point><coordinates>${w.lng},${w.lat},0</coordinates></Point></Placemark>`).join("\n");
-  const line=state.track.map(p=>`${p.lng},${p.lat},0`).join(" ");
+  const pts=state.waypoints.map(w=>`  <Placemark><name>${esc(w.name)}</name><description>${esc(w.type)} ${esc(w.note)}</description><Point><coordinates>${w.lng},${w.lat},${typeof w.alt==="number"?w.alt.toFixed(1):0}</coordinates></Point></Placemark>`).join("\n");
+  const line=state.track.map(p=>`${p.lng},${p.lat},${typeof p.alt==="number"?p.alt.toFixed(1):0}`).join(" ");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>景区轨迹</name>\n${pts}\n  <Placemark><name>轨迹路线</name><LineString><coordinates>${line}</coordinates></LineString></Placemark>\n</Document></kml>`;
 }
 function buildGeoJSON(){
   return JSON.stringify({type:"FeatureCollection",features:[
     ...state.waypoints.map(w=>({type:"Feature",
-      geometry:{type:"Point",coordinates:[w.lng,w.lat]},
-      properties:{name:w.name,type:w.type,note:w.note,accuracy_m:w.acc,heading_deg:w.heading,time:w.time}})),
-    {type:"Feature",geometry:{type:"LineString",coordinates:state.track.map(p=>[p.lng,p.lat])},
-     properties:{name:"轨迹路线",distance_m:Math.round(trackDist())}}
+      geometry:{type:"Point",coordinates:typeof w.alt==="number"?[w.lng,w.lat,w.alt]:[w.lng,w.lat]},
+      properties:{name:w.name,type:w.type,note:w.note,accuracy_m:w.acc,altitude_m:w.alt,vertical_accuracy_m:w.altAcc,heading_deg:w.heading,time:w.time}})),
+    {type:"Feature",geometry:{type:"LineString",coordinates:state.track.map(p=>typeof p.alt==="number"?[p.lng,p.lat,p.alt]:[p.lng,p.lat])},
+     properties:{name:"轨迹路线",distance_m:Math.round(trackDist()),altitude:altStats()}}
   ]},null,2);
 }
 function buildManifest(){
   return JSON.stringify({
     说明:"景区轨迹采集数据包：轨迹生成导航路网，点位为景点/路口节点，photos 为建模采集照片",
     坐标系:"WGS-84",导出时间:new Date().toISOString(),
-    轨迹点数:state.track.length,轨迹距离_m:Math.round(trackDist()),
+    轨迹点数:state.track.length,轨迹距离_m:Math.round(trackDist()),海拔统计:altStats(),
     点位:state.waypoints,
     建模照片:photoList().map(p=>({景点:p.spot,角度:p.slot,朝向_deg:p.heading,
       拍摄坐标:[p.lng,p.lat],时间:p.time,文件:"photos/"+p.spot+"/"+p.slot+".jpg"}))
@@ -573,7 +591,9 @@ async function buildZip(files){
   return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:"application/zip"});
 }
 $("btnExport").onclick=()=>{
+  const as=altStats();
   $("exSummary").textContent="轨迹 "+state.track.length+" 个点 · "+fmtDist(trackDist())+
+    (as?"，海拔 "+Math.round(as.min)+"–"+Math.round(as.max)+" m，累计爬升 "+Math.round(as.up)+" m、下降 "+Math.round(as.down)+" m":"")+
     "，点位 "+state.waypoints.length+" 个，建模照片 "+Object.keys(state.photos).length+
     " 张（约 "+photoMB().toFixed(1)+" MB）。完整数据包丢给 AI 即可生成导航路线和景点模型。";
   openSheet("sheetExport");

@@ -75,7 +75,7 @@
   <canvas id="map"></canvas>
 
   <div class="topbar">
-    <div class="title">景区轨迹采集<small>网页小样 v7 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
+    <div class="title">景区轨迹采集<small>网页小样 v8 · 轨迹 / 打点 / 指南针 / 建模拍照</small></div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">未开始</span></div>
   </div>
 
@@ -446,6 +446,12 @@ async function toggleRecord(force){
   const want=typeof force==="boolean"?force:!state.recording;
   if(want){
     state.recording=true;state.startAt=Date.now()-state.elapsed*1000;
+    /* 暂停期间走远了：恢复时断开线段，不画假直线衔接 */
+    const lastPt=state.track[state.track.length-1];
+    if(lastPt&&state.anchor&&hav(lastPt,state.anchor)>15){
+      addTrackPoint(state.anchor,true);
+      setTimeout(()=>toast("暂停期间位置已移动，轨迹断开衔接，不画假直线"),600);
+    }
     if(!state.demo){await requestOrientation();if(state.watchId==null)startGPS();
       try{state.wakeLock=await navigator.wakeLock?.request("screen")}catch(e){}}
     toast(state.demo?"模拟录制开始":"录制开始，保持屏幕常亮");

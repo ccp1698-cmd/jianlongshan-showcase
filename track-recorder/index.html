@@ -131,7 +131,8 @@
       <div class="bar"><i id="mdBar"></i></div>
       <p id="mdCount" style="margin-top:8px"></p>
       <div class="slots" id="mdSlots"></div>
-      <div class="meta">小提示：原图拍摄、不开滤镜；屋顶和底座拍全；请一个人站在建筑旁当尺度参照；招牌文字单独特写一张。</div>
+      <div class="meta" id="mdStorage"></div>
+      <div class="meta">小提示：不开滤镜；屋顶和底座拍全；请一个人站在建筑旁当尺度参照；招牌文字单独特写一张。照片自动压到长边 2048 并存进手机本地，刷新页面不丢。</div>
       <div class="actions">
         <button class="cancel" data-close>稍后再拍</button>
         <button class="save" id="mdSave">完成采集</button>
@@ -149,6 +150,7 @@
         <button id="exGpx">轨迹文件 GPX<small>两步路、户外助手等都能打开</small></button>
         <button id="exKml">轨迹文件 KML<small>Google Earth、QGIS 打开</small></button>
         <button id="exGeo">点位文件 GeoJSON<small>景点、路口、桥头等节点</small></button>
+        <button id="exClear">清空本地数据<small>导出确认收到后再清，轨迹、点位、照片一起删</small></button>
       </div>
       <div class="actions" style="grid-template-columns:1fr">
         <button class="cancel" data-close>关闭</button>
@@ -175,6 +177,59 @@ const DEMO_ORIGIN={lat:22.85,lng:106.98};
 state.origin={...DEMO_ORIGIN};
 state.current={lat:DEMO_ORIGIN.lat,lng:DEMO_ORIGIN.lng,acc:null};
 state.heading=35;
+
+/* ---------- 本地存储：IndexedDB 落盘，刷新不丢 ---------- */
+let dbPromise=null;
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open("track-recorder",1);
+    req.onupgradeneeded=()=>{const db=req.result;
+      db.createObjectStore("kv",{keyPath:"k"});
+      db.createObjectStore("photos",{keyPath:"id"})};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return dbPromise;
+}
+async function dbPut(store,val){const db=await openDB();
+  return new Promise((res,rej)=>{const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).put(val);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function dbGet(store,key){const db=await openDB();
+  return new Promise((res,rej)=>{const r=db.transaction(store).objectStore(store).get(key);
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbAll(store){const db=await openDB();
+  return new Promise((res,rej)=>{const r=db.transaction(store).objectStore(store).getAll();
+    r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+async function dbClearAll(){const db=await openDB();
+  return new Promise((res,rej)=>{const tx=db.transaction(["kv","photos"],"readwrite");
+    tx.objectStore("kv").clear();tx.objectStore("photos").clear();
+    tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+let saveTimer=null;
+function saveSession(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{dbPut("kv",{k:"session",track:state.track,waypoints:state.waypoints,
+    elapsed:state.elapsed,current:state.current,origin:state.origin,heading:state.heading})
+    .catch(()=>{})},600);
+}
+function photoList(){return Object.values(state.photos)}
+function photoMB(){return photoList().reduce((sum,p)=>sum+(p.blob?p.blob.size:0),0)/1048576}
+function spotName(){return $("mdName").value.trim()||"未命名景点"}
+async function compressImage(file){
+  try{
+    let bmp;
+    if(window.createImageBitmap)bmp=await createImageBitmap(file);
+    else bmp=await new Promise((res,rej)=>{const img=new Image();
+      img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file)});
+    const w=bmp.width,h=bmp.height,scale=Math.min(1,2048/Math.max(w,h));
+    if(scale===1&&file.size<700000)return file;
+    const c=document.createElement("canvas");
+    c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",0.82));
+    return blob&&blob.size<file.size?blob:file;
+  }catch(e){return file}
+}
 
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
 function fmtDist(m){return m>=1000?(m/1000).toFixed(2)+" km":Math.round(m)+" m"}
@@ -268,7 +323,7 @@ setInterval(()=>{if(state.recording&&state.startAt)state.elapsed=(Date.now()-sta
 function addTrackPoint(p){
   const last=state.track[state.track.length-1];
   if(last&&hav(last,p)<1.2)return;
-  state.track.push({...p,heading:state.heading,time:new Date().toISOString()});
+  state.track.push({...p,heading:state.heading,time:new Date().toISOString()});saveSession();
 }
 
 /* ---------- 真机定位与指南针 ---------- */
@@ -371,7 +426,7 @@ $("ptSave").onclick=()=>{
   state.waypoints.push({name,type:state.ptType,note:$("ptNote").value.trim(),
     lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,
     heading:state.heading,time:new Date().toISOString()});
-  $("ptName").value="";$("ptNote").value="";closeSheets();refresh();
+  $("ptName").value="";$("ptNote").value="";closeSheets();saveSession();refresh();
   toast("已打点："+name);
 };
 
@@ -384,36 +439,47 @@ SLOTS.forEach(slot=>{
   slotsBox.appendChild(d);
 });
 function refreshSlots(){
-  let done=0;
+  let done=0;const spot=spotName();
   [...slotsBox.children].forEach(d=>{
-    const p=state.photos[d.dataset.slot];
+    const p=state.photos[spot+"|"+d.dataset.slot];
     d.classList.toggle("done",!!p);
     if(p){done++;d.style.backgroundImage="url("+p.url+")";
       d.innerHTML="<b>"+d.dataset.slot+"</b><span>✓ 朝向 "+Math.round(p.heading||0)+"°</span>"}
     else{d.style.backgroundImage="";d.innerHTML="<b>"+d.dataset.slot+"</b><span>点击拍摄</span>"}
   });
   $("mdBar").style.width=(done/SLOTS.length*100)+"%";
-  $("mdCount").textContent="已拍 "+done+" / "+SLOTS.length+" 张"+(done<4?"，至少拍全环境全景、正面和两侧":"，角度比较全了");
+  $("mdCount").textContent="「"+spot+"」已拍 "+done+" / "+SLOTS.length+" 张"+(done<4?"，至少拍全环境全景、正面和两侧":"，角度比较全了");
+  $("mdStorage").textContent="本地已存照片 "+photoList().length+" 张 · 约 "+photoMB().toFixed(1)+
+    " MB（已压缩落盘，刷新不丢）。换景点改上面的名称，清单会自动切换到那个景点的照片。";
 }
-$("filePhoto").addEventListener("change",e=>{
+$("mdName").addEventListener("input",refreshSlots);
+$("filePhoto").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";
   if(!f||!state.activeSlot)return;
-  state.photos[state.activeSlot]={blob:f,url:URL.createObjectURL(f),
+  toast("正在压缩保存…");
+  const blob=await compressImage(f);
+  const spot=spotName(),id=spot+"|"+state.activeSlot;
+  const rec={id,spot,slot:state.activeSlot,blob,url:URL.createObjectURL(blob),
     heading:state.heading,lat:state.current.lat,lng:state.current.lng,
-    time:new Date().toISOString()};
-  refreshSlots();toast(state.activeSlot+" 已保存");
+    time:new Date().toISOString(),origSize:f.size};
+  state.photos[id]=rec;
+  try{await dbPut("photos",{id,spot,slot:rec.slot,blob,heading:rec.heading,
+    lat:rec.lat,lng:rec.lng,time:rec.time,origSize:f.size});
+    toast(state.activeSlot+" 已保存到本地（"+Math.round(blob.size/1024)+" KB）");
+  }catch(err){toast("本地保存失败，导出前别刷新页面")}
+  refreshSlots();
 });
 $("btnModel").onclick=()=>{refreshSlots();openSheet("sheetModel")};
 $("mdSave").onclick=()=>{
   const name=$("mdName").value.trim();
-  const count=Object.keys(state.photos).length;
+  const count=photoList().filter(p=>p.spot===(name||"未命名景点")).length;
   if(name&&count&&!state.waypoints.some(w=>w.name===name)){
     state.waypoints.push({name,type:"景点",note:"建模采集 "+count+" 张照片",
       lat:state.current.lat,lng:state.current.lng,acc:state.current.acc,
       heading:state.heading,time:new Date().toISOString()});
   }
-  closeSheets();refresh();
-  toast(count?"建模采集完成："+count+" 张照片，导出时一起打包":"还没拍照片，点格子即可拍摄");
+  closeSheets();saveSession();refresh();
+  toast(count?"建模采集完成："+count+" 张照片已存本地，导出时一起打包":"还没拍照片，点格子即可拍摄");
 };
 
 /* ---------- 导出 ---------- */
@@ -443,8 +509,8 @@ function buildManifest(){
     坐标系:"WGS-84",导出时间:new Date().toISOString(),
     轨迹点数:state.track.length,轨迹距离_m:Math.round(trackDist()),
     点位:state.waypoints,
-    建模照片:Object.entries(state.photos).map(([slot,p])=>({角度:slot,朝向_deg:p.heading,
-      拍摄坐标:[p.lng,p.lat],时间:p.time,文件:"photos/"+slot+".jpg"}))
+    建模照片:photoList().map(p=>({景点:p.spot,角度:p.slot,朝向_deg:p.heading,
+      拍摄坐标:[p.lng,p.lat],时间:p.time,文件:"photos/"+p.spot+"/"+p.slot+".jpg"}))
   },null,2);
 }
 function download(blob,name){const a=document.createElement("a");
@@ -480,7 +546,7 @@ async function buildZip(files){
 $("btnExport").onclick=()=>{
   $("exSummary").textContent="轨迹 "+state.track.length+" 个点 · "+fmtDist(trackDist())+
     "，点位 "+state.waypoints.length+" 个，建模照片 "+Object.keys(state.photos).length+
-    " 张。完整数据包丢给 AI 即可生成导航路线和景点模型。";
+    " 张（约 "+photoMB().toFixed(1)+" MB）。完整数据包丢给 AI 即可生成导航路线和景点模型。";
   openSheet("sheetExport");
 };
 $("exZip").onclick=async()=>{
@@ -489,7 +555,7 @@ $("exZip").onclick=async()=>{
     {name:"track.kml",blob:new Blob([buildKML()],{type:"application/vnd.google-earth.kml+xml"})},
     {name:"points.geojson",blob:new Blob([buildGeoJSON()],{type:"application/geo+json"})},
     {name:"manifest.json",blob:new Blob([buildManifest()],{type:"application/json"})},
-    ...Object.entries(state.photos).map(([slot,p])=>({name:"photos/"+slot+".jpg",blob:p.blob}))
+    ...photoList().map(p=>({name:"photos/"+p.spot+"/"+p.slot+".jpg",blob:p.blob}))
   ];
   download(await buildZip(files),"景区轨迹数据包.zip");
   toast("数据包已下载");
@@ -498,7 +564,28 @@ $("exGpx").onclick=()=>download(new Blob([buildGPX()],{type:"application/gpx+xml
 $("exKml").onclick=()=>download(new Blob([buildKML()],{type:"application/vnd.google-earth.kml+xml"}),"track.kml");
 $("exGeo").onclick=()=>download(new Blob([buildGeoJSON()],{type:"application/geo+json"}),"points.geojson");
 
-resize();refresh();
+$("exClear").onclick=async()=>{
+  if(!confirm("确定清空本地的轨迹、点位和全部照片吗？导出确认收到后再清。"))return;
+  await dbClearAll().catch(()=>{});
+  state.track=[];state.waypoints=[];state.photos={};state.elapsed=0;
+  closeSheets();refreshSlots();refresh();toast("本地数据已清空");
+};
+async function restore(){
+  try{
+    const s=await dbGet("kv","session");
+    if(s){state.track=s.track||[];state.waypoints=s.waypoints||[];
+      state.elapsed=s.elapsed||0;
+      if(s.current)state.current=s.current;
+      if(s.origin)state.origin=s.origin;
+      if(s.heading!=null)state.heading=s.heading}
+    const photos=await dbAll("photos");
+    photos.forEach(p=>{state.photos[p.id]={...p,url:URL.createObjectURL(p.blob)}});
+    if(state.track.length||photos.length)
+      toast("已恢复本地数据：轨迹 "+state.track.length+" 点，照片 "+photos.length+" 张");
+  }catch(e){/* 无 IndexedDB 时按新会话 */}
+  refresh();
+}
+resize();refresh();restore();
 if(new URLSearchParams(location.search).has("demo"))setTimeout(()=>$("btnDemo").click(),400);
 </script>
 </body>

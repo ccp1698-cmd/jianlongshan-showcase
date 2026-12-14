@@ -6989,10 +6989,17 @@ window.__v45 = window.__v46;
    ribbon at y=0.085. Fix: nav materials polygonOffset -6
    (stronger than trails) and ribbon heights raised clear of the
    trail surface (land 0.105, deck 0.165, boat water 0.045) —
-   still below tree canopies/boat hulls, depthTest stays on. */
+   still below tree canopies/boat hulls, depthTest stays on.
+   S356 user 2026-12-14 16:09: "应该改的是单独导航的，那根线
+   改成像路由游全程游有那种线一样能穿过去" — gate model stays
+   restored at (38.60,28.93); the SINGLE-spot nav line becomes
+   this same 3D ground ribbon (was 2D overlay, read as skirting
+   the gate model). Factory below, two instances: tour + spot,
+   identical ribbon/tail/point drawing. */
 (function(){
+function makeLegs3D(groupName, infoKey, pulseKey){
   const grp = new THREE.Group();
-  grp.name = 'tourLegs3D';
+  grp.name = groupName;
   scene.add(grp);
   const mats = {};
   function mat(color, opacity){
@@ -7155,7 +7162,7 @@ window.__v45 = window.__v46;
     return [cur[j - 1][0] + (cur[j][0] - cur[j - 1][0]) * f,
             cur[j - 1][1] + (cur[j][1] - cur[j - 1][1]) * f];
   }
-  window.__tourLegs3D = {
+  return {
     set: function(spec){
       if (!spec){ this.clear(); return; }
       const ref = spec.current || spec.next || (spec.walked || [])[0];
@@ -7191,7 +7198,7 @@ window.__v45 = window.__v46;
       }
       point.visible = !!cur && curLen > 0;
       point.scale.set(ws, 1, ws);
-      window.__tourLegs3DInfo = {key: key, layer: '3d-ground-under-trees-boats',
+      window[infoKey] = {key: key, layer: '3d-ground-under-trees-boats',
         depthTest: true, walked: (spec.walked || []).length,
         current: !!spec.current, next: !!spec.next,
         lineColor: '#e8542f', walkedColor: '#c9c9c9', meshes: grp.children.length,
@@ -7205,7 +7212,7 @@ window.__v45 = window.__v46;
       key = ''; cur = null; curLen = 0;
       clearGroup();
       point.visible = false;
-      window.__tourLegs3DInfo = {key: '', layer: '3d-ground-under-trees-boats',
+      window[infoKey] = {key: '', layer: '3d-ground-under-trees-boats',
         depthTest: true, walked: 0, current: false, next: false, meshes: grp.children.length};
     },
     tick: function(now){
@@ -7226,10 +7233,13 @@ window.__v45 = window.__v46;
         tp.push(atDist(d));
         if (tp.length > 1) tailMesh = ribbon(tp, 0.16 * ws, 0xf5b301, 0.85, 7, this._boat, null, 0.004);
       }
-      window.__tourPulse = {x: +p[0].toFixed(2), y: +p[1].toFixed(2),
+      window[pulseKey] = {x: +p[0].toFixed(2), y: +p[1].toFixed(2),
         d: +d.toFixed(2), L: +curLen.toFixed(2), layer: '3d-ground'};
     }
   };
+}
+window.__tourLegs3D = makeLegs3D('tourLegs3D', '__tourLegs3DInfo', '__tourPulse');
+window.__spotLegs3D = makeLegs3D('spotLegs3D', '__spotLegs3DInfo', '__spotPulse');
 })();
 
 
@@ -8775,7 +8785,7 @@ function planRoute(toIdx){
   _route.from=fromLabel; _route.toIdx=toIdx;
   return _route;
 }
-function clearRoute(){_route.pts=null;_route.toIdx=-1;_route.tailFrom=-1;_route.tailBoat=false;}
+function clearRoute(){if(window.__spotLegs3D)window.__spotLegs3D.clear(); /* v46 S356 */ _route.pts=null;_route.toIdx=-1;_route.tailFrom=-1;_route.tailBoat=false;}
 function fmtDist(m){
   if(m<1000) return _t('fmtDistM',{x:Math.round(m)});
   return _t('fmtDistKm',{x:(m/1000).toFixed(1)});
@@ -9107,9 +9117,9 @@ function _pulseBandScreen(ctx,pts,color,now,opts){
      floor 8 (was 6) so the 0.13u core still reads ~1px at fit-all zoom;
      the 40 cap keeps it a fine thread at close-up, never a smear. Route
      path, timing (~6 s per lap) and start/end dots are unchanged. */
-  ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=0.18*ppu; strokePath(sp);
-  ctx.strokeStyle=color; ctx.globalAlpha=0.16; ctx.lineWidth=0.26*ppu; strokePath(sp);
-  ctx.globalAlpha=0.95; ctx.lineWidth=0.13*ppu; strokePath(sp);
+  if(!opts.dotsOnly){ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=0.18*ppu; strokePath(sp);} /* v46 S356 band is 3D ribbon now */
+  if(!opts.dotsOnly){ctx.strokeStyle=color; ctx.globalAlpha=0.16; ctx.lineWidth=0.26*ppu; strokePath(sp);}
+  if(!opts.dotsOnly){ctx.globalAlpha=0.95; ctx.lineWidth=0.13*ppu; strokePath(sp);}
   ctx.globalAlpha=1;
   if(opts.chevrons){ /* v46 F52 direction chevrons toward destination */
     ctx.lineCap='round';ctx.lineJoin='round';
@@ -9134,13 +9144,13 @@ function _pulseBandScreen(ctx,pts,color,now,opts){
   for(var s=d0;s<d;s+=0.3)tp.push(at(s));
   tp.push(at(d));
   if(tp.length>1){
-    ctx.strokeStyle='#f5b301'; ctx.globalAlpha=0.75; ctx.lineWidth=0.14*ppu; strokePath(tp);
+    if(!opts.dotsOnly){ctx.strokeStyle='#f5b301'; ctx.globalAlpha=0.75; ctx.lineWidth=0.14*ppu; strokePath(tp);}
     ctx.globalAlpha=1;
   }
   var p=at(d), br=(0.30+0.05*Math.sin(now*4))*ppu;
-  ctx.fillStyle='rgba(245,179,1,0.28)'; ctx.beginPath(); ctx.arc(p[0],p[1],br,0,7); ctx.fill();
-  ctx.fillStyle='rgba(245,179,1,0.9)'; ctx.beginPath(); ctx.arc(p[0],p[1],0.17*ppu,0,7); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p[0],p[1],0.09*ppu,0,7); ctx.fill();
+  if(!opts.dotsOnly){ctx.fillStyle='rgba(245,179,1,0.28)'; ctx.beginPath(); ctx.arc(p[0],p[1],br,0,7); ctx.fill();}
+  if(!opts.dotsOnly){ctx.fillStyle='rgba(245,179,1,0.9)'; ctx.beginPath(); ctx.arc(p[0],p[1],0.17*ppu,0,7); ctx.fill();}
+  if(!opts.dotsOnly){ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p[0],p[1],0.09*ppu,0,7); ctx.fill();}
   ctx.restore();
   /* v6: tour legs skip the blue start / orange end dots (the 2D formal draws
      those only for the main route); the gold point debug goes to __tourPulse.
@@ -9196,7 +9206,8 @@ function draw(){
   if(_route&&_route.pts&&_route.pts.length>1){
     ctx.save();
     /* v9: nav is a walking route (road graph) — it crosses bridges ON the deck. */
-    _pulseBandScreen(ctx,_route.pts,'#e8542f',performance.now()/1000,{clip:false}); /* v46 F55 arrows removed per user */
+    if(window.__spotLegs3D){var _rp=_route.pts,_rm=_rp[(_rp.length/2)|0];window.__spotLegs3D.set({key:'spot|'+_rp.length+'|'+_rp[0][0].toFixed(2)+','+_rp[0][1].toFixed(2)+'|'+_rm[0].toFixed(2)+','+_rm[1].toFixed(2)+'|'+_rp[_rp.length-1][0].toFixed(2)+','+_rp[_rp.length-1][1].toFixed(2),walked:[],current:{pts:_rp,boat:false},next:null});window.__spotLegs3D.tick(performance.now()/1000);} /* v46 S356 spot line = tour 3D ribbon */
+    _pulseBandScreen(ctx,_route.pts,'#e8542f',performance.now()/1000,{clip:false,dotsOnly:true}); /* v46 F55 arrows removed per user; S356 dots only */
     ctx.restore();
   }
   /* v6: tour legs (green pulse band, walked grey, next dashed) — same screen

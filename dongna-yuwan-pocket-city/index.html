@@ -8750,6 +8750,11 @@ function planRoute(toIdx){
     _route.from=fromLabel; _route.toIdx=toIdx; _route.tailFrom=-1; _route.tailBoat=false;
     return _route;
   }
+  if(typeof _wcLeg==='function'&&typeof _gateEntering==='function'&&_gateEntering(sx,sy,_dx,_dy)){ /* v46 S342 preview via gate */
+    const _gl=_wcLeg(sx,sy,_dx,_dy);
+    if(_gl&&!_gl.dashed){_route.pts=_gl.pts;_route.dashed=false;_route.lenM=_gl.lenM;_route.tailFrom=_gl.tailFrom;_route.tailBoat=_gl.boat;
+      _route.from=fromLabel;_route.toIdx=toIdx;return _route;}
+  }
   const a=chooseNode(sx,sy,null);
   const {dist,prev,geoDist}=dijkstraAll(a.i); /* v46 S100 */
   const b=chooseNode(_dx,_dy,dist); /* v46 S148 */
@@ -14000,7 +14005,55 @@ function _wcDistsFrom(px,py){
 }
 // road leg between two arbitrary plane points (same as the tour sample's
 // _tourLandLeg: Dijkstra over road+trails, short off-road tail only).
+
+function _gateEntering(ax,ay,bx,by){ /* v46 S342 single nav enters via ticket gate */
+  const inZone=function(x,y){return x>=37.5&&y>=29.2;};
+  if(!inZone(ax,ay)||inZone(bx,by))return false;
+  if(Math.hypot(bx-38.60,by-28.93)<0.6)return false; /* destination is the gate itself */
+  return true;
+}
+function _gateSpotLeg(ax,ay,bx,by){ /* v46 S342 entrance -> gate centre -> inside */
+  const gate=[38.60,28.93], east=[38.908,29.112], junction=[38.4775,28.9275];
+  const banned=[[38.4,28.95],[38.42,29.21],[38.22,29.49],[38.25,29.88]]; /* GPX24-EXIT connector: not the entrance */
+  const A=chooseNode(ax,ay,null);
+  if(A.i<0)return null;
+  let eastIdx=-1,bd=Infinity;
+  _graph.nodes.forEach(function(p,i){const d=Math.hypot(p[0]-east[0],p[1]-east[1]);if(d<bd){bd=d;eastIdx=i;}});
+  const n=_graph.nodes.length,dist=new Array(n).fill(Infinity),
+        geo=new Array(n).fill(Infinity),prev=new Array(n).fill(-1),done=new Array(n).fill(false);
+  dist[A.i]=0;geo[A.i]=0;
+  const isBanned=function(i){return banned.some(function(p){
+    return Math.hypot(_graph.nodes[i][0]-p[0],_graph.nodes[i][1]-p[1])<0.01;});};
+  for(let it=0;it<n;it++){
+    let u=-1,best=Infinity;
+    for(let i=0;i<n;i++)if(!done[i]&&dist[i]<best){best=dist[i];u=i;}
+    if(u<0)break;
+    done[u]=true;
+    for(const e of _graph.adj[u]){
+      const v=e[0],w=e[1],mult=e[2];
+      if(isBanned(v))continue;
+      const cw=w*(mult||1)*_bankFactor(u,v)*_gateFactor(u,v);
+      if(dist[u]+cw<dist[v]){dist[v]=dist[u]+cw;geo[v]=geo[u]+w;prev[v]=u;}
+    }
+  }
+  if(eastIdx<0||!isFinite(dist[eastIdx]))return null;
+  const approach=pathTo(prev,eastIdx);
+  const onward=_wcLeg(junction[0],junction[1],bx,by); /* junction is inside: no re-entry */
+  if(!onward||onward.dashed)return null;
+  const raw=[[ax,ay],...approach,gate,junction,...onward.pts.slice(1)];
+  const pts=raw.filter(function(p,i){return i===0||
+    Math.hypot(p[0]-raw[i-1][0],p[1]-raw[i-1][1])>0.001;});
+  const lenM=geo[eastIdx]
+    +Math.hypot(ax-_graph.nodes[A.i][0],ay-_graph.nodes[A.i][1])*55.5
+    +Math.hypot(gate[0]-east[0],gate[1]-east[1])*55.5
+    +Math.hypot(junction[0]-gate[0],junction[1]-gate[1])*55.5
+    +onward.lenM;
+  window.__spotGate={via:'检票口',model:gate,eastApproach:east,junction:junction,
+    exitAvoided:true,from:[ax,ay],to:[bx,by],lenM:Math.round(lenM),pts:pts};
+  return {pts:pts,dashed:false,boat:onward.boat,tailFrom:pts.length-2,lenM:lenM,viaGate:true};
+}
 function _wcLeg(ax,ay,bx,by){
+  if(_gateEntering(ax,ay,bx,by)){const _gl=_gateSpotLeg(ax,ay,bx,by);if(_gl)return _gl;} /* v46 S342 single nav through ticket gate */
   const A=chooseNode(ax,ay,null);
   const R=dijkstraAll(A.i);
   const B=chooseNode(bx,by,R.dist);
@@ -14123,7 +14176,7 @@ function _wcGo(idx){
   }
   const w=WC_LIST[idx];
   const leg=_wcLeg(sx,sy,w.x,w.y);
-  if(lenM===null||lenM===undefined)lenM=leg.lenM;
+  if(lenM===null||lenM===undefined||leg.viaGate)lenM=leg.lenM; /* v46 S342 */
   // draw through the shared _route: the same orange marching line as a
   // spot route, so it clears/replaces exactly like one.
   clearRoute();

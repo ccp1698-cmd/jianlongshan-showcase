@@ -393,7 +393,7 @@ a{color:#9fc6a8;text-underline-offset:2px}
     <span style="color:#e8b923">17:00停止入园，19:00闭园</span>
   </div>
   <div class="foot">
-    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.104
+    树木放大 ×4 以便看清 · 山脊最高 730 m（天柱峰）· 微缩模型 v2.11.105
   </div>
 </div>
 <div class="detail-backdrop" id="detailBackdrop" hidden></div>
@@ -856,8 +856,10 @@ function applyCam(){
   cam.left=-size*a; cam.right=size*a; cam.top=size*(1-vShift); cam.bottom=-size*(1+vShift);
   cam.updateProjectionMatrix();
 }
-function resize(){renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);applyCam();}
+function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,true);applyCam();}
 window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',()=>setTimeout(resize,120));
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
 
 if(window.__jlsSetLoad)window.__jlsSetLoad(55);
 /* ---------- terrain ---------- */
@@ -2852,8 +2854,8 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
   canvas.addEventListener('pointerdown',e=>{
     _lastManual=Date.now(); // v2.11.58: any grab is a manual interaction — the camera follow stays off for 8 s after it
     intro=null; // v2.10.3: a user grab cancels the opening animation (same rule as flyTo) — the finger takes over immediately, even in the first 2.75 s
-    canvas.setPointerCapture(e.pointerId);
-    const pt={x:e.clientX,y:e.clientY};
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    const pt={x:e.clientX,y:e.clientY,t:performance.now(),type:e.pointerType||'mouse'};
     pts.set(e.pointerId,pt);
     if(pts.size===1){
       // v2.10.9: single-finger drag baseline (Pocket City resetTouch) —
@@ -2885,6 +2887,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
   canvas.addEventListener('pointermove',e=>{
     const cur=pts.get(e.pointerId);
     if(!cur)return;
+    cur.t=performance.now(); cur.type=e.pointerType||cur.type;
     if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>=10)tapStart=null; // moved 10 px or more — a drag, not a tap
     cur.x=e.clientX; cur.y=e.clientY; // mutate in place — no allocation
     if(pinching&&pA&&pB){
@@ -3011,6 +3014,23 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
     }
   };
   canvas.addEventListener('pointerup',end); canvas.addEventListener('pointercancel',end);
+  let _touchCount=0;
+  canvas.addEventListener('touchstart',e=>{_touchCount=e.touches.length;},{passive:true});
+  canvas.addEventListener('touchmove',e=>{_touchCount=e.touches.length;e.preventDefault();},{passive:false});
+  const _touchDone=e=>{_touchCount=e.touches.length;};
+  canvas.addEventListener('touchend',_touchDone,{passive:true});
+  canvas.addEventListener('touchcancel',_touchDone,{passive:true});
+  const _staleWatchdog=setInterval(()=>{
+    if(!pts.size)return;
+    let touchPts=0, stale=false;
+    const now=performance.now();
+    for(const p of pts.values()){if(p.type==='touch'){touchPts++;if(now-p.t>4000)stale=true;}}
+    if(!stale||touchPts<=_touchCount)return;
+    pts.clear(); pinchD=0; pinchA=null; pA=null; pB=null; pinching=false;
+    dragging=false; dragBase=null; tapStart=null;
+  },1000);
+  if(_staleWatchdog&&_staleWatchdog.unref)_staleWatchdog.unref();
+
   canvas.addEventListener('wheel',e=>{e.preventDefault(); _lastManual=Date.now(); _lastCamManual=Date.now(); // v2.11.58: wheel zoom is a manual interaction (see pointerdown); v2.11.92: a wheel zoom changes size, so it also postpones the el/size glide-back
     intro=null; // v2.10.3: wheel zoom cancels the opening animation (same rule as flyTo/drag)
     // v2.7.1: exponential zoom factor + clamped delta (was linear

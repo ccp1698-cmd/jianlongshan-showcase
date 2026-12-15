@@ -871,7 +871,7 @@ function _slideStartGlide(){
   for(const s of _panSamples){dx+=s.dx;dz+=s.dz;}
   const dtm=Math.max(0.016,(now-_panSamples[0].t)/1000);
   let vx=dx/dtm, vz=dz/dtm;
-  const sp=Math.hypot(vx,vz), cap=0.35*camGoal.size;
+  const sp=Math.hypot(vx,vz), cap=0.28*camGoal.size;
   if(sp<0.12*camGoal.size){_slideCancelGlide();return;}
   const k=sp>cap?cap/sp:1;
   _slideGlide.vx=vx*k;_slideGlide.vz=vz*k;_panSamples.length=0;
@@ -879,7 +879,7 @@ function _slideStartGlide(){
 let _slideFlight=null;
 function _easeInOutCubic(u){return u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
 function _slideStartFlight(to){
-  _slideFlight={from:{tx:camGoal.tx,ty:camGoal.ty,tz:camGoal.tz,size:camGoal.size,el:camGoal.el},to:to,t:0,dur:1.2};
+  _slideFlight={from:{tx:camGoal.tx,ty:camGoal.ty,tz:camGoal.tz,size:camGoal.size,el:camGoal.el},to:to,t:0,dur:0.8};
 }
 function _slideCancelFlight(){_slideFlight=null;}
 function _slideFinishFlight(){
@@ -2720,7 +2720,7 @@ setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity='0'
 // v2.9.3: pinching is read by tick() — during an active pinch the view
 // tracks the fingers 1:1 (no damping), so it must live outside the block.
 let pinching=false;
-let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el (λ=10) while dragging, glides (λ=3.2) after release (slide sample v2)
+let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el fast (λ=16) while dragging, glides (λ=4.5) after release (slide sample v3)
 {
   const pts=new Map(); let pinchD=0, pinchA=null, pA=null, pB=null, pinchMidT=0;
   let pinchMidX=0, pinchMidY=0; // v2.10.9: pinch midpoint at the last move — the two-finger drag pans by its delta
@@ -3247,7 +3247,7 @@ function tick(){
   // v2.10.9: tightened once more (pan 13->15, zoom 22->26) — wheel/button
   // zoom settles in ~115 ms instead of ~140 ms; the 15% cap still bounds
   // every step, so no single-frame jump.
-  const fPan=1-Math.exp(-dt*8), fZoom=1-Math.exp(-dt*6);
+  const fPan=1-Math.exp(-dt*14), fZoom=1-Math.exp(-dt*16);
   // v2.10.9: Pocket City drag damping (page.js tick) — az/el (the
   // drag-controlled axes) use the original's smooth: fast while a
   // finger is down (λ=16), glide after release (λ=5.5); the yaw delta
@@ -3286,7 +3286,7 @@ function tick(){
       let _dS=_tgt-camState.az; while(_dS>Math.PI)_dS-=2*Math.PI; while(_dS<-Math.PI)_dS+=2*Math.PI;
       if(Math.abs(_dS)<0.005){ /* compass noise floor: hold */ }
       else if(Math.abs(_dS)<0.04){ camState.az=_tgt; } // small: snap, feels glued
-      else { camState.az+=_dS*(1-Math.exp(-dt*9)); } // big: fast nudge; generic 3.2 below adds more
+      else { camState.az+=_dS*(1-Math.exp(-dt*9)); } // big: fast nudge; generic 4.5 below adds more
     }
     // v2.11.93: the el/size/centre glide-back lives OUTSIDE the heading gate
     // (user 2026-12-08 16:59, Muse browser: no compass, no GPS heading while
@@ -3331,10 +3331,10 @@ function tick(){
     if((_nx===-60&&_slideGlide.vx<0)||(_nx===60&&_slideGlide.vx>0))_slideGlide.vx=0;
     if((_nz===-45&&_slideGlide.vz<0)||(_nz===45&&_slideGlide.vz>0))_slideGlide.vz=0;
     camGoal.tx=_nx; camGoal.tz=_nz;
-    const _dec=Math.exp(-dt*4.0); _slideGlide.vx*=_dec; _slideGlide.vz*=_dec;
+    const _dec=Math.exp(-dt*4.5); _slideGlide.vx*=_dec; _slideGlide.vz*=_dec;
     if(Math.hypot(_slideGlide.vx,_slideGlide.vz)<0.02){_slideGlide.vx=0;_slideGlide.vz=0;}
   }
-  const fDrag=1-Math.exp(-dt*(dragging?10:3.2));
+  const fDrag=1-Math.exp(-dt*(dragging?16:4.5));
   for(const k of _camKeys){
     if(k==='az'||k==='el'){
       let d=camGoal[k]-camState[k];

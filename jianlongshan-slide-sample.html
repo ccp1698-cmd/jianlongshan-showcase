@@ -871,14 +871,23 @@ function _slideStartGlide(){
   for(const s of _panSamples){dx+=s.dx;dz+=s.dz;}
   const dtm=Math.max(0.016,(now-_panSamples[0].t)/1000);
   let vx=dx/dtm, vz=dz/dtm;
-  const sp=Math.hypot(vx,vz), cap=0.8*camGoal.size;
-  if(sp<0.35){_slideCancelGlide();return;}
+  const sp=Math.hypot(vx,vz), cap=0.35*camGoal.size;
+  if(sp<0.12*camGoal.size){_slideCancelGlide();return;}
   const k=sp>cap?cap/sp:1;
   _slideGlide.vx=vx*k;_slideGlide.vz=vz*k;_panSamples.length=0;
 }
+let _slideFlight=null;
+function _easeInOutCubic(u){return u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
+function _slideStartFlight(to){
+  _slideFlight={from:{tx:camGoal.tx,ty:camGoal.ty,tz:camGoal.tz,size:camGoal.size,el:camGoal.el},to:to,t:0,dur:1.2};
+}
+function _slideCancelFlight(){_slideFlight=null;}
+function _slideFinishFlight(){
+  if(_slideFlight){const t=_slideFlight.to;camGoal.tx=t.tx;camGoal.ty=t.ty;camGoal.tz=t.tz;camGoal.size=t.size;camGoal.el=t.el;_slideFlight=null;}
+}
 function _setSlideMode(m){
   _slideMode=m==='B'?'B':'A';
-  _slideCancelGlide();
+  _slideCancelGlide(); _slideCancelFlight();
   document.querySelectorAll('[data-slide-mode]').forEach(b=>{
     const on=b.dataset.slideMode===_slideMode;
     b.classList.toggle('on',on);
@@ -888,7 +897,7 @@ function _setSlideMode(m){
   if(h)h.textContent=_slideMode==='B'?'单指平移 · 双指缩放 · 点地名看详情':'拖动旋转视角 · 双指平移 · 双指缩放 · 点地名看详情';
 }
 document.querySelectorAll('[data-slide-mode]').forEach(b=>b.addEventListener('click',()=>_setSlideMode(b.dataset.slideMode)));
-window.__slideSample={getMode:()=>_slideMode,setMode:_setSlideMode,getGlide:()=>({vx:_slideGlide.vx,vz:_slideGlide.vz}),cancelGlide:_slideCancelGlide};
+window.__slideSample={getMode:()=>_slideMode,setMode:_setSlideMode,getGlide:()=>({vx:_slideGlide.vx,vz:_slideGlide.vz}),cancelGlide:_slideCancelGlide,finishFlight:_slideFinishFlight,getFlight:()=>_slideFlight?{t:_slideFlight.t,dur:_slideFlight.dur}:null};
 
 function applyCam(){
   const {tx,ty,tz,az,el,size}=camState;
@@ -2051,8 +2060,8 @@ function flyTo(lon,lat,size,az,el,viewId,sys){
   intro=null; _slideCancelGlide(); // v2.10: any user-initiated move cancels the opening animation
   if(!sys){ _lastManual=Date.now(); _lastCamManual=Date.now(); } // ch.10: a peak/marker tap counts as manual — follow close-up holds 8 s after the flight; v2.11.92: system flights (sys=true: first fix, idle re-land) write neither clock
   const [x,z]=sceneOf(lon,lat);
-  camGoal.tx=x; camGoal.ty=yOf(demAt(lon,lat))+1.2; camGoal.tz=z;
-  camGoal.size=size||11; if(az!==undefined)camGoal.az=az; if(el!==undefined)camGoal.el=el;
+  if(az!==undefined)camGoal.az=az; // az instant: heading follow keeps priority
+  _slideStartFlight({tx:x,ty:yOf(demAt(lon,lat))+1.2,tz:z,size:size||11,el:el!==undefined?el:camGoal.el});
   if(viewId){document.querySelectorAll('#viewBtns button').forEach(b=>b.classList.toggle('on',b.dataset.view===viewId)); flashMarker(viewId);}
 }
 // v2.10.1: detail popup carries a real-scene photo on top (16:9 banner).
@@ -2711,7 +2720,7 @@ setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity='0'
 // v2.9.3: pinching is read by tick() — during an active pinch the view
 // tracks the fingers 1:1 (no damping), so it must live outside the block.
 let pinching=false;
-let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el fast (λ=16) while dragging, glides (λ=5.5) after release (Pocket City)
+let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el (λ=10) while dragging, glides (λ=3.2) after release (slide sample v2)
 {
   const pts=new Map(); let pinchD=0, pinchA=null, pA=null, pB=null, pinchMidT=0;
   let pinchMidX=0, pinchMidY=0; // v2.10.9: pinch midpoint at the last move — the two-finger drag pans by its delta
@@ -2742,7 +2751,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
   canvas.addEventListener('pointerdown',e=>{
     _lastManual=Date.now(); // v2.11.58: any grab is a manual interaction — the camera follow stays off for 8 s after it
     intro=null; // v2.10.3: a user grab cancels the opening animation (same rule as flyTo) — the finger takes over immediately, even in the first 2.75 s
-    _slideCancelGlide();
+    _slideCancelGlide(); _slideCancelFlight();
     try{canvas.setPointerCapture(e.pointerId);}catch(_){}
     const pt={x:e.clientX,y:e.clientY,t:performance.now(),type:e.pointerType||'mouse'};
     pts.set(e.pointerId,pt);
@@ -2938,7 +2947,7 @@ let dragging=false; // v2.10.9: single-finger drag active — tick() damps az/el
   },1000);
   if(_staleWatchdog&&_staleWatchdog.unref)_staleWatchdog.unref();
 
-  canvas.addEventListener('wheel',e=>{e.preventDefault(); _slideCancelGlide(); _lastManual=Date.now(); _lastCamManual=Date.now(); // v2.11.58: wheel zoom is a manual interaction (see pointerdown); v2.11.92: a wheel zoom changes size, so it also postpones the el/size glide-back
+  canvas.addEventListener('wheel',e=>{e.preventDefault(); _slideCancelGlide(); _slideCancelFlight(); _lastManual=Date.now(); _lastCamManual=Date.now(); // v2.11.58: wheel zoom is a manual interaction (see pointerdown); v2.11.92: a wheel zoom changes size, so it also postpones the el/size glide-back
     intro=null; // v2.10.3: wheel zoom cancels the opening animation (same rule as flyTo/drag)
     // v2.7.1: exponential zoom factor + clamped delta (was linear
     // 1+deltaY*0.001, which felt steppy on mouse wheels and jumpy when a
@@ -3277,7 +3286,7 @@ function tick(){
       let _dS=_tgt-camState.az; while(_dS>Math.PI)_dS-=2*Math.PI; while(_dS<-Math.PI)_dS+=2*Math.PI;
       if(Math.abs(_dS)<0.005){ /* compass noise floor: hold */ }
       else if(Math.abs(_dS)<0.04){ camState.az=_tgt; } // small: snap, feels glued
-      else { camState.az+=_dS*(1-Math.exp(-dt*9)); } // big: fast nudge; generic 5.5 below adds more
+      else { camState.az+=_dS*(1-Math.exp(-dt*9)); } // big: fast nudge; generic 3.2 below adds more
     }
     // v2.11.93: the el/size/centre glide-back lives OUTSIDE the heading gate
     // (user 2026-12-08 16:59, Muse browser: no compass, no GPS heading while
@@ -3298,7 +3307,7 @@ function tick(){
     // (user 2026-12-08 16:09: after one downward swipe the view never
     // returned to normal). This is the return-to-normal, NOT continuous
     // follow — the camera still never chases the user while they walk.
-    if(Date.now()-_lastCamManual>8000){
+    if(Date.now()-_lastCamManual>8000&&!_slideFlight){
       camGoal.size+=(_HF_LAND_SIZE-camGoal.size)*(1-Math.exp(-dt*2));
       camGoal.el+=(0.40-camGoal.el)*(1-Math.exp(-dt*2));
       if(userLoc){ // v2.11.92: glide the centre onto the user at the same easing — userLoc is the latest in-range fix; the follow block already requires in-park (a heading is no longer required, v2.11.93)
@@ -3309,16 +3318,23 @@ function tick(){
       }
     }
   }
-  if(!dragging&&!pinching&&!intro&&Math.hypot(_slideGlide.vx,_slideGlide.vz)>0.02){
+  if(_slideFlight){
+    _slideFlight.t+=dt;
+    const _u=_easeInOutCubic(Math.min(1,_slideFlight.t/_slideFlight.dur)), _ff=_slideFlight.from, _ft=_slideFlight.to;
+    camGoal.tx=_ff.tx+(_ft.tx-_ff.tx)*_u; camGoal.ty=_ff.ty+(_ft.ty-_ff.ty)*_u; camGoal.tz=_ff.tz+(_ft.tz-_ff.tz)*_u;
+    camGoal.size=_ff.size+(_ft.size-_ff.size)*_u; camGoal.el=_ff.el+(_ft.el-_ff.el)*_u;
+    if(_slideFlight.t>=_slideFlight.dur){camGoal.tx=_ft.tx;camGoal.ty=_ft.ty;camGoal.tz=_ft.tz;camGoal.size=_ft.size;camGoal.el=_ft.el;_slideFlight=null;}
+  }
+  if(!dragging&&!pinching&&!intro&&!_slideFlight&&Math.hypot(_slideGlide.vx,_slideGlide.vz)>0.02){
     const _nx=Math.max(-60,Math.min(60,camGoal.tx+_slideGlide.vx*dt));
     const _nz=Math.max(-45,Math.min(45,camGoal.tz+_slideGlide.vz*dt));
     if((_nx===-60&&_slideGlide.vx<0)||(_nx===60&&_slideGlide.vx>0))_slideGlide.vx=0;
     if((_nz===-45&&_slideGlide.vz<0)||(_nz===45&&_slideGlide.vz>0))_slideGlide.vz=0;
     camGoal.tx=_nx; camGoal.tz=_nz;
-    const _dec=Math.exp(-dt*3.2); _slideGlide.vx*=_dec; _slideGlide.vz*=_dec;
+    const _dec=Math.exp(-dt*4.0); _slideGlide.vx*=_dec; _slideGlide.vz*=_dec;
     if(Math.hypot(_slideGlide.vx,_slideGlide.vz)<0.02){_slideGlide.vx=0;_slideGlide.vz=0;}
   }
-  const fDrag=1-Math.exp(-dt*(dragging?16:5.5));
+  const fDrag=1-Math.exp(-dt*(dragging?10:3.2));
   for(const k of _camKeys){
     if(k==='az'||k==='el'){
       let d=camGoal[k]-camState[k];
@@ -3349,7 +3365,7 @@ function tick(){
   // Date.now (not performance.now) so the Node smoke harness can run it.
   if(intro){
     const k=Math.min(1,(Date.now()-intro.t0)/intro.dur);
-    const e=k*k*(3-2*k), f=intro.from, t=intro.to;
+    const e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2, f=intro.from, t=intro.to;
     const ilon=f.lon+(t.lon-f.lon)*e, ilat=f.lat+(t.lat-f.lat)*e;
     const ixz=sceneOf(ilon,ilat);
     camState.tx=ixz[0]; camState.tz=ixz[1];

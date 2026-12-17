@@ -1430,7 +1430,7 @@ function ink5(c){
  dot(xx+.04,yy+.046,k*1.22,'#153e3f80');dot(xx,yy,k,['#968975','#c3b59a','#9eab83','#656f54'][Math.floor(4*rnd())],.85);dot(xx-k*.32,yy-k*.35,k*.56,'#fff5d655',.72)
  }}}
  c.save();clip(G.paddyPoly);c.fillStyle='#a0b759';c.fillRect(0,0,145,52);for(let i=-10;i<148;i+=.19)line([[i,0],[i+13,52]],'#e5e79b99',.039);c.restore();
- for(const r of beds5){c.save();clip(r);c.fillStyle='#96603d69';c.fillRect(0,0,145,50);c.restore()}
+ for(const r of beds5){c.save();if(r[0][0]>26)clip(G.islands.find(i=>i.name==="婆皇岛").pts);clip(r);c.fillStyle='#96603d69';c.fillRect(0,0,145,50);c.restore()}
  for(const b of blooms5){for(const [x,h,y,k,col] of b){
  let r=.058*k;
  dot(x+.018,y+.018,r*1.12,'#60422784');dot(x,y,r,'#'+col.toString(16).padStart(6,'0'));dot(x-.015,y-.02,r*.56,'#fff6d682')
@@ -1461,6 +1461,15 @@ function ink5(c){
  trees5.sort((a,b)=>a[1]-b[1]);
  for(const [x,y,s] of trees5)for(let j=0;j<4;j++)dot(x+.23*s,y+.21*s,s*(.8+j*.14),'#15382b30',.83);
  for(const [x,y,s] of trees5)c.drawImage(treeIcons[Math.floor(rnd()*15)],x-s*1.17,y-s*1.32,s*2.34,s*2.34);
+ c.save();c.translate(33.84,18.13);
+ dot(.28,.22,1.21,'#2b2c1c56',.84);dot(0,0,.92,'#d6c49f');dot(0,0,.85,'#876244');
+ for(let j=0;j<9;j++){
+ const a=j*2.4,r=j===8?0:.53;
+ c.drawImage(treeIcons[(j*7)%15],r*Math.cos(a)-.63,r*Math.sin(a)-.91,1.24,1.27)}
+ for(let j=0;j<16;j++){
+ const a=j*2.4,r=.38+.53*rnd(),x=Math.cos(a)*r,y=Math.sin(a)*r-.23;
+ line([[x,y],[x+.016,y+.145]],'#c43726',.04);dot(x,y,.021,'#ffe498')}
+ c.restore();
  for(const [x,y,w,d,ang] of build5){
  c.save();c.translate(x,y);c.rotate(-ang);c.scale(w,d);
  c.fillStyle='#142e2c66';c.fillRect(-.4,-.33,1.04,1.1);
@@ -5504,7 +5513,7 @@ window.__updateSmallTreeFade=function(){
     for(let u=-7.6;u<=7.6;u+=0.11)for(let v=-5.6;v<=5.6;v+=0.11){ /* S117 denser */
       const ju=u+(rnd()-0.5)*0.07,jv=v+(rnd()-0.5)*0.07;
       const x=C[0]+ju*AX[0]+jv*PV[0],y=C[1]+ju*AX[1]+jv*PV[1];
-      if(!inside(x,y))continue;
+      if(!inside(x,y)||_inWaterSample(x,y))continue;
       if(excl.some(function(e){return Math.hypot(x-e[0],y-e[1])<e[2];}))continue;
       if(nearTrail(x,y))continue;
       pts.push({x:x,y:y,u:ju,v:jv});

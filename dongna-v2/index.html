@@ -1471,6 +1471,20 @@ function ink5(c){
  c.beginPath();for(let j=0;j<9;j++){let a=j*.698,k=r*(.7+rnd()*.4);c.lineTo(Math.cos(a)*k*1.34,Math.sin(a)*k*.85)}
  c.closePath();let q=c.createLinearGradient(-r,-r,r,r);q.addColorStop(0,'#ebe3bd');q.addColorStop(.55,'#958d72');q.addColorStop(1,'#394e45');c.fillStyle=q;c.fill();c.restore()
  }
+ for(const l of ledges8){
+ const {x,z,h,ring,moss,color}=l;
+ const pts=ring.map(([u,v,y])=>[x+u,z+v-y*.46]);
+ const foot=ring.map(([u,v])=>[x+u*1.05,z+v*1.05+.116]);
+ line(foot,'#c1f4d990',.067,true);
+ for(let i=0;i<8;i++){
+ const j=(i+1)%8;
+ if(pts[j][0]>pts[i][0])continue;
+ c.beginPath();for(let p of [foot[i],foot[j],pts[j],pts[i]])c.lineTo(...p);
+ c.fillStyle=['#58584a','#706850','#81745b','#645e50'][i%4];c.fill()
+ }
+ c.beginPath();for(const p of pts)c.lineTo(...p);c.closePath();c.fillStyle='#'+color.toString(16);c.fill();c.lineWidth=.018;c.strokeStyle='#ded0a5';c.stroke();
+ if(moss){c.beginPath();for(const [u,v] of pts)c.lineTo(x+(u-x)*.75,z-h*.46+(v-z+h*.46)*.75);c.fillStyle='#88904d';c.fill()}
+ }
  for(const [x,y,z,k] of chip7)dot(x,z,k,'#c8c3a57a',.72);
  for(const [x,y,z,k] of reed7)for(let i=0;i<5;i++)line([[x,z],[x+k*(rnd()-.5),z-k*rnd()]],i%2?'#7b9443':'#c1ba69',.018);
  c.save();clip(G.paddyPoly);c.fillStyle='#a0b759';c.fillRect(0,0,145,52);for(let i=-10;i<148;i+=.19)line([[i,0],[i+13,52]],'#e5e79b99',.039);c.restore();
@@ -1498,7 +1512,12 @@ function ink5(c){
  }
  trees5.sort((a,b)=>a[1]-b[1]);
  for(const [x,y,s] of trees5)for(let j=0;j<4;j++)dot(x+.23*s,y+.21*s,s*(.8+j*.14),'#15382b30',.83);
- for(const [x,y,s,k] of trees5)c.drawImage(treeIcons[k+Math.floor(rnd()*4)*4],x-s*1.17,y-s*1.32,s*2.34,s*2.34);
+ for(const [x,y,s,k] of trees5){
+ const off=(rnd()-.5)*s*.43;
+ line([[x,y],[x+off*.45,y-s*.52],[x+off,y-s*.84]],'#593b22',s*.096);
+ for(let j=0;j<4;j++){const a=j*2.4+x*7,r=j===3?0:.49*s,u=x+off+Math.sin(a)*r,v=y-s*.75+Math.cos(a)*r;
+ c.drawImage(treeIcons[k+Math.floor(rnd()*4)*4],u-s*.77,v-s*.68,s*1.54,s*1.36)}
+ }
  c.save();c.translate(33.84,18.13);
  dot(.28,.22,1.21,'#2b2c1c56',.84);dot(0,0,.92,'#d6c49f');dot(0,0,.85,'#876244');
  for(let j=0;j<9;j++){
@@ -1694,11 +1713,13 @@ float refl=texture2D(coast,uv+vec2(.0004*(w-.5),-.008+.004*w+.002*f),1.).r;
 float m=nV(p*vec2(1.64,3.7)+w*.45);
 float shoal=texture2D(coast,uv,4.8).r;
 float breeze=nV(p*vec2(5.,41.)+vec2(t*.19,a*2.1+t*.58));
-vec3 lake=mix(vec3(.004,.062,.088),vec3(.012,.163,.169),a);
-lake=mix(lake,vec3(.057,.259,.196),clamp(shoal*1.55+bank*.46,0.,.92));
+vec3 lake=mix(vec3(.003,.059,.066),vec3(.012,.166,.162),a);
+lake=mix(lake,vec3(.057,.316,.256),clamp(shoal*1.78+bank*.68,0.,.92));
 lake*=1.-.53*refl;
 float glitter=pow(max(breeze*f,0.),8.)+pow(max(w*m,0.),10.);
 diffuseColor.rgb=lake*(.78+.19*breeze+.16*w+.09*f)+vec3(.39,.54,.54)*glitter+vec3(.053,.088,.064)*bank*w;
+float trace8=(1.-smoothstep(.032,.103,abs(bank-.124+.062*(f-.5))))*smoothstep(.39,.85,w);
+diffuseColor.rgb+=vec3(.34,.43,.39)*trace8;
 `:`
 vec2 p=xyV;
 float scaleV=max(length(dFdx(p)),length(dFdy(p)));
@@ -1728,13 +1749,59 @@ deltaIslands.forEach(r=>flatPoly(r,islMat,.035,true));
 const facesV=[],tonesV=[],rocksV=[];
 const edge7=[],reed7=[],chip7=[];
 let seed7=58073;const rng7=()=>((seed7=Math.imul(1664525,seed7)+1013904223>>>0)/4294967296);
+const ledges8=[];
+let seed8=138;function r8(){return (seed8=Math.imul(seed8,1664525)+1013904223>>>0)/4294967296}
+function limestone8(x,z,nx,nz,w,d,h){
+ const color=[0xaa9f86,0xb5a788,0x96927f,0xc0ae8f,0x908e7c,0xb3a58b][Math.floor(r8()*6)];
+ const slope=(r8()-.5)*.35,lean=(r8()-.5)*.24;
+ const ring=[[-.98,-.56],[-.58,-.96],[.39,-.94],[.92,-.53],[1,.41],[.42,1],[-.72,.85],[-1,.26]].map(([a,b])=>{
+ const u=a*w*(.71+.39*r8()),v=b*d*(.68+.46*r8());
+ return [u*nz+v*nx,v*nz-u*nx,Math.max(-.202,h+slope*u+v*.1)]});
+ const moss=h>.085&&r8()<.74;
+ ledges8.push({x,z,ring,h,moss,color});
+ const layers=ring.map(([dx,dz,y])=>[0,.18,.87,1].map((t,j)=>{
+ let f=[1.09,1.02,.97,.88][j]+.065*(r8()-.5);
+ return [PX(x+dx*f+lean*w*(1-t)),y*t-.278*(1-t),PZ(z+dz*f)]}));
+ function tri(p,q,r,hex,level){
+ const col=new THREE.Color(hex).convertSRGBToLinear().multiplyScalar(level);
+ for(const v of [p,q,r]){facesV.push(...v);tonesV.push(col.r,col.g,col.b)}
+ }
+ layers.forEach((p,i)=>{
+ const q=layers[(i+1)%8],f=.73+.37*r8();
+ for(let j=0;j<3;j++){
+ let col=j===0?0x515c51:j===2?0xc5b894:color;
+ tri(p[j],p[j+1],q[j],col,f);tri(q[j],p[j+1],q[j+1],col,f)
+ }
+ tri(p[3],q[3],[PX(x),h+.016,PZ(z)],moss?0x8c934e:color,1.08);
+ })
+}
+function shelves8(a,n,top){
+ let gap=0;
+ for(let i=0;i<a.length;i++){
+ const [x,z]=a[i],[u,v]=a[(i+a.length-1)%a.length],[w,t]=a[(i+1)%a.length];
+ gap-=Math.hypot(x-u,z-v);if(gap>0)continue;
+ const len=Math.hypot(w-u,t-v);if(len<.001)continue;
+ const nx=n*(v-t)/len,nz=n*(w-u)/len;
+ if(D.bridges.some(b=>_distSeg(x,z,...b.a,...b.b)<.65)||D.spots.some(p=>Math.hypot(x-p.x,z-p.y)<(p.name.includes('码头')?1.1:.41)))continue;
+ const block=.5+.22*Math.sin(1.5*x+z)+.28*Math.cos(2*z-.72*x);
+ const small=a.length<42;
+ let r=(.23+.26*r8()+.109*block)*(small?.48:1),d=(.155+.21*block+.055*r8())*(small?.52:1);
+ const near=DATA.roads.trails.some(l=>l.pts.some((p,k)=>k&&_distSeg(x,z,...l.pts[k-1],...p)<r+.12));
+ const high=near?-.045:top+.043+block**3*(.25+.41*r8())*(small?.38:1);
+ limestone8(x-.047*nx,z-.047*nz,nx,nz,r,d,high);
+ if(block>.63&&!near&&!small)limestone8(x-.184*nx,z-.184*nz,nx,nz,r*.73,d*.74,high+.095+.19*block);
+ if(r8()<.8){let o=d+.032+r8()*.087;limestone8(x+nx*o,z+nz*o,nx,nz,r*(.4+.4*r8()),d*.65,-.073-.12*r8())}
+ gap=r*(1.14+.34*r8())
+ }
+}
+
 function bankV(r,top){
  const a=[];let winding=0;
  r.forEach(([x,z],i)=>{const [u,v]=r[(i+1)%r.length],n=Math.ceil(Math.hypot(x-u,z-v)/.14);
  winding+=x*v-u*z;for(let j=0;j<n;j++)a.push([x+(u-x)*j/n,z+(v-z)*j/n])});
  if(a.length<3)return;
  const sign=(top>0?-1:1)*Math.sign(winding);
- const sections=a.map(([x,z],i)=>{
+ shelves8(a,sign,top);const sections=a.map(([x,z],i)=>{
  const [u,v]=a[(i+a.length-1)%a.length],[w,t]=a[(i+1)%a.length],L=Math.hypot(w-u,t-v)||1;
  const nx=sign*(v-t)/L,nz=sign*(w-u)/L;
  const pocket=.5+.27*Math.sin(x*2.5+z*1.4)+.23*Math.sin(z*4.1-x*.88);
@@ -1767,7 +1834,14 @@ function bankV(r,top){
 }
 G.rivers.forEach(r=>bankV(r,0));deltaIslands.forEach(r=>bankV(r,.035));
 const wallV=new THREE.BufferGeometry();wallV.setAttribute('position',new THREE.Float32BufferAttribute(facesV,3));wallV.setAttribute('color',new THREE.Float32BufferAttribute(tonesV,3));wallV.computeVertexNormals();
-const cliffV=new THREE.Mesh(wallV,new THREE.MeshStandardMaterial({side:THREE.DoubleSide,vertexColors:true,roughness:1}));cliffV.receiveShadow=true;scene.add(cliffV);
+const cliffV=new THREE.Mesh(wallV,new THREE.MeshStandardMaterial({side:THREE.DoubleSide,vertexColors:true,roughness:1}));cliffV.name='Karst ledges';cliffV.receiveShadow=cliffV.castShadow=true;
+cliffV.material.onBeforeCompile=shader=>{
+ shader.vertexShader='varying vec3 karstP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nkarstP=position;');
+ shader.fragmentShader='varying vec3 karstP;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float fiss=sin(karstP.x*55.+karstP.z*34.+1.6*sin(karstP.z*18.+karstP.y*3.));
+ float bedding=sin(karstP.y*38.+sin(karstP.x*6.)+karstP.z*1.4);
+ diffuseColor.rgb*= (.94+.07*fiss+.037*bedding-.13*smoothstep(.88,1.,fiss))*mix(.58,1.,smoothstep(-.23,-.12,karstP.y));`);
+};scene.add(cliffV);
 function batchV(geo,mat,rows,shadow=true){const m=new THREE.InstancedMesh(geo,mat,rows.length),obj=new THREE.Object3D();rows.forEach(([x,y,z,w,h,d,c,rx,ry,rz],i)=>{obj.position.set(PX(x),y,PZ(z));obj.rotation.set(rx||0,ry||0,rz||0,geo.type==="PlaneGeometry"?"YXZ":"XYZ");obj.scale.set(w,h,d);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,new THREE.Color(c).convertSRGBToLinear())});m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
 const rockGeo2=new THREE.IcosahedronGeometry(1,2),rockPos2=rockGeo2.attributes.position;
 for(let i=0;i<rockPos2.count;i++){
@@ -2625,8 +2699,8 @@ window.__smallTreeMeshes=[];
 const trunksV=[],crownsV=[],branch7=[],stands7=[[],[],[],[]];
 function treeV(x,z,s){
  if(inBeds5(x,z))s*=.55;
- const h=s*(1.14+randV()*.76),r=s*(.76+.37*randV()),kind=Math.floor(randV()*4);
- const lean=(rng7()-.5)*r*.32,leanZ=(rng7()-.5)*r*.34;
+ const h=s*(1.33+randV()*.70),r=s*(.72+.39*randV()),kind=Math.floor(randV()*4);
+ const lean=(rng7()-.5)*r*.68,leanZ=(rng7()-.5)*r*.64;
  if(renderer.paper)trees5.push([x,z,r,kind]);
  function limb(x0,y0,z0,x1,y1,z1,w){
  const dx=x1-x0,dy=y1-y0,dz=z1-z0,L=Math.hypot(dx,dy,dz);
@@ -2634,13 +2708,15 @@ function treeV(x,z,s){
  const e=new THREE.Euler().setFromQuaternion(q);
  branch7.push([(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,w,L,w,0x654c35,e.x,e.y,e.z])
  }
- limb(x,-.014,z,x+lean,h*.67,z+leanZ,s*.068);
+ limb(x,-.014,z,x+lean*.48,h*.44,z+leanZ*.48,s*.074);limb(x+lean*.48,h*.44,z+leanZ*.48,x+lean,h*.67,z+leanZ,s*.046);
  for(let i=0;i<5;i++){
- let a=i*2.4+randV(),b=i?r*.56:0,u=x+b*Math.sin(a)+lean,v=z+b*Math.cos(a)+leanZ,y=h-(i?r*randV()*.65:0),k=r*(.45+randV()*.22);
+ let a=i*2.4+randV(),b=i?r*(.49+.31*r8()):0,u=x+b*Math.sin(a)+lean,v=z+b*Math.cos(a)+leanZ,y=h-(i?r*randV()*.65:0),k=r*(.45+randV()*.22);
  randV();for(let j=0;j<6;j++)randV();
  const f=.36+.29*rng7();
- limb(x+lean*f/.67,h*f,z+leanZ*f/.67,u,y,v,s*.029);
- const size=k*(2.18+rng7()*.36);
+ let mx=x+lean*.86+.48*(u-x-lean),mz=z+leanZ*.86+.48*(v-z-lean);
+ limb(x+lean*.48,h*.44,z+leanZ*.48,mx,y*.78,mz,s*.037);
+ limb(mx,y*.78,mz,u,y,v,s*.021);
+ const size=k*(2.37+rng7()*.38);
  for(let j=0;j<3;j++){
  const theta=a+j*2.094+rng7()*.52,bias=j===0?.08:-.08;
  const tint=j===0?0xfffbdc:j===1?0xc4d2bd:0xdfeac7;
@@ -2654,7 +2730,10 @@ for(let i=0;i<8300;i++){let x=3+randV()*45,z=2+randV()*31;if(inBeds5(x,z)||z<7+2
 let ti=Math.floor(z*6)*288+Math.floor(x*6);if(!(woodBits.charCodeAt(ti>>3)&(128>>(ti&7))))continue;
 if(DATA.roads.trails.some(r=>r.pts.some((p,k)=>k&&_distSeg(x,z,...r.pts[k-1],...p)<.38)))continue;
 if(_distSeg(x,z,26,34,46,32)<.53||D.bridges.some(b=>_distSeg(x,z,...b.a,...b.b)<.49))continue;treeV(x,z,.13+randV()*.28)}
-window.__modelV7={trees:branch7.length/6,branches:branch7.length,leafPlanes:stands7.reduce((n,a)=>n+a.length,0),shoreSections:edge7.length,stones:rocksV.length,gravel:chip7.length,reeds:reed7.length};const bark7=batchV(new THREE.CylinderGeometry(.41,1,1,6),new THREE.MeshLambertMaterial(),branch7,true);bark7.name='Branching hardwood trunks';
+window.__modelV7={trees:branch7.length/12,branches:branch7.length,leafPlanes:stands7.reduce((n,a)=>n+a.length,0),shoreSections:edge7.length,stones:rocksV.length,gravel:chip7.length,reeds:reed7.length};for(const l of ledges8)if(l.moss){
+ const [x,z,y]=l.ring[4];for(let i=0;i<3;i++)stands7[i].push([l.x+x,l.h-.023*i,l.z+z,.24,.18,1,0xf6f5cc,-.32-.47*i,r8()*6,r8()-.5])
+}
+const bark7=batchV(new THREE.CylinderGeometry(.41,1,1,6),new THREE.MeshLambertMaterial(),branch7,true);bark7.name='Branching hardwood trunks';
 const atlas7=new THREE.Texture(leafImage7);atlas7.encoding=THREE.sRGBEncoding;atlas7.anisotropy=2;
 leafImage7.addEventListener('load',()=>atlas7.needsUpdate=true);if(leafImage7.naturalWidth)atlas7.needsUpdate=true;
 function cell7(kind){
@@ -5661,7 +5740,10 @@ window.__updateSmallTreeFade=function(){
       m.castShadow=false;m.receiveShadow=true;scene.add(m);return m;};
     (window.__flowerLeafMats=window.__flowerLeafMats||[]).push(inst(new THREE.OctahedronGeometry(.078,0), /* v46 S130 fewer tris, same look */
       new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),leaves,0.21).material); /* S357 dem9 */
-    if(renderer.paper)blooms5.push(heads);inst(blossom5(),
+    for(const h of heads){let x=h[0],y=h[2],phase=y*1.24+.46*(x-35)+.66*Math.sin(x*.96+y*.33)+.39*Math.sin(y*1.36)+.29*Math.cos(x*1.32-y*.49);
+ const pal=[0xffe6d4,0xedb2ca,0xce5484,0xbf4372,0xf791af,0xffdee0,0xdbb9ec,0xab80c5,0x9666ae,0xe6b4cf,0xfde9db,0xf0b561,0xfadd91,0xffb2a9,0xe0729a,0xc95288];
+ h[4]=pal[(Math.floor(phase*1.61+.38*Math.sin(x*3+y*1.8)*Math.cos(2.34*y-x)+r8()*.16)%16+16)%16]}
+ if(renderer.paper)blooms5.push(heads);inst(blossom5(),
       new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),heads,1.15);
     const stemMesh=new THREE.InstancedMesh(
       new THREE.CylinderGeometry(0.008,0.011,1,5),

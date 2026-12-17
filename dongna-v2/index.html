@@ -1739,28 +1739,28 @@ function bankV(r,top){
  const nx=sign*(v-t)/L,nz=sign*(w-u)/L;
  const pocket=.5+.27*Math.sin(x*2.5+z*1.4)+.23*Math.sin(z*4.1-x*.88);
  const dock=D.bridges.some(b=>_distSeg(x,z,...b.a,...b.b)<.5)||D.spots.some(q=>q.name.includes('码头')&&Math.hypot(x-q.x,z-q.y)<.9);
- const width=dock?.028:.046+.119*pocket;
+ const width=dock?.028:.09+.11*pocket+.039*Math.sin(14*x+6*z);
  const moss=.5+.5*Math.sin(x*1.15-z*2.7);
  edge7.push([x,z,nx,nz,width,moss]);
  if(!dock){
- if(rng7()<.16+.59*pocket){
- let s=.037+rng7()**2*(.093+.077*pocket);
- rocksV.push([x+nx*width*.62,-.192+rng7()*.068,z+nz*width*.62,s]);
+ if(rng7()<.34+.48*pocket){
+ let s=.048+rng7()**1.65*(.135+.071*pocket);
+ rocksV.push([x+nx*width*.62,-.192+rng7()*.104,z+nz*width*.62,s]);
  }
  if(pocket>.38)for(let j=0;j<3;j++){
  let d=width*(.85+rng7()*.8),k=.013+.041*rng7();
- chip7.push([x+nx*d+(rng7()-.5)*.17,-.239+rng7()*.046,z+nz*d+(rng7()-.5)*.17,k*1.42,k*.58,k,[0x988b71,0xc7b99c,0x827c69,0x838a72][j],rng7()*.33,rng7()*6,0])
+ chip7.push([x+nx*d+(rng7()-.5)*.17,-.247+rng7()*.019,z+nz*d+(rng7()-.5)*.17,k*1.42,k*.58,k,[0x988b71,0xc7b99c,0x827c69,0x838a72][j],rng7()*.33,rng7()*6,0])
  }
- if(moss>.45&&rng7()<moss*.72){
+ if(rng7()<.23+moss*.65){
  let h=.045+rng7()*.124;
- reed7.push([x-nx*.018,top-.019,z-nz*.018,h,h,h,moss>.78?0x91ad58:0x607f44,0,rng7()*6,0])
+ reed7.push([x-nx*.018,top-.014,z-nz*.018,h,h,h,moss>.78?0x91ad58:0x607f44,0,rng7()*6,0])
  }}
  const cols=[0x77974d,0x899352,0xb8a36f,0x968469,0x5b7061,0x324a47];
- return [0,.19,.52,.87,1.08,1.5].map((f,j)=>{
- const d=width*f,yp=[top,top-.018,top-.06,-.158,-.24,-.31][j];
+ return [0,.26,.59,.84,1.04,1.3].map((f,j)=>{
+ const d=width*f,yp=[top,top-.034-.035*moss,top-.097,-.173,-.24,-.31][j];
  let col=new THREE.Color(cols[j]).convertSRGBToLinear().multiplyScalar(.67+.27*rng7()+.15*pocket);
  if(j<4)col.lerp(new THREE.Color(0x475f30).convertSRGBToLinear(),moss*.54);
- return [[PX(x+nx*d),yp+(j&&j<4?(rng7()-.5)*.026:0),PZ(z+nz*d)],col]
+ return [[PX(x+nx*d),yp+(j&&j<4?(rng7()-.5)*.041:0),PZ(z+nz*d)],col]
  })
  });
  sections.forEach((p,i)=>{const q=sections[(i+1)%a.length];for(let j=0;j<5;j++)for(const [v,c] of [p[j],q[j],p[j+1],q[j],q[j+1],p[j+1]]){facesV.push(...v);tonesV.push(c.r,c.g,c.b)}})
@@ -2663,6 +2663,14 @@ function cell7(kind){
  return p
 }
 const leaf7=new THREE.MeshBasicMaterial({map:atlas7,alphaTest:.22,toneMapped:false,side:THREE.DoubleSide});
+edge7.forEach(([x,z,nx,nz,w,m],i)=>{
+ if(w<.04||m+.29*Math.sin(7*x+3*z)<.27||rng7()<.19)return;
+ const k=.12+rng7()*.32,cell=i%4;
+ for(let j=0;j<2;j++){
+ const d=j?w*.73:w*.23;
+ stands7[cell].push([x+d*nx,j?-.092:.014,z+d*nz,k*1.32,k*(j?.86:1),1,j?0xc8d4a4:0xfff0c5,j?-.64:-1.38,Math.atan2(nx,nz),rng7()*.74-.37])
+ }
+});
 stands7.forEach((rows,i)=>{
  const m=batchV(cell7(i),leaf7,rows,true);m.name='Leaf sprays '+i;
  m.customDepthMaterial=new THREE.MeshDepthMaterial({map:atlas7,alphaTest:.46,depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide})

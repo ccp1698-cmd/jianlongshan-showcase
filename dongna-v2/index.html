@@ -1399,8 +1399,11 @@ function landscape6(){
  c.strokeStyle='#44633141';c.lineWidth=.052;c.stroke();
  c.beginPath();c.moveTo(...q[3]);c.lineTo(...q[0]);c.lineTo(...q[1]);c.strokeStyle='#f8edb491';c.lineWidth=.062;c.stroke()
  }
- tract(-44,-54,230,150);c.restore();
- c.save();boundary(zones[2]);c.fillStyle='#c59b68';c.fill('evenodd');c.clip('evenodd');wash(2100,3,['#84502f5c','#f6db925c']);c.restore();
+ const cropSeed=n;tract(-44,-54,230,150);c.restore();
+ // Continue the same field furrows under the two marked foreground areas.
+ const apron=[[[1,32.6],[3.7,27],[6.6,23],[7,19],[10,20],[15,25],[19,27],[25.7,27.4],[25.6,30.7],[18,32.2],[15,35],[11,38],[15.5,39.8],[9,40.4],[7,36],[3.4,35]],[[52.3,38],[55,37.6],[55,34.1],[61.4,33.5],[61.8,36.8],[65,37.7],[68.7,36.1],[69,39],[66.1,41.5],[65.4,47.9],[61,47.8],[60.9,45.6],[64.8,41.5],[63.4,39.8],[60.5,39],[56,40.7],[54.9,43],[51.8,41.7]]];
+ const savedSeed=n;n=cropSeed;c.save();boundary(apron);c.clip();c.fillStyle='#afa960';c.fillRect(-40,-50,221,141);tract(-44,-54,230,150);c.restore();n=savedSeed;
+ c.save();boundary(zones[2].filter((_,i)=>![53,61,65].includes(i)));c.fillStyle='#c59b68';c.fill('evenodd');c.clip('evenodd');wash(2100,3,['#84502f5c','#f6db925c']);c.restore();
  const grain=document.createElement('canvas');grain.width=grain.height=384;const d=grain.getContext('2d');
  for(let j=0;j<16000;j++){
  let x=rnd()*384,y=rnd()*384;
@@ -1573,6 +1576,20 @@ const hqInk=[];function ink5(c){
  dot(1.56,-.1,.21,'#735638');dot(1.56,-.1,.187,'#a8865a');
  for(let i=0;i<18;i++)line([[1.56,-.12],[1.56+.19*Math.cos(i*.349),-.1+.19*Math.sin(i*.349)]],'#eed19d',.012);
  dot(1.56,-.12,.048,'#f6d89e');c.restore();
+ for(const [x,z,a,w,d,t] of [[35.97,22.88,.27,1.28,.98,0],[29.475,20.94,2.92,.76,.58,1],[25.238,20.718,.964,.93,.55,2]]){
+ c.save();c.translate(x,z);c.rotate(-a);
+ c.fillStyle='#1722225c';c.fillRect(-w*.45,-d*.32,w,d);
+ if(!t){for(let i=0;i<6;i++){c.fillStyle=i%2?'#b3ada1':'#ddd6c6';c.fillRect(-.87+i*.064,-.14,.062,.28)}}
+ c.fillStyle=t?'#966747':'#403735';c.fillRect(-.41*w,.28*d,.82*w,.23*d);
+ for(let k of [-1,1]){
+ c.fillStyle=t===2?(k<0?'#96704b':'#bd8955'):t?(k<0?'#514632':'#706448'):(k<0?'#424650':'#606672');
+ c.fillRect(-w/2,k<0?-d*.52:-d*.05,w,d*.48);
+ for(let j=0;j<26;j++){let u=w*(j/26-.5);line([[u*(t?1:.48),-.05*d],[u,k*d*.47-.05*d]],t===2?'#e8c49c99':'#d0c8b77a',.009)}
+ }line([[-w*(t?.49:.245),-.05*d],[w*(t?.49:.245),-.05*d]],t?'#665033':'#343841',.032);
+ if(!t)for(let j=0;j<24;j++)dot(.25+.058*Math.sin(j),.4+.068*Math.cos(j*4),.024,j%2?'#ea9da7':'#ffd4bc');
+ if(t===2){c.fillStyle='#aa4131';c.fillRect(-.39,.168,.09,.153);c.fillStyle='#ffe9de';c.fillRect(-.38,.177,.07,.119)}
+ if(t===1){c.fillStyle='#227487';c.fillRect(-.067,.224,.134,.065)}
+ c.restore()}
  for(const [x,y,w,d,ang] of build5){
  c.save();c.translate(x,y);c.rotate(-ang);c.scale(w,d);
  c.fillStyle='#142e2c66';c.fillRect(-.4,-.33,1.04,1.1);
@@ -3106,142 +3123,150 @@ function hallSteps(px, py, r, rotY){
 }
 // 峒那花屋: the generic stilt house is gone — rebuilt as the treehouse
 // below (FINE section, "2b"), per the user's 2026-12-12 06:47 real photo.
-// SWAP 2026-12-12 (user: "我画的这两个模型交换一下模型"): this west-shore
-// pavilion and the 四面廳 at the bridgehead swap models — positions stay.
-// This spot (29.475,20.94, island SW shore by the water) now gets the
-// hall-with-steps model (r 0.25, was the 四面廳 at the bridgehead); front
-// (+z, steps + railing gap) faces the kml-05 shore path just south of it:
-// rotY = atan2(29.67-29.475, 20.07-20.94) = 2.92.
-/* v46 S177 houyuetai pergola replaces hallSteps here */
-(function(){ /* v46 S177 houyuetai sample1 wooden pergola */
-  const WOOD=0x7a4a26,WOOD2=0x8f5c30,WOOD3=0x5a3719,DECK=0x9a6c3c;
-  const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.9,flatShading:true});
-  const g=new THREE.Group();
-  const B=(w,h,d,x,y,z,c)=>box(w,h,d,M(c),x,y,z,g);
-  const C=(r1,r2,h,x,y,z,c)=>cyl(r1,r2,h,M(c),x,y,z,g,10);
-  for(let i=0;i<9;i++)B(6.4,0.16,4.6/9-0.05,0,0.28,-2.3+4.6/18+i*4.6/9,i%2?DECK:0xa87a48);
-  B(6.7,0.22,0.24,0,0.12,2.35,WOOD3);B(6.7,0.22,0.24,0,0.12,-2.35,WOOD3);
-  B(6.4*0.62,0.12,0.55,0,0.85,-1.55,WOOD2);
-  B(6.4*0.62,0.55,0.1,0,1.2,-1.82,WOOD2);
-  [-1,1].forEach(s=>B(0.14,0.5,0.5,s*6.4*0.27,0.6,-1.55,WOOD3));
-  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>{
-    C(0.15,0.15*1.15,3.0,p[0]*2.85,0.36+1.5,p[1]*1.95,WOOD);
-    B(0.34,0.18,0.34,p[0]*2.85,0.42,p[1]*1.95,WOOD3);});
-  B(6.9,0.22,0.3,0,3.45,-1.95,WOOD3);B(6.9,0.22,0.3,0,3.45,1.95,WOOD3);
-  /* v46 S360 Simian-Hall-style double-tier four-corner roof */
-  const _roofMat=new THREE.MeshStandardMaterial({map:shingleTexShared,roughness:0.9});
-  const _eave=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.65,0.14,4),M(WOOD3));
-  _eave.position.y=3.52;_eave.rotation.y=Math.PI/4;_eave.scale.set(1,1,0.74);
-  _eave.castShadow=true;g.add(_eave);
-  const _roof1=new THREE.Mesh(new THREE.ConeGeometry(3.6,2.1,4),_roofMat);
-  _roof1.position.y=3.52+1.05;_roof1.rotation.y=Math.PI/4;_roof1.scale.set(1,1,0.74);
-  _roof1.castShadow=_roof1.receiveShadow=true;g.add(_roof1);
-  const _roof2=new THREE.Mesh(new THREE.ConeGeometry(2.0,1.6,4),_roofMat);
-  _roof2.position.y=5.32+0.8;_roof2.rotation.y=Math.PI/4;_roof2.scale.set(1,1,0.74);
-  _roof2.castShadow=_roof2.receiveShadow=true;g.add(_roof2);
-  const _fin=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),
-    new THREE.MeshStandardMaterial({color:0xc9a227,roughness:0.4,metalness:0.6}));
-  _fin.position.y=7.05;_fin.castShadow=true;g.add(_fin);
-  B(1.5,0.5,0.08,0,2.95,2.0,0xa83226);
-  g.scale.setScalar(0.085); /* v46 S182 half size */
-  placeFine(g,29.475,20.94,2.92);
-  window.__houyuetai={variant:2,name:'四柱四面厅同款双层四角顶',x:29.475,y:20.94,scale:0.085,roof:'simian-double-four-corner',shingle:true}; /* v46 S360 */
-})();
-
-// --- 四面廳 spot (35.97,22.88): SWAP 2026-12-12 (user: "我画的这两个模型交换
-// 一下模型") — this bridgehead spot now gets the BIG generic pavilion
-// (r 0.42, was the west-shore pavilion at (29.475,20.94)); the hall-with-
-// steps model moved to the west shore (see hallSteps call above). Position
-// unchanged: ~1.4u north of the bridge north end (36.35,24.24). rotY 0.27
-// keeps the front toward the bridgehead (atan2(36.35-35.97, 24.24-22.88)).
-// The hallSteps() function above is the old 四面廳 build, kept for the
-// west-shore spot. ---
-// ---------- v46 S331+S333 Simian Hall stone platform ----------
-// User 2026-12-14 00:53: "四面厅模型下面有一层石头漆的高台"
-// (石头砌的高台) -- the hall sat on a thin 0.08 stone disc.
-// Now: octagonal stone-masonry terrace under the hall, hall
-// lifted onto it (position/rotation/size unchanged).
-// S333 user 2026-12-14 01:03 red line: "四面体是从这里上去的！"
-// "所以那个石台阶也要建到这个地方" -- entrance is NOT the
-// south/bridgehead face; from the bridge you walk northwest to
-// the path junction west of the hall, then up the SOUTHWEST
-// face. Steps moved one octagon face west (45 deg) to that
-// face; platform/hall/position/size unchanged.
-(function simianStonePlatform(){
-  const hall = villageV(35.97,22.88,.27,.93,true); /* v46 S13 Simian four-corner roof */
-  hall.name = 'simian-hall';
-  const H = 0.26;
-  hall.position.y = H;
-  // procedural rubble-stone masonry texture (courses of blocks)
-  let seed = 331;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
-  const g2 = cv.getContext('2d');
-  g2.fillStyle = '#4a443a'; g2.fillRect(0, 0, 512, 256);
-  const rows = 4, rh = 256 / rows;
-  for (let r = 0; r < rows; r++){
-    let x = (r % 2) * -45 - rnd() * 30;
-    while (x < 512){
-      const w = 78 + rnd() * 55;
-      const tone = 0.62 + rnd() * 0.42;
-      g2.fillStyle = 'rgb(' + Math.floor(168*tone) + ',' + Math.floor(158*tone) + ',' + Math.floor(138*tone) + ')';
-      const ins = 4 + rnd() * 3;
-      g2.beginPath();
-      g2.roundRect(x + ins, r * rh + ins, w - ins * 2, rh - ins * 2, 8);
-      g2.fill();
-      g2.fillStyle = 'rgba(255,248,230,0.16)';
-      g2.fillRect(x + ins + 5, r * rh + ins + 4, w - ins * 2 - 10, 6);
-      g2.fillStyle = 'rgba(0,0,0,0.20)';
-      g2.fillRect(x + ins + 5, (r + 1) * rh - ins - 10, w - ins * 2 - 10, 6);
-      x += w;
-    }
-  }
-  for (let i = 0; i < 2600; i++){
-    g2.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.14)' : 'rgba(255,250,235,0.10)';
-    g2.fillRect(rnd() * 512, rnd() * 256, 2, 2);
-  }
-  for (let i = 0; i < 40; i++){ // moss near the foot
-    const x = rnd() * 512, y = 190 + rnd() * 66, r = 5 + rnd() * 18;
-    const gr = g2.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(84,112,58,0.30)');
-    gr.addColorStop(1, 'rgba(84,112,58,0)');
-    g2.fillStyle = gr;
-    g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fill();
-  }
-  const tex = new THREE.CanvasTexture(cv);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 1);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  const masonryMat = new THREE.MeshStandardMaterial({map: tex, roughness: 0.95});
-  const capMat = new THREE.MeshStandardMaterial({color: 0xc9c0aa, roughness: 0.9});
-  const plinthMat = new THREE.MeshStandardMaterial({color: 0x9a927f, roughness: 0.95});
-  const plat = new THREE.Group();
-  plat.name = 'simian-stone-platform';
-  cyl(0.64, 0.68, 0.04, plinthMat, 0, 0.02, 0, plat, 8);        // bottom plinth
-  cyl(0.54, 0.60, 0.18, masonryMat, 0, 0.13, 0, plat, 8);       // masonry body
-  cyl(0.57, 0.57, 0.04, capMat, 0, 0.24, 0, plat, 8);           // cap slab, top y=0.26
-  // three stone steps down the southwest face (S333 red line)
-  box(0.30, 0.195, 0.14, capMat, 0, 0.195/2, 0.62, plat);
-  box(0.32, 0.13, 0.14, masonryMat, 0, 0.13/2, 0.75, plat);
-  box(0.34, 0.065, 0.14, plinthMat, 0, 0.065/2, 0.88, plat);
-  plat.rotation.y = 0.27 + Math.PI / 8; // hall facing + flat octagon faces
-  // Step meshes counter-rotate off the octagon alignment, then
-  // one more face (45 deg) west: net step direction in plane
-  // coords (-0.49, +0.87) = southwest face normal, foot landing
-  // by the west path junction the red line bends at.
-  plat.children.slice(3).forEach(m => {
-    const a = -Math.PI / 8 - Math.PI / 4, z = m.position.z;
-    m.position.x = Math.sin(a) * z;
-    m.position.z = Math.cos(a) * z;
-    m.rotation.y = a;
-  });
-  plat.position.set(PX(35.97), 0, PZ(22.88));
-  scene.add(plat);
-  window.__simianPlatform = {x: 35.97, y: 22.88, height: H, radius: 0.60,
-    steps: 3, stepsSide: 'southwest', stepsDir: [-0.492, 0.870],
-    hallLifted: hall.position.y, masonry: true};
-})(); /* v46 S331 stone platform under Simian Hall */
+// Site-photo buildings. Both are kept on the original axes.
+function localHall(moon){
+ const g=new THREE.Group(),{part,beam,finish}=scenicKit(g);
+ const wood=moon?0x815232:0x372d2b,trim=moon?0x59351f:0x261f20,light=moon?0xb08156:0x524341;
+ const B=(x,y,z,w,h,d,c)=>part(0,c,x,y,z,w,h,d);
+ const tile=moon?[0x685942,0x6b6048,0x4a4634,0x555039]:[0x465058,0x535962,0x50535b,0x48535b];
+ g.name=moon?'Houyuetai':'simian-hall';
+ const e=moon?.69:.605;
+ B(0,.04,0,1,.08,.79,moon?trim:0x8e8a81);
+ for(let j=0;j<14;j++)B(0,.081,(j-6.5)*.056,1,.012,.054,moon?[wood,light,0x956646][j%3]:[0xb3b1aa,0xbdbcb5][j%2]);
+ for(let s of [-1,1]){
+ for(let x of [-.445,-.225,.225,.445]){
+ part(1,wood,x,(e+.08)/2,s*.325,.022,e-.08,.022);
+ B(x,.105,s*.325,.06,.05,.06,moon?trim:0x858483)
+ }
+ B(0,e-.034,s*.329,1.04,.074,.055,wood);
+ B(s*.44,e-.03,0,.055,.06,.86,trim);
+ for(let j=0;j<14;j++)B((j-6.5)*.069,e-.078,s*.34,.01,.024,.015,light);
+ }
+ // Continuous upturned eaves with separate raised tile rolls and hip seams
+ const pos=[],rgb=[];
+ function tri(a,b,c,t){
+ let col=new THREE.Color(t).convertSRGBToLinear();
+ for(let p of [a,b,c]){pos.push(...p);rgb.push(col.r,col.g,col.b)}}
+ for(let s of [-1,1])for(let side of (moon?[false]:[false,true])){
+ let N=side?22:34;
+ const uv=(u,t)=>{
+ let h=e+(moon?.19:.258)*Math.pow(t,1.56)+(moon?.016:.122)*Math.pow(Math.abs(u),5)*Math.pow(1-t,2);
+ let w=.639*(1-t)+t*(moon?.579:.29),d=.489*(1-t);
+ return side?[s*w,h,u*d]:[u*w,h,s*d]};
+ for(let j=0;j<N;j++)for(let k=0;k<9;k++){
+ let a=2*j/N-1,b=2*(j+1)/N-1,v=k/9,t=(k+1)/9;
+ let A=uv(a,v),C=uv(b,t),D=uv(b,v),F=uv(a,t),c=tile[(j*3+k*7+j*k)%4];
+ tri(A,D,C,c);tri(A,C,F,c);
+ beam(A,F,.009,j%3?tile[1]:tile[0]);
+ if(!k){beam(A,D,.028,trim);part(2,tile[1],A[0],A[1],A[2],.016,.016,.016)}
+ if(j===0||j===N-1)beam(...(j?[D,C]:[A,F]),.026,tile[2])
+ }}
+ const surf=new THREE.BufferGeometry();surf.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));surf.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));surf.computeVertexNormals();
+ let roof=new THREE.Mesh(surf,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1}));roof.castShadow=roof.receiveShadow=true;g.add(roof);
+ const peak=e+(moon?.19:.258);
+ for(let s of [-1,1])for(let j=0;j<16;j++){
+ let pt=t=>[s*t*(moon?.589:.315),peak+.012+(moon?.096:.034)*Math.pow(t,6),0];beam(pt(j/16),pt((j+1)/16),.034,tile[1])}
+ if(moon){
+ for(let j=0;j<3;j++)for(let k=0;k<3-j;k++)B((k-(2-j)/2)*.049,peak+.032+j*.024,0,.04,.022,.048,tile[2]);
+ for(let s of [-1,1]){
+ for(let j=0;j<9;j++)B(s*(.169+j*.036),.217,.332,.034,.267,.023,[wood,0x93603c,0x724329][j%3]);
+ for(let j=0;j<15;j++)B(s*.466,.222,(j-7)*.045,.029,.274,.043,wood);
+ for(let y of [.095,.35,.616])B(s*.316,y,.331,.353,.026,.045,trim);
+ for(let x of [.158,.318,.478])B(x*s,.372,.332,.023,.56,.03,wood);
+ for(let x of [.238,.398]){
+ for(let t of [-1,1]){
+ B(x*s+t*.052,.484,.346,.007,.25,.008,light);
+ B(x*s+t*.029,.484,.346,.007,.109,.008,light);
+ for(let y of [.382,.43,.538,.586])B(x*s,y,.346,.062,.008,.009,light);
+ B(x*s,.484+t*.089,.346,.008,.06,.009,light)}
+ }
+ for(let j=0;j<9;j++)B(0,.112+j*.059,-.33,.94,.057,.032,wood);
+ B(0,.231,-.18,.77,.028,.185,wood);
+ for(let j=0;j<2;j++){
+ let x=s*(.086+j*.187);
+ B(x,.497,.223,.163,.255,.009,0x162b49);
+ for(let k=0;k<7;k++)for(let t of [-1,1]){
+ let y=.385+.031*k;beam([x,y,.232],[x+t*.074,y+.056,.232],.015,[0x22ada5,0xf2db9b,0x0f7696,0xce2867,0xfd9133,0x20b9b9,0xebb458][k],.008)
+ }}
+ }
+ B(0,.052,.446,1.09,.058,.118,wood);B(0,.024,.54,1.14,.046,.08,trim);
+ B(.651,.054,0,.31,.065,.75,wood);
+ for(let j=0;j<7;j++)beam([.49+j*.05,.083,.369],[.49+j*.05+.024*Math.sin(5*j),.333,.369],.017,wood);
+ B(.65,.34,.369,.36,.026,.026,wood);
+ g.scale.setScalar(.59);g.rotation.y=2.92;g.position.set(PX(29.475),.033,PZ(20.94));
+ window.__houyuetai={x:29.475,y:20.94,roof:'weathered tiles'};
+ }else{
+ // Round rear opening with slatted infill
+ for(let j=0;j<66;j++){
+ let x=(j-32.5)*.013,r=Math.sqrt(Math.max(0,.205**2-x*x));
+ for(let s of [-1,1])B(x,.327+s*(.236+r)/2,-.295,.0133,.236-r,.022,wood);
+ const pt=t=>[.21*Math.cos(t*6.283),.327+.21*Math.sin(t*6.283),-.271];
+ beam(pt(j/66),pt((j+1)/66),.021,trim)}
+ for(let s of [-1,1]){
+ B(s*.343,.13,.333,.194,.087,.043,0xe0ded4);
+ for(let y of [.179,.262])B(s*.343,y,.333,.197,.013,.019,wood);
+ for(let j=0;j<6;j++)B(s*(.254+.035*j),.219,.333,.008,.083,.011,wood);
+ part(2,0xb3371d,s*.345,.468,.303,.027,.038,.027);
+ for(let i=-1;i<2;i++)B(s*.345+i*.012,.401,.303,.004,.082,.004,0xeaad39);
+ for(let t of [-1,1]){
+ B(s*.445,.222,t*.252,.016,.014,.13,wood);
+ B(s*.445,.162,t*.252,.016,.016,.13,wood)}
+ }
+ for(let s of [-1,1]){
+ for(let y of [.109,.217])B(.307*s,y,.405,.374,.012,.014,wood);
+ for(let j=0;j<4;j++){
+ let x=s*(.169+.092*j);
+ B(x,.163,.405,.009,.109,.013,wood);
+ for(let k of [-1,1]){B(x+.023*k,.163,.405,.006,.054,.008,wood);B(x,.163+.027*k,.405,.051,.006,.008,wood)}
+ }}
+ for(let i=0;i<6;i++){
+ let h=.087+.021*(6-i);
+ B(-.83+i*.06,h/2,0,.06,h,.305,i%2?0xb3b2a8:0xcac7bc);
+ B(-.855+i*.06,h,.001,.008,.006,.309,0xe8e5dc)}
+ // approach landing connected to the existing western path
+ B(-.907,.106,0,.104,.213,.307,0xaba99d);
+ for(let i=0;i<7;i++){let h=.21-.023*i;B(-.899,h/2,-.18-i*.064,.16,h,.065,0xa6a499)}
+ for(let s of [-1,1]){
+ beam([-.91,.325,s*.153],[-.49,.215,s*.153],.014,wood);
+ for(let j=0;j<4;j++)B(-.91+j*.133,.225-j*.034,s*.153,.013,.183,.013,wood)}
+ for(let j=0;j<130;j++){
+ let t=j/130,x=.29-.33*Math.max(0,1-t*2)+.064*Math.sin(j*4.2),y=.554-.36*Math.max(0,t*2-1)+.033*Math.cos(j*2.4);
+ part(2,[0xf3b3ab,0xffe9cb,0xc96973,0x567140,0xf4d5d2][j%5],x,y,.38+.02*Math.sin(j),.021,.018,.017)}
+ const cv=document.createElement('canvas');cv.width=384;cv.height=96;const c=cv.getContext('2d');
+ c.fillStyle='#583822';c.fillRect(0,0,384,96);c.strokeStyle='#b88a47';c.lineWidth=6;c.strokeRect(3,3,378,90);c.fillStyle='#f6d08a';c.font='bold 66px serif';c.textAlign='center';c.fillText('四 面 厅',192,71);
+ let plaque=new THREE.Mesh(new THREE.BoxGeometry(.298,.078,.019),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));plaque.position.set(-.046,.546,.407);g.add(plaque);
+ g.rotation.y=.27;g.position.set(PX(35.97),.008,PZ(22.88));
+ window.__simianPlatform={x:35.97,y:22.88,steps:6,stepsSide:'west',height:.087}
+ }
+ finish();scene.add(g)
+}
+localHall(true);localHall(false);
+function guantianHouse(){
+ const g=new THREE.Group(),{part,beam,finish}=scenicKit(g);
+ const B=(x,y,z,w,h,d,c)=>part(0,c,x,y,z,w,h,d);
+ g.name='Guantian';let a=183;const r=()=>((a=a*16807%2147483647)/2147483647);
+ B(0,.019,0,.95,.039,.52,0x797365);
+ for(let j=0;j<8;j++)for(let i=0;i<10;i++)B((i-4.5)*.091+(j%2)*.024,.057+.048*j,-.205,.089,.045,.067,[0x53585b,0x686762,0x484b4a,0x6a6d68][Math.floor(r()*4)]);
+ for(let s of [-1,1]){
+ for(let z of [-.19,.186])part(1,0x62412b,s*.417,.23,z,.022,.45,.022);
+ B(0,.405,s*.184,.984,.04,.038,0x60412b);
+ part(0,0x976841,0,.476,s*.159,1.138,.04,.378,s*.55,0,0);
+ for(let i=0;i<300;i++){
+ let x=r()*1.124-.562,z=r()*.29,h=.603-.615*z;
+ beam([x,h,s*z],[x+.018*(r()-.5),h-.061-.023*r(),s*(z+.109)],.009+r()*.009,[0xb18257,0x95603c,0xe3b782,0xbc9460,0xc59b71][i%5]);
+ if(i%3===0)beam([x,.403,s*.319],[x-.005,.355-.049*r(),s*.332],.008,0xb28a59)
+ }}
+ for(let i=0;i<5;i++)B(0,.055+.03*i,.134,.689,.028,.14,i%2?0x865430:0x9b6944);
+ B(0,.203,.135,.73,.016,.17,0x5a3922);
+ for(let i=0;i<3;i++){let x=.195*i-.21;part(1,0xc49151,x,.236,.155,.05,.05,.05);part(1,0x75412e,x,.263,.155,.052,.004,.052)}
+ B(-.454,.427,.364,.011,.309,.012,0x67402b);B(-.403,.574,.364,.169,.01,.014,0x573820);
+ B(-.393,.474,.369,.098,.186,.009,0xb74e45);B(-.393,.48,.376,.082,.144,.007,0xffefdc);
+ for(let i=0;i<6;i++)B(-.435+i*.017,.373,.369,.009,.031,.008,0xa34439);
+ for(let pts of [[1,3,9,3],[5,1,5,6],[5,3,1,6],[5,3,9,6],[3,6,7,6],[7,6,5,8],[5,8,5,11],[5,11,4,10],[1,8.5,9,8.5]]){
+ let [x,y,u,v]=pts;beam([-.427+.007*x,.524-.007*y,.382],[-.427+.007*u,.524-.007*v,.382],.005,0xa53939)}
+ finish();g.scale.setScalar(.81);g.position.set(PX(25.5-.32*.82),.038,PZ(20.9-.32*.57));g.rotation.y=.964;scene.add(g)
+}
+guantianHouse();
 // Anping visitor centre (38.69,29.87 in the sample; user quotes 38.8,30.42
 // from the formal — same building, position NOT moved): two-storey stilt
 // house, shrunk x0.5 (user 2026-12-12 08:12 "调小一倍，变一半大":
@@ -4374,7 +4399,7 @@ function dockAt(px, py, dirX, dirY, len, withShelter, scale){
     box(0.025, 0.12, 0.025, postMat, -0.1 + i * (len - 0.1) / n, 0.17, -(W/2 - 0.03), g);
   // mooring bollards at the water end
   [-1, 1].forEach(s=>cyl(0.03, 0.035, 0.09, postMat, len - 0.25, 0.16, s * (W/2 - 0.06), g, 6));
-  if (withShelter){
+  if (withShelter && px!==25.5){
     // small waiting shelter on the land end: 4 posts + pyramid roof
     [-0.16, 0.16].forEach(x=>[-0.16, 0.16].forEach(z=>{
       cyl(0.03, 0.035, 0.3, postMat, x - 0.28, 0.26, z, g, 6);

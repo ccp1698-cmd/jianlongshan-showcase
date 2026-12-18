@@ -1462,8 +1462,8 @@ c.restore()}
  for(const b of D.bridges){
  let [x,y]=b.a,[u,v]=b.b,L=Math.hypot(u-x,v-y);c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
  if(Math.abs(x-36.36)<.1&&Math.abs(y-24.3)<.12){
- // D: keep bridge endpoints, widen the flat bridge only.
- c.scale(1,3.2955);
+ // Match the approved bridge's deck width-to-length ratio in flat compatibility mode.
+ c.scale(1,(L*3.3/78)/.36);
  c.fillStyle='#343b3866';c.fillRect(.04,-.1,L,.4);
  c.fillStyle='#615748';c.fillRect(0,-.18,L,.36);
  for(let j=0;j<L;j+=.061){c.fillStyle='#c7b7a5';c.fillRect(j,-.16,.057,.32)}
@@ -1471,7 +1471,7 @@ c.restore()}
  for(let j=0;j<12;j++){let p=(j+.5)*L/12;dot(p,s*.187,.065,'#496632');for(let k=0;k<6;k++)dot(p+.044*Math.cos(k),s*.187+.03*Math.sin(k),.026,k%2?'#d34899':'#af207e')}
  const pts=[];for(let i=0;i<=32;i++)pts.push([L*(.092+.816*i/32),s*(.18+.023*(i/16-1)**2)]);
  line(pts,'#e4dfd1',.021);
- if(s===1)for(let t of [.092,.908]){c.save();c.translate(L*t,0);c.rotate(Math.PI/2-Math.atan2(v-y,u-x));t=0;c.fillStyle='#67574d';c.fillRect(L*t-.18,-.27,.36,.54);dot(L*t,0,.087,'#996736');dot(L*t,0,.069,'#e9bc57');dot(L*t,0,.036,'#a67a36');c.restore()}
+ if(s===1)for(let t of [.092,.908]){c.save();c.translate(L*t,0);c.rotate(Math.PI/2-Math.atan2(v-y,u-x));t=0;c.fillStyle='#67574d';c.fillRect(L*t-.06,-.27,.12,.54);dot(L*t,0,.087,'#996736');dot(L*t,0,.069,'#e9bc57');dot(L*t,0,.036,'#a67a36');c.restore()}
  }c.restore();continue}
  c.fillStyle='#14323666';c.fillRect(.08,-.09,L,.55);c.fillStyle='#694932';c.fillRect(0,-.21,L,.42);
  for(let j=0;j<L;j+=.085){c.fillStyle=b.susp?'#c99862':'#e3d2ae';c.fillRect(j,-.16,.076,.32)}
@@ -3418,7 +3418,7 @@ function scenicKit(g){
  return {part,beam,finish}
 }
 function pohuangSpan(g,L,angle){
- const main=scenicKit(g),{part,beam,finish}=main,T=L*.408,wood=0x796b60,iron=0x494647,wire=0xc3bfb0,gold=0xd3a550;
+ const main=scenicKit(g),{part,beam,finish}=main,T=L*(35.9/78),wood=0x796b60,iron=0x494647,wire=0xc3bfb0,gold=0xd3a550;
  g.name='Pohuang drum suspension bridge';
  const turn=-Math.PI/2-angle,C=Math.cos(turn),S=Math.sin(turn);
  // Portal frames span east-west, deck keeps the original bearing.
@@ -3429,7 +3429,7 @@ function pohuangSpan(g,L,angle){
  const z=s*.169;
  part(0,iron,0,.268,z,L,.014,.015);
  for(let j=0;j<=104;j++)part(0,iron,(j/104-.5)*L,.195,z,j%4?.004:.011,.143,.006);
- const cab=x=>.118+.7*(.35+.494*(Math.cosh(1.3*x/T)-1)-.118);
+ const cab=x=>.35+.494*(Math.cosh(1.3*x/T)-1);
  for(let j=0;j<=32;j++){
  let x=(j/16-1)*T,u=x+T/16;
  if(j<32)beam(saddle(x,cab(x),s*.229),saddle(u,cab(u),s*.229),.012,wire);
@@ -3440,26 +3440,26 @@ function pohuangSpan(g,L,angle){
  for(let k=0;k<19;k++)part(2,k%3?[0xab2580,0xe042b9,0xfc82c1,0x992081][k%4]:0x467434,x+.064*Math.sin(k*8),.176+.06*Math.cos(k*3)+.079*(k%5)/5,z*1.16+.018*Math.sin(k),.022,.022,.019)
  }}
  {
- const frame=new THREE.Group();frame.name='Portal '+s;frame.position.x=s*T;frame.position.y=.118*.3;frame.scale.y=.7;frame.rotation.y=turn;g.add(frame);
+ const frame=new THREE.Group();frame.name='Portal '+s;frame.position.x=s*T;frame.rotation.y=turn;g.add(frame);
  const {part,beam,finish}=scenicKit(frame);
  const tx=0;
  for(const d of [-1,1]){
  let a=d*.239;
  // Firm stone footing + single vertical, untapered timber post. No sloped faces.
- part(0,0x67645b,tx,-.038,a,.846,.22,.2562);
- part(0,0x928b7c,tx,.065,a,.819,.046,.2492);
- part(0,0x867b6d,tx,.252,a,.714,.33,.2212);
- part(0,wood,tx,.584,a,.54,.45,.203);
- for(let h of [.438,.59,.738])part(0,0xb6a587,tx,h,a,.552,.017,.2086);
- for(let k=0;k<5;k++)part(0,0x685b50,tx+s*.273,.584,a+.0322*(k-2),.002,.426,.003);
- for(let k=0;k<5;k++)part(0,0x686156,tx+s*.360,.112+k*.062,a,.002,.004,.2086);
+ part(0,0x67645b,tx,-.038,a,.282,.22,.183);
+ part(0,0x928b7c,tx,.065,a,.273,.046,.178);
+ part(0,0x867b6d,tx,.252,a,.238,.33,.158);
+ part(0,wood,tx,.584,a,.18,.45,.145);
+ for(let h of [.438,.59,.738])part(0,0xb6a587,tx,h,a,.184,.017,.149);
+ for(let k=0;k<5;k++)part(0,0x685b50,tx+s*.091,.584,a+.023*(k-2),.002,.426,.003);
+ for(let k=0;k<5;k++)part(0,0x686156,tx+s*.120,.112+k*.062,a,.002,.004,.149);
  main.beam(saddle(s*T,cab(T),d*.229),saddle(s*(L/2+.042),.087,d*.229),.012,wire);
  main.part(0,0x646159,...saddle(s*(L/2+.042),.043,d*.229),.091,.127,.085);
  
  }
  for(let j=0;j<17;j++){
  const a=(j+.5)*Math.PI/17;
- part(0,[0x948878,0x817769,0xa99d88][j%3],tx,.31+.209*Math.sin(a),.209*Math.cos(a),.636,.041,.06,-a)
+ part(0,[0x948878,0x817769,0xa99d88][j%3],tx,.31+.209*Math.sin(a),.209*Math.cos(a),.212,.041,.06,-a)
  }
  part(0,wood,tx,.776,0,.184,.078,.627);
  part(0,0x514740,tx,.823,0,.194,.025,.638);
@@ -4204,36 +4204,16 @@ async function restoreApprovedPohuang(group,L){
       return new THREE.MeshStandardMaterial({name:m.name,color:new THREE.Color(c[0],c[1],c[2]),map:v.baseColorTexture?maps[v.baseColorTexture.index]:null,metalness:v.metallicFactor??1,roughness:v.roughnessFactor??1,side:m.doubleSided?THREE.DoubleSide:THREE.FrontSide});
     });
     const approved=new THREE.Group();approved.name='Pohuang Bridge | approved original GLB';
-    // Reference proportions: 30% lower portal, 30% slimmer posts, 50% deeper piers than previous revision.
-    // Keep deck and bridge endpoints fixed; lower connected cable tops with the portals.
-    const pierDepth=new Set(['Masonry foundation','Individual limestone blocks','Radiating arch voussoirs','Individual limestone blocks.001','Abutment coping','Portal timber columns','Column stone foot','Column lashings']);
-    const pierWidth=new Map([['Masonry foundation',2.34],['Individual limestone blocks',2.34],['Individual limestone blocks.001',2.285],['Portal timber columns',2.23],['Column stone foot',2.23],['Column lashings',2.23]]);
-    const portalTop=new Set(['Cable saddle','Saddle bolts','Portal horizontal timber lintel','Lintel cap weathering','Cast bronze drum body','Concentric drum relief','Fine historic drum relief','Copper drum central sun emblem','Carved ox skull','Tapered muzzle carving','Eye socket inset','Curved black buffalo horns','Drum cradle']);
-    const portalCables=new Set(['Twin catenary cables','Suspension hangers','Cable hanger clamps','Landward cable stays']);
     doc.nodes.forEach(node=>{
       doc.meshes[node.mesh].primitives.forEach(pr=>{
         const geo=new THREE.BufferGeometry();
         for(const [a,k] of Object.entries({POSITION:'position',NORMAL:'normal',TEXCOORD_0:'uv'}))if(pr.attributes[a]!=null)geo.setAttribute(k,acc(pr.attributes[a]));
-        geo.setIndex(acc(pr.indices));
-        if(pierDepth.has(node.name)||portalTop.has(node.name)||portalCables.has(node.name)){
-          const pos=geo.getAttribute('position').clone(),norm=geo.getAttribute('normal').clone(),zMid=pierWidth.get(node.name),sx=pierDepth.has(node.name)?3:1,sz=zMid===undefined?1:1.4;
-          for(let i=0;i<pos.count;i++){
-            const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-            const sy=y>.65?.7:1;
-            pos.setXYZ(i,sx*x-(sx-1)*Math.sign(x)*35.9,.65+(y-.65)*sy,zMid===undefined?z:sz*z-(sz-1)*Math.sign(z)*zMid);
-            const nx=norm.getX(i)/sx,ny=norm.getY(i)/sy,nz=norm.getZ(i)/sz,len=Math.hypot(nx,ny,nz)||1;
-            norm.setXYZ(i,nx/len,ny/len,nz/len);
-          }
-          geo.setAttribute('position',pos);geo.setAttribute('normal',norm);
-        }
-        geo.computeBoundingSphere();
+        geo.setIndex(acc(pr.indices));geo.computeBoundingSphere();
         const mesh=new THREE.Mesh(geo,mats[pr.material]);mesh.name=node.name;mesh.castShadow=mesh.receiveShadow=true;approved.add(mesh);
       })
     });
     // GLB deck 78m long: preserve the map span, use original metre-to-map scale in all axes.
-    const scale=L/78;
-    // D: actual X span unchanged; B: width and height increased by another 50%, span unchanged around deck datum.
-    approved.scale.set(scale,scale*2.34,scale*3.2955);approved.position.y=.10-.65*scale*1.34;
+    const scale=L/78;approved.scale.setScalar(scale);approved.position.y=.10;
     const fallback=group.children.slice();group.add(approved);fallback.forEach(o=>{o.visible=false});
     group.name='Pohuang Bridge | approved';window.__pohuangAsset='approved';window.__pohuangMeshCount=approved.children.length;
   }catch(e){window.__pohuangAsset='fallback';console.warn('Approved bridge unavailable; existing bridge retained',e);}
@@ -4254,8 +4234,9 @@ async function restoreApprovedPohuang(group,L){
     const g = new THREE.Group();
     const rotY = Math.atan2(-dy, dx);
     if (sp.name === '婆皇吊桥'){
-      const fallback=new THREE.Group();pohuangSpan(fallback,L,rotY);
-      fallback.scale.set(1,2.34,3.2955);fallback.position.y=-.118*1.34;g.add(fallback);
+      // Compatibility model is sized from the same original GLB proportions.
+      const fallback=new THREE.Group(),unit=L/78,fy=unit*(7.93-.65)/(.917-.118),fz=unit*3.3/.34;
+      pohuangSpan(fallback,L,rotY);fallback.scale.set(1,fy,fz);fallback.position.y=.10+unit*.65-.118*fy;g.add(fallback);
       restoreApprovedPohuang(g,L);
     } else if (sp.name === '科圩索桥'){
       // cable-stayed per photo: straight dark deck, railings, light cables

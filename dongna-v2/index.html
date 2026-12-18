@@ -1401,7 +1401,7 @@ function landscape6(){
  }
  const cropSeed=n;tract(-44,-54,230,150);c.restore();
  // Continue the same field furrows under the two marked foreground areas.
- const apron=[[[1,32.6],[3.7,27],[6.6,23],[7,19],[10,20],[15,25],[19,27],[25.7,27.4],[25.6,30.7],[18,32.2],[15,35],[11,38],[15.5,39.8],[9,40.4],[7,36],[3.4,35]],[[52.3,38],[55,37.6],[55,34.1],[61.4,33.5],[61.8,36.8],[65,37.7],[68.7,36.1],[69,39],[66.1,41.5],[65.4,47.9],[61,47.8],[60.9,45.6],[64.8,41.5],[63.4,39.8],[60.5,39],[56,40.7],[54.9,43],[51.8,41.7]]];
+ const apron=[[[.4,33],[4,26.6],[7,18.7],[10,19.4],[15.5,24.8],[19,26.5],[26.8,26.9],[26.7,32.5],[19,32.9],[17,36.4],[17.3,42.8],[10,42],[4,38],[-1,37]],[[50.3,38],[54,36.2],[54,33.7],[61.4,33.2],[63.1,35.1],[69.4,35.6],[69.7,41],[67.8,43.3],[67.9,48.6],[65.8,51.4],[61,51],[59.3,48.2],[55.5,46.4],[51.6,46.1]]];
  const savedSeed=n;n=cropSeed;c.save();boundary(apron);c.clip();c.fillStyle='#afa960';c.fillRect(-40,-50,221,141);tract(-44,-54,230,150);c.restore();n=savedSeed;
  c.save();boundary(zones[2].filter((_,i)=>![53,61,65].includes(i)));c.fillStyle='#c59b68';c.fill('evenodd');c.clip('evenodd');wash(2100,3,['#84502f5c','#f6db925c']);c.restore();
  const grain=document.createElement('canvas');grain.width=grain.height=384;const d=grain.getContext('2d');

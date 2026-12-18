@@ -1474,7 +1474,7 @@ function ink5(c){
  for(const l of ledges8){
  const {x,z,h,ring,moss,color}=l;
  const pts=ring.map(([u,v,y])=>[x+u,z+v-y*.46]);
- const foot=ring.map(([u,v])=>[x+u*1.05,z+v*1.05+.116]);
+ const foot=ring.map(([u,v])=>[x+u*1.05,z+v*1.05+.078]);
  line(foot,'#b3e6d958',.067,true);
  for(let i=0;i<8;i++){
  const j=(i+1)%8;
@@ -1492,10 +1492,10 @@ function ink5(c){
  }
  for(const [x,y,z,k] of reed7)for(let i=0;i<5;i++)line([[x,z],[x+k*(rnd()-.5),z-k*rnd()]],i%2?'#7b9443':'#c1ba69',.018);
  c.save();clip(G.paddyPoly);c.fillStyle='#a0b759';c.fillRect(0,0,145,52);for(let i=-10;i<148;i+=.19)line([[i,0],[i+13,52]],'#e5e79b99',.039);c.restore();
- for(const r of beds5){c.save();if(r[0][0]>26)clip(G.islands.find(i=>i.name==="婆皇岛").pts);clip(r);c.fillStyle='#96603d43';c.fillRect(0,0,145,50);c.restore()}
+ for(const r of beds5){c.save();if(r[0][0]>26)clip(G.islands.find(i=>i.name==="婆皇岛").pts);clip(r);c.fillStyle='#8cb65cff';c.fillRect(0,0,145,50);c.restore()}
  for(const b of blooms5){for(const [x,h,y,k,col] of b){
  let r=.058*k;
- dot(x+.018,y+.018,r*1.12,'#60422784');dot(x,y,r,'#'+col.toString(16).padStart(6,'0'));dot(x-.015,y-.02,r*.56,'#fff6d682')
+ dot(x+.018,y+.018,r*1.12,'#39562962');dot(x,y,r,'#'+col.toString(16).padStart(6,'0'));dot(x-.015,y-.02,r*.56,'#fff6d682')
  }}
  for(const r of DATA.roads.trails){line(r.pts,'#57422c80',.235);line(r.pts,'#e2be8b',.183);line(r.pts,'#fff0cb',.119)}
  for(const b of D.bridges){
@@ -1752,7 +1752,7 @@ if(${grassIsland?'true':'false'}){
  meadow*=1.+detail*(.39*(blade-.5)+.22*(fiber-.5));
 }
 float soil5=texture2D(bedsMap,(p+vec2(69.,18.5))/vec2(51.2,25.6),2.).a;
-meadow=mix(meadow,vec3(.186,.099,.042)*(.73+.54*weave),soil5*(${grassIsland?".46":".83"}));
+if(!${grassIsland?"true":"false"}) meadow=mix(meadow,mix(vec3(.066,.153,.026),vec3(.182,.292,.057),.6*nV(p*1.7)+.4*weave),soil5);
 diffuseColor.rgb=meadow*(1.+detail*(.19*(fiber-.46)+.038*(nV(p*7.)-.5)))*(1.-.15*damp);
 `);if(!wet&&!grassIsland)q.fragmentShader=q.fragmentShader.replace('#include <dithering_fragment>',`
  float fringe=length(vec2(xyV.x/110.,(xyV.y+1.5)/65.))+.095*(nV(xyV*.095)-.5)+.038*(nV(xyV*.31)-.5);
@@ -1761,7 +1761,7 @@ diffuseColor.rgb=meadow*(1.+detail*(.19*(fiber-.46)+.038*(nV(p*7.)-.5)))*(1.-.15
  if(!wet)q.fragmentShader=q.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb=gl_FragColor.rgb*.81+diffuseColor.rgb*.23;\n#include <tonemapping_fragment>');};return m}
 const riverMat=surfaceV(true),islMat=surfaceV(false);
 const shV=shapeFromRing([[-650,-650],[850,-650],[850,850],[-650,850]]);
-for(let r of G.rivers){shV.holes.push(shapeFromRing(r));flatPoly(r,riverMat,-.24,true)}
+for(let r of G.rivers){shV.holes.push(shapeFromRing(r));flatPoly(r,riverMat,-.162,true)}
 const ground=new THREE.Mesh(new THREE.ShapeGeometry(shV),islMat);ground.rotation.x=-Math.PI/2;scene.add(ground);ground.receiveShadow=true;
 deltaIslands.forEach(r=>flatPoly(r,r===G.islands.find(i=>i.name==='婆皇岛').pts?surfaceV(false,true):islMat,.035,true));
 const facesV=[],tonesV=[];
@@ -1774,14 +1774,14 @@ function limestone8(x,z,nx,nz,w,d,h){
  const slope=(r8()-.5)*.35,lean=(r8()-.5)*.24;
  const ring=[[-.98,-.56],[-.58,-.96],[.39,-.94],[.92,-.53],[1,.41],[.42,1],[-.72,.85],[-1,.26]].map(([a,b])=>{
  const u=a*w*(.71+.39*r8()),v=b*d*(.68+.46*r8());
- return [u*nz+v*nx,v*nz-u*nx,Math.max(-.202,h+slope*u+v*.1)]});
+ return [u*nz+v*nx,v*nz-u*nx,Math.max(-.143,h+slope*u+v*.1)]});
  const moss=h>.085&&r8()<.74;
- const lower=y=>Math.max(-.033,(y+.24)*.90-.24);
+ const lower=y=>Math.max(-.033,(y+.24)*.90-.24)*.68;
  h=lower(h);for(const p of ring)p[2]=lower(p[2]);
  ledges8.push({x,z,ring,h,moss,color});
  const layers=ring.map(([dx,dz,y])=>[0,.18,.87,1].map((t,j)=>{
  let f=[1.09,1.02,.97,.88][j]+.065*(r8()-.5);
- return [PX(x+dx*f+lean*w*(1-t)),y*t-.278*(1-t),PZ(z+dz*f)]}));
+ return [PX(x+dx*f+lean*w*(1-t)),y*t-.193*(1-t),PZ(z+dz*f)]}));
  function tri(p,q,r,hex,level){
  const col=new THREE.Color(hex).convertSRGBToLinear().multiplyScalar(level);
  for(const v of [p,q,r]){facesV.push(...v);tonesV.push(col.r,col.g,col.b)}
@@ -1792,7 +1792,7 @@ function limestone8(x,z,nx,nz,w,d,h){
  let col=j===0?0x515c51:j===2?0xbdb49f:color;
  tri(p[j],p[j+1],q[j],col,f);tri(q[j],p[j+1],q[j+1],col,f)
  }
- tri(p[3],q[3],[PX(x),h+.016,PZ(z)],moss?0x8c934e:color,1.08);
+ tri(p[3],q[3],[PX(x),h+.011,PZ(z)],moss?0x8c934e:color,1.08);
  })
 }
 function shelves8(a,n,top){
@@ -1835,7 +1835,7 @@ function bankV(r,top){
  }}
  const cols=[0x77974d,0x899352,0xb8a36f,0x968469,0x5b7061,0x324a47];
  return [0,.26,.59,.84,1.04,1.3].map((f,j)=>{
- const d=width*f,yp=[top,top-.034-.035*moss,top-.097,-.173,-.24,-.31][j];
+ const d=width*f,yp=[top,top-.023-.024*moss,top-.069,-.113,-.162,-.23][j];
  let col=new THREE.Color(cols[j]).convertSRGBToLinear().multiplyScalar(.67+.27*rng7()+.15*pocket);
  if(j<4)col.lerp(new THREE.Color(0x475f30).convertSRGBToLinear(),moss*.54);
  return [[PX(x+nx*d),yp+(j&&j<4?(rng7()-.5)*.041:0),PZ(z+nz*d)],col]
@@ -1856,7 +1856,7 @@ float nV(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(hV(a)
  float wear=nV(rockUV*vec2(12.,5.)+karstP.z*3.);
  float seam=abs(fract((rockUV.y+.036*wear+.006*grit)*10.+.31*sin(rockUV.x*3.))-.5);
  float joint=abs(nV(rockUV*vec2(7.,1.6)+wear*.32)-.46);
- float wetLine=smoothstep(-.237,-.142,karstP.y+.025*(wear-.5));
+ float wetLine=smoothstep(-.161,-.097,karstP.y+.025*(wear-.5));
  diffuseColor.rgb*=(.82+.24*wear+.14*grit-.18*(1.-smoothstep(.0,.065,seam))-.24*(1.-smoothstep(.0,.044,joint)))*mix(vec3(.49,.56,.55),vec3(1.),wetLine);`);
 };scene.add(cliffV);
 function batchV(geo,mat,rows,shadow=true){const m=new THREE.InstancedMesh(geo,mat,rows.length),obj=new THREE.Object3D();rows.forEach(([x,y,z,w,h,d,c,rx,ry,rz],i)=>{obj.position.set(PX(x),y,PZ(z));obj.rotation.set(rx||0,ry||0,rz||0);obj.scale.set(w,h,d);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,new THREE.Color(c).convertSRGBToLinear())});m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
@@ -5635,7 +5635,7 @@ window.__updateSmallTreeFade=function(){
 })();
 /* v46 S107+S108 four flower styles averaged over both red frames */
 (function(){
-  const LEAFS=[0x717232,0x8c8942,0x594f29,0x887137];
+  const LEAFS=[0x55853b,0x759944,0x426733,0x64883a];
   const dummy=new THREE.Object3D(),col=new THREE.Color();
   const trailSegs=[];
   (DATA.roads.trails||[]).concat(DATA.roads.connectors||[],DATA.roads.stubs||[],DATA.roads.overlays||[]).forEach(function(t){ /* v46 S126 all roads count */

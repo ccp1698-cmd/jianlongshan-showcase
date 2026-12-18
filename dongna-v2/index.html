@@ -1502,6 +1502,16 @@ const hqInk=[];function ink5(c){
  for(const r of DATA.roads.trails){line(r.pts,'#57422c80',.235);line(r.pts,'#e2be8b',.183);line(r.pts,'#fff0cb',.119)}
  for(const b of D.bridges){
  let [x,y]=b.a,[u,v]=b.b,L=Math.hypot(u-x,v-y);c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
+ if(Math.abs(x-36.36)<.1&&Math.abs(y-24.3)<.12){
+ c.fillStyle='#343b3866';c.fillRect(.04,-.1,L,.4);
+ c.fillStyle='#615748';c.fillRect(0,-.18,L,.36);
+ for(let j=0;j<L;j+=.061){c.fillStyle='#c7b7a5';c.fillRect(j,-.16,.057,.32)}
+ for(let s of [-1,1]){
+ for(let j=0;j<12;j++){let p=(j+.5)*L/12;dot(p,s*.187,.065,'#496632');for(let k=0;k<6;k++)dot(p+.044*Math.cos(k),s*.187+.03*Math.sin(k),.026,k%2?'#d34899':'#af207e')}
+ const pts=[];for(let i=0;i<=32;i++)pts.push([L*(.12+.76*i/32),s*(.18+.079*(i/16-1)**2)]);
+ line(pts,'#e4dfd1',.021);
+ for(let t of [.12,.88]){c.fillStyle='#67574d';c.fillRect(L*t-.06,-.27,.12,.54);dot(L*t,0,.087,'#996736');dot(L*t,0,.069,'#e9bc57');dot(L*t,0,.036,'#a67a36')}
+ }c.restore();continue}
  c.fillStyle='#14323666';c.fillRect(.08,-.09,L,.55);c.fillStyle='#694932';c.fillRect(0,-.21,L,.42);
  for(let j=0;j<L;j+=.085){c.fillStyle=b.susp?'#c99862':'#e3d2ae';c.fillRect(j,-.16,.076,.32)}
  for(const q of [-.198,.198]){line([[0,q],[L,q]],'#f9dfaa',.04);for(let j=0;j<L;j+=.36)dot(j,q,.052,'#633f29')}c.restore()
@@ -1552,6 +1562,17 @@ const hqInk=[];function ink5(c){
  const a=j*2.4,r=.38+.53*rnd(),x=Math.cos(a)*r,y=Math.sin(a)*r-.23;
  line([[x,y],[x+.016,y+.145]],'#c43726',.04);dot(x,y,.021,'#ffe498')}
  c.restore();
+ c.save();c.translate(30.65,16);c.rotate(-.88);
+ for(const [x,u,h,k] of [[-1.8,-.68,.152,.326],[-.68,-.39,.326,.154],[-.39,-.09,.154,.207],[-.09,.92,.207,.165]]){
+ let a=-h*.45,b=-k*.45;
+ line([[x,a+.093],[u,b+.093]],'#32241877',.24);
+ line([[x,a],[u,b]],'#564035',.22);line([[x,a],[u,b]],'#857a6b',.17);
+ for(let j=0;j<1;j+=.071/(u-x)){let q=x+j*(u-x),t=a+j*(b-a);line([[q,t-.078],[q,t+.078]],'#b1a38b',.009)}
+ }
+ line([[.92,-.074],[1.12,.02],[1.34,-.074],[1.55,-.08]],'#c0a077',.15);
+ dot(1.56,-.1,.21,'#735638');dot(1.56,-.1,.187,'#a8865a');
+ for(let i=0;i<18;i++)line([[1.56,-.12],[1.56+.19*Math.cos(i*.349),-.1+.19*Math.sin(i*.349)]],'#eed19d',.012);
+ dot(1.56,-.12,.048,'#f6d89e');c.restore();
  for(const [x,y,w,d,ang] of build5){
  c.save();c.translate(x,y);c.rotate(-ang);c.scale(w,d);
  c.fillStyle='#142e2c66';c.fillRect(-.4,-.33,1.04,1.1);
@@ -3384,6 +3405,97 @@ function gableRoofFine(w, d, rise){
   box(w + 0.14, 0.05, 0.06, woodMat, 0, rise + 0.04, 0, g);
   return g;
 }
+function scenicKit(g){
+ const all=[[],[],[]],o=new THREE.Object3D(),V=THREE.Vector3;
+ function part(i,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
+ o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(w,h,d);o.updateMatrix();all[i].push([o.matrix.clone(),c])}
+ function beam(a,b,r,c,r2=r){
+ const A=new V(...a),B=new V(...b),dir=B.clone().sub(A);
+ o.position.lerpVectors(A,B,.5);o.scale.set(r,dir.length()+.001,r2);o.quaternion.setFromUnitVectors(new V(0,1,0),dir.normalize());o.updateMatrix();all[0].push([o.matrix.clone(),c])}
+ function finish(){all.forEach((rows,i)=>{
+ if(!rows.length)return;
+ const geo=[new THREE.BoxGeometry(1,1,1),new THREE.CylinderGeometry(1,1,1,32),new THREE.IcosahedronGeometry(1,1)][i];
+ const mesh=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.8}),rows.length);
+ rows.forEach(([m,c],j)=>{mesh.setMatrixAt(j,m);mesh.setColorAt(j,new THREE.Color(c).convertSRGBToLinear())});
+ mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;g.add(mesh)})}
+ return {part,beam,finish}
+}
+function pohuangSpan(g,L){
+ const {part,beam,finish}=scenicKit(g),T=L*.38,wood=0x796b60,iron=0x494647,wire=0xc3bfb0,gold=0xd3a550;
+ g.name='Pohuang drum suspension bridge';
+ part(0,iron,0,.091,0,L,.036,.34);
+ for(let i=0;i<86;i++)part(0,[0xb8a695,0xcab8a3,0xb4a396,0xc1b2a0][i%4],((i+.5)/86-.5)*L,.118,0,L/86-.0016,.024,.33);
+ for(const s of [-1,1]){
+ const z=s*.169;
+ part(0,iron,0,.268,z,L,.014,.015);
+ for(let j=0;j<=104;j++)part(0,iron,(j/104-.5)*L,.195,z,j%4?.004:.011,.143,.006);
+ const cab=x=>.39+.49*(Math.cosh(1.3*x/T)-1);
+ for(let j=0;j<=32;j++){
+ let x=(j/16-1)*T,u=x+T/16;
+ if(j<32)beam([x,cab(x),z],[u,cab(u),z],.012,wire);
+ beam([x,.116,z],[x,cab(x),z],.0045,wire);
+ part(0,0x827665,x,cab(x)-.01,z,.021,.027,.018);
+ if(j%4===2){
+ part(0,0x694b34,x,.15,z*1.12,.14,.037,.044);
+ for(let k=0;k<19;k++)part(2,k%3?[0xab2580,0xe042b9,0xfc82c1,0x992081][k%4]:0x467434,x+.064*Math.sin(k*8),.176+.06*Math.cos(k*3)+.079*(k%5)/5,z*1.16+.018*Math.sin(k),.022,.022,.019)
+ }}
+ let tx=s*T;
+ for(const d of [-1,1]){
+ let a=d*.204;
+ part(0,wood,tx,.449,a,.116,.91,.094);
+ for(let h of [.22,.58,.69,.84])part(0,0xb6a587,tx,h,a,.123,.027,.1);
+ for(let i=0;i<4;i++)part(0,0x584f49,tx+s*.059,.449,a+.021*(i-1.5),.003,.86,.002);
+ beam([tx,.868,a],[s*(L/2+.12),.045,d*.289],.012,wire);
+ for(let i=0;i<5;i++)for(let j=0;j<2;j++)part(0,[0x8a8476,0x9b907e,0x746e63][(i+j)%3],tx+s*.13,.048+i*.066,d*(.20+j*.072),.175,.064,.07)
+ }
+ for(let j=0;j<15;j++){
+ const a=(j+.5)*Math.PI/15;
+ part(0,[0x948878,0x817769,0xa99d88][j%3],tx+s*.13,.30+.197*Math.sin(a),.197*Math.cos(a),.175,.043,.077,-a)
+ }
+ part(0,wood,tx,.803,0,.118,.096,.425);
+ for(let j=0;j<5;j++)part(1,[0x93703c,gold,0x92713e,0xe6be64,0x99713a][j],tx+s*.018*j,.942,0,[.076,.09,.079,.064,.052][j],j?.021:.13,[.076,.09,.079,.064,.052][j],0,0,Math.PI/2);
+ for(let j=0;j<8;j++){let a=j*Math.PI/4;beam([tx+s*.085,.942,0],[tx+s*.085,.942+.045*Math.cos(a),.045*Math.sin(a)],.007,0xffdb81)}
+ part(2,0xe3dac6,tx+s*.077,.772,0,.033,.063,.043);
+ part(2,0xd6c9b2,tx+s*.086,.719,0,.022,.045,.02);
+ for(let d of [-1,1])for(let j=0;j<9;j++){
+ const horn=t=>[tx+s*.09,.78+.096*t**3,d*(.028+.118*Math.sin(1.64*t))];
+ beam(horn(j/9),horn((j+1)/9),.026-.0026*j,0x393937)}
+ }
+ finish()
+}
+function squirrelGallery(){
+ const g=new THREE.Group(),{part,beam,finish}=scenicKit(g);
+ const frame=0x72503a,reed=0xbb915e,roof=0x655e54;
+ const path=[[-1.8,.152],[-.68,.326],[-.39,.154],[-.09,.207],[.92,.165]];
+ for(let i=1;i<path.length;i++){
+ let [x,h]=path[i-1],[u,k]=path[i],a=Math.atan2(k-h,u-x),len=Math.hypot(k-h,u-x);
+ part(0,roof,(x+u)/2,(h+k)/2,0,len+.006,.038,.224,0,0,a);
+ for(let s of [-1,1])beam([x,h-.018,s*.105],[u,k-.018,s*.105],.023,frame);
+ for(let j=0;j<Math.ceil(len/.052);j++){
+ let t=j/Math.ceil(len/.052),v=x+t*(u-x),y=h+t*(k-h);
+ part(0,0x928578,v,y+.021,0,.005,.005,.219,0,0,a);
+ if(j%4===0)for(let s of [-1,1])beam([v,-.05,s*.082],[v,y-.018,s*.082],.012,0x66584b)
+ }}
+ for(let x of [.92,1.34])for(let s of [-1,1])beam([x,.158,s*.07],[x+(x<1?1:-1)*.18,0,s*.07],.018,reed);
+ part(0,0xbc9d7f,.999,.08,0,.26,.018,.14,0,0,-.755);
+ part(0,0xbc9d7f,1.19,.08,0,.26,.018,.14,0,0,.755);
+ part(0,0x98704e,1.35,.16,0,.16,.019,.14);for(let i=0;i<=11;i++)for(let s of [-1,1]){
+ let x=.9+i*.055;
+ beam([x,-.04,s*.108],[x,.18,s*.108],.007,reed);beam([x,.18,s*.108],[x,.235,0],.008,reed)}
+ const cx=1.565;
+ part(1,frame,cx,.012,0,.204,.033,.204);
+ for(let i=0;i<32;i++){
+ const a=i*Math.PI/16;
+ const pt=t=>[cx+.19*Math.cos(a)*Math.cos(t),.274+.145*Math.sin(t),.19*Math.sin(a)*Math.cos(t)];
+ if(Math.abs(a-Math.PI)>.53)beam([pt(0)[0],.017,pt(0)[2]],pt(0),.009,reed);
+ for(let j=0;j<6;j++)beam(pt(j*Math.PI/12),pt((j+1)*Math.PI/12),.008,0xd1ac77);
+ for(let y of [.042,.255,.275])beam([cx+.19*Math.cos(a),y,.19*Math.sin(a)],[cx+.19*Math.cos(a+.19635),y,.19*Math.sin(a+.19635)],.01,frame)
+ }
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.052,.084,16),new THREE.MeshStandardMaterial({color:0xb68755}));cap.position.set(cx,.452,0);g.add(cap);
+ finish();g.name='Squirrel Gallery';g.position.set(PX(30.65),.055,PZ(16));g.rotation.y=.88;scene.add(g);
+ window.__songshu={x:30.65,y:16,rot:.88,length:3.56,hollow:true}
+}
+
 function placeFine(group, px, py, rotY){
  if([24.766,29.475,22.36,16.85,8.64,30.65].includes(px))build5.push([px,py,px===30.65?1.85:1.15,px===30.65?.43:.87,rotY||0]);
   group.position.set(PX(px), 0, PZ(py));
@@ -4060,32 +4172,7 @@ function bridgeBase(g, L, W, deckMat, railMat, deckY){
     const g = new THREE.Group();
     const rotY = Math.atan2(-dy, dx);
     if (sp.name === '婆皇吊桥'){
-      // suspension: twin towers + catenary cables + suspenders
-      const W = 0.34;
-      bridgeBase(g, L, W, bridgeMats.concrete, bridgeMats.woodDark, 0.1);
-      const slats5=new THREE.InstancedMesh(new THREE.BoxGeometry(.012,.005,W-.08),bridgeMats.concreteDark,Math.floor(L/.109));
-      for(let i=0;i<slats5.count;i++)slats5.setMatrixAt(i,new THREE.Matrix4().makeTranslation(-L/2+.06+i*.109,.132,0));slats5.receiveShadow=true;g.add(slats5); /* v46 S30 concrete deck */
-      [-1, 1].forEach(s=>{
-        const tx = s * L * 0.28;
-        [-1, 1].forEach(sz=>{
-          box(0.08, 0.85, 0.08, bridgeMats.woodDark, tx, 0.425, sz * (W/2 + 0.02), g);
-        });
-        box(0.08, 0.07, W + 0.16, bridgeMats.woodDark, tx, 0.82, 0, g);
-      });
-      [-1, 1].forEach(sz=>{
-        const z = sz * (W/2 + 0.02);
-        const cableY = x=>0.55 + 0.33 * Math.pow(x / (L * 0.28), 2);
-        const pts = [];
-        pts.push([-L/2 - 0.15, 0.1]);
-        for (let i = -4; i <= 4; i++) pts.push([i * L * 0.28 / 4, cableY(i * L * 0.28 / 4)]);
-        pts.push([L/2 + 0.15, 0.1]);
-        for (let i = 0; i < pts.length - 1; i++)
-          strutFine(pts[i][0], pts[i][1], z, pts[i+1][0], pts[i+1][1], z, 0.02, bridgeMats.steel, g);
-        for (let i = -3; i <= 3; i++){
-          const x = i * L * 0.28 / 4;
-          strutFine(x, cableY(x), z, x, 0.14, z, 0.012, bridgeMats.steel, g);
-        }
-      });
+      pohuangSpan(g,L);
     } else if (sp.name === '科圩索桥'){
       // cable-stayed per photo: straight dark deck, railings, light cables
       // fanning from the deck to LOW anchor piles on both banks
@@ -5851,36 +5938,7 @@ window.__updateSmallTreeFade=function(){
   const _fade=window.__updateSacredFade;
   window.__updateSacredFade=function(t){if(_fade)_fade(t);
     if(window.__sacredShadowBlob)window.__sacredShadowBlob.visible=false;};
-  // S60 Songshu corridor: long N-S wooden corridor, tiled roof
-  const g=new THREE.Group();
-  const wood=new THREE.MeshStandardMaterial({color:0x8a5a34,roughness:0.85});
-  const woodD=new THREE.MeshStandardMaterial({color:0x6b4426,roughness:0.9});
-  const tile=new THREE.MeshStandardMaterial({map: shingleTexShared, roughness: 0.9}); /* S357 dem11 */
-  const stone=new THREE.MeshStandardMaterial({color:0xcfc9bd,roughness:0.95});
-  const bx=function(w,h,d,m,x,y,z,rz){const q=new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);
-    if(rz)q.rotation.x=rz;q.castShadow=q.receiveShadow=true;g.add(q);return q;};
-  /* S71 user: half size, hollow interior you can see into, moved back.
-     No end walls, no solid base block: thin deck on low stone piers,
-     open pillar sides, benches inside visible through the openings.
-     S97 user 2026-12-12: on the red line NW of old spot, length x2
-     (deck 2.55->5.1, pillars/piers/benches spread, width/height same). */
-  bx(6.4,0.05,0.62,woodD,0,0.16,0); /* thin deck, S101 red line length x2.5 */
-  [-2.9,-1.95,-1.0,0,1.0,1.95,2.9].forEach(function(x){ /* S101 */
-    [-0.24,0.24].forEach(function(z){bx(0.16,0.14,0.16,stone,x,0.07,z);});});
-  for(let i=0;i<13;i++){const x=-3.0+i*0.5; /* S101 pillars along length */
-    [-0.26,0.26].forEach(function(z){
-      const c=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.04,0.62,8),wood);
-      c.position.set(x,0.51,z);c.castShadow=true;g.add(c);});}
-  [-0.3,0.3].forEach(function(z){bx(6.4,0.04,0.04,woodD,0,0.8,z);}); /* top beam, sides open, S101 */
-  [-0.17,0.17].forEach(function(z){bx(5.75,0.05,0.14,wood,0,0.34,z); /* benches inside, S101 */
-    [-2.5,-1.25,0,1.25,2.5].forEach(function(x){bx(0.06,0.16,0.12,woodD,x,0.24,z);});}); /* S101 */
-  bx(7.1,0.05,0.62,tile,0,0.98,-0.24,0.52); /* S101 roof length */
-  bx(7.1,0.05,0.62,tile,0,0.98,0.24,-0.52); /* S101 */
-  bx(7.25,0.07,0.12,tile,0,1.13,0); /* S101 */
-  g.scale.setScalar(0.5); /* S71 half size */
-  placeFine(g,30.65,16.0,0.88); g.position.y=0.055; /* v46 S110 songshu on top of flowers */ /* S101 user new red line SE side to trail junction, measured centre/axis */
-  window.__songshu={x:30.65,y:16.0,rot:0.88,scale:0.5,length:2.5,hollow:true}; /* S101 */
+  squirrelGallery();
   // S61 PBR + soft light
   let std=0;
   scene.traverse(function(o){

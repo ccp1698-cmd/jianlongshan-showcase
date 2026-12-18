@@ -1474,7 +1474,7 @@ function ink5(c){
  for(const l of ledges8){
  const {x,z,h,ring,moss,color}=l;
  const pts=ring.map(([u,v,y])=>[x+u,z+v-y*.46]);
- const foot=ring.map(([u,v])=>[x+u*1.05,z+v*1.05+.078]);
+ const foot=ring.map(([u,v])=>[x+u*1.05,z+v*1.05+.078*shoreScale]);
  line(foot,'#b3e6d958',.067,true);
  for(let i=0;i<8;i++){
  const j=(i+1)%8;
@@ -1699,6 +1699,7 @@ function flatPoly(pts, mat, y, receiveShadow){
   scene.add(m);
   return m;
 }
+const shoreScale=.68,waterLevel=-.162*shoreScale;
 const tide={value:0},deltaIslands=G.islands.map(i=>i.pts).concat([[[111.143, 16.832], [110.765, 17.766], [110.43, 17.869], [110.247, 18.283], [109.943, 18.39], [109.764, 18.744], [109.987, 19.93], [110.902, 20.888], [111.905, 20.858], [112.446, 21.277], [112.869, 20.987], [113.582, 21.045], [113.881, 20.771], [114.177, 20.751], [114.581, 20.967], [115.329, 20.624], [115.741, 20.767], [115.995, 20.602], [116.826, 20.602], [117.593, 19.685], [118.078, 19.44], [118.361, 18.908], [118.905, 18.886], [119.411, 18.536], [119.599, 18.051], [119.63, 17.106], [120.221, 16.697], [121.412, 16.371], [121.491, 15.913], [120.657, 14.434], [120.079, 14.198], [119.958, 14.005], [119.146, 13.513], [118.836, 13.498], [118.56, 13.675], [118.338, 13.474], [117.732, 13.548], [117.286, 13.416], [116.811, 12.382], [116.029, 11.639], [115.655, 11.067], [114.765, 10.693], [114.569, 10.387], [113.738, 10.272], [113.234, 10.62], [113.235, 11.121], [112.27, 11.073], [111.956, 11.494], [111.274, 11.71], [111.361, 12.244], [111.711, 12.341], [111.819, 13.021], [111.529, 13.474], [111.138, 13.513], [110.875, 13.738], [110.882, 13.987], [111.203, 13.912], [111.257, 14.09], [110.841, 14.172], [110.819, 14.387], [110.51, 14.669], [110.666, 14.923], [110.476, 15.199], [110.506, 15.515], [110.847, 15.771], [111.132, 16.538], [111.143, 16.832]]]);
 const soilCanvas5=document.createElement('canvas');soilCanvas5.width=1024;soilCanvas5.height=512;
 const soilCtx5=soilCanvas5.getContext('2d');soilCtx5.scale(20,20);soilCtx5.translate(-1,-4);
@@ -1771,7 +1772,7 @@ diffuseColor.rgb=meadow*(1.+detail*(.19*(fiber-.46)+.038*(nV(p*7.)-.5)))*(1.-.15
  if(!wet)q.fragmentShader=q.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb=gl_FragColor.rgb*.81+diffuseColor.rgb*.23;\n#include <tonemapping_fragment>');};return m}
 const riverMat=surfaceV(true),islMat=surfaceV(false);
 const shV=shapeFromRing([[-650,-650],[850,-650],[850,850],[-650,850]]);
-for(let r of G.rivers){shV.holes.push(shapeFromRing(r));flatPoly(r,riverMat,-.162,true)}
+for(let r of G.rivers){shV.holes.push(shapeFromRing(r));flatPoly(r,riverMat,waterLevel,true)}
 const ground=new THREE.Mesh(new THREE.ShapeGeometry(shV),islMat);ground.rotation.x=-Math.PI/2;scene.add(ground);ground.receiveShadow=true;
 deltaIslands.forEach(r=>flatPoly(r,r===G.islands.find(i=>i.name==='婆皇岛').pts?surfaceV(false,true):islMat,.035,true));
 const facesV=[],tonesV=[];
@@ -1786,12 +1787,12 @@ function limestone8(x,z,nx,nz,w,d,h){
  const u=a*w*(.71+.39*r8()),v=b*d*(.68+.46*r8());
  return [u*nz+v*nx,v*nz-u*nx,Math.max(-.143,h+slope*u+v*.1)]});
  const moss=h>.085&&r8()<.74;
- const lower=y=>Math.max(-.033,(y+.24)*.90-.24)*.68;
+ const lower=y=>Math.max(-.033,(y+.24)*.90-.24)*.68*shoreScale;
  h=lower(h);for(const p of ring)p[2]=lower(p[2]);
  ledges8.push({x,z,ring,h,moss,color});
  const layers=ring.map(([dx,dz,y])=>[0,.18,.87,1].map((t,j)=>{
  let f=[1.09,1.02,.97,.88][j]+.065*(r8()-.5);
- return [PX(x+dx*f+lean*w*(1-t)),y*t-.193*(1-t),PZ(z+dz*f)]}));
+ return [PX(x+dx*f+lean*w*(1-t)),y*t-.193*shoreScale*(1-t),PZ(z+dz*f)]}));
  function tri(p,q,r,hex,level){
  const col=new THREE.Color(hex).convertSRGBToLinear().multiplyScalar(level);
  for(const v of [p,q,r]){facesV.push(...v);tonesV.push(col.r,col.g,col.b)}
@@ -1802,7 +1803,7 @@ function limestone8(x,z,nx,nz,w,d,h){
  let col=j===0?0x515c51:j===2?0xbdb49f:color;
  tri(p[j],p[j+1],q[j],col,f);tri(q[j],p[j+1],q[j+1],col,f)
  }
- tri(p[3],q[3],[PX(x),h+.011,PZ(z)],moss?0x8c934e:color,1.08);
+ tri(p[3],q[3],[PX(x),h+.011*shoreScale,PZ(z)],moss?0x8c934e:color,1.08);
  })
 }
 function shelves8(a,n,top){
@@ -1848,7 +1849,7 @@ function bankV(r,top){
  const d=width*f,yp=[top,top-.023-.024*moss,top-.069,-.113,-.162,-.23][j];
  let col=new THREE.Color(cols[j]).convertSRGBToLinear().multiplyScalar(.67+.27*rng7()+.15*pocket);
  if(j<4)col.lerp(new THREE.Color(0x475f30).convertSRGBToLinear(),moss*.54);
- return [[PX(x+nx*d),yp+(j&&j<4?(rng7()-.5)*.041:0),PZ(z+nz*d)],col]
+ return [[PX(x+nx*d),(yp+(j&&j<4?(rng7()-.5)*.041:0))*shoreScale+(j===0?top*(1-shoreScale):0),PZ(z+nz*d)],col]
  })
  });
  sections.forEach((p,i)=>{const q=sections[(i+1)%a.length];for(let j=0;j<5;j++)for(const [v,c] of [p[j],q[j],p[j+1],q[j],q[j+1],p[j+1]]){facesV.push(...v);tonesV.push(c.r,c.g,c.b)}})
@@ -1861,12 +1862,12 @@ cliffV.material.onBeforeCompile=shader=>{
  shader.fragmentShader=`varying vec3 karstP;float hV(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float nV(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(hV(a),hV(a+vec2(1,0)),b.x),mix(hV(a+vec2(0,1)),hV(a+1.),b.x),b.y);}
 `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- vec2 rockUV=vec2(karstP.x+.68*karstP.z,karstP.y);
+ vec2 rockUV=vec2(karstP.x+.68*karstP.z,karstP.y/${shoreScale});
  float grit=nV(karstP.xz*72.+karstP.y*65.);
  float wear=nV(rockUV*vec2(12.,5.)+karstP.z*3.);
  float seam=abs(fract((rockUV.y+.036*wear+.006*grit)*10.+.31*sin(rockUV.x*3.))-.5);
  float joint=abs(nV(rockUV*vec2(7.,1.6)+wear*.32)-.46);
- float wetLine=smoothstep(-.161,-.097,karstP.y+.025*(wear-.5));
+ float wetLine=smoothstep(-.161,-.097,rockUV.y+.025*(wear-.5));
  diffuseColor.rgb*=(.82+.24*wear+.14*grit-.18*(1.-smoothstep(.0,.065,seam))-.24*(1.-smoothstep(.0,.044,joint)))*mix(vec3(.49,.56,.55),vec3(1.),wetLine);`);
 };scene.add(cliffV);
 function batchV(geo,mat,rows,shadow=true){const m=new THREE.InstancedMesh(geo,mat,rows.length),obj=new THREE.Object3D();rows.forEach(([x,y,z,w,h,d,c,rx,ry,rz],i)=>{obj.position.set(PX(x),y,PZ(z));obj.rotation.set(rx||0,ry||0,rz||0);obj.scale.set(w,h,d);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,new THREE.Color(c).convertSRGBToLinear())});m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
@@ -3712,7 +3713,7 @@ function placeFine(group, px, py, rotY){
 // --- 5. 花千谷 (16.75,17.5): karst stone forest INLAID in the satellite
 // red-frame teardrop (user 2026-12-12 09:55: 按红框形状做、镶进形状里) —
 // north wide / south narrow point, 34 grey cones (dense south), boulders,
-// purple flower mounds, winding slab path, 1 small tree, pale inlay ground.
+// purple flower mounds, winding slab path, 1 small tree, exposed terrain.
 // User 2026-12-12 06:12 (satellite red circle): the OLD point (14,17.7)
 // is void — west-bank dense forest, 52m from any road, no stone/flower
 // trace on the satellite. The true site is the N-S strip on the LONG BI
@@ -3737,20 +3738,6 @@ function placeFine(group, px, py, rotY){
   // path inside, densest at the south end). Local +z = south.
   // half-width profile: round north, tapering to a point south.
   const hw = z=>0.58 * Math.sqrt(Math.max(0, 1 - Math.pow((z + 0.25) / 1.25, 2)));
-  // ground inlay: the teardrop itself, pale stone-green, flat on grass
-  const shape = new THREE.Shape();
-  for (let i = 0; i <= 40; i++){
-    const z = -1 + i / 40 * 2;
-    if (i === 0) shape.moveTo(-hw(z), z); else shape.lineTo(-hw(z), z);
-  }
-  for (let i = 40; i >= 0; i--){
-    const z = -1 + i / 40 * 2;
-    shape.lineTo(hw(z), z);
-  }
-  const inlay = new THREE.Mesh(new THREE.ShapeGeometry(shape),
-    new THREE.MeshStandardMaterial({color: 0x5f7a44, roughness: 1}));
-  inlay.rotation.x = -Math.PI/2; inlay.position.y = 0.012;
-  inlay.receiveShadow = true; g.add(inlay); window.__huaqianBase=inlay; /* S357 dem10 */
   // deterministic scatter inside the teardrop
   let seed = 20261212;
   const rnd = ()=>{ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -4357,7 +4344,7 @@ function boatAt(px, py, rotY, s, tour){
     window.__boatFlagDownwind = true;
   }
   g.scale.setScalar(s);
-  g.position.set(PX(px), -0.23,PZ(py));
+  g.position.set(PX(px), waterLevel,PZ(py));
   g.rotation.y = rotY;
   scene.add(g);
   return g;
@@ -4682,7 +4669,7 @@ boatAt=function(px,py,rotY,s,tour){
   const g=_boatProto.clone();
   g.scale.setScalar(s*0.64/12.45);
   g.userData.baseScale=g.scale.x; /* S260 tour anim x2 uses this */
-  g.position.set(PX(px),-0.23,PZ(py));
+  g.position.set(PX(px),waterLevel,PZ(py));
   g.rotation.y=rotY;
   scene.add(g);
   window.__boatDetailed.placed.push({at:[px,py],s:s,scale:+g.scale.x.toFixed(5)});
@@ -4699,7 +4686,7 @@ boatAt=function(px,py,rotY,s,tour){
 });
 // Five stationary boats immediately east of the Tusi pier
 window.__mooredEast = [[39.06, 27.13], [39.36, 27.19], [39.66, 27.25], [39.96, 27.31], [40.26, 27.37]];
-window.__mooredEast.forEach(function(b){ boatAt(b[0], b[1], -Math.PI/2, 1.4, false).position.y=-.162; });
+window.__mooredEast.forEach(function(b){ boatAt(b[0], b[1], -Math.PI/2, 1.4, false).position.y=waterLevel; });
 // 3 moored east of 官田码头, bow north
 /* v46 S29: east-channel three removed; two moored south of Guantian dock, two by the south-shore west dock (user red lines) */
 /* v46 S114 Guantian moored boats removed */
@@ -4831,7 +4818,7 @@ function _updateBoatsCars(){
     if (D.bridges) for (const br of D.bridges){
       if (_distSeg(p[0], p[1], br.a[0], br.a[1], br.b[0], br.b[1]) < 0.7){ under = true; break; }
     }
-    b.g.position.set(PX(p[0]), -0.23, PZ(p[1]));
+    b.g.position.set(PX(p[0]), waterLevel, PZ(p[1]));
     b.g.rotation.y = -p[2];
     b.g.scale.setScalar(under ? 0.001 : (b.g.userData.baseScale||1)*1.6); /* v46 S260+S288 tour boats smaller */
     window.__tourBoatScale = (b.g.userData.baseScale||1)*1.6; // user 2026-12-12: running tour boats x2 (moored untouched)

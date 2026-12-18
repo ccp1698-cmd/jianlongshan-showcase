@@ -1463,7 +1463,7 @@ c.restore()}
  let [x,y]=b.a,[u,v]=b.b,L=Math.hypot(u-x,v-y);c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
  if(Math.abs(x-36.36)<.1&&Math.abs(y-24.3)<.12){
  // D: keep bridge endpoints, widen the flat bridge only.
- c.scale(1,1.30);
+ c.scale(1,1.69);
  c.fillStyle='#343b3866';c.fillRect(.04,-.1,L,.4);
  c.fillStyle='#615748';c.fillRect(0,-.18,L,.36);
  for(let j=0;j<L;j+=.061){c.fillStyle='#c7b7a5';c.fillRect(j,-.16,.057,.32)}
@@ -4214,8 +4214,8 @@ async function restoreApprovedPohuang(group,L){
     });
     // GLB deck 78m long: preserve the map span, use original metre-to-map scale in all axes.
     const scale=L/78;
-    // D: actual X span unchanged; +30% width, +20% vertical proportion around deck datum.
-    approved.scale.set(scale,scale*1.20,scale*1.30);approved.position.y=.10-.65*scale*.20;
+    // D: actual X span unchanged; +69% width (1.30 × 1.30), +20% vertical proportion around deck datum.
+    approved.scale.set(scale,scale*1.20,scale*1.69);approved.position.y=.10-.65*scale*.20;
     const fallback=group.children.slice();group.add(approved);fallback.forEach(o=>{o.visible=false});
     group.name='Pohuang Bridge | approved';window.__pohuangAsset='approved';window.__pohuangMeshCount=approved.children.length;
   }catch(e){window.__pohuangAsset='fallback';console.warn('Approved bridge unavailable; existing bridge retained',e);}
@@ -4237,7 +4237,7 @@ async function restoreApprovedPohuang(group,L){
     const rotY = Math.atan2(-dy, dx);
     if (sp.name === '婆皇吊桥'){
       const fallback=new THREE.Group();pohuangSpan(fallback,L,rotY);
-      fallback.scale.set(1,1.20,1.30);fallback.position.y=-.118*.20;g.add(fallback);
+      fallback.scale.set(1,1.20,1.69);fallback.position.y=-.118*.20;g.add(fallback);
       restoreApprovedPohuang(g,L);
     } else if (sp.name === '科圩索桥'){
       // cable-stayed per photo: straight dark deck, railings, light cables

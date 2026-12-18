@@ -1471,7 +1471,7 @@ c.restore()}
  for(let j=0;j<12;j++){let p=(j+.5)*L/12;dot(p,s*.187,.065,'#496632');for(let k=0;k<6;k++)dot(p+.044*Math.cos(k),s*.187+.03*Math.sin(k),.026,k%2?'#d34899':'#af207e')}
  const pts=[];for(let i=0;i<=32;i++)pts.push([L*(.092+.816*i/32),s*(.18+.023*(i/16-1)**2)]);
  line(pts,'#e4dfd1',.021);
- if(s===1)for(let t of [.092,.908]){c.save();c.translate(L*t,0);c.rotate(Math.PI/2-Math.atan2(v-y,u-x));t=0;c.fillStyle='#67574d';c.fillRect(L*t-.06,-.27,.12,.54);dot(L*t,0,.087,'#996736');dot(L*t,0,.069,'#e9bc57');dot(L*t,0,.036,'#a67a36');c.restore()}
+ if(s===1)for(let t of [.092,.908]){c.save();c.translate(L*t,0);c.rotate(Math.PI/2-Math.atan2(v-y,u-x));t=0;c.fillStyle='#67574d';c.fillRect(L*t-.12,-.27,.24,.54);dot(L*t,0,.087,'#996736');dot(L*t,0,.069,'#e9bc57');dot(L*t,0,.036,'#a67a36');c.restore()}
  }c.restore();continue}
  c.fillStyle='#14323666';c.fillRect(.08,-.09,L,.55);c.fillStyle='#694932';c.fillRect(0,-.21,L,.42);
  for(let j=0;j<L;j+=.085){c.fillStyle=b.susp?'#c99862':'#e3d2ae';c.fillRect(j,-.16,.076,.32)}
@@ -3446,20 +3446,20 @@ function pohuangSpan(g,L,angle){
  for(const d of [-1,1]){
  let a=d*.239;
  // Firm stone footing + single vertical, untapered timber post. No sloped faces.
- part(0,0x67645b,tx,-.038,a,.282,.22,.183);
- part(0,0x928b7c,tx,.065,a,.273,.046,.178);
- part(0,0x867b6d,tx,.252,a,.238,.33,.158);
- part(0,wood,tx,.584,a,.18,.45,.145);
- for(let h of [.438,.59,.738])part(0,0xb6a587,tx,h,a,.184,.017,.149);
- for(let k=0;k<5;k++)part(0,0x685b50,tx+s*.091,.584,a+.023*(k-2),.002,.426,.003);
- for(let k=0;k<5;k++)part(0,0x686156,tx+s*.120,.112+k*.062,a,.002,.004,.149);
+ part(0,0x67645b,tx,-.038,a,.564,.22,.366);
+ part(0,0x928b7c,tx,.065,a,.546,.046,.356);
+ part(0,0x867b6d,tx,.252,a,.476,.33,.316);
+ part(0,wood,tx,.584,a,.36,.45,.29);
+ for(let h of [.438,.59,.738])part(0,0xb6a587,tx,h,a,.368,.017,.298);
+ for(let k=0;k<5;k++)part(0,0x685b50,tx+s*.182,.584,a+.046*(k-2),.002,.426,.003);
+ for(let k=0;k<5;k++)part(0,0x686156,tx+s*.240,.112+k*.062,a,.002,.004,.298);
  main.beam(saddle(s*T,cab(T),d*.229),saddle(s*(L/2+.042),.087,d*.229),.012,wire);
  main.part(0,0x646159,...saddle(s*(L/2+.042),.043,d*.229),.091,.127,.085);
  
  }
  for(let j=0;j<17;j++){
  const a=(j+.5)*Math.PI/17;
- part(0,[0x948878,0x817769,0xa99d88][j%3],tx,.31+.209*Math.sin(a),.209*Math.cos(a),.212,.041,.06,-a)
+ part(0,[0x948878,0x817769,0xa99d88][j%3],tx,.31+.209*Math.sin(a),.209*Math.cos(a),.424,.041,.06,-a)
  }
  part(0,wood,tx,.776,0,.184,.078,.627);
  part(0,0x514740,tx,.823,0,.194,.025,.638);
@@ -4204,11 +4204,26 @@ async function restoreApprovedPohuang(group,L){
       return new THREE.MeshStandardMaterial({name:m.name,color:new THREE.Color(c[0],c[1],c[2]),map:v.baseColorTexture?maps[v.baseColorTexture.index]:null,metalness:v.metallicFactor??1,roughness:v.roughnessFactor??1,side:m.doubleSided?THREE.DoubleSide:THREE.FrontSide});
     });
     const approved=new THREE.Group();approved.name='Pohuang Bridge | approved original GLB';
+    // C: double pier/column cross-sections about their existing local centre lines;
+    // preserve elevations, deck, span, cable geometry, decoration, and original asset.
+    const pierDepth=new Set(['Masonry foundation','Individual limestone blocks','Radiating arch voussoirs','Individual limestone blocks.001','Abutment coping','Portal timber columns','Column stone foot','Column lashings']);
+    const pierWidth=new Map([['Masonry foundation',2.34],['Individual limestone blocks',2.34],['Individual limestone blocks.001',2.285],['Portal timber columns',2.23],['Column stone foot',2.23],['Column lashings',2.23]]);
     doc.nodes.forEach(node=>{
       doc.meshes[node.mesh].primitives.forEach(pr=>{
         const geo=new THREE.BufferGeometry();
         for(const [a,k] of Object.entries({POSITION:'position',NORMAL:'normal',TEXCOORD_0:'uv'}))if(pr.attributes[a]!=null)geo.setAttribute(k,acc(pr.attributes[a]));
-        geo.setIndex(acc(pr.indices));geo.computeBoundingSphere();
+        geo.setIndex(acc(pr.indices));
+        if(pierDepth.has(node.name)){
+          const pos=geo.getAttribute('position').clone(),norm=geo.getAttribute('normal').clone(),zMid=pierWidth.get(node.name);
+          for(let i=0;i<pos.count;i++){
+            const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+            pos.setXYZ(i,2*x-Math.sign(x)*35.9,y,zMid===undefined?z:2*z-Math.sign(z)*zMid);
+            const nx=norm.getX(i)/2,ny=norm.getY(i),nz=norm.getZ(i)/(zMid===undefined?1:2),len=Math.hypot(nx,ny,nz)||1;
+            norm.setXYZ(i,nx/len,ny/len,nz/len);
+          }
+          geo.setAttribute('position',pos);geo.setAttribute('normal',norm);
+        }
+        geo.computeBoundingSphere();
         const mesh=new THREE.Mesh(geo,mats[pr.material]);mesh.name=node.name;mesh.castShadow=mesh.receiveShadow=true;approved.add(mesh);
       })
     });

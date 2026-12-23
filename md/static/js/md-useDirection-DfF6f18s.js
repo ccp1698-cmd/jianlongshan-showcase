@@ -1,0 +1,1 @@
+import{c as e}from"./md-DismissableLayer-CSV-vzGs.js";import{_t as t,v as n}from"./md-vendor_vue-B5Flf3fK.js";function r(r){let i=e({dir:t(`ltr`)});return n(()=>r?.value||i.dir?.value||`ltr`)}export{r as t};

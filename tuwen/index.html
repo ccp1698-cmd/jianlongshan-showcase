@@ -2049,18 +2049,52 @@ function hexA(hex,a){
   var m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return hex;
   var n=parseInt(m[1],16);return "rgba("+(n>>16)+","+((n>>8)&255)+","+(n&255)+","+a+")";
 }
+function designProject(a){
+  var gp=(typeof globalProject!=="undefined")?globalProject:"";
+  if(gp&&gp!=="all")return gp;
+  return (a&&a.smartProject)||(a&&a.scenic)||"general";
+}
 function designFor(a,t){
   var id=(a&&a.smartStyle)||"";
-  var base={id:id||"theme",align:"center",titleAlign:"center",sectionKind:null,dividerKind:null,
+  var project=designProject(a);
+  var base={id:id||"theme",project:project,align:"center",titleAlign:"center",sectionKind:null,dividerKind:null,
     quoteKind:"soft",radius:12,pageTop:36,pageBottom:42,sectionTop:38,sectionBottom:16,
-    eyebrowPx:11,imgRadius:12,capAlign:"center",infoLabelW:0};
-  if(id==="fresh")return Object.assign(base,{align:"center",titleAlign:"center",sectionKind:"fresh",
+    eyebrowPx:11,imgRadius:12,capAlign:"center",infoLabelW:0,dividerChars:null,sectionDeco:""};
+  var D=base;
+  if(id==="fresh")D=Object.assign(base,{align:"center",titleAlign:"center",sectionKind:"fresh",
     dividerKind:"dots",quoteKind:"fresh",radius:16,pageTop:40,sectionTop:42,imgRadius:14});
-  if(id==="fashion")return Object.assign(base,{align:"left",titleAlign:"left",sectionKind:"fashion",
+  else if(id==="fashion")D=Object.assign(base,{align:"left",titleAlign:"left",sectionKind:"fashion",
     dividerKind:"line",quoteKind:"fashion",radius:8,pageTop:34,sectionTop:36,imgRadius:8,capAlign:"left"});
-  if(id==="magazine")return Object.assign(base,{align:"center",titleAlign:"center",sectionKind:"magazine",
+  else if(id==="magazine")D=Object.assign(base,{align:"center",titleAlign:"center",sectionKind:"magazine",
     dividerKind:"line",quoteKind:"magazine",radius:2,pageTop:44,pageBottom:48,sectionTop:44,imgRadius:2});
-  return base;
+  if(!id)return D;
+  /* v7.6 项目专属：同一档位带该项目气质（对齐/装饰/圆角/留白） */
+  if(project==="jianlong"){
+    /* 年轻运动时尚简约：粗黑左对齐、山脊三角、速度线 */
+    Object.assign(D,{align:"left",titleAlign:"left",capAlign:"left",sectionDeco:"▲ ▲ ▲",
+      dividerChars:"▲ ▲ ▲"});
+    if(id==="fresh")Object.assign(D,{sectionKind:"fashion",radius:10,imgRadius:10,quoteKind:"fashion"});
+    if(id==="magazine")Object.assign(D,{sectionKind:"fashion",radius:4,imgRadius:4,quoteKind:"fashion",sectionTop:42});
+  }else if(project==="dongna"){
+    /* 田园清新壮锦铜鼓：居中、铜鼓圆点、柔和圆角、热闹 */
+    Object.assign(D,{align:"center",titleAlign:"center",capAlign:"center",
+      sectionDeco:(id==="fashion"?"◎ ◉ ◎":"❦ ❦ ❦"),
+      dividerChars:(id==="fresh"?"❦ ❦ ❦":(id==="fashion"?"◎ ◉ ◎ ◉ ◎":"◆ ◎ ◆"))});
+    if(id==="fashion")Object.assign(D,{sectionKind:"fresh",radius:14,imgRadius:12,quoteKind:"fresh"});
+    if(id==="magazine")Object.assign(D,{radius:8,imgRadius:8});
+  }else if(project==="funa"){
+    /* 神秘探险深墨绿：居中大留白、溪流波纹、克制直角 */
+    Object.assign(D,{align:"center",titleAlign:"center",capAlign:"center",quoteKind:"magazine",
+      sectionDeco:"∿ ∿ ∿",dividerChars:"∿ ∿ ∿",
+      pageTop:Math.max(D.pageTop,42),sectionTop:Math.max(D.sectionTop,42)});
+    if(id==="fresh")Object.assign(D,{radius:6,imgRadius:6});
+    if(id==="fashion")Object.assign(D,{sectionKind:"magazine",radius:4,imgRadius:4});
+    if(id==="magazine")Object.assign(D,{radius:0,imgRadius:0});
+  }
+  /* v7.6 内容题材视觉：装饰随文章内容变（手动切换风格时清除） */
+  var cv=a&&a.contentVisual;
+  if(cv&&cv.deco){D.sectionDeco=cv.deco;if(project==="general")D.dividerChars=cv.divider;}
+  return D;
 }
 function paras(s,t,align,editKey,style,forCopy){
   var has=s&&s.trim();
@@ -2077,7 +2111,7 @@ function paras(s,t,align,editKey,style,forCopy){
     var prefix="";
     if(style&&style.list==="ul")prefix='<span style="color:'+t.primary+';font-weight:800;">● </span>';
     if(style&&style.list==="ol")prefix='<span style="color:'+t.primary+';font-weight:800;">'+(pi+1)+'. </span>';
-    return '<p style="margin:0 0 '+paraGap+'px;font-size:'+bfs+'px;line-height:'+blh+';color:'+bcol+';text-align:'+(align||((ACTIVE_DESIGN&&ACTIVE_DESIGN.id==='fashion')?'left':'justify'))+';letter-spacing:'+bls+';'+indentCss+extra+'">'+prefix+richText(p.trim(),t,forCopy)+'</p>';
+    return '<p style="margin:0 0 '+paraGap+'px;font-size:'+bfs+'px;line-height:'+blh+';color:'+bcol+';text-align:'+(align||((ACTIVE_DESIGN&&ACTIVE_DESIGN.align==='left')?'left':'justify'))+';letter-spacing:'+bls+';'+indentCss+extra+'">'+prefix+richText(p.trim(),t,forCopy)+'</p>';
   }).join("");
   if(forCopy||!editKey)return inner;
   return '<div'+edAttr(editKey,false)+'>'+inner+'</div>';
@@ -2096,19 +2130,21 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
       +'<div style="font-size:10px;letter-spacing:.5em;color:'+hexA(t.primary,.75)+';font-weight:700;margin-bottom:8px;">'+richText(num,t,forCopy)+'</div>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';line-height:1.45;letter-spacing:.04em;'+ex20+'">'+txt+'</span>'
-      +'<div style="width:28px;height:2px;border-radius:2px;background:'+hexA(t.accent,.85)+';margin:11px auto 0;"></div></div>';
+      +(D.sectionDeco?'<div style="font-size:10px;letter-spacing:8px;color:'+hexA(t.accent,.8)+';margin-top:9px;">'+D.sectionDeco+'</div>':'<div style="width:28px;height:2px;border-radius:2px;background:'+hexA(t.accent,.85)+';margin:11px auto 0;"></div>')+'</div>';
   }
   if(D.sectionKind==="fashion"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;">'
       +'<div style="display:flex;align-items:baseline;gap:10px;">'
       +'<span'+numEd+' style="font-size:13px;font-weight:800;letter-spacing:.14em;color:'+t.accent+';'+styleExtra(sec&&sec.numStyle,13)+'">'+richText(num,t,forCopy)+'</span>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.4;letter-spacing:.01em;'+ex20+'">'+txt+'</span></div>'
-      +'<div style="border-top:1px solid '+hexA(t.primary,.18)+';margin-top:11px;"></div></div>';
+      +'<div style="border-top:1px solid '+hexA(t.primary,.18)+';margin-top:11px;"></div>'
+      +(D.sectionDeco?'<div style="font-size:10px;letter-spacing:6px;color:'+hexA(t.accent,.75)+';margin-top:7px;">'+D.sectionDeco+'</div>':'')+'</div>';
   }
   if(D.sectionKind==="magazine"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
       +'<div style="font-family:Georgia,serif;font-size:12px;letter-spacing:.42em;color:'+hexA(t.primary,.8)+';margin-bottom:9px;">'+richText(num,t,forCopy)+'</div>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';line-height:1.5;letter-spacing:.06em;'+ex20+'">'+txt+'</span></div>';
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';line-height:1.5;letter-spacing:.06em;'+ex20+'">'+txt+'</span>'
+      +(D.sectionDeco?'<div style="font-size:10px;letter-spacing:8px;color:'+hexA(t.accent,.75)+';margin-top:9px;">'+D.sectionDeco+'</div>':'')+'</div>';
   }
   if(t.title==="bar")return '<div style="margin:'+mt+'px 0 '+mb+'px;border-left:3px solid '+t.primary+';padding:1px 0 1px 12px;"><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.45;'+ex20+'">'+txt+'</span></div>';
   if(t.title==="badge")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;background:'+hexA(t.primary,.1)+';color:'+t.deep+';font-family:'+f+';font-size:17px;font-weight:700;padding:7px 20px;border-radius:999px;letter-spacing:.05em;'+ex17+'">'+txt+'</span></div>';
@@ -2725,7 +2761,7 @@ function buildArticleHTML(a,forCopy){
     h+=blockWrap("sec:"+i,inner);
   });
   if((a.quote&&a.quote.trim())||!forCopy){
-    var q='<section style="margin:36px 0;padding:26px 22px;text-align:'+(D.quoteKind==='fashion'?'left':'center')+';background:'+hexA(t.primary,.05)+';border-radius:'+D.radius+'px;'+(D.quoteKind==='fashion'?'border-left:3px solid '+t.accent+';':'')+(D.quoteKind==='magazine'?'border-top:1px solid '+hexA(t.primary,.25)+';border-bottom:1px solid '+hexA(t.primary,.25)+';background:transparent;':'')+cardCss(FS.quote)+'">'+(v57H(a,"quoteMark")?"":'<div style="color:'+hexA(t.accent,.9)+';font-size:16px;margin-bottom:10px;'+styleExtra(FS.quoteMark,16)+'">'+(forCopy?richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy):'<span'+edAttr("quoteMark",false)+' title="点这里改符号，可清空">'+richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy)+'</span>')+'</div>')+(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:17px;line-height:1.9;color:'+t.deep+';font-weight:700;letter-spacing:.02em;'+styleExtra(FS.quote,17)+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')+'</section>';
+    var q='<section style="margin:36px 0;padding:26px 22px;text-align:'+(D.align==='left'?'left':'center')+';background:'+hexA(t.primary,.05)+';border-radius:'+D.radius+'px;'+(D.quoteKind==='fashion'?'border-left:3px solid '+t.accent+';':'')+(D.quoteKind==='magazine'?'border-top:1px solid '+hexA(t.primary,.25)+';border-bottom:1px solid '+hexA(t.primary,.25)+';background:transparent;':'')+cardCss(FS.quote)+'">'+(v57H(a,"quoteMark")?"":'<div style="color:'+hexA(t.accent,.9)+';font-size:16px;margin-bottom:10px;'+styleExtra(FS.quoteMark,16)+'">'+(forCopy?richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy):'<span'+edAttr("quoteMark",false)+' title="点这里改符号，可清空">'+richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy)+'</span>')+'</div>')+(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:17px;line-height:1.9;color:'+t.deep+';font-weight:700;letter-spacing:.02em;'+styleExtra(FS.quote,17)+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')+'</section>';
     h+=blockWrap("quote",q);
   }
   if(a.infoHidden){
@@ -2761,11 +2797,12 @@ function dividerHTML(t,kind,forCopy,editKey,a){
   var chars={diamond:"◆ ◇ ◆",dots:"● ● ●",wave:"∿ ∿ ∿",line:"",star:"✦ · ✦",hill:"▲ ▲ ▲",drum:"◎ ◉ ◎ ◉ ◎",rice:"❦ ❦ ❦",zhuang:"◆ ◎ ◆ ◎ ◆"}[kind||t.divider]||"◆ ◇ ◆";
   if(ACTIVE_DESIGN&&ACTIVE_DESIGN.id==="fresh"&&(!a||a.dividerText==null))chars="● ● ●";
   if(ACTIVE_DESIGN&&(ACTIVE_DESIGN.id==="fashion"||ACTIVE_DESIGN.id==="magazine")&&(!a||a.dividerText==null))chars="";
+  if(ACTIVE_DESIGN&&ACTIVE_DESIGN.dividerChars!=null&&(!a||a.dividerText==null))chars=ACTIVE_DESIGN.dividerChars;
   if(a&&a.dividerText!=null)chars=a.dividerText;
   if(!chars){
     if(forCopy&&a&&a.dividerText==="")return "";
     if(editKey&&!forCopy&&a&&a.dividerText==="")return '<div'+edAttr(editKey,false)+' class="v3-ph" data-ph="1" style="margin:20px 0;text-align:center;font-size:12px;color:'+t.muted+';">分割线已隐藏，点这里写</div>';
-    if(ACTIVE_DESIGN&&ACTIVE_DESIGN.id==="fashion")return '<div style="margin:26px 0;width:48px;border-top:3px solid '+t.accent+';"></div>';
+    if(ACTIVE_DESIGN&&ACTIVE_DESIGN.align==="left")return '<div style="margin:26px 0;width:48px;border-top:3px solid '+t.accent+';"></div>';
     return '<div style="margin:28px auto;width:72px;border-top:1px solid '+hexA(t.primary,.35)+';"></div>';
   }
   chars=plainDecorText(chars);
@@ -4473,6 +4510,11 @@ function selectProject(id,forWhat){
   }else if(id!=="all"&&id!=="general"&&SCENIC[id]){
     toast("已选"+SCENIC[id].name+"，封面、模板、素材、组件全部跟随，不用再逐个面板选。");
   }
+  if(id!=="all"&&typeof applySmartTypography==="function"&&typeof selectedSmartStyle==="function"){
+    /* v7.6 切换项目：排版自动跟随该项目专属风格，文字不丢 */
+    applySmartTypography(article,id,selectedSmartStyle(id),{content:true});
+    updatePreview();saveDrafts();
+  }
   renderProjectChips();renderStructs();renderCompGrid();renderThemes();renderTextBlocks();
   if(typeof renderSmartStyleCards==="function")renderSmartStyleCards();
   if(typeof renderDecoGrid==="function"&&document.getElementById("decoGrid"))renderDecoGrid($("#decoGrid"),"insert");
@@ -5123,8 +5165,47 @@ var SMART_STYLES=[
    titlePx:26,bodyPx:15.5,lineHeight:1.98,paraGap:17,letterSpacing:0.45,eyebrowSpacing:6,pageMargin:24,sectionPx:19,
    themes:{jianlong:"shilin",dongna:"qiuri",funa:"chaxiang",general:"chaxiang"}}
 ];
-function smartStyleById(id){
-  for(var i=0;i<SMART_STYLES.length;i++)if(SMART_STYLES[i].id===id)return SMART_STYLES[i];
+
+/* v7.6 项目专属风格：每项目三档，名字/字体/字号/间距/装饰都带项目气质 */
+var PROJECT_SMART_VARIANTS={
+  jianlong:{
+    fresh:{name:"剑龙山·云海日出",desc:"粗黑左对齐 · 山脊三角 · 日出橙点缀",deco:"▲ ▲ ▲",
+      titleFont:"titlehei",bodyFont:"pingfang",quoteFont:"hei",titlePx:27,lineHeight:1.86,paraGap:14,pageMargin:20},
+    fashion:{name:"剑龙山·山脊速度",desc:"粗黑左对齐网格 · 速度线 · 深绿白橙",deco:"▲ ▲ ▲",
+      titleFont:"titlehei",bodyFont:"pingfang",quoteFont:"hei",titlePx:28,lineHeight:1.8,paraGap:12,pageMargin:20},
+    magazine:{name:"剑龙山·峰顶杂志",desc:"粗黑大留白 · 山脊线条 · 克制高级",deco:"▲ ▲ ▲",
+      titleFont:"titlehei",bodyFont:"pingfang",quoteFont:"siyuan",titlePx:27,lineHeight:1.92,paraGap:16,pageMargin:22}
+  },
+  dongna:{
+    fresh:{name:"峒那·河湾田园",desc:"中宋居中 · 稻田花饰 · 柔和圆角",deco:"❦ ❦ ❦",
+      titleFont:"zhongsong",bodyFont:"pingfang",quoteFont:"kai",titlePx:26,lineHeight:1.92,paraGap:15,pageMargin:22},
+    fashion:{name:"峒那·壮锦热闹",desc:"粗黑居中 · 铜鼓圆点 · 节庆热闹",deco:"◎ ◉ ◎",
+      titleFont:"titlehei",bodyFont:"pingfang",quoteFont:"hei",titlePx:27,lineHeight:1.84,paraGap:13,pageMargin:20},
+    magazine:{name:"峒那·稻田杂志",desc:"思源宋体 · 壮锦菱格点缀 · 大留白",deco:"◆ ◎ ◆",
+      titleFont:"siyuan",bodyFont:"siyuan",quoteFont:"siyuan",titlePx:26,lineHeight:1.96,paraGap:16,pageMargin:24}
+  },
+  funa:{
+    fresh:{name:"伏那·溪流清新",desc:"中宋居中 · 溪流波纹 · 深墨绿幽静",deco:"∿ ∿ ∿",
+      titleFont:"zhongsong",bodyFont:"pingfang",quoteFont:"kai",titlePx:25,lineHeight:1.94,paraGap:16,pageMargin:24},
+    fashion:{name:"伏那·秘境探险",desc:"宋体克制 · 波纹分隔 · 探险留白",deco:"∿ ∿ ∿",
+      titleFont:"siyuan",bodyFont:"pingfang",quoteFont:"siyuan",titlePx:26,lineHeight:1.9,paraGap:15,pageMargin:24},
+    magazine:{name:"伏那·雾林杂志",desc:"思源宋体 · 大留白发丝线 · 幽静秘境",deco:"∿ ∿ ∿",
+      titleFont:"siyuan",bodyFont:"siyuan",quoteFont:"siyuan",titlePx:25,lineHeight:2.0,paraGap:18,pageMargin:26}
+  },
+  general:{
+    fresh:{name:"通用·清新田园",desc:"中宋标题 · 居中呼吸感 · 柔和圆角",deco:"● ● ●"},
+    fashion:{name:"通用·时尚简约",desc:"粗黑标题 · 左对齐网格 · 克制线条",deco:"—"},
+    magazine:{name:"通用·高级杂志",desc:"思源宋体 · 大留白 · 发丝线",deco:"—"}
+  }
+};
+function smartVariant(project,id){
+  var pv=PROJECT_SMART_VARIANTS[project]||PROJECT_SMART_VARIANTS.general;
+  return pv[id]||{};
+}
+function smartStyleById(id,project){
+  for(var i=0;i<SMART_STYLES.length;i++)if(SMART_STYLES[i].id===id){
+    return project?Object.assign({},SMART_STYLES[i],smartVariant(project,id)):SMART_STYLES[i];
+  }
   return null;
 }
 function smartDefaultStyle(project){
@@ -5132,19 +5213,104 @@ function smartDefaultStyle(project){
 }
 function selectedSmartStyle(project){
   try{
-    var v=localStorage.getItem("wx-tool-smart-style");
+    var v=localStorage.getItem("wx-tool-smart-style-"+(project||"general"))
+      ||localStorage.getItem("wx-tool-smart-style");
     if(smartStyleById(v))return v;
   }catch(e){}
   return smartDefaultStyle(project);
 }
-function applySmartTypography(a,project,styleId){
+
+/* v7.6 按文章内容变风格：题材识别 -> 配色主题/装饰/分隔/背景纹理/重点突出 */
+var CONTENT_GENRES=[
+ {id:"notice",name:"通知公告",visual:"克制公告视觉",deco:"—",divider:"",quoteMark:"❝",boost:0,
+  words:["通知","公告","须知","温馨提示","开放时间调整","暂停开放","恢复开放","重要提醒","说明"],
+  themes:{jianlong:"shilin",dongna:"tianyuan",funa:"chaxiang",general:"jijian"},pattern:null},
+ {id:"festival",name:"节日庆典",visual:"节庆红金视觉",deco:"◆ ◎ ◆",divider:"◆ ◎ ◆ ◎ ◆",quoteMark:"✦",boost:2,
+  words:["春节","元旦","五一","国庆","中秋","端午","三月三","泼水节","庆典","嘉年华","庙会","赶圩","节日","狂欢","迎新","跨年"],
+  themes:{jianlong:"wanxia",dongna:"jieqing",funa:"poshui",general:"jieqing"},
+  pattern:{color:"#fdf6ec",size:"30px 30px",css:"repeating-linear-gradient(45deg,rgba(192,39,27,.08) 0 2px,transparent 2px 15px),repeating-linear-gradient(-45deg,rgba(231,168,60,.10) 0 2px,transparent 2px 15px)"}},
+ {id:"night",name:"夜游灯光",visual:"星空灯光视觉",deco:"✦ · ✦",divider:"✦ · ✦ · ✦",quoteMark:"✦",boost:2,
+  words:["夜游","灯光","灯会","星空","夜晚","夜幕","篝火","烟花","孔明灯","月光","晚霞","夕照","日落","夜爬","灯笼"],
+  themes:{jianlong:"wanxia",dongna:"jieqing",funa:"senxi",general:"xingkong"},
+  pattern:{color:"#f4f6fb",size:"26px 26px",css:"radial-gradient(rgba(60,80,160,.16) 1.5px,transparent 1.6px),radial-gradient(rgba(242,201,76,.22) 1.8px,transparent 1.9px)"}},
+ {id:"show",name:"演出活动",visual:"舞台热闹视觉",deco:"◎ ◉ ◎",divider:"◎ ◉ ◎ ◉ ◎",quoteMark:"❝",boost:2,
+  words:["演出","表演","高跷","歌舞","舞台","开演","场次","巡游","迎宾","音乐会","快闪","剧场","秀场","艺术秀"],
+  themes:{jianlong:"jinlv",dongna:"jieqing",funa:"poshui",general:"jieqing"},
+  pattern:{color:"#fdf3e3",size:"30px 30px",css:"radial-gradient(circle,transparent 5px,rgba(192,39,27,.14) 5.5px,transparent 7px),radial-gradient(rgba(231,168,60,.30) 1.8px,transparent 1.9px)"}},
+ {id:"food",name:"美食市集",visual:"暖食烟火视觉",deco:"❦ ❦ ❦",divider:"❦ ❦ ❦",quoteMark:"❝",boost:1,
+  words:["美食","小吃","市集","夜市","烧烤","咖啡","奶茶","五色饭","糍粑","米粉","宴席","长桌宴","味道","吃货","圩场"],
+  themes:{jianlong:"wanxia",dongna:"qiuri",funa:"chaxiang",general:"ningmeng"},
+  pattern:{color:"#fdf8ec",size:"26px 26px",css:"radial-gradient(rgba(200,120,40,.14) 1.6px,transparent 1.7px)"}},
+ {id:"family",name:"亲子研学",visual:"亲子明快视觉",deco:"● ● ●",divider:"● ● ●",quoteMark:"❝",boost:1,
+  words:["亲子","研学","小朋友","孩子","家庭","周末遛娃","自然课堂","手工","体验课","夏令营","学生"],
+  themes:{jianlong:"yunhai",dongna:"yinghua",funa:"poshui",general:"ningmeng"},
+  pattern:{color:"#fdf7f9",size:"26px 26px",css:"radial-gradient(rgba(184,92,122,.14) 1.8px,transparent 1.9px),radial-gradient(rgba(92,168,60,.12) 1.5px,transparent 1.6px)"}},
+ {id:"adventure",name:"探险秘境",visual:"秘境探险视觉",deco:"∿ ∿ ∿",divider:"∿ ∿ ∿",quoteMark:"❝",boost:1,
+  words:["探险","秘境","溶洞","峡谷","瀑布","竹筏","漂流","森林","溪流","穿越","徒步","登山","攀登","山脊","云海"],
+  themes:{jianlong:"jinlv",dongna:"daotian",funa:"senxi",general:"senxi"},
+  pattern:{color:"#eef6f3",size:"36px 18px",css:"repeating-linear-gradient(0deg,rgba(12,95,90,.09) 0 2px,transparent 2px 9px)"}},
+ {id:"scenery",name:"山水风光",visual:"山水清新视觉",deco:"▲ ▲ ▲",divider:"▲ ▲ ▲",quoteMark:"❝",boost:0,
+  words:["风光","山水","稻田","河湾","花海","向日葵","日出","云海","梯田","田园","美景","打卡","拍照","出片"],
+  themes:{jianlong:"yunhai",dongna:"tianyuan",funa:"xueshan",general:"tianyuan"},
+  pattern:{color:"#fbfdfc",size:"30px 30px",css:"radial-gradient(rgba(62,125,78,.12) 1.6px,transparent 1.7px)"}}
+];
+function analyzeContentGenre(a){
+  if(!a)return null;
+  function clean(x){return String(x||"").replace(/<[^>]+>/g,"").replace(/\*\*/g,"");}
+  var title=clean(a.title),head=clean(a.eyebrow)+" "+clean(a.subtitle);
+  var secs=(a.sections||[]).map(function(sec){return clean(sec.h)+" "+clean(sec.body)}).join(" ");
+  var body=clean(a.intro)+" "+secs+" "+clean(a.quote)+" "+clean(a.ending);
+  var best=null;
+  CONTENT_GENRES.forEach(function(g){
+    var score=0,matched=[];
+    g.words.forEach(function(w){
+      var n=0;
+      if(title.indexOf(w)>=0){score+=6;n++;}
+      if(head.indexOf(w)>=0){score+=3;n++;}
+      var cnt=body.split(w).length-1;
+      if(cnt>0){score+=Math.min(cnt,3)*2;n++;}
+      if(n)matched.push(w);
+    });
+    if(score>0&&(!best||score>best.score))best={genre:g,score:score,matched:matched};
+  });
+  if(!best||best.score<4)return null;
+  return {id:best.genre.id,name:best.genre.name,visual:best.genre.visual,
+    score:best.score,matched:best.matched.slice(0,4),def:best.genre};
+}
+function applyContentVisual(a,project){
+  var found=analyzeContentGenre(a);
+  if(!found)return null;
+  var g=found.def;
+  if(g.themes[project])a.themeId=g.themes[project];
+  var hadUserBg=!!(a.bg&&!(a.contentVisual&&a.contentVisual.autoBg));
+  var autoBg=false;
+  if(g.pattern&&!hadUserBg){
+    a.bg={type:"pattern",value:g.pattern.css,color:g.pattern.color,size:g.pattern.size};
+    a.bgColor=g.pattern.color;autoBg=true;
+  }else if(!g.pattern&&a.contentVisual&&a.contentVisual.autoBg){
+    a.bg=null;a.bgColor=null;
+  }
+  a.quoteMark=g.quoteMark;
+  a.contentVisual={genre:g.id,name:g.name,visual:g.visual,deco:g.deco,divider:g.divider,
+    boost:g.boost||0,autoBg:autoBg,matched:found.matched};
+  return a.contentVisual;
+}
+function clearContentVisual(a){
+  if(!a||!a.contentVisual)return;
+  if(a.contentVisual.autoBg){a.bg=null;a.bgColor=null;}
+  a.contentVisual=null;
+}
+function applySmartTypography(a,project,styleId,opts){
   if(!a)return null;
   project=project||((typeof globalProject!=="undefined"&&globalProject&&globalProject!=="all")
     ?globalProject:(a.scenic||"general"));
-  var style=smartStyleById(styleId)||smartStyleById(a.smartStyle)||
-    smartStyleById(selectedSmartStyle(project))||SMART_STYLES[1];
-  a.smartStyle=style.id;
+  var style=smartStyleById(styleId,project)||smartStyleById(a.smartStyle,project)||
+    smartStyleById(selectedSmartStyle(project),project)||smartStyleById("fashion",project);
+  a.smartStyle=style.id;a.smartProject=project;
   if(style.themes[project])a.themeId=style.themes[project];
+  var contentVisual=null;
+  if(opts&&opts.content)contentVisual=applyContentVisual(a,project);
+  else if(opts&&opts.manual)clearContentVisual(a);
   var t=themeById(a.themeId);
   var bg=(a.bg&&a.bg.color)||a.bgColor||t.bg;
   if(!smartParseColor(bg))bg=t.bg;
@@ -5159,7 +5325,7 @@ function applySmartTypography(a,project,styleId){
   var text=smartSafeColor(t.text,bg,7);
   var muted=smartSafeColor(t.muted,bg,4.5);
   var titleLen=(a.title||"").replace(/<[^>]+>/g,"").length;
-  var titlePx=style.titlePx-(titleLen>22?3:(titleLen>14?2:0));
+  var titlePx=style.titlePx-(titleLen>22?3:(titleLen>14?2:0))+((a.contentVisual&&a.contentVisual.boost)||0);
   var totalChars=((a.intro||"")+(a.sections||[]).map(function(s){return s.body||""}).join("")).length;
   var bodyPx=totalChars>2600?Math.min(style.bodyPx,15.5):style.bodyPx;
   a.baseStyle=Object.assign({},a.baseStyle,{
@@ -5187,6 +5353,8 @@ function applySmartTypography(a,project,styleId){
     if(sec.capMark==="▲")sec.capMark="";
   });
   return {project:project,styleId:style.id,styleName:style.name,pairing:pairing.label,titlePx:titlePx,bodyPx:bodyPx,
+    genre:contentVisual?contentVisual.name:null,genreVisual:contentVisual?contentVisual.visual:null,
+    genreMatched:contentVisual?contentVisual.matched:null,
     deep:deep,primary:primary,accent:accent,text:text,muted:muted,bg:bg,
     bodyContrast:Math.round(smartContrast(text,bg)*10)/10,
     titleContrast:Math.round(smartContrast(deep,bg)*10)/10};
@@ -5200,13 +5368,14 @@ function smartProjectNow(){
 function renderSmartStyleCards(){
   var project=smartProjectNow();
   var cur=(typeof article!=="undefined"&&article.smartStyle)||selectedSmartStyle(project);
-  var html=SMART_STYLES.map(function(st){
+  var html=SMART_STYLES.map(function(baseSt){
+    var st=smartStyleById(baseSt.id,project);
     var t=themeById(st.themes[project]||st.themes.general);
     var on=st.id===cur;
     return '<button type="button" data-smart-style="'+st.id+'" title="点选「'+st.name+'」风格，导入按此排、已有文章立即切换" '
       +'style="text-align:left;cursor:pointer;border:'+(on?"2.5px solid "+t.primary:"1.5px solid #e3e8e3")
       +';border-radius:12px;padding:9px 9px 8px;background:'+t.bg+';box-shadow:'+(on?"0 4px 14px rgba(0,0,0,.12)":"0 1px 4px rgba(0,0,0,.05)")+';">'
-      +'<div style="font-size:9px;letter-spacing:3px;color:'+smartSafeColor(t.accent,t.bg,3.2)+';font-weight:700;">景区推文</div>'
+      +'<div style="font-size:9px;letter-spacing:3px;color:'+smartSafeColor(t.accent,t.bg,3.2)+';font-weight:700;">'+projectName(project)+' · '+(st.deco||"景区推文")+'</div>'
       +'<div style="font-family:'+FONTS[st.titleFont].stack+';font-size:16px;font-weight:800;color:'+smartSafeColor(t.deep,t.bg,4.5)+';line-height:1.35;margin:3px 0 5px;">山水之间</div>'
       +'<div style="height:3px;border-radius:2px;background:'+t.primary+';width:55%;margin-bottom:4px;"></div>'
       +'<div style="height:3px;border-radius:2px;background:'+t.muted+';opacity:.55;width:88%;margin-bottom:3px;"></div>'
@@ -5220,12 +5389,14 @@ function renderSmartStyleCards(){
   });
 }
 function switchSmartStyle(id){
-  var st=smartStyleById(id);if(!st)return;
-  try{localStorage.setItem("wx-tool-smart-style",id)}catch(e){}
+  var project=smartProjectNow();
+  var st=smartStyleById(id,project);if(!st)return;
+  try{localStorage.setItem("wx-tool-smart-style-"+project,id);
+      localStorage.setItem("wx-tool-smart-style",id)}catch(e){}
   pushArticleHistory();
   beforeBeautify=JSON.stringify(article);
   var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
-  var smart=applySmartTypography(article,smartProjectNow(),id);
+  var smart=applySmartTypography(article,project,id,{manual:true});
   renderSmartStyleCards();renderThemes();syncArticleForm();updatePreview();saveDrafts();
   toast("已切换「"+st.name+"」风格，文字没动，字体字号色彩重新搭配好了。点「还原美化前」可退回。",4600);
   return smart;
@@ -5285,7 +5456,7 @@ function runBeautify(){
   article.quote=beautifyText(article.quote,stats);
   article.ending=beautifyText(article.ending,stats);
   article.info=(article.info||"").split(/\n+/).map(function(l){return smartHighlightPara(l.trim(),stats)}).filter(Boolean).join("\n");
-  var smart=applySmartTypography(article,null,selectedSmartStyle(smartProjectNow()));
+  var smart=applySmartTypography(article,null,selectedSmartStyle(smartProjectNow()),{content:true});
   renderSmartStyleCards();
   syncArticleForm();updatePreview();saveDrafts();
   if(typeof window.__syncBaseControls==="function")window.__syncBaseControls();
@@ -5293,6 +5464,7 @@ function runBeautify(){
   var msgs=[];
   if(stats.splits)msgs.push("拆开了 "+stats.splits+" 段太长的文字，手机上更好读");
   if(stats.highlights)msgs.push("把 "+stats.highlights+" 处重点（价格、时间、提醒）变色加粗了");
+  if(smart&&smart.genre)msgs.push("检测到「"+smart.genre+"」题材"+(smart.genreMatched&&smart.genreMatched.length?"（"+smart.genreMatched.join("、")+"）":"")+"，已用「"+smart.genreVisual+"」：配色、标题装饰、分隔和背景纹理随内容变；手动切风格可覆盖");
   if(smart)msgs.push("已按「"+smart.styleName+"」风格智能搭配（"+smart.pairing+"），大标题 "+smart.titlePx+"px、正文 "+smart.bodyPx+"px、行高段距统一；色彩按项目主题并保证对比度（正文 "+smart.bodyContrast+":1）");
   msgs.push("标题层级、段间距、行高、图片圆角和图注已统一");
   $("#beautifyResult").innerHTML='<div class="ok"><b>美化完成。</b><br>'+msgs.join("；")+'。<br>中间预览就是美化后的样子，不满意可以点「还原美化前」。</div>';
@@ -7309,7 +7481,7 @@ async function importDocxArrayBuffer(buf,fileName){
     comps:[ensureCompFields({type:"follow",text:"关注我们\n第一时间获取活动和优惠信息",style:{}})],
     fieldStyles:{},hiddenFields:hidden,inner:{},blockStyles:{}
   });
-  var smart=applySmartTypography(article,project,selectedSmartStyle(project));
+  var smart=applySmartTypography(article,project,selectedSmartStyle(project),{content:true});
   syncArticleForm();renderThemes();renderStructs();updatePreview();saveDrafts();
   window.scrollTo({top:0,behavior:"smooth"});
   var placeholders=sections.filter(function(s){return s.kind==="section"&&s.imgHint}).length;
@@ -7342,7 +7514,8 @@ function bindDocxImport(){
       setStatus("智能排版好了：《"+r.title+"》共 "+r.sections+" 块、"+r.images+" 张文档自带图、"
         +r.placeholders+" 个图片位已留好（占位上写了建议放什么图，点占位上传插入）、信息卡 "
         +r.infoLines+" 行"+(r.lists?"、清单 "+r.lists+" 组":"")+(r.quote?"、金句已挑出":"")
-        +"。已按「"+(r.smart?r.smart.styleName:"")+"」风格排版，字体字号色彩智能搭配"+(r.smart?"（"+r.smart.pairing+"，大标题 "+r.smart.titlePx+"px、正文 "+r.smart.bodyPx+"px）":"")
+        +"。"+(r.smart&&r.smart.genre?"检测到「"+r.smart.genre+"」题材，已用「"+r.smart.genreVisual+"」，配色装饰背景随内容变；":"")
+        +"已按「"+(r.smart?r.smart.styleName:"")+"」风格排版，字体字号色彩智能搭配"+(r.smart?"（"+r.smart.pairing+"，大标题 "+r.smart.titlePx+"px、正文 "+r.smart.bodyPx+"px）":"")
         +"。点文字就能改，不满意按 Ctrl+Z 回到导入前；也可以再跑一遍「一键美化全文」。");
       toast("Word 已智能排版，点图片位插入照片。",4600);
     }catch(e){

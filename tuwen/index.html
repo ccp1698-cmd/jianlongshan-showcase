@@ -3394,8 +3394,8 @@ function magHeroHTML(a,D,forCopy,pagePad){
   var src=holder.imgs.length?holder.imgs[0].src:"";
   var showSrc=src&&!(forCopy&&src.indexOf("data:")===0)?src:"";
   var no=("0"+(D.magIndex+1)).slice(-2);
-  var grad="linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 52%,"
-    +hexA(m.bg,.55)+" 78%,"+m.bg+" 100%)";
+  var grad="linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 54%,"
+    +hexA(m.bg,.35)+" 72%,"+hexA(m.bg,.78)+" 88%,"+m.bg+" 100%)";
   var corner=function(pos){
     var b="position:absolute;width:18px;height:18px;"+pos;
     return '<span style="'+b+'"></span>';
@@ -3410,23 +3410,23 @@ function magHeroHTML(a,D,forCopy,pagePad){
     + '<span style="position:absolute;top:16px;right:42px;color:'+(showSrc?'rgba(255,255,255,.95)':m.deep)+';font-size:11px;letter-spacing:.34em;font-weight:600;text-align:right;">'+esc(m.en)+'</span>';
   var inner;
   if(showSrc){
-    inner='<img src="'+esc(showSrc)+'" alt="" style="display:block;width:100%;height:380px;object-fit:cover;object-position:center 22%;">'
+    inner='<img src="'+esc(showSrc)+'" alt="" style="position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%;">'
       +'<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:'+grad+';"></div>';
   }else{
-    inner='<div style="height:380px;background:'
+    inner='<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:'
       +'radial-gradient(circle at 72% 18%,'+hexA(m.colors[1],.95)+' 0%,rgba(255,255,255,0) 42%),'
       +'linear-gradient(165deg,'+m.colors[1]+' 0%,'+m.soft+' 46%,'+hexA(m.primary,.55)+' 100%);"></div>'
       +'<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:'+grad+';"></div>'
-      +'<div style="position:absolute;left:0;right:0;top:128px;text-align:center;color:'+hexA(m.deep,.72)+';">'
+      +'<div style="position:absolute;left:0;right:0;top:37%;text-align:center;color:'+hexA(m.deep,.72)+';">'
       +'<div style="font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:44px;line-height:1.15;font-weight:500;letter-spacing:.06em;">'+esc(m.name)+'</div>'
       +'<div style="margin-top:10px;font-size:11px;letter-spacing:.4em;color:'+hexA(m.deep,.6)+';">EDITORIAL · HEAD IMAGE</div>'
-      +(forCopy?"":'<div style="margin-top:20px;"><span style="display:inline-block;background:rgba(255,255,255,.82);color:'+m.deep+';font-size:13px;font-weight:700;padding:8px 20px;border-radius:999px;">点这里放头图照片</span></div>')
+      +(forCopy?"":'<div style="margin-top:20px;"><span style="display:inline-block;background:rgba(255,255,255,.82);color:'+m.deep+';font-size:13px;font-weight:700;padding:8px 20px;border-radius:999px;">点这里直接换头图照片</span></div>')
       +'</div>';
   }
-  return '<section'+(forCopy?"":' data-mag-hero="1" title="点这里换头图照片"')
+  return '<section'+(forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"')
     +' style="position:relative;overflow:hidden;width:calc(100% + '+(pagePad*2)+'px);max-width:none;box-sizing:border-box;margin:-'+(D.pageTop||28)+'px -'+pagePad+'px 20px;background:'+(showSrc?m.deep:m.bg)+';'
     +(forCopy?"":"cursor:pointer;")+'">'
-    +inner+corners+labels+'</section>';
+    +'<div style="position:relative;width:100%;padding-top:120%;">'+inner+corners+labels+'</div></section>';
 }
 function buildArticleHTML(a,forCopy){
   ensureArticleStyles(a);
@@ -7903,6 +7903,23 @@ function v3OpenMagHeroSheet(){
   v3SelectBlock("top");v3HideToolbar();v3RefreshImageSheet();
   v3OpenSheet("v3ImageSheet");
 }
+function v3PickMagHeroImage(){
+  ensureArticleStyles(article);
+  var input=document.createElement("input");
+  input.type="file";input.accept="image/*";
+  input.onchange=function(){
+    var file=input.files&&input.files[0];if(!file)return;
+    readImageFile(file,1600,function(url){
+      pushArticleHistory();
+      var cap=(article.magHero.imgs[0]||{}).cap||"";
+      article.magHero.imgs=[{src:url,cap:cap}];
+      article.magHero.imgLayout="single";
+      syncArticleForm();updatePreview();saveDrafts();v3SelectBlock("top");
+      toast("头图已换成你的照片。提醒：本地照片复制到公众号带不过去，正式发文请传素材库粘链接，或粘贴后在后台换图。",5200);
+    });
+  };
+  input.click();
+}
 function v3OpenGallerySheet(prefix,idx){
   var m=prefix.match(/^(comp|seccomp):(\d+)$/);if(!m)return;
   v3ImgTarget={type:m[1],idx:+m[2]};v3ImgIdx=idx||0;v3ImgSec=-1;
@@ -9204,7 +9221,7 @@ function bindV3(){
       return;
     }
     var magHeroEl=e.target.closest("[data-mag-hero]");
-    if(magHeroEl){v3OpenMagHeroSheet();return;}
+    if(magHeroEl){v3PickMagHeroImage();return;}
     var galEl=e.target.closest("[data-gallery]");
     if(galEl){v3OpenGallerySheet(galEl.dataset.gallery,+(galEl.dataset.imgidx||0));return;}
     var imgEl=e.target.closest("[data-img]");

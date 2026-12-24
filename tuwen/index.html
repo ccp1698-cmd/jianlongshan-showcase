@@ -1022,15 +1022,19 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
       </div>
     </section>
     <section class="panel" id="panel-article">
-      <div class="stage-scroll">
+      <div class="article-preview-bar" id="articlePreviewBar">
+        <div class="article-preview-hint" id="articlePreviewHint" title="公众号文章预览：点文字就能改，点图片就能换照片。黄底是【待填】提醒，点它改成真内容就没了。预览放大显示，公众号里按设定字号。">
+          <span class="aph-main"><span class="aph-prefix">公众号文章预览 · </span><b>点文字改字，点图片换图</b></span>
+          <span class="pv-note">黄底<span class="aph-note-mid">是</span>【待填】<span class="aph-note-mid">提醒</span><span class="aph-note-rest">，改成真内容就没了 · 公众号按设定字号</span></span>
+        </div>
+        <button class="pv-hint-toggle" id="pvHintToggle" type="button" aria-expanded="true" aria-controls="articlePreviewHint" title="收起预览提示" aria-label="收起预览提示">×</button>
+        <span class="pv-width-switch" role="group" aria-label="预览宽度">
+          <button id="pvWide" class="on" type="button">宽屏看</button><button id="pvPhone" type="button">手机宽</button>
+        </span>
+      </div>
+      <div class="stage-scroll article-stage-scroll">
         <div class="phone" id="phoneBox" aria-label="文章预览">
           <div class="phone-screen" id="phoneScreen">
-            <div class="phone-bar">公众号文章预览 · <b>点文字就能改，点图片就能换照片</b>
-              <span class="pv-note">黄底是【待填】提醒，点它改成真内容就没了。预览放大显示，公众号里按设定字号。</span>
-              <span class="pv-width-switch" role="group" aria-label="预览宽度">
-                <button id="pvWide" class="on">宽屏看</button><button id="pvPhone">手机宽</button>
-              </span>
-            </div>
             <div id="articlePreview"></div>
           </div>
         </div>
@@ -4438,7 +4442,7 @@ function openStructConfirm(s){
 }
 function finishStructureChange(s,msg){
   syncArticleForm();renderStructs();updatePreview();saveDrafts();
-  var ps=$("#phoneScreen");if(ps)ps.scrollTop=0;
+  window.scrollTo(0,0);
   if(isMobile())closeSheets();
   toast(msg,4600);
 }
@@ -4468,7 +4472,7 @@ function applyStructure(s){
   if(!articleIsDirty()){
     if(s.id===article.structureId){
       if(isMobile())closeSheets();
-      var ps=$("#phoneScreen");if(ps)ps.scrollTop=0;
+      window.scrollTo(0,0);
       toast("已经是「"+s.name+"」结构了。");
       return;
     }
@@ -4603,8 +4607,8 @@ function bindBlockDrag(){
     if(!drag)return;
     var ps=$("#phoneScreen");
     if(ps){var pr=ps.getBoundingClientRect();
-      if(e.clientY>pr.bottom-80)ps.scrollTop+=Math.min(36,(e.clientY-(pr.bottom-80))/2+6);
-      else if(e.clientY<pr.top+170)ps.scrollTop-=Math.min(36,(pr.top+170-e.clientY)/2+6);
+      if(e.clientY>window.innerHeight-90)window.scrollBy(0,Math.min(36,(e.clientY-(window.innerHeight-90))/2+6));
+      else if(e.clientY<190)window.scrollBy(0,-Math.min(36,(190-e.clientY)/2+6));
     }
     var blocks=$$("#articlePreview .v3-block").filter(function(el){
       return el.dataset.block.indexOf(drag.kind+":")===0;});
@@ -4684,7 +4688,7 @@ function renderCompList(){
       v3SelectBlock("comp:"+i);v3ShowToolbar();
       var el=$('#articlePreview [data-block="comp:'+i+'"]');
       if(el){var r=el.getBoundingClientRect(),ps=$("#phoneScreen"),pr=ps?ps.getBoundingClientRect():null;
-      if(!pr||r.top<pr.top+90||r.bottom>pr.bottom-30)el.scrollIntoView({block:"center",behavior:"smooth"});}
+      if(r.top<190||r.bottom>window.innerHeight-30)el.scrollIntoView({block:"center",behavior:"smooth"});}
       if(isMobile())closeSheets();
     });
     wrap.appendChild(b);
@@ -4732,9 +4736,9 @@ function applyPreviewWidth(){
 }
 function updatePreview(){
   var html=buildArticleHTML(article,false);
-  var ps=$("#phoneScreen"),keepTop=ps?ps.scrollTop:0;
+  var keepTop=window.scrollY||0;
   $("#articlePreview").innerHTML=scalePreviewHTML(html,previewScale());
-  if(ps&&ps.scrollTop!==keepTop)ps.scrollTop=keepTop; /* 重渲染不许跳 */
+  if((window.scrollY||0)!==keepTop)window.scrollTo(0,keepTop); /* 重渲染不许跳 */
   $("#beautifyPreview").innerHTML=html;
   renderCheckup();
   v3DecorateBlocks();
@@ -4743,6 +4747,21 @@ function updatePreview(){
 }
 function buildArticleUI(){
   applyPreviewWidth();
+  var pvBar=$("#articlePreviewBar"),pvHintBtn=$("#pvHintToggle");
+  function applyPvHint(collapsed){
+    if(!pvBar||!pvHintBtn)return;
+    pvBar.classList.toggle("hint-collapsed",!!collapsed);
+    pvHintBtn.textContent=collapsed?"提示":"×";
+    pvHintBtn.setAttribute("aria-expanded",collapsed?"false":"true");
+    pvHintBtn.title=collapsed?"展开预览提示":"收起预览提示";
+    pvHintBtn.setAttribute("aria-label",collapsed?"展开预览提示":"收起预览提示");
+  }
+  try{applyPvHint(localStorage.getItem("wx-tool-preview-hint")==="0")}catch(e){applyPvHint(false)}
+  if(pvHintBtn)pvHintBtn.addEventListener("click",function(){
+    var collapsed=!pvBar.classList.contains("hint-collapsed");
+    applyPvHint(collapsed);
+    try{localStorage.setItem("wx-tool-preview-hint",collapsed?"0":"1")}catch(e){}
+  });
   [["pvWide","wide"],["pvPhone","phone"]].forEach(function(pair){
     var btn=document.getElementById(pair[0]);if(!btn)return;
     btn.addEventListener("click",function(){
@@ -5177,6 +5196,9 @@ var currentMode="cover";
 function switchTab(name){
   var mode=(name==="cover")?"cover":"article";
   currentMode=mode;
+  document.body.classList.toggle("mode-article",mode==="article");
+  document.body.classList.toggle("mode-cover",mode==="cover");
+  if(mode==="cover")window.scrollTo(0,0);
   $$(".tab").forEach(function(x){x.classList.toggle("on",x.dataset.tab===mode)});
   $$(".panel").forEach(function(p){p.classList.toggle("on",p.id==="panel-"+mode)});
   $("#railCover").classList.toggle("off",mode!=="cover");
@@ -5938,10 +5960,9 @@ function v3CloseSheets(){
   document.body.classList.remove("v3-sheet-open");
 }
 function v3ScrollToImage(i){
-  var ps=$("#phoneScreen"),el=$('#articlePreview [data-img="'+i+'"]');
+  var el=$('#articlePreview [data-img="'+i+'"]');
   if(!ps||!el)return;
-  var top=el.getBoundingClientRect().top-ps.getBoundingClientRect().top+ps.scrollTop;
-  ps.scrollTop=Math.max(0,top-84);
+  el.scrollIntoView({block:"center",behavior:"smooth"});
 }
 function v3ImgHolder(){
   if(!v3ImgTarget)return null;
@@ -7059,7 +7080,7 @@ function bindV3(){
       if(h.indexOf("demo-v3-image")>=0){
         v3OpenImageSheet(0);
       }else{
-        var ed=$('#articlePreview [data-edit="title"]');var ps=$('#phoneScreen');if(ps)ps.scrollTop=0;
+        var ed=$('#articlePreview [data-edit="title"]');window.scrollTo(0,0);
         if(ed){v3Field=ed.dataset.edit;var blk=ed.closest("[data-block]");if(blk)v3SelectBlock(blk.dataset.block);v3ShowToolbar();ed.focus();
         }
       }
@@ -7941,8 +7962,8 @@ function v56DeleteBlock(key){
     if(drag.ghost){drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";}
     var ps=$("#phoneScreen");
     if(ps&&!drag.cover){var pr=ps.getBoundingClientRect();
-      if(e.clientY>pr.bottom-70)ps.scrollTop+=18;
-      else if(e.clientY<pr.top+150)ps.scrollTop-=18;}
+      if(e.clientY>window.innerHeight-90)window.scrollBy(0,18);
+      else if(e.clientY<190)window.scrollBy(0,-18);}
     clearMarks();
     if(drag.cover){
       var cv=$("#coverCanvas");if(cv){cv.classList.add("v56-droppable");
@@ -8419,8 +8440,8 @@ document.addEventListener("change",function(e){
     if(target)target.classList.add(before?"v57-drop-before":"v57-drop-after");
     var ps=$("#phoneScreen");
     if(ps){var pr=ps.getBoundingClientRect();
-      if(e.clientY>pr.bottom-70)ps.scrollTop+=16;
-      else if(e.clientY<pr.top+150)ps.scrollTop-=16;}
+      if(e.clientY>window.innerHeight-90)window.scrollBy(0,16);
+      else if(e.clientY<190)window.scrollBy(0,-16);}
   },true);
   function finish(cancel){
     if(!drag)return;
@@ -9248,6 +9269,59 @@ input[type=color]{border:1px solid var(--line2);border-radius:8px;padding:2px;ba
   #articlePreview .v7-bar button{min-width:30px;height:28px}
   .v7-layout-grid{grid-template-columns:1fr 1fr}
 }
+
+/* ===== v7.1 文章画布固定布局：整页滚动，画布不再套纵向滚动条 ===== */
+:root{--article-toolbar-h:81px;--article-preview-bar-h:43px}
+body.mode-article{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:block}
+body.mode-article .topbar{position:sticky;top:0;z-index:90}
+body.mode-article .editor{align-items:flex-start;min-height:calc(100dvh - var(--topbar))}
+body.mode-article .rail,body.mode-article .left-panel,body.mode-article .right-panel{
+  position:sticky;top:var(--topbar);align-self:flex-start;height:calc(100dvh - var(--topbar));max-height:calc(100dvh - var(--topbar))}
+body.mode-article .rail{overflow-y:auto;overscroll-behavior:contain}
+body.mode-article .workspace{min-height:calc(100dvh - var(--topbar))}
+body.mode-article #panel-article{padding-top:var(--article-toolbar-h)}
+.article-preview-bar{position:sticky;top:calc(var(--topbar) + var(--article-toolbar-h));z-index:35;
+  flex:0 0 auto;min-height:var(--article-preview-bar-h);display:flex;align-items:center;gap:8px;
+  padding:4px 12px;background:rgba(247,249,247,.97);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(31,41,55,.04)}
+.article-preview-hint{flex:1;min-width:0;display:flex;align-items:center;gap:10px;
+  font-size:12px;line-height:1.35;color:#667085;white-space:nowrap;overflow:hidden}
+.article-preview-hint .aph-main,.article-preview-hint .pv-note{overflow:hidden;text-overflow:ellipsis}
+.article-preview-hint .aph-main{flex:0 1 auto}
+.article-preview-hint .pv-note{flex:1 1 auto;color:#8a5a00}
+.article-preview-bar.hint-collapsed .article-preview-hint{display:none}
+.article-preview-bar.hint-collapsed{justify-content:flex-end}
+.pv-hint-toggle{flex:0 0 auto;border:1px solid transparent;background:transparent;color:#8a929c;
+  border-radius:7px;min-width:28px;height:28px;padding:0 7px;font-size:16px;line-height:1;cursor:pointer}
+.pv-hint-toggle:hover{background:#eef0f3;color:var(--ink)}
+.article-preview-bar.hint-collapsed .pv-hint-toggle{border-color:var(--line2);background:#fff;font-size:12px;font-weight:600;color:#667085}
+.article-preview-bar .pv-width-switch{flex:0 0 auto;margin-top:0;background:#eef0f3;border-color:var(--line2)}
+.article-preview-bar .pv-width-switch button{min-height:28px;padding:4px 11px;font-size:12px}
+body.mode-article #panel-article .stage-scroll{flex:0 0 auto;overflow:visible;display:block;padding:22px 30px 48px}
+body.mode-article .phone{margin:0 auto}
+body.mode-article .phone-screen{max-height:none;overflow:visible;padding-top:0;padding-bottom:28px}
+body.mode-article #articleStatus{position:sticky;bottom:0;z-index:34}
+body.mode-article.preview-mode .v3-toolbar{left:0;width:100vw}
+body.mode-article .panel-collapse{position:fixed;top:50dvh;z-index:70}
+body.mode-article #collapseLeft{left:calc(var(--rail) + var(--left))}
+body.mode-article.hide-left #collapseLeft{left:var(--rail)}
+body.mode-article #collapseRight{right:var(--right)}
+body.mode-article.hide-right #collapseRight{right:0}
+body.mode-article #articlePreview .v3-block,
+body.mode-article #articlePreview [data-v7col],
+body.mode-article #articlePreview [data-v7item]{scroll-margin-top:calc(var(--topbar) + var(--article-toolbar-h) + var(--article-preview-bar-h) + 14px)}
+@media (max-width:860px){
+  :root{--article-toolbar-h:90px}
+  body.mode-article .editor{padding-bottom:62px}
+  body.mode-article .rail{position:fixed;top:auto;height:62px;max-height:none;overflow:visible}
+  body.mode-article .left-panel,body.mode-article .right-panel{position:fixed;top:auto;height:auto;max-height:48dvh}
+  .article-preview-bar{padding:4px 8px;gap:6px}
+  .article-preview-hint{gap:6px;font-size:11.5px}
+  .article-preview-hint .aph-prefix,.article-preview-hint .aph-note-rest,.article-preview-hint .aph-note-mid{display:none}
+  .article-preview-bar .pv-width-switch button{padding:4px 9px}
+  body.mode-article #panel-article .stage-scroll{padding:14px 10px 36px}
+  body.mode-article #articleStatus{bottom:62px}
+}
 </style>
 <div class="v3-sheet" id="v7Sheet" role="dialog" aria-label="往盒子里放东西">
   <h3 id="v7SheetTitle">往盒子里放</h3>
@@ -9762,8 +9836,8 @@ document.addEventListener("change",function(e){
     else if(colEl)colEl.classList.add("v7-drop");
     var ps=$("#phoneScreen");
     if(ps){var pr=ps.getBoundingClientRect();
-      if(e.clientY>pr.bottom-70)ps.scrollTop+=16;
-      else if(e.clientY<pr.top+150)ps.scrollTop-=16;}
+      if(e.clientY>window.innerHeight-90)window.scrollBy(0,16);
+      else if(e.clientY<190)window.scrollBy(0,-16);}
   },true);
   function finish(cancel){
     if(!drag)return;

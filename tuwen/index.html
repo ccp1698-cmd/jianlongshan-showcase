@@ -1489,6 +1489,42 @@ var MAG_PALETTES=[
  {id:"lavender",name:"薰衣草紫",en:"LAVENDER · EDITORIAL",colors:["#F2C230","#C8327A","#A994D0","#533E8C"],labels:["鹅黄大衣","玫红围巾","浅薰衣草紫","深紫罗兰"],bg:"#f3effa",soft:"#e6def5",ink:"#2e2a3d",primary:"#533e8c",accent:"#c8327a",deep:"#3d2d68",muted:"#857ca3"},
  {id:"french",name:"法式红",en:"FRENCH RED · EDITORIAL",colors:["#C8402F","#F6E6DA","#EC977C","#8F2E27"],labels:["法式正红","奶油白拼色","珊瑚粉桃","陶土玫红"],bg:"#fbf0ea",soft:"#f6e6da",ink:"#33231f",primary:"#c8402f",accent:"#ec977c",deep:"#8f2e27",muted:"#9c7a6d"}
 ];
+/* 七套杂志框框各有相应样式：珊瑚暖圆色带/晴空瑞士直角/莓果书房双线/
+   薄荷虚线/钴蓝几何切角/薰衣草渐变/法式上下线，颜色仍固定各套色带 */
+var MAG_FRAMES={
+ coral:{name:"暖圆色带框",radius:22,imgRadius:16},
+ sky:{name:"瑞士直角框",radius:4,imgRadius:4},
+ berry:{name:"书房双线框",radius:2,imgRadius:2},
+ mint:{name:"薄荷虚线框",radius:16,imgRadius:14},
+ cobalt:{name:"几何切角框",radius:18,imgRadius:10},
+ lavender:{name:"薰衣草渐变框",radius:28,imgRadius:20},
+ french:{name:"法式上下线框",radius:10,imgRadius:10}
+};
+function magFrame(m){return (m&&MAG_FRAMES[m.id])||MAG_FRAMES.coral;}
+function magFrameCss(m){
+  if(!m)return "";
+  switch(m.id){
+    case "sky": /* 瑞士直角：黄顶条+深蓝描边+错位硬影 */
+      return "background:#ffffff;border:1.5px solid "+m.primary+";border-top:6px solid "+m.colors[0]+";border-radius:4px;box-shadow:6px 6px 0 "+hexA(m.accent,.4)+";margin-right:6px;";
+    case "berry": /* 书房双线：奶油纸面+内嵌双线框 */
+      return "background:"+hexA(m.soft,.55)+";border:1px solid "+hexA(m.primary,.55)+";border-radius:2px;box-shadow:inset 0 0 0 4px "+m.bg+",inset 0 0 0 5px "+hexA(m.primary,.4)+";";
+    case "mint": /* 薄荷虚线：虚线框+淡绿底，无影 */
+      return "background:rgba(255,255,255,.62);border:1.5px dashed "+hexA(m.primary,.55)+";border-radius:16px;box-shadow:none;";
+    case "cobalt": /* 几何切角：对角圆角+橙色左粗边 */
+      return "background:#ffffff;border:1px solid "+hexA(m.primary,.28)+";border-left:8px solid "+m.accent+";border-radius:0 18px 0 18px;box-shadow:0 6px 18px "+hexA(m.primary,.12)+";";
+    case "lavender": /* 薰衣草渐变：大圆角+紫粉渐变底+彩色柔影 */
+      return "background:linear-gradient(160deg,"+hexA(m.soft,.9)+",rgba(255,255,255,.92) 62%);border:1px solid "+hexA(m.accent,.35)+";border-radius:28px;box-shadow:0 10px 26px "+hexA(m.primary,.18)+";";
+    case "french": /* 法式上下线：红顶线+粉桃底线+细侧边 */
+      return "background:rgba(255,255,255,.85);border:1px solid "+hexA(m.primary,.3)+";border-top:3px solid "+m.primary+";border-bottom:3px solid "+m.accent+";border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.04);";
+    default: /* coral 暖圆色带：大圆角暖白卡+柔影，顶部四色小色带 */
+      return "background:rgba(255,255,255,.82);border:1px solid "+hexA(m.primary,.16)+";border-radius:22px;box-shadow:0 8px 24px "+hexA(m.primary,.1)+";";
+  }
+}
+function magFrameTopHTML(m){
+  if(!m||m.id!=="coral")return "";
+  return '<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin:0 0 14px;">'
+    +m.colors.map(function(c){return '<span style="flex:1;background:'+c+';"></span>';}).join("")+'</div>';
+}
 function magPaletteByPack(id){
   if(!id||id.indexOf("mag-")!==0)return null;
   var k=id.slice(4);
@@ -1507,8 +1543,9 @@ function magLockArticle(a,m){
   delete a.themeColor;
   a.bg={type:"color",value:m.bg,color:m.bg}; a.bgColor=m.bg;
   if(a.contentVisual)a.contentVisual.autoBg=false;
-  a.smartBox={name:"杂志·"+m.name+"框",cardBg:"rgba(255,255,255,.78)",
-    cardBorderColor:m.primary,cardBorderWidth:1,cardRadius:18,cardTex:null};
+  var _mf=(typeof magFrame==="function")?magFrame(m):{name:"框",radius:18};
+  a.smartBox={name:"杂志·"+m.name+"·"+_mf.name,cardBg:"rgba(255,255,255,.82)",
+    cardBorderColor:m.primary,cardBorderWidth:1,cardRadius:_mf.radius,cardTex:null};
   a.smartBoxManual=true; a.smartBoxOff=false;
   a.baseStyle=Object.assign({},a.baseStyle,{pageMargin:22,color:"#4a4a4a"});
   a.fieldStyles=a.fieldStyles||{};
@@ -2532,7 +2569,7 @@ function v712Design(D,a,project){
     D.align="left";D.titleAlign="left";D.capAlign="left";D.subAlign="left";
     D.titleFont="song";D.titlePx=34;D.titleWeight=500;D.titleSpacing=".02em";
     D.secWeight=700;D.secPx=19;D.quotePx=20;
-    D.sectionKind="mag-num";D.sectionCard=true;D.radius=18;D.imgRadius=14;
+    D.sectionKind="mag-num";D.sectionCard=true;D.radius=magFrame(_mag).radius;D.imgRadius=magFrame(_mag).imgRadius;D.magFrameName=magFrame(_mag).name;
     D.imgPos="before";D.skImgW="full";
     D.quoteKind="magazine";D.infoKind="table";D.endingKind="small";
     D.headKind="magazine";D.headField=false;D.noMotif=true;D.secMark=false;
@@ -2543,7 +2580,7 @@ function v712Design(D,a,project){
     D.pagePad=22;D.pageTop=28;D.pageBottom=30;
     D.sectionTop=18;D.sectionBottom=10;
     D.secOffset=null;D.bodyOffset=null;
-    D.recipeLabel="杂志·"+_mag.name+" · 色带谱系 · 编号卡";
+    D.recipeLabel="杂志·"+_mag.name+" · 色带谱系 · "+magFrame(_mag).name;
   }
   return D;
 }
@@ -3540,7 +3577,32 @@ function buildArticleHTML(a,forCopy){
   }
   if(a.topHidden){if(!forCopy)h+=blockWrap("top",'<div data-top-restore="1" title="点这里恢复标题区" style="margin:6px 0 14px;padding:12px;border:1.5px dashed '+t.accent+';border-radius:12px;text-align:center;font-size:13px;color:'+t.muted+';cursor:pointer;">标题区已删除，点这里恢复</div>');}
   else h+=blockWrap("top",head);
+  /* 杂志编号卡：紧跟每节的配图块进到该节框框里，照片/配图位都在卡内，点图仍可换图 */
+  var _magImgDone={};
+  function magCardImgHTML(sec2,j){
+    if(v57H(a,"sec:"+j+":img"))return "";
+    ensureImgs(sec2);
+    var out="";
+    if(sec2.imgs.length){
+      out+='<div style="margin:14px 0 14px;">'+galleryHTML(t,sec2.imgs,sec2.imgLayout||"single",forCopy,function(k){
+        return 'data-img="'+j+'" data-imgidx="'+k+'" title="点图片加图/换排版"';
+      },"full",sec2.imgRound,sec2)+'</div>';
+    }else if(!forCopy&&(sec2.imgHint||sec2.kind==="image")){
+      var _phBorder=(D.mag&&D.mag.id==="mint")?("1.5px dashed "+hexA(D.vPrimary,.55)):("1px solid "+hexA(D.vPrimary,.35));
+      var _phRadius=(D.mag?magFrame(D.mag).imgRadius:14);
+      out+='<div data-img="'+j+'" data-imgidx="0" title="点这里放照片，可多选" style="margin:14px 0 14px;border:'+_phBorder+';background:'+hexA(D.vPrimary,.05)+';border-radius:'+_phRadius+'px;padding:18px 16px;text-align:center;box-sizing:border-box;cursor:pointer;">'
+        +'<div style="font-size:11px;font-weight:700;letter-spacing:.34em;color:'+D.vPrimary+';margin-bottom:8px;">配 图</div>'
+        +(sec2.imgHint?'<div style="font-size:14px;color:'+(D.bodyColor||'#333333')+';line-height:1.75;">'+esc(sec2.imgHint.replace(/^【配图指引】\s*/,""))+'</div>':"")
+        +'<div style="margin-top:10px;"><span style="color:'+(D.vDeep||'#111111')+';font-size:14px;font-weight:700;text-decoration:underline;">点这里上传照片</span></div></div>';
+    }
+    if(sec2.cap&&sec2.cap.trim()&&!v57H(a,"sec:"+j+":cap")){
+      out+='<p style="margin:-6px 0 14px;text-align:center;font-size:14px;color:#333333;line-height:1.75;">'
+        +(forCopy?richText(sec2.cap,t,forCopy):'<span'+edAttr("sec:"+j+":cap",forCopy)+'>'+richText(sec2.cap,t,forCopy)+'</span>')+'</p>';
+    }
+    return out;
+  }
   a.sections.forEach(function(sec,i){
+    if(_magImgDone[i])return; /* 已并入上一节编号卡框内 */
     var inner="";
     var kind=sec.kind||"section";
     /* v7.10 空块不渲染成空框：没字没图没框内项的节/组件直接跳过 */
@@ -3578,6 +3640,8 @@ function buildArticleHTML(a,forCopy){
         imgHtml+=galleryHTML(t,sec.imgs,sec.imgLayout||"single",forCopy,function(j){
           return 'data-img="'+i+'" data-imgidx="'+j+'" title="点图片加图/换排版"';
         },effImgW,sec.imgRound,sec);
+      }else if(D.mag&&!forCopy&&(sec.imgHint||kind==="image")){
+        imgHtml+=magCardImgHTML(sec,i);
       }else if(!forCopy&&(sec.imgHint||kind==="image")){
         imgHtml+='<div data-img="'+i+'" data-imgidx="0" title="点这里放照片，可多选" style="margin:16px auto;width:'+iw+';color:'+(D.bodyColor||'#333333')+';text-align:left;padding:0;box-sizing:border-box;cursor:pointer;">'
           +'<div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:'+(D.vDeep||"#374151")+';margin-bottom:6px;">'+motifMarkSVG(D,20)+'<span>配图</span></div>'
@@ -3592,9 +3656,17 @@ function buildArticleHTML(a,forCopy){
     if((kind==="section"||kind==="para")&&!v57H(a,"sec:"+i+":body")){
       bodyHtml+=paras(sec.body,t,null,"sec:"+i+":body",sec.bodyStyle,forCopy);
     }
-    inner=titleHtml+(D.imgPos==="after"?(bodyHtml+imgHtml):(imgHtml+bodyHtml));
+    inner=titleHtml+(D.mag?(bodyHtml+imgHtml):(D.imgPos==="after"?(bodyHtml+imgHtml):(imgHtml+bodyHtml)));
+    if(D.mag&&D.sectionCard&&kind==="section"){
+      for(var _mj=i+1;_mj<a.sections.length;_mj++){
+        var _ms=a.sections[_mj];
+        if(!_ms||_ms.kind!=="image")break;
+        _magImgDone[_mj]=1;
+        inner+=magCardImgHTML(_ms,_mj);
+      }
+    }
     if(D.sectionCard&&kind==="section"&&D.mag)
-      inner='<section style="background:rgba(255,255,255,.78);border:1px solid '+hexA(D.vPrimary,.14)+';border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.05);padding:18px 18px 4px;margin:16px 0;">'+inner+'</section>';
+      inner='<section style="'+magFrameCss(D.mag)+'padding:18px 18px 4px;margin:16px 0;">'+magFrameTopHTML(D.mag)+inner+'</section>';
     else if(D.sectionCard&&kind==="section")
       inner='<section style="background:'+(D.visual==="dongna"?"rgba(255,255,255,.85)":t.card)+';border:1px solid '+hexA(D.vPrimary||t.primary,.2)+';border-radius:'+D.radius+'px;'+(D.visual==="jianlong"?"box-shadow:6px 6px 0 "+hexA(D.vAccent,.75)+";margin-right:6px;":D.visual==="funa"?"box-shadow:none;":"box-shadow:0 4px 18px rgba(0,0,0,.06);")+'padding:16px 16px 0;margin:16px 0;">'+inner+'</section>';
     else if(false&&D.skeleton==="timeline"&&kind==="section")
@@ -3638,7 +3710,7 @@ function buildArticleHTML(a,forCopy){
     if(a.infoTitle&&a.infoTitle.trim()&&!v57H(a,"infoTitle")){
       infoTitleHtml='<div style="margin-bottom:14px;text-align:'+D.titleAlign+';"><span style="font-size:13px;font-weight:800;color:'+hexA(t.primary,.85)+';letter-spacing:.3em;'+styleExtra(FS.infoTitle,16)+'">— '+(forCopy?richText(a.infoTitle.trim(),t,true):'<span'+edAttr("infoTitle",false)+' title="点这里改卡片标题，清空可隐藏">'+richText(a.infoTitle.trim(),t,false)+'</span>')+'</span></div>';
     }
-    var _infoCss=D.mag?('margin:24px 0 0;background:rgba(255,255,255,.78);border:1px solid '+hexA(D.vPrimary,.14)+';border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.05);padding:18px 18px 8px;')
+    var _infoCss=D.mag?('margin:24px 0 0;'+magFrameCss(D.mag)+'padding:18px 18px 8px;')
       :(D.infoKind==="plain")?('margin:16px 0 0;padding:0;'):('margin:24px 0 0;background:'+(D.vSoft||"#f1f1f1")+';border-top:4px solid '+(D.vPrimary||t.primary)+';border-radius:8px;padding:16px 16px 8px;');
     /* v8.7 信息框接入智能文本框：框色、纹理、圆角跟随风格与项目 */
     if(a.smartBox&&!a.smartBoxOff&&!D.mag)_infoCss+=cardCss(a.smartBox)+'padding:16px 18px;margin:24px 0 0;';

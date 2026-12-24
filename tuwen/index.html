@@ -3410,6 +3410,8 @@ function buildArticleHTML(a,forCopy){
       infoTitleHtml='<div style="margin-bottom:14px;text-align:'+D.titleAlign+';"><span style="font-size:13px;font-weight:800;color:'+hexA(t.primary,.85)+';letter-spacing:.3em;'+styleExtra(FS.infoTitle,16)+'">— '+(forCopy?richText(a.infoTitle.trim(),t,true):'<span'+edAttr("infoTitle",false)+' title="点这里改卡片标题，清空可隐藏">'+richText(a.infoTitle.trim(),t,false)+'</span>')+'</span></div>';
     }
     var _infoCss=(D.infoKind==="plain")?('margin:16px 0 0;padding:0;'):('margin:24px 0 0;background:'+(D.vSoft||"#f1f1f1")+';border-top:4px solid '+(D.vPrimary||t.primary)+';border-radius:8px;padding:16px 16px 8px;');
+    /* v8.7 信息框接入智能文本框：框色、纹理、圆角跟随风格与项目 */
+    if(a.smartBox&&!a.smartBoxOff)_infoCss+=cardCss(a.smartBox)+'padding:16px 18px;margin:24px 0 0;';
     h+=blockWrap("info",'<section style="'+_infoCss+'">'+infoTitleHtml+rows+'</section>');
   }
   a.comps.forEach(function(c,i){
@@ -5159,6 +5161,7 @@ function selectProject(id,forWhat){
   }else if(id!=="all"&&id!=="general"&&SCENIC[id]){
     toast("已选"+SCENIC[id].name+"，封面、模板、素材、组件全部跟随，不用再逐个面板选。");
   }
+  if(article&&id!=="all"){article.styleLocked=false;article.smartBoxManual=false;}
   if(id!=="all"&&typeof applySmartTypography==="function"&&typeof selectedSmartStyle==="function"){
     /* v7.6 切换项目：排版自动跟随该项目专属风格，文字不丢 */
     applySmartTypography(article,id,selectedSmartStyle(id),{content:true});

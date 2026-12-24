@@ -535,6 +535,10 @@ body.v3-toolbar-on .phone-screen{padding-top:176px;padding-bottom:44px}
         <div class="page-body">
           <p class="hint" id="elHint"></p>
           <input type="search" id="elSearch" placeholder="搜元素，比如：太阳、印章、船…" aria-label="搜索元素">
+          <div class="sec-title" style="margin-top:10px">先选项目风格元素</div>
+          <div class="chip-row" id="elProjects"></div>
+          <div class="project-style-note" data-style-note="elProjects"></div>
+          <div class="sec-title">再选分类</div>
           <div class="chip-row" id="elCats"></div>
           <div class="el-grid" id="elGrid"></div>
         </div>
@@ -1278,8 +1282,18 @@ var DECOS=[
 {id:"flower",name:"花瓣",chars:"✿ ✿ ✿"},
 {id:"bamboo",name:"竹节",chars:"❚ ❚ ❚ ❚ ❚"},
 {id:"rock",name:"石林尖",chars:"△ ▲ △ ▲ △"},
-{id:"hui",name:"回纹",chars:"回 回 回"}
+{id:"hui",name:"回纹",chars:"回 回 回"},
+{id:"jl-ridge-deco",name:"剑龙山·山脊线",chars:"▲╱▲╱▲╱▲",project:"jianlong",keywords:"年轻运动 · 山脊"},
+{id:"jl-speed-deco",name:"剑龙山·速度线",chars:"≫ ≫ ≫ ≫",project:"jianlong",keywords:"斜切速度 · 登山"},
+{id:"jl-sun-deco",name:"剑龙山·日出",chars:"— ☀ —",project:"jianlong",keywords:"日出夕照"},
+{id:"dn-drum-deco",name:"峒那·铜鼓纹",chars:"◎ ◉ ◎ ◉ ◎",project:"dongna",keywords:"铜鼓纹 · 演出"},
+{id:"dn-brocade-deco",name:"峒那·壮锦菱形",chars:"◆◇◆◇◆◇◆",project:"dongna",keywords:"壮锦纹 · 田园"},
+{id:"dn-rice-deco",name:"峒那·稻穗线",chars:"❦ ❦ ❦ ❦",project:"dongna",keywords:"河湾稻田"},
+{id:"fn-mist-deco",name:"伏那·雾气线",chars:"～ ～ ～ ～",project:"funa",keywords:"雾气 · 秘境"},
+{id:"fn-stream-deco",name:"伏那·溪流水纹",chars:"∿ ∿ ∿ ∿",project:"funa",keywords:"溪流 · 水上森林"},
+{id:"fn-firefly-deco",name:"伏那·萤火点",chars:"· ✦ · ✦ ·",project:"funa",keywords:"萤火 · 神秘探险"}
 ];
+DECOS.forEach(function(d){d.project=d.project||"general";d.keywords=d.keywords||PROJECT_STYLE[d.project].keywords});
 function decoById(id){for(var i=0;i<DECOS.length;i++)if(DECOS[i].id===id)return DECOS[i];return DECOS[0]}
 
 /* ================= 组件库（34 个，样式跟随主题） ================= */
@@ -1345,10 +1359,67 @@ var COMPONENTS=[
 {id:"qrcode",name:"二维码卡",cat:"互动",pattern:"qrcode",icon:"码",def:"长按识别二维码\n关注我们，第一时间获取活动信息"},
 {id:"follow-qr",name:"关注引导·带二维码",cat:"互动",pattern:"qrcode",icon:"关",def:"关注我们\n长按识别，活动优惠不错过"},
 {id:"linkbtn",name:"按钮 / 超链接",cat:"互动",pattern:"linkbtn",icon:"链",def:"点击查看详情|https://"},
-{id:"blankline",name:"空行 / 留白",cat:"排版",pattern:"blankline",icon:"空",def:"24"}
+{id:"blankline",name:"空行 / 留白",cat:"排版",pattern:"blankline",icon:"空",def:"24"},
+/* v5.1 项目风格组件：每项目 6 个（标题条/分割线/徽章/边框卡/引言框/标签行） */
+{id:"jl-style-title",project:"jianlong",name:"剑龙山·山脊标题条",cat:"风格元素",pattern:"stylepack",styleKind:"title",icon:"脊",keywords:"年轻运动 · 山脊线",def:"山脊之上\n年轻运动 · 时尚简约"},
+{id:"jl-style-divider",project:"jianlong",name:"剑龙山·速度分割线",cat:"风格元素",pattern:"stylepack",styleKind:"divider",icon:"速",keywords:"斜切速度线 · 日出橙",def:"追光上山"},
+{id:"jl-style-badge",project:"jianlong",name:"剑龙山·运动徽章签",cat:"风格元素",pattern:"stylepack",styleKind:"badge",icon:"徽",keywords:"运动徽章 · 登顶",def:"登顶打卡\n晨爬 · 日爬 · 夕爬"},
+{id:"jl-style-card",project:"jianlong",name:"剑龙山·斜切边框卡",cat:"风格元素",pattern:"stylepack",styleKind:"card",icon:"卡",keywords:"时尚简约 · 斜切",def:"选你的时段，出发\n晨爬看日出云海，日爬看青山绿水，夕爬看晚霞满天。"},
+{id:"jl-style-quote",project:"jianlong",name:"剑龙山·云海引言框",cat:"风格元素",pattern:"stylepack",styleKind:"quote",icon:"云",keywords:"云海日出 · 引言",def:"云海之上，山脊之间。"},
+{id:"jl-style-tags",project:"jianlong",name:"剑龙山·运动标签行",cat:"风格元素",pattern:"stylepack",styleKind:"tags",icon:"标",keywords:"年轻运动 · 标签",def:"云海\n日出\n登山\n拍照打卡"},
+{id:"dn-style-title",project:"dongna",name:"峒那·壮锦标题条",cat:"风格元素",pattern:"stylepack",styleKind:"title",icon:"锦",keywords:"壮锦纹 · 演出热闹",def:"铜鼓声起，演出开场\n田园清新 · 壮锦铜鼓"},
+{id:"dn-style-divider",project:"dongna",name:"峒那·铜鼓分割线",cat:"风格元素",pattern:"stylepack",styleKind:"divider",icon:"鼓",keywords:"铜鼓纹 · 河湾稻田",def:"峒那屿湾"},
+{id:"dn-style-badge",project:"dongna",name:"峒那·铜鼓徽章签",cat:"风格元素",pattern:"stylepack",styleKind:"badge",icon:"鼓",keywords:"铜鼓纹 · 节庆",def:"非遗表演\n呗侬高跷艺术秀"},
+{id:"dn-style-card",project:"dongna",name:"峒那·壮锦边框卡",cat:"风格元素",pattern:"stylepack",styleKind:"card",icon:"卡",keywords:"壮锦菱形 · 田园",def:"河湾稻田边的好戏\n演出场次、地点写在这里，点字就能改。"},
+{id:"dn-style-quote",project:"dongna",name:"峒那·稻田引言框",cat:"风格元素",pattern:"stylepack",styleKind:"quote",icon:"稻",keywords:"河湾稻田 · 引言",def:"稻香里，铜鼓声声。"},
+{id:"dn-style-tags",project:"dongna",name:"峒那·田园标签行",cat:"风格元素",pattern:"stylepack",styleKind:"tags",icon:"标",keywords:"田园清新 · 标签",def:"稻田\n演出\n壮锦\n河湾"},
+{id:"fn-style-title",project:"funa",name:"伏那·雾林标题条",cat:"风格元素",pattern:"stylepack",styleKind:"title",icon:"雾",keywords:"神秘探险 · 雾林",def:"进伏那，探水上森林\n神秘 · 探险 · 幽静秘境"},
+{id:"fn-style-divider",project:"funa",name:"伏那·溪流分割线",cat:"风格元素",pattern:"stylepack",styleKind:"divider",icon:"溪",keywords:"溪流水纹 · 秘境",def:"秘境探索"},
+{id:"fn-style-badge",project:"funa",name:"伏那·秘境印章签",cat:"风格元素",pattern:"stylepack",styleKind:"badge",icon:"印",keywords:"秘境印章 · 探险",def:"秘境探索\n竹筏漂流 · 水上森林"},
+{id:"fn-style-card",project:"funa",name:"伏那·深墨边框卡",cat:"风格元素",pattern:"stylepack",styleKind:"card",icon:"卡",keywords:"深墨绿 · 幽静",def:"雾气未散，光束穿林\n开放与咨询信息写在这里，点字就能改。"},
+{id:"fn-style-quote",project:"funa",name:"伏那·秘境引言框",cat:"风格元素",pattern:"stylepack",styleKind:"quote",icon:"秘",keywords:"幽静秘境 · 引言",def:"雾起林间，水穿石隙。"},
+{id:"fn-style-tags",project:"funa",name:"伏那·探险标签行",cat:"风格元素",pattern:"stylepack",styleKind:"tags",icon:"标",keywords:"神秘探险 · 标签",def:"水上森林\n竹筏\n溪流\n秘境"},
+/* v5.1 文章小装饰：每项目 12 个（分割线/小图标/角标/序号牌/引号/波浪线/星点/箭头/徽章小标/标题两侧/段落点缀/角标） */
+{id:"jl-mini-1",project:"jianlong",name:"剑龙山·山脊分割线",cat:"小装饰",pattern:"minideco",styleKind:"divider",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"山脊之上"},
+{id:"jl-mini-2",project:"jianlong",name:"剑龙山·日出小图标",cat:"小装饰",pattern:"minideco",styleKind:"icon",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"晨爬追日出"},
+{id:"jl-mini-3",project:"jianlong",name:"剑龙山·斜切角标",cat:"小装饰",pattern:"minideco",styleKind:"corner",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"重点打卡"},
+{id:"jl-mini-4",project:"jianlong",name:"剑龙山·峰顶序号牌",cat:"小装饰",pattern:"minideco",styleKind:"num",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"01|初脊"},
+{id:"jl-mini-5",project:"jianlong",name:"剑龙山·运动引号",cat:"小装饰",pattern:"minideco",styleKind:"quote",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"云海之上，山脊之间。"},
+{id:"jl-mini-6",project:"jianlong",name:"剑龙山·斜切波浪线",cat:"小装饰",pattern:"minideco",styleKind:"wave",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"追光上山"},
+{id:"jl-mini-7",project:"jianlong",name:"剑龙山·日出星点",cat:"小装饰",pattern:"minideco",styleKind:"star",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"✦ 日出 ✦"},
+{id:"jl-mini-8",project:"jianlong",name:"剑龙山·登山引导箭头",cat:"小装饰",pattern:"minideco",styleKind:"arrow",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"往上爬，风景在前面"},
+{id:"jl-mini-9",project:"jianlong",name:"剑龙山·运动徽章小标",cat:"小装饰",pattern:"minideco",styleKind:"badge",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"登顶打卡"},
+{id:"jl-mini-10",project:"jianlong",name:"剑龙山·标题两侧山脊",cat:"小装饰",pattern:"minideco",styleKind:"titleside",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"登山指南"},
+{id:"jl-mini-11",project:"jianlong",name:"剑龙山·斜切段落点缀",cat:"小装饰",pattern:"minideco",styleKind:"para",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"这一段是重点，点字就能改。"},
+{id:"jl-mini-12",project:"jianlong",name:"剑龙山·里程角标",cat:"小装饰",pattern:"minideco",styleKind:"cornertag",icon:"饰",keywords:"年轻运动 · 时尚简约 · 小装饰",def:"里程打卡"},
+{id:"dn-mini-1",project:"dongna",name:"峒那·壮锦菱形分割",cat:"小装饰",pattern:"minideco",styleKind:"divider",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"峒那屿湾"},
+{id:"dn-mini-2",project:"dongna",name:"峒那·铜鼓小图标",cat:"小装饰",pattern:"minideco",styleKind:"icon",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"铜鼓声起"},
+{id:"dn-mini-3",project:"dongna",name:"峒那·稻穗角标",cat:"小装饰",pattern:"minideco",styleKind:"corner",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"河湾稻田"},
+{id:"dn-mini-4",project:"dongna",name:"峒那·铜鼓序号牌",cat:"小装饰",pattern:"minideco",styleKind:"num",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"01|演出开场"},
+{id:"dn-mini-5",project:"dongna",name:"峒那·田园引号",cat:"小装饰",pattern:"minideco",styleKind:"quote",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"稻香里，铜鼓声声。"},
+{id:"dn-mini-6",project:"dongna",name:"峒那·河湾波浪线",cat:"小装饰",pattern:"minideco",styleKind:"wave",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"河湾稻香"},
+{id:"dn-mini-7",project:"dongna",name:"峒那·绣球星点",cat:"小装饰",pattern:"minideco",styleKind:"star",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"✿ 三月三 ✿"},
+{id:"dn-mini-8",project:"dongna",name:"峒那·演出引导箭头",cat:"小装饰",pattern:"minideco",styleKind:"arrow",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"往下看，演出时间在这里"},
+{id:"dn-mini-9",project:"dongna",name:"峒那·铜鼓徽章小标",cat:"小装饰",pattern:"minideco",styleKind:"badge",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"非遗表演"},
+{id:"dn-mini-10",project:"dongna",name:"峒那·标题两侧壮锦",cat:"小装饰",pattern:"minideco",styleKind:"titleside",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"演出安排"},
+{id:"dn-mini-11",project:"dongna",name:"峒那·稻穗段落点缀",cat:"小装饰",pattern:"minideco",styleKind:"para",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"这一段是重点，点字就能改。"},
+{id:"dn-mini-12",project:"dongna",name:"峒那·干栏角标",cat:"小装饰",pattern:"minideco",styleKind:"cornertag",icon:"饰",keywords:"田园清新 · 壮锦铜鼓 · 小装饰",def:"壮族干栏"},
+{id:"fn-mini-1",project:"funa",name:"伏那·雾气分割线",cat:"小装饰",pattern:"minideco",styleKind:"divider",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"秘境探索"},
+{id:"fn-mini-2",project:"funa",name:"伏那·光束小图标",cat:"小装饰",pattern:"minideco",styleKind:"icon",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"光束穿林"},
+{id:"fn-mini-3",project:"funa",name:"伏那·竹影角标",cat:"小装饰",pattern:"minideco",styleKind:"corner",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"水上森林"},
+{id:"fn-mini-4",project:"funa",name:"伏那·秘境序号牌",cat:"小装饰",pattern:"minideco",styleKind:"num",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"01|同水河入口"},
+{id:"fn-mini-5",project:"funa",name:"伏那·雾林引号",cat:"小装饰",pattern:"minideco",styleKind:"quote",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"雾起林间，水穿石隙。"},
+{id:"fn-mini-6",project:"funa",name:"伏那·溪流波浪线",cat:"小装饰",pattern:"minideco",styleKind:"wave",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"溪流无声"},
+{id:"fn-mini-7",project:"funa",name:"伏那·萤火星点",cat:"小装饰",pattern:"minideco",styleKind:"star",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"· 萤火 ·"},
+{id:"fn-mini-8",project:"funa",name:"伏那·探险引导箭头",cat:"小装饰",pattern:"minideco",styleKind:"arrow",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"往里走，秘境在前面"},
+{id:"fn-mini-9",project:"funa",name:"伏那·秘境印章小标",cat:"小装饰",pattern:"minideco",styleKind:"badge",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"秘境探索"},
+{id:"fn-mini-10",project:"funa",name:"伏那·标题两侧雾线",cat:"小装饰",pattern:"minideco",styleKind:"titleside",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"探险路线"},
+{id:"fn-mini-11",project:"funa",name:"伏那·萤火段落点缀",cat:"小装饰",pattern:"minideco",styleKind:"para",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"这一段是重点，点字就能改。"},
+{id:"fn-mini-12",project:"funa",name:"伏那·竹筏角标",cat:"小装饰",pattern:"minideco",styleKind:"cornertag",icon:"饰",keywords:"神秘探险 · 幽静秘境 · 小装饰",def:"竹筏漂流"}
+
 ];
-COMPONENTS.forEach(function(c){c.project=c.project||"general"});
-var COMP_CATS=["全部","布局","信息","玩法","提醒","互动","排版","动效"];
+COMPONENTS.forEach(function(c){c.project=c.project||"general";c.keywords=c.keywords||PROJECT_STYLE[c.project].keywords});
+var COMP_CATS=["全部","风格元素","小装饰","布局","信息","玩法","提醒","互动","排版","动效"];
 function compById(id){for(var i=0;i<COMPONENTS.length;i++)if(COMPONENTS[i].id===id)return COMPONENTS[i];return COMPONENTS[0]}
 
 /* ================= 文章状态 ================= */
@@ -1700,6 +1771,108 @@ function motionHTML(t,def,inst,lines,forCopy,prefix){
   }
   return out;
 }
+
+function stylePackSVG(project,kind,main,accent){
+  var orn="";
+  if(project==="jianlong"){
+    orn='<polyline points="0,26 60,8 110,20 170,2 230,18 290,6 350,22 420,4 480,18 540,8 600,22 670,6 750,20" fill="none" stroke="'+accent+'" stroke-width="5" stroke-linejoin="round"/>'
+      +'<polygon points="660,0 700,0 676,30 636,30" fill="'+accent+'" opacity="0.85"/>';
+  }else if(project==="dongna"){
+    var dia="";for(var i=0;i<15;i++){var cx=25+i*50;dia+='<polygon points="'+cx+',4 '+(cx+13)+',15 '+cx+',26 '+(cx-13)+',15" fill="'+(i%2?accent:main)+'"/><circle cx="'+cx+'" cy="15" r="3.2" fill="#ffffff"/>';}
+    orn=dia+'<circle cx="375" cy="15" r="11" fill="none" stroke="'+accent+'" stroke-width="3"/><circle cx="375" cy="15" r="3.5" fill="'+accent+'"/>';
+  }else{
+    orn='<path d="M0 18 Q 62 2 125 18 T 250 18 T 375 18 T 500 18 T 625 18 T 750 18" fill="none" stroke="'+accent+'" stroke-width="4"/>'
+      +'<ellipse cx="150" cy="10" rx="90" ry="8" fill="'+main+'" opacity="0.28"/><ellipse cx="560" cy="22" rx="110" ry="8" fill="'+main+'" opacity="0.2"/>'
+      +'<circle cx="330" cy="8" r="3" fill="'+accent+'"/><circle cx="430" cy="24" r="2.4" fill="'+accent+'"/>';
+  }
+  return '<svg viewBox="0 0 750 30" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">'+orn+'</svg>';
+}
+function renderStylePack(t,def,inst,lines,forCopy,prefix,CR){
+  var PAL={jianlong:{main:"#0e4d33",deep:"#07271b",accent:"#f2762e",soft:"#eef6f1"},
+           dongna:{main:"#2e6b34",deep:"#7c1712",accent:"#b3271e",soft:"#fdf6ec"},
+           funa:{main:"#0a3527",deep:"#041f16",accent:"#4db894",soft:"#e9f1ec"}};
+  var pal=PAL[def.project]||{main:t.primary,deep:t.deep,accent:t.accent,soft:t.bg};
+  var title=lines[0]||def.name, body=lines.slice(1);
+  var orn=stylePackSVG(def.project,def.styleKind,pal.main,pal.accent);
+  var ff=FONTS.hei.stack;
+  if(def.styleKind==="divider"){
+    return '<section style="margin:24px 0;text-align:center;font-family:'+ff+';">'+orn
+      +'<p style="margin:8px 0 0;font-size:13px;letter-spacing:.34em;color:'+pal.main+';font-weight:700;">'+CR(title,0,0)+'</p></section>';
+  }
+  if(def.styleKind==="title"){
+    return '<section style="margin:26px 0 18px;padding:20px 18px 16px;border-radius:14px;background:'+pal.deep+';text-align:center;font-family:'+ff+';'+cardCss(inst.style)+'">'+orn
+      +'<p style="margin:12px 0 0;font-size:21px;font-weight:800;letter-spacing:.06em;color:#ffffff;line-height:1.45;">'+CR(title,0,0)+'</p>'
+      +(body[0]?'<p style="margin:8px 0 0;font-size:13.5px;letter-spacing:.18em;color:rgba(255,255,255,.85);">'+CR(body[0],1,0)+'</p>':"")+'</section>';
+  }
+  if(def.styleKind==="badge"){
+    return '<section style="margin:24px 0;text-align:center;font-family:'+ff+';">'
+      +'<span style="display:inline-block;padding:14px 30px;border:2.5px solid '+pal.accent+';border-radius:999px;background:'+pal.soft+';'+cardCss(inst.style)+'">'
+      +'<span style="display:block;font-size:18px;font-weight:800;letter-spacing:.12em;color:'+pal.deep+';">'+CR(title,0,0)+'</span>'
+      +(body[0]?'<span style="display:block;margin-top:5px;font-size:12.5px;letter-spacing:.16em;color:'+pal.main+';">'+CR(body[0],1,0)+'</span>':"")
+      +'</span><div style="margin-top:10px;">'+orn+'</div></section>';
+  }
+  if(def.styleKind==="quote"){
+    return '<section style="margin:24px 6px;padding:18px 16px;text-align:center;border-top:2px solid '+pal.accent+';border-bottom:2px solid '+pal.accent+';font-family:'+ff+';'+cardCss(inst.style)+'">'+orn
+      +'<p style="margin:12px 0 0;font-size:18px;line-height:1.85;color:'+pal.deep+';font-weight:700;">'+CR(title,0,0)+'</p></section>';
+  }
+  if(def.styleKind==="tags"){
+    var tags=lines.map(function(l,li){
+      return '<span style="display:inline-block;margin:0 7px 9px 0;padding:7px 16px;border-radius:999px;background:'+pal.soft+';border:1.5px solid '+pal.accent+';color:'+pal.deep+';font-size:14px;font-weight:700;">'+CR(l,li,0)+'</span>';
+    }).join("");
+    return '<section style="margin:20px 0;text-align:center;font-family:'+ff+';">'+orn+'<div style="margin-top:12px;">'+tags+'</div></section>';
+  }
+  /* card 边框卡 */
+  return '<section style="margin:22px 0;padding:18px;border-radius:14px;background:'+pal.soft+';border:2px solid '+pal.main+';font-family:'+ff+';'+cardCss(inst.style)+'">'+orn
+    +'<p style="margin:12px 0 8px;font-size:17.5px;font-weight:800;color:'+pal.deep+';line-height:1.5;">'+CR(title,0,0)+'</p>'
+    +body.map(function(l,li){return '<p style="margin:0 0 8px;font-size:15.5px;line-height:1.8;color:'+t.text+';">'+CR(l,li+1,0)+'</p>'}).join("")
+    +'</section>';
+}
+
+function renderMiniDeco(t,def,inst,lines,forCopy,prefix,CR){
+  var PAL={jianlong:{main:"#0e4d33",deep:"#07271b",accent:"#f2762e",soft:"#eef6f1",sym:"▲"},
+           dongna:{main:"#2e6b34",deep:"#7c1712",accent:"#b3271e",soft:"#fdf6ec",sym:"◎"},
+           funa:{main:"#0a3527",deep:"#041f16",accent:"#4db894",soft:"#e9f1ec",sym:"✦"}};
+  var pal=PAL[def.project]||{main:t.primary,deep:t.deep,accent:t.accent,soft:t.bg,sym:"◆"};
+  var text=lines[0]||def.name, ff=FONTS.hei.stack, orn=stylePackSVG(def.project,def.styleKind,pal.main,pal.accent);
+  var base='font-family:'+ff+';';
+  switch(def.styleKind){
+    case "divider": case "wave": case "star":
+      return '<section style="margin:20px 0;text-align:center;'+base+'">'+orn
+        +'<p style="margin:7px 0 0;font-size:13px;letter-spacing:.3em;color:'+pal.main+';font-weight:700;">'+CR(text,0,0)+'</p></section>';
+    case "icon": case "badge": case "cornertag":
+      return '<section style="margin:16px 0;text-align:center;'+base+'">'
+        +'<span style="display:inline-block;padding:7px 18px;border-radius:999px;background:'+pal.deep+';color:#ffffff;font-size:14px;font-weight:800;letter-spacing:.1em;'+cardCss(inst.style)+'">'
+        +'<span style="color:'+pal.accent+';margin-right:7px;">'+pal.sym+'</span>'+CR(text,0,0)+'</span></section>';
+    case "corner":
+      return '<section style="margin:18px 0;padding:12px 16px;border-radius:10px;background:'+pal.soft+';border-left:5px solid '+pal.accent+';'+base+cardCss(inst.style)+'">'
+        +'<p style="margin:0;font-size:15px;font-weight:800;color:'+pal.deep+';"><span style="color:'+pal.accent+';margin-right:8px;">'+pal.sym+'</span>'+CR(text,0,0)+'</p></section>';
+    case "num": {
+      var parts=text.split("|");
+      return '<section style="margin:18px 0;'+base+'"><p style="margin:0;">'
+        +'<span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:'+pal.accent+';color:#ffffff;font-size:15px;font-weight:800;vertical-align:middle;">'+CR(parts[0]||"01",0,0)+'</span>'
+        +'<span style="margin-left:11px;font-size:16.5px;font-weight:800;color:'+pal.deep+';vertical-align:middle;">'+CR(parts[1]||"",0,1)+'</span></p></section>';
+    }
+    case "quote":
+      return '<section style="margin:20px 10px;text-align:center;'+base+'">'
+        +'<p style="margin:0;font-size:30px;line-height:1;color:'+pal.accent+';font-weight:800;">❝</p>'
+        +'<p style="margin:6px 0 0;font-size:17px;line-height:1.85;color:'+pal.deep+';font-weight:700;">'+CR(text,0,0)+'</p></section>';
+    case "arrow":
+      return '<section style="margin:18px 0;text-align:center;'+base+'">'
+        +'<p style="margin:0;font-size:14.5px;font-weight:700;letter-spacing:.12em;color:'+pal.main+';">'+CR(text,0,0)+'</p>'
+        +'<svg viewBox="0 0 750 44" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">'
+        +'<polygon points="375,40 348,14 364,14 364,2 386,2 386,14 402,14" fill="'+pal.accent+'"/></svg></section>';
+    case "titleside":
+      return '<section style="margin:24px 0 16px;text-align:center;'+base+'">'+orn
+        +'<p style="margin:10px 0 0;font-size:19px;font-weight:800;letter-spacing:.14em;color:'+pal.deep+';">'
+        +'<span style="color:'+pal.accent+';margin-right:12px;">'+pal.sym+'</span>'+CR(text,0,0)
+        +'<span style="color:'+pal.accent+';margin-left:12px;">'+pal.sym+'</span></p></section>';
+    case "para":
+      return '<section style="margin:16px 0;padding:4px 0 4px 14px;border-left:3px solid '+pal.accent+';'+base+'">'
+        +'<p style="margin:0;font-size:15.5px;line-height:1.85;color:'+t.text+';"><span style="color:'+pal.accent+';margin-right:7px;">'+pal.sym+'</span>'+CR(text,0,0)+'</p></section>';
+    default:
+      return '<section style="margin:16px 0;text-align:center;'+base+'">'+CR(text,0,0)+'</section>';
+  }
+}
 function renderComponent(t,inst,forCopy,idx,prefix){
   var def=compById(inst.type);
   var lines=(inst.text||"").split(/\n+/).filter(function(x){return x.trim()});
@@ -1729,6 +1902,14 @@ function renderComponent(t,inst,forCopy,idx,prefix){
     case "motion-expand": case "motion-badge": case "motion-wave":
     case "motion-arrow": case "motion-flip": {
       out=motionHTML(t,def,inst,lines,forCopy,prefix);
+      break;
+    }
+    case "minideco": {
+      out=renderMiniDeco(t,def,inst,lines,forCopy,prefix,CR);
+      break;
+    }
+    case "stylepack": {
+      out=renderStylePack(t,def,inst,lines,forCopy,prefix,CR);
       break;
     }
     case "gallery": {
@@ -2028,7 +2209,7 @@ var BG_PRESETS=[
 function bgById(id){for(var i=0;i<BG_PRESETS.length;i++)if(BG_PRESETS[i].id===id)return BG_PRESETS[i];return BG_PRESETS[0]}
 var BG_COLORS=["#14532d","#0b3d2e","#c0271b","#2b6cb0","#e0652a","#0e8a8a","#26262a","#ffffff","#fdf3e3","#7a5aa8","#d96a8c","#f2b84b"];
 
-/* ================= 封面：元素库（47 个，全部程序绘制） ================= */
+/* ================= 封面：元素库（83 个，全部程序绘制；含三项目风格元素包各12个） ================= */
 var ELEMENTS=[
 {id:"mountain",name:"山形",cat:"山水"},{id:"peaks",name:"群山",cat:"山水"},
 {id:"rock",name:"石林",cat:"山水"},{id:"waterfall",name:"瀑布",cat:"山水"},
@@ -2053,9 +2234,47 @@ var ELEMENTS=[
 {id:"circle",name:"实心圆",cat:"框与块"},{id:"halfcircle",name:"半圆",cat:"框与块"},
 {id:"rectblock",name:"色块",cat:"框与块"},{id:"mask",name:"蒙版块",cat:"框与块"},
 {id:"triangle",name:"三角",cat:"框与块"},{id:"heart",name:"爱心",cat:"框与块"},
-{id:"pin",name:"定位针",cat:"框与块"},{id:"ticket",name:"票券框",cat:"框与块"}
+{id:"pin",name:"定位针",cat:"框与块"},{id:"ticket",name:"票券框",cat:"框与块"},
+/* v5.1 项目风格元素包：每项目 12 个原创程序绘制元素 */
+{id:"jl-ridge",name:"山脊线",cat:"项目风格",project:"jianlong",keywords:"年轻运动 · 山脊云海"},
+{id:"jl-speed",name:"速度斜线",cat:"项目风格",project:"jianlong",keywords:"年轻运动 · 斜切速度"},
+{id:"jl-sunrise",name:"日出半圆",cat:"项目风格",project:"jianlong",keywords:"日出夕照 · 登山"},
+{id:"jl-sunsetband",name:"夕照光带",cat:"项目风格",project:"jianlong",keywords:"夕照 · 时尚简约"},
+{id:"jl-climbarrow",name:"登山箭头",cat:"项目风格",project:"jianlong",keywords:"登山力量 · 向上"},
+{id:"jl-seacloud",name:"云海层",cat:"项目风格",project:"jianlong",keywords:"云海 · 山脊"},
+{id:"jl-peakflag",name:"峰顶旗",cat:"项目风格",project:"jianlong",keywords:"登顶 · 运动"},
+{id:"jl-sportbadge",name:"运动徽章",cat:"项目风格",project:"jianlong",keywords:"年轻运动 · 徽章"},
+{id:"jl-mile",name:"里程标记",cat:"项目风格",project:"jianlong",keywords:"里程 · 登山路线"},
+{id:"jl-poles",name:"登山杖",cat:"项目风格",project:"jianlong",keywords:"登山装备 · 运动"},
+{id:"jl-slash",name:"斜切色块",cat:"项目风格",project:"jianlong",keywords:"时尚简约 · 斜切"},
+{id:"jl-altitude",name:"海拔标牌",cat:"项目风格",project:"jianlong",keywords:"海拔 · 峰顶打卡"},
+{id:"dn-brocade",name:"壮锦菱形纹带",cat:"项目风格",project:"dongna",keywords:"壮锦纹 · 田园清新"},
+{id:"dn-drumring",name:"铜鼓圆纹",cat:"项目风格",project:"dongna",keywords:"铜鼓纹 · 演出热闹"},
+{id:"dn-ricebundle",name:"稻穗束",cat:"项目风格",project:"dongna",keywords:"河湾稻田 · 田园"},
+{id:"dn-riverwave",name:"河湾波纹",cat:"项目风格",project:"dongna",keywords:"河湾 · 田园清新"},
+{id:"dn-stilt",name:"干栏木楼",cat:"项目风格",project:"dongna",keywords:"干栏式 · 壮族"},
+{id:"dn-bonfire",name:"篝火",cat:"项目风格",project:"dongna",keywords:"篝火晚会 · 热闹"},
+{id:"dn-curtain",name:"演出幕布角",cat:"项目风格",project:"dongna",keywords:"演出 · 热闹"},
+{id:"dn-ball",name:"绣球",cat:"项目风格",project:"dongna",keywords:"抛绣球 · 三月三"},
+{id:"dn-stilts",name:"高跷",cat:"项目风格",project:"dongna",keywords:"高跷艺术秀 · 演出"},
+{id:"dn-drumsun",name:"铜鼓太阳纹",cat:"项目风格",project:"dongna",keywords:"铜鼓纹 · 太阳纹"},
+{id:"dn-fieldline",name:"田埂线",cat:"项目风格",project:"dongna",keywords:"稻田 · 田园清新"},
+{id:"dn-corner",name:"壮锦角花",cat:"项目风格",project:"dongna",keywords:"壮锦纹 · 角花"},
+{id:"fn-mist",name:"雾气带",cat:"项目风格",project:"funa",keywords:"神秘探险 · 雾气"},
+{id:"fn-lightbeam",name:"林间光束",cat:"项目风格",project:"funa",keywords:"光束穿林 · 幽静"},
+{id:"fn-raftel",name:"竹筏",cat:"项目风格",project:"funa",keywords:"竹筏漂流 · 溪流"},
+{id:"fn-streamline",name:"溪流水纹",cat:"项目风格",project:"funa",keywords:"溪流 · 水上森林"},
+{id:"fn-bambooshadow",name:"竹影",cat:"项目风格",project:"funa",keywords:"竹影 · 秘境"},
+{id:"fn-firefly",name:"萤火点",cat:"项目风格",project:"funa",keywords:"萤火 · 神秘"},
+{id:"fn-seal",name:"秘境印章",cat:"项目风格",project:"funa",keywords:"秘境探索 · 印章"},
+{id:"fn-signpost",name:"探险路牌",cat:"项目风格",project:"funa",keywords:"探险 · 路牌"},
+{id:"fn-canopy",name:"水上树冠",cat:"项目风格",project:"funa",keywords:"水上森林 · 树冠"},
+{id:"fn-streamrock",name:"溪石",cat:"项目风格",project:"funa",keywords:"溪流石 · 探险"},
+{id:"fn-mistforest",name:"雾林层",cat:"项目风格",project:"funa",keywords:"雾林 · 幽静秘境"},
+{id:"fn-compass",name:"指南针",cat:"项目风格",project:"funa",keywords:"探险 · 指南针"}
 ];
-var EL_CATS=["全部","山水","天空","纹样","框与块"];
+ELEMENTS.forEach(function(el){el.project=el.project||"general";el.keywords=el.keywords||PROJECT_STYLE[el.project].keywords});
+var EL_CATS=["全部","项目风格","山水","天空","纹样","框与块"];
 function elById(id){for(var i=0;i<ELEMENTS.length;i++)if(ELEMENTS[i].id===id)return ELEMENTS[i];return ELEMENTS[0]}
 
 var COVER_SIZES=[
@@ -2462,6 +2681,162 @@ function drawElementShape(ctx,id,color){
       circ(ctx,-50,0,9);ctx.fill();circ(ctx,50,0,9);ctx.fill();
       ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;ctx.setLineDash([5,5]);
       ctx.beginPath();ctx.moveTo(24,-24);ctx.lineTo(24,24);ctx.stroke();ctx.setLineDash([]);break;
+
+    /* v5.1 剑龙山风格元素：年轻运动时尚简约 */
+    case "jl-ridge":
+      ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-50,30);ctx.lineTo(-30,-6);ctx.lineTo(-14,14);ctx.lineTo(4,-34);ctx.lineTo(20,2);ctx.lineTo(34,-18);ctx.lineTo(50,26);ctx.stroke();
+      ctx.globalAlpha=.45;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-50,44);ctx.lineTo(-24,16);ctx.lineTo(-4,34);ctx.lineTo(18,6);ctx.lineTo(50,40);ctx.stroke();break;
+    case "jl-speed":
+      [-26,0,26].forEach(function(y,i){ctx.globalAlpha=1-i*.25;poly(ctx,[[-50+i*10,y-7],[34,y-7],[50,y],[34,y+7],[-50+i*10,y+7],[-36+i*10,y]]);ctx.fill()});break;
+    case "jl-sunrise":
+      ctx.beginPath();ctx.arc(0,26,40,Math.PI,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(0,26,26,Math.PI,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle=color;ctx.fillRect(-50,32,100,7);
+      ctx.globalAlpha=.6;ctx.fillRect(-38,46,76,5);break;
+    case "jl-sunsetband":
+      [-30,-6,18].forEach(function(y,i){ctx.globalAlpha=1-i*.28;poly(ctx,[[-50,y+14],[-10,y-12],[50,y-12],[50,y+2],[-18,y+26],[-50,y+26]]);ctx.fill()});break;
+    case "jl-climbarrow":
+      poly(ctx,[[-14,46],[-14,-8],[-34,-8],[0,-46],[34,-8],[14,-8],[14,46]]);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.9)";poly(ctx,[[-46,46],[-24,18],[-10,34],[8,10],[26,30],[46,46]]);ctx.fill();break;
+    case "jl-seacloud":
+      drawCloudShape(ctx,-18,22,92,color,.55);drawCloudShape(ctx,16,2,98,color,.8);drawCloudShape(ctx,-6,-22,84,color,1);break;
+    case "jl-peakflag":
+      poly(ctx,[[-48,46],[-6,-30],[16,8],[30,-12],[48,46]]);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.95)";ctx.fillRect(-8,-48,4,20);
+      poly(ctx,[[-4,-48],[24,-40],[-4,-32]]);ctx.fill();break;
+    case "jl-sportbadge":
+      ctx.beginPath();for(i=0;i<16;i++){var sa=i*Math.PI/8,sr=i%2?36:47;var sx=Math.cos(sa)*sr,sy=Math.sin(sa)*sr;i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy)}ctx.closePath();ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.95)";poly(ctx,[[-26,22],[-8,-12],[2,6],[12,-16],[28,22]]);ctx.fill();break;
+    case "jl-mile":
+      ctx.lineWidth=6;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(-46,40);ctx.quadraticCurveTo(-10,-30,34,-26);ctx.stroke();ctx.setLineDash([]);
+      circ(ctx,-46,40,8);ctx.fill();circ(ctx,38,-26,13);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.95)";circ(ctx,38,-26,6);ctx.fill();break;
+    case "jl-poles":
+      ctx.lineWidth=7;[[-22,-1],[22,1]].forEach(function(pp){ctx.beginPath();ctx.moveTo(pp[0]+pp[1]*10,-42);ctx.lineTo(pp[0]-pp[1]*8,44);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(pp[0]+pp[1]*10,-42);ctx.lineTo(pp[0]+pp[1]*22,-34);ctx.stroke();
+        circ(ctx,pp[0]-pp[1]*6,34,7);ctx.fill()});break;
+    case "jl-slash":
+      poly(ctx,[[-50,34],[-6,-40],[50,-40],[6,34]]);ctx.fill();
+      ctx.globalAlpha=.5;poly(ctx,[[14,44],[44,-8],[50,-8],[26,44]]);ctx.fill();break;
+    case "jl-altitude":
+      ctx.fillRect(-4,-6,8,52);rr(ctx,-44,-46,88,42,7);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.95)";poly(ctx,[[-30,-14],[-14,-36],[-2,-20],[8,-32],[28,-14]]);ctx.fill();break;
+    /* v5.1 峒那风格元素：田园清新壮锦铜鼓演出热闹 */
+    case "dn-brocade":
+      ctx.fillRect(-50,-20,100,40);ctx.fillStyle="rgba(255,255,255,.92)";
+      for(i=-2;i<=2;i++){var bx=i*20;poly(ctx,[[bx,-14],[bx+10,0],[bx,14],[bx-10,0]]);ctx.fill();
+        poly(ctx,[[bx,-6],[bx+5,0],[bx,6],[bx-5,0]]);ctx.fillStyle=color;ctx.fill();ctx.fillStyle="rgba(255,255,255,.92)"}
+      ctx.fillStyle=color;ctx.fillRect(-50,-26,100,4);ctx.fillRect(-50,22,100,4);break;
+    case "dn-drumring":
+      ctx.lineWidth=7;circ(ctx,0,0,42);ctx.stroke();ctx.lineWidth=3.5;circ(ctx,0,0,32);ctx.stroke();
+      for(i=0;i<12;i++){var da=i*Math.PI/6;circ(ctx,Math.cos(da)*37,Math.sin(da)*37,3);ctx.fill()}
+      for(i=0;i<8;i++){ctx.save();ctx.rotate(i*Math.PI/4);poly(ctx,[[0,-24],[6,-8],[0,-2],[-6,-8]]);ctx.fill();ctx.restore()}
+      circ(ctx,0,0,6);ctx.fill();break;
+    case "dn-ricebundle":
+      [-24,0,24].forEach(function(x,bi){ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x*.4,48);ctx.quadraticCurveTo(x,0,x+(bi-1)*8,-38);ctx.stroke();
+        for(var j=0;j<5;j++){ctx.save();ctx.translate(x+(bi-1)*4,-8-j*8);ctx.rotate((bi-1)*.5+(j%2?.7:-.7));
+          ctx.beginPath();ctx.ellipse(10,0,12,5,0,0,Math.PI*2);ctx.fill();ctx.restore()}});
+      ctx.fillRect(-16,34,32,9);break;
+    case "dn-riverwave":
+      ctx.lineWidth=7;[-24,0,24].forEach(function(off,r){ctx.globalAlpha=1-r*.25;ctx.beginPath();
+        for(var x=-50;x<=50;x+=4){var y=off+Math.sin(x/50*Math.PI*3+r*1.4)*9;x===-50?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()});
+      ctx.globalAlpha=1;circ(ctx,32,-38,7);ctx.fill();break;
+    case "dn-stilt":
+      poly(ctx,[[-48,-18],[0,-46],[48,-18],[34,-18],[0,-34],[-34,-18]]);ctx.fill();
+      ctx.fillRect(-32,-14,64,30);
+      ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(-24,-6,14,16);ctx.fillRect(10,-6,14,16);ctx.fillStyle=color;
+      [-28,-10,10,28].forEach(function(x){ctx.fillRect(x-3,16,6,30)});
+      ctx.fillRect(-40,44,80,5);break;
+    case "dn-bonfire":
+      ctx.save();ctx.rotate(.5);ctx.fillRect(-34,28,68,10);ctx.restore();
+      ctx.save();ctx.rotate(-.5);ctx.fillRect(-34,28,68,10);ctx.restore();
+      ctx.beginPath();ctx.moveTo(0,-48);ctx.bezierCurveTo(30,-14,26,14,8,28);ctx.bezierCurveTo(-4,36,-22,30,-26,10);
+      ctx.bezierCurveTo(-30,-12,-14,-24,0,-48);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.moveTo(0,-18);ctx.bezierCurveTo(14,-2,12,16,2,24);
+      ctx.bezierCurveTo(-10,28,-16,8,0,-18);ctx.fill();break;
+    case "dn-curtain":
+      poly(ctx,[[-50,-48],[-6,-48],[-18,10],[-34,44],[-50,44]]);ctx.fill();
+      poly(ctx,[[50,-48],[6,-48],[18,10],[34,44],[50,44]]);ctx.fill();
+      ctx.fillRect(-50,-48,100,12);
+      ctx.fillStyle="rgba(255,255,255,.9)";for(i=-4;i<=4;i++){circ(ctx,i*11,-42,3);ctx.fill()}break;
+    case "dn-ball":
+      circ(ctx,0,2,36);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=4;
+      ctx.beginPath();ctx.ellipse(0,2,36,15,0,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(0,2,15,36,0,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=color;ctx.fillRect(-3,-48,6,14);
+      [-14,0,14].forEach(function(x){ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,36);ctx.lineTo(x,50);ctx.stroke()});break;
+    case "dn-stilts":
+      ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-16,-46);ctx.lineTo(-20,48);ctx.moveTo(16,-46);ctx.lineTo(20,48);ctx.stroke();
+      ctx.fillRect(-30,-14,20,7);ctx.fillRect(10,-14,20,7);
+      circ(ctx,0,-40,10);ctx.fill();ctx.lineWidth=6;
+      ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(0,-8);ctx.moveTo(0,-24);ctx.lineTo(-24,-36);ctx.moveTo(0,-24);ctx.lineTo(24,-36);
+      ctx.moveTo(0,-8);ctx.lineTo(-18,-12);ctx.moveTo(0,-8);ctx.lineTo(18,-12);ctx.stroke();break;
+    case "dn-drumsun":
+      circ(ctx,0,0,17);ctx.fill();
+      for(i=0;i<12;i++){ctx.save();ctx.rotate(i*Math.PI/6);poly(ctx,[[0,-46],[7,-24],[-7,-24]]);ctx.fill();ctx.restore()}
+      ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3.5;circ(ctx,0,0,10);ctx.stroke();break;
+    case "dn-fieldline":
+      ctx.lineWidth=6;[-34,-12,12,34].forEach(function(y,r){ctx.globalAlpha=1-r*.15;ctx.beginPath();
+        ctx.moveTo(-50,y+10);ctx.quadraticCurveTo(0,y-14,50,y+10);ctx.stroke()});
+      ctx.globalAlpha=1;[-30,0,30].forEach(function(x){ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,44);ctx.lineTo(x,-38);ctx.stroke()});break;
+    case "dn-corner":
+      poly(ctx,[[-48,-48],[30,-48],[-48,30]]);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.92)";poly(ctx,[[-40,-40],[8,-40],[-40,8]]);ctx.fill();
+      ctx.fillStyle=color;poly(ctx,[[-32,-32],[-8,-32],[-32,-8]]);ctx.fill();
+      circ(ctx,-24,-24,5);ctx.fillStyle="rgba(255,255,255,.95)";ctx.fill();break;
+    /* v5.1 伏那风格元素：神秘探险深墨绿水上森林 */
+    case "fn-mist":
+      [-28,-4,20].forEach(function(y,r){ctx.globalAlpha=.85-r*.22;
+        ctx.beginPath();ctx.ellipse(-8+r*10,y,46,11,0,0,Math.PI*2);ctx.fill()});break;
+    case "fn-lightbeam":
+      [-30,0,30].forEach(function(x,i){ctx.globalAlpha=.9-i*.22;
+        poly(ctx,[[x-6,-48],[x+10,-48],[x+26,48],[x-16,48]]);ctx.fill()});break;
+    case "fn-raftel":
+      [-30,-15,0,15,30].forEach(function(y){rr(ctx,-48,y-6,96,11,5);ctx.fill()});
+      ctx.fillRect(-34,-38,7,76);ctx.fillRect(27,-38,7,76);
+      poly(ctx,[[-14,-38],[26,-38],[6,-14]]);ctx.fill();break;
+    case "fn-streamline":
+      ctx.lineWidth=6;[-26,-2,22].forEach(function(off,r){ctx.globalAlpha=1-r*.25;ctx.beginPath();
+        for(var x=-50;x<=50;x+=4){var y=off+Math.sin(x/50*Math.PI*2+r)*11+Math.sin(x/13)*3;x===-50?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()});break;
+    case "fn-bambooshadow":
+      [-30,-8,16,36].forEach(function(x,bi){ctx.globalAlpha=1-bi*.16;ctx.fillRect(x-4,-50,8,100);
+        ctx.fillStyle="rgba(255,255,255,.5)";[-26,2,30].forEach(function(y){ctx.fillRect(x-4,y,8,3)});ctx.fillStyle=color;
+        ctx.save();ctx.translate(x,-34+bi*10);ctx.rotate(bi%2?-.9:.9);
+        ctx.beginPath();ctx.ellipse(16,0,18,5.5,0,0,Math.PI*2);ctx.fill();ctx.restore()});break;
+    case "fn-firefly":
+      [[-34,-28,7],[-8,-40,5],[24,-30,8],[38,2,5],[6,-8,9],[-28,14,6],[18,26,7],[-4,38,5],[40,36,4]].forEach(function(f){
+        ctx.globalAlpha=.35;circ(ctx,f[0],f[1],f[2]*2.1);ctx.fill();
+        ctx.globalAlpha=1;circ(ctx,f[0],f[1],f[2]);ctx.fill()});break;
+    case "fn-seal":
+      rr(ctx,-38,-38,76,76,16);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3.5;rr(ctx,-29,-29,58,58,11);ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.95)";ctx.font="700 26px "+FONTS.hei.stack;
+      ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("秘境",0,2);break;
+    case "fn-signpost":
+      ctx.fillRect(-4,-34,8,82);
+      poly(ctx,[[-4,-44],[40,-44],[50,-32],[40,-20],[-4,-20]]);ctx.fill();
+      ctx.globalAlpha=.75;poly(ctx,[[4,-12],[-36,-12],[-46,0],[-36,12],[4,12]]);ctx.fill();break;
+    case "fn-canopy":
+      ctx.fillRect(-4,0,8,34);
+      circ(ctx,0,-22,28);ctx.fill();circ(ctx,-24,-6,19);ctx.fill();circ(ctx,24,-6,19);ctx.fill();
+      ctx.lineWidth=6;[-30,0,30].forEach(function(off,r){ctx.globalAlpha=.85-r*.2;ctx.beginPath();
+        for(var x=-48;x<=48;x+=4){var y=40+off*.28+Math.sin(x/48*Math.PI*2.4+r)*6;x===-48?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()});break;
+    case "fn-streamrock":
+      ctx.beginPath();ctx.ellipse(-22,22,28,20,0,Math.PI,0);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(20,28,24,16,0,Math.PI,0);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(2,6,17,12,0,Math.PI,0);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=1;ctx.lineWidth=5;ctx.beginPath();
+      for(var x=-50;x<=50;x+=4){var y=44+Math.sin(x/50*Math.PI*3)*5;x===-50?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();break;
+    case "fn-mistforest":
+      ctx.globalAlpha=.5;[-34,-6,22].forEach(function(x){poly(ctx,[[x-16,20],[x,-38],[x+16,20]]);ctx.fill()});
+      ctx.globalAlpha=1;[-20,10,36].forEach(function(x){poly(ctx,[[x-15,34],[x,-24],[x+15,34]]);ctx.fill()});
+      ctx.globalAlpha=.65;ctx.beginPath();ctx.ellipse(0,30,50,12,0,0,Math.PI*2);ctx.fill();break;
+    case "fn-compass":
+      ctx.lineWidth=6;circ(ctx,0,0,42);ctx.stroke();
+      poly(ctx,[[0,-36],[10,0],[0,36],[-10,0]]);ctx.fill();
+      ctx.globalAlpha=.6;poly(ctx,[[-36,0],[0,-10],[36,0],[0,10]]);ctx.fill();
+      ctx.globalAlpha=1;circ(ctx,0,0,7);ctx.fillStyle="rgba(255,255,255,.95)";ctx.fill();break;
     default: circ(ctx,0,0,34);ctx.fill();
   }
   ctx.restore();
@@ -2830,9 +3205,9 @@ function buildCoverUI(){
   ec.addEventListener("click",function(e){
     var b=e.target.closest("[data-elcat]");if(!b)return;
     $$("#elCats .chip").forEach(function(x){x.classList.toggle("on",x===b)});
-    renderElGrid(b.dataset.elcat);
+    elCat=b.dataset.elcat;renderElGrid(elCat);
   });
-  $("#elHint").textContent="共 "+ELEMENTS.length+" 个元素，全部程序绘制、没有版权问题。点一下加到封面中间，再拖到想要的位置。";
+  $("#elHint").textContent="共 "+ELEMENTS.length+" 个元素（剑龙山/峒那/伏那各有 12 个专属风格元素），全部原创程序绘制、没有版权问题。先选项目，只看该项目+通用；点一下加到封面中间，再拖动缩放换色。";
   renderElGrid("全部");
 
   $("#presetTextGrid").innerHTML=PRESET_TEXTS.map(function(p,i){
@@ -2944,10 +3319,15 @@ function renderTplGrid(cat){
 }
 function renderElGrid(cat){
   var grid=$("#elGrid");grid.innerHTML="";
-  ELEMENTS.forEach(function(el){
+  var ordered=ELEMENTS.slice().sort(function(a,b){
+    var pa=(typeof elProject!=="undefined"&&elProject!=="all"&&a.project===elProject)?0:1;
+    var pb=(typeof elProject!=="undefined"&&elProject!=="all"&&b.project===elProject)?0:1;
+    return pa-pb;});
+  ordered.forEach(function(el){
+    if(typeof elProject!=="undefined"&&elProject!=="all"&&el.project!==elProject&&el.project!=="general")return;
     if(cat!=="全部"&&el.cat!==cat)return;
-    var btn=document.createElement("button");btn.className="el-btn";btn.title="加"+el.name;
-    btn.innerHTML='<canvas width="88" height="88"></canvas><span>'+el.name+'</span>';
+    var btn=document.createElement("button");btn.className="el-btn";btn.title="加"+el.name+"（"+projectName(el.project)+" · "+(el.keywords||"")+"）";
+    btn.innerHTML='<canvas width="88" height="88"></canvas><span>'+el.name+'</span><span class="kw-line">'+projectName(el.project)+'</span>';
     var ctx=btn.querySelector("canvas").getContext("2d");
     ctx.translate(44,44);ctx.scale(.78,.78);
     drawElementShape(ctx,el.id,"#1c3a2f");
@@ -3368,9 +3748,9 @@ function renderThemes(){
   });
   if(!grid.children.length)grid.innerHTML='<p class="hint">没找到这个主题，换个词搜搜，比如「节日」「清新」。</p>';
 }
-var structProject="all",structUse="全部",compProject="all",tplProject="all",themeProject="all",textProject="all";
+var structProject="all",structUse="全部",compProject="all",tplProject="all",themeProject="all",textProject="all",elProject="all",elCat="全部";
 function renderProjectChips(){
-  [["#textProjects",textProject,"text"],["#structProjects",structProject,"struct"],["#compProjects",compProject,"comp"],["#tplProjects",tplProject,"tpl"],["#themeProjects",themeProject,"theme"]].forEach(function(cfg){
+  [["#textProjects",textProject,"text"],["#structProjects",structProject,"struct"],["#compProjects",compProject,"comp"],["#tplProjects",tplProject,"tpl"],["#themeProjects",themeProject,"theme"],["#elProjects",elProject,"el"]].forEach(function(cfg){
     var wrap=$(cfg[0]);if(!wrap)return;
     wrap.innerHTML=PROJECTS.map(function(pr){
       return '<button class="chip'+(pr.id===cfg[1]?" on":"")+'" data-project="'+pr.id+'" data-project-for="'+cfg[2]+'">'+pr.name+'</button>';
@@ -3389,13 +3769,14 @@ function selectProject(id,forWhat){
   if(forWhat==="tpl")tplProject=id;
   if(forWhat==="theme")themeProject=id;
   if(forWhat==="text")textProject=id;
+  if(forWhat==="el"){elProject=id;renderProjectChips();renderElGrid(elCat);return;}
   if(forWhat!=="text"&&id!=="all"&&id!=="general"&&SCENIC[id]){
     pushArticleHistory();article.scenic=id;
     article.info=SCENIC[id].info;article.infoHidden=false;
     updatePreview();saveDrafts();
     toast("已选"+SCENIC[id].name+"，信息卡已带该景区已确认信息，没确认的留【待填】。",4200);
   }
-  renderProjectChips();renderStructs();renderCompGrid();renderThemes();renderTextBlocks();
+  renderProjectChips();renderStructs();renderCompGrid();renderThemes();renderTextBlocks();if(typeof renderDecoGrid==="function"&&document.getElementById("decoGrid"))renderDecoGrid($("#decoGrid"),"insert");
   var curCat=document.querySelector("#tplCats .chip.on");
   renderTplGrid(curCat?curCat.dataset.tplcat:"全部");
 }
@@ -3675,7 +4056,7 @@ function renderCompGrid(){
     if(compProject!=="all"&&(c.project!==compProject&&c.project!=="general"))return;
     if(compCat!=="全部"&&c.cat!==compCat)return;
     var b=document.createElement("button");b.className="comp-btn";
-    b.innerHTML=esc(c.name)+"<span>"+projectName(c.project)+" · "+c.cat+(c.cat==="动效"?" · 公众号可用":"")+" · 点一下加入</span>"
+    b.innerHTML=esc(c.name)+"<span>"+projectName(c.project)+" · "+c.cat+(c.cat==="动效"?" · 公众号可用":"")+" · 点一下加入</span><span class=\"kw-line\">"+esc(c.keywords||"")+"</span>"
       +(typeof v5StarHTML==="function"?v5StarHTML("comp",c.id):"");
     b.addEventListener("click",function(){
       insertComponentBelow(c.id);
@@ -3706,8 +4087,9 @@ function renderDecoGrid(el,mode){
   el.innerHTML="";
   var t=themeById(article.themeId);
   DECOS.forEach(function(d){
-    var b=document.createElement("button");b.className="deco-btn";
-    b.innerHTML='<div class="dv" style="color:'+t.primary+'">'+esc(d.chars)+'</div><span>'+d.name+(mode==="insert"?" · 点一下插入":" · 点一下生成")+'</span>';
+    if(mode==="insert"&&typeof compProject!=="undefined"&&compProject!=="all"&&d.project!==compProject&&d.project!=="general")return;
+    var b=document.createElement("button");b.className="deco-btn";b.title=d.name+"（"+projectName(d.project)+" · "+(d.keywords||"")+"）";
+    b.innerHTML='<div class="dv" style="color:'+t.primary+'">'+esc(d.chars)+'</div><span>'+d.name+' · '+projectName(d.project)+(mode==="insert"?" · 点一下插入":" · 点一下生成")+'</span><span class="kw-line">'+esc(d.keywords||"")+'</span>';
     b.addEventListener("click",function(){
       if(mode==="insert"){
         insertComponentBelow("deco:"+d.id);

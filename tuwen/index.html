@@ -7943,6 +7943,7 @@ function v57Insert(bk,item,quiet){
   item.id=item.id||v57NewId();
   v57Items(bk).push(item);
   v57Sel={bk:bk,id:item.id};
+  if(window.__v61SetPick)window.__v61SetPick({t:"inner",block:bk,id:item.id});
   v57Refresh(bk);
   var el=document.querySelector('#articlePreview [data-inner-id="'+item.id+'"]');
   if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
@@ -8458,6 +8459,378 @@ document.addEventListener("click",function(e){
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);
   else watch();
+})();
+</script>
+
+<script>
+/* ===== v6.1 键盘 Delete 删除：选中块/子项/框内项/封面元素按 Delete 删除 =====
+   正在打字（contenteditable）或输入框/下拉聚焦时不触发，Delete 保持正常删字。 */
+(function(){
+  /* 记录最后点选的是哪一项：整块 / 子项（文字、图）/ 框内项，Delete 按这个删 */
+  var pick=null; /* {t:"block"|"sub"|"img"|"inner", block, key, id} */
+  function preview(){return document.getElementById("articlePreview")}
+  function pickFromTarget(target){
+    var pv=preview();
+    if(!pv||!target||!target.closest||!pv.contains(target))return;
+    if(target.closest(".v3-del,.v57-subdel,.v57-bar button"))return; /* 点 × 本身不改选中项 */
+    var inner=target.closest(".v57-item");
+    if(inner&&!target.closest("[data-edit]")){
+      pick={t:"inner",block:inner.dataset.innerBlock,id:inner.dataset.innerId};return;
+    }
+    var block=target.closest(".v3-block");
+    if(!block){pick=null;return;}
+    var bk=block.dataset.block;
+    var edit=target.closest("[data-edit]");
+    if(edit&&edit.dataset.edit.indexOf("inner:")===0)edit=null;
+    var img=target.closest("[data-img],[data-gallery]");
+    var chosen=null;
+    if(edit&&img)chosen=edit.contains(img)?img:(img.contains(edit)?edit:img);
+    else chosen=img||edit;
+    if(chosen===img&&img){
+      var spec=img.dataset.img!=null
+        ?"sec:"+img.dataset.img+":"+(img.dataset.imgidx||0)
+        :"gal:"+img.dataset.gallery+":"+(img.dataset.imgidx||0);
+      pick={t:"img",block:bk,key:spec};return;
+    }
+    if(edit){pick={t:"sub",block:bk,key:edit.dataset.edit};return;}
+    pick={t:"block",block:bk};
+  }
+  window.__v61SetPick=function(p){pick=p};
+  document.addEventListener("pointerdown",function(e){pickFromTarget(e.target)},true);
+  document.addEventListener("focusin",function(e){
+    var pv=preview();
+    if(pv&&pv.contains(e.target)&&e.target.closest&&e.target.closest("[data-edit]"))pickFromTarget(e.target);
+  },true);
+
+  function isEditing(e){
+    var t=e.target;
+    if(t){
+      var tag=(t.tagName||"").toUpperCase();
+      if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return true;
+      if(t.isContentEditable)return true;
+      if(t.closest&&t.closest('[contenteditable="true"],[contenteditable=""],[role="textbox"]'))return true;
+    }
+    var ae=document.activeElement;
+    if(ae&&ae!==document.body){
+      var atag=(ae.tagName||"").toUpperCase();
+      if(atag==="INPUT"||atag==="TEXTAREA"||atag==="SELECT")return true;
+      if(ae.isContentEditable)return true;
+      if(ae.closest&&ae.closest('[contenteditable="true"],[contenteditable=""],[role="textbox"]'))return true;
+    }
+    return false;
+  }
+
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Delete")return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.isComposing)return; /* 输入法组字中不触发 */
+    if(isEditing(e))return; /* 打字/输入框/下拉里 Delete 正常删字 */
+    /* 结构套用确认框开着时不删后面的东西 */
+    var confirm=document.getElementById("structConfirm");
+    if(confirm&&confirm.classList.contains("show"))return;
+
+    if(typeof currentMode!=="undefined"&&currentMode==="cover"){
+      if(!selectedId||selectedId===BG_SELECTED_ID)return; /* 背景不删 */
+      var L=findLayer(selectedId);
+      if(!L)return;
+      e.preventDefault();e.stopPropagation();
+      pushHistory();
+      cover.layers=cover.layers.filter(function(x){return x.id!==L.id});
+      selectedId=null;renderCover();renderLayerList();renderSelPanel();saveDrafts();
+      toast("已删除封面这一项，Ctrl+Z 可以恢复。");
+      return;
+    }
+    if(typeof currentMode==="undefined"||currentMode!=="article")return;
+
+    /* 1) 最后点选的是框内项，或框内项处于选中态（刚插入/拖放后） */
+    var innerPick=null;
+    if(pick&&pick.t==="inner")innerPick=pick;
+    else if(!pick&&typeof v57Sel!=="undefined"&&v57Sel)innerPick={t:"inner",block:v57Sel.bk,id:v57Sel.id};
+    if(innerPick&&typeof v57Find==="function"){
+      var f=v57Find(innerPick.block,innerPick.id);
+      if(f){
+        e.preventDefault();e.stopPropagation();
+        pushArticleHistory();
+        f.list.splice(f.idx,1);
+        if(typeof v57Sel!=="undefined")v57Sel=null;
+        pick=null;
+        v57Refresh(innerPick.block);
+        toast("已删掉框内这一项，Ctrl+Z 可以恢复。");
+        return;
+      }
+      pick=null;
+    }
+    /* 2) 最后点选的是子项（图注/眉题/图片等），只删这一项 */
+    if(pick&&(pick.t==="sub"||pick.t==="img")){
+      /* 子项所在块已被删/换掉时不再删，避免误删新内容 */
+      var pv=preview();
+      var blockEl=pv?pv.querySelector('.v3-block[data-block="'+pick.block+'"]'):null;
+      if(blockEl){
+        e.preventDefault();e.stopPropagation();
+        var p=pick;pick=null;
+        if(p.t==="img")v57DeleteSubImg(p.key,p.block);
+        else v57DeleteSub(p.key,p.block);
+        return;
+      }
+      pick=null;
+    }
+    /* 3) 选中整块 */
+    var key=(pick&&pick.t==="block")?pick.block:(typeof v3Block!=="undefined"?v3Block:null);
+    if(!key)return;
+    e.preventDefault();e.stopPropagation();
+    pick=null;
+    v56DeleteBlock(key);
+  },true);
+})();
+</script>
+
+<style>
+/* ===== v6.1 按背景推荐字体色 ===== */
+.v61-reco{margin:0 0 10px;padding:9px 10px;border:1px solid #d8e2d8;border-radius:10px;background:#f7faf7;min-width:248px}
+.v61-reco .v61-reco-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#24352b}
+.v61-reco .v61-bgdot{width:16px;height:16px;border-radius:5px;border:1px solid rgba(0,0,0,.25);display:inline-block}
+.v61-reco .v61-reco-reason{font-size:12px;color:#5b6b5f;margin:4px 0 8px;line-height:1.5}
+.v61-reco .v61-reco-row{display:flex;gap:6px;flex-wrap:wrap}
+.v61-reco .v61-reco-card{border:1px solid rgba(0,0,0,.18);border-radius:9px;padding:6px 7px 5px;cursor:pointer;text-align:center;min-width:52px;font-family:inherit}
+.v61-reco .v61-reco-card:hover{outline:2px solid #e0652a;outline-offset:1px}
+.v61-reco .v61-reco-card .zi{display:block;font-size:17px;font-weight:800;line-height:1.2}
+.v61-reco .v61-reco-card .nm{display:block;font-size:10.5px;line-height:1.35;opacity:.92}
+.v61-reco .v61-reco-warn{margin-top:8px;font-size:12px;line-height:1.5;color:#a9321f;font-weight:700}
+.v61-reco .v61-reco-ok{margin-top:8px;font-size:12px;line-height:1.5;color:#2e6b34}
+</style>
+<script>
+/* ===== v6.1 按背景色彩推荐字体色（对比度计算） ===== */
+(function(){
+  function parseColor(c){
+    if(!c)return null;
+    c=String(c).trim();
+    var m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if(m){var h=m[1];if(h.length===3)h=h.split("").map(function(x){return x+x}).join("");
+      return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:1};}
+    m=c.match(/^rgba?\(([^)]+)\)$/i);
+    if(m){var p=m[1].split(",").map(function(x){return parseFloat(x)});
+      return{r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1};}
+    return null;
+  }
+  function toHex(c){
+    function x(v){return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")}
+    return "#"+x(c.r)+x(c.g)+x(c.b);
+  }
+  function lum(c){
+    function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+    return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b);
+  }
+  function contrast(a,b){
+    var l1=lum(a),l2=lum(b);
+    if(l1<l2){var t=l1;l1=l2;l2=t;}
+    return (l1+0.05)/(l2+0.05);
+  }
+  function rgbToHsl(c){
+    var r=c.r/255,g=c.g/255,b=c.b/255;
+    var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2;
+    if(mx!==mn){var d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+      if(mx===r)h=(g-b)/d+(g<b?6:0);else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;}
+    return{h:h,s:s,l:l};
+  }
+  function hslToRgb(h,s,l){
+    h=((h%360)+360)%360/360;
+    function f(p,q,t){if(t<0)t+=1;if(t>1)t-=1;
+      if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}
+    if(s===0){var v=Math.round(l*255);return{r:v,g:v,b:v,a:1};}
+    var q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;
+    return{r:Math.round(f(p,q,h+1/3)*255),g:Math.round(f(p,q,h)*255),b:Math.round(f(p,q,h-1/3)*255),a:1};
+  }
+  /* 协调色：按背景色相取互补/邻近色，自动调明暗到达标对比 */
+  function harmony(bg,hueShift,sat){
+    var hsl=rgbToHsl(bg),dark=lum(bg)<0.18;
+    var l=dark?0.92:0.12,c=null;
+    for(var i=0;i<24;i++){
+      c=hslToRgb(hsl.h+hueShift,sat,l);
+      if(contrast(c,bg)>=4.5)break;
+      l+=dark?-0.035:0.035;
+      if(l<0.03||l>0.97)break;
+    }
+    return c;
+  }
+  var PROJECT_COLORS={
+    jianlong:[["#0e4d33","剑龙深绿"],["#f2762e","日出橙"],["#fdf3e3","云海米白"]],
+    dongna:[["#2e6b34","田园绿"],["#c0271b","壮锦红"],["#b5791f","铜鼓金"],["#fff8ec","稻田米白"]],
+    funa:[["#0a2e22","深墨绿"],["#2e7d6b","溪流青"],["#a8d8c8","雾林浅青"],["#eef7f2","雾白"]],
+    general:[["#14532d","深绿"],["#c0271b","中国红"],["#2b6cb0","湖蓝"],["#b5791f","鎏金"]]
+  };
+  function recommend(bg,project,themeColors){
+    var white={r:255,g:255,b:255,a:1},ink={r:24,g:32,b:27,a:1};
+    var cw=contrast(white,bg),ci=contrast(ink,bg);
+    var best=cw>=ci?{c:white,name:"纯白",why:"最清晰"}:{c:ink,name:"墨黑",why:"最清晰"};
+    var list=[best];
+    var pool=[];
+    (themeColors||[]).forEach(function(x){pool.push(x)});
+    (PROJECT_COLORS[project]||PROJECT_COLORS.general).forEach(function(x){pool.push(x)});
+    pool.push(["#fdf3e3","暖米白"],["#1f2a24","深墨"],["#ffffff","纯白"],["#111111","纯黑"]);
+    pool.forEach(function(x){
+      var c=parseColor(x[0]);if(!c)return;
+      if(contrast(c,bg)>=4.5)list.push({c:c,name:x[1],why:"主题色"});
+    });
+    [[180,0.55,"互补色"],[32,0.5,"邻近色"],[-32,0.5,"邻近色"]].forEach(function(x){
+      var c=harmony(bg,x[0],x[1]);
+      if(c&&contrast(c,bg)>=4.5)list.push({c:c,name:x[2],why:"和背景协调"});
+    });
+    var seen={},out=[];
+    list.forEach(function(x){
+      var hex=toHex(x.c);
+      if(seen[hex])return;seen[hex]=1;
+      out.push({hex:hex,name:x.name,why:x.why,ratio:contrast(x.c,bg)});
+    });
+    return out.slice(0,6);
+  }
+  function reasonText(bg){
+    var l=lum(bg);
+    if(l<0.08)return "这是深色底，用白字/浅色字最清晰，深色字会糊在底里。";
+    if(l<0.25)return "底色偏深，优先浅色字；下面都按对比度算过，达标才推荐。";
+    if(l>0.55)return "这是浅色底，用深色字最清晰，白字会看不见。";
+    return "底色明暗居中，黑白都行，下面按对比度从高到低排，挑达标的。";
+  }
+  function recoHTML(bg,curColor,project,themeColors,attr){
+    var recs=recommend(bg,project,themeColors);
+    var bgHex=toHex(bg);
+    var h='<div class="v61-reco-title"><span class="v61-bgdot" style="background:'+bgHex+'"></span>按背景推荐字体色</div>';
+    h+='<div class="v61-reco-reason">'+reasonText(bg)+'（背景 '+bgHex+'）</div>';
+    h+='<div class="v61-reco-row">'+recs.map(function(r){
+      return '<button type="button" class="v61-reco-card" '+attr+'="'+r.hex+'" style="background:'+bgHex+';color:'+r.hex+'" title="'+r.name+' '+r.hex+' · '+r.why+' · 对比 '+r.ratio.toFixed(1)+':1">'
+        +'<span class="zi">字</span><span class="nm">'+r.name+'<br>'+r.ratio.toFixed(1)+':1</span></button>';
+    }).join("")+'</div>';
+    if(curColor){
+      var ratio=contrast(curColor,bg);
+      if(ratio<4.5)h+='<div class="v61-reco-warn">⚠ 现在的字色对比只有 '+ratio.toFixed(1)+':1，容易看不清，建议换上面推荐色。</div>';
+      else if(ratio>=7)h+='<div class="v61-reco-ok">现在字色对比 '+ratio.toFixed(1)+':1，很清晰。</div>';
+      else h+='<div class="v61-reco-ok">现在字色对比 '+ratio.toFixed(1)+':1，可以看清。</div>';
+    }
+    return h;
+  }
+
+  /* ---------- 文章：按选中文字/块所在背景 ---------- */
+  function articleBgAndColor(){
+    var pv=document.getElementById("articlePreview");
+    if(!pv)return null;
+    var el=null;
+    if(typeof v3Field!=="undefined"&&v3Field)el=pv.querySelector('[data-edit="'+v3Field+'"]');
+    if(!el&&typeof v3Block!=="undefined"&&v3Block)el=pv.querySelector('.v3-block[data-block="'+v3Block+'"]');
+    if(!el)el=pv.querySelector(".v3-block.v3-selected")||pv;
+    var cur=null;
+    try{cur=parseColor(getComputedStyle(el).color)}catch(e){}
+    /* 收集从文字到文章底的每一层背景色，半透明层（如选中高亮）与下层合成，不当成实底 */
+    var layers=[],node=el;
+    while(node&&node!==document.body){
+      var cs=null;
+      try{cs=getComputedStyle(node)}catch(e){}
+      if(cs){
+        var img=cs.backgroundImage||"";
+        if(img.indexOf("gradient")>=0){
+          var cols=img.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{6}/g)||[];
+          var parsed=cols.map(parseColor).filter(function(x){return x&&x.a>0.05});
+          if(parsed.length){
+            var avg={r:0,g:0,b:0,a:0};
+            parsed.forEach(function(x){avg.r+=x.r/parsed.length;avg.g+=x.g/parsed.length;avg.b+=x.b/parsed.length;avg.a+=x.a/parsed.length;});
+            layers.push(avg);
+          }
+        }
+        var c=parseColor(cs.backgroundColor);
+        /* 编辑态白色高亮是编辑器效果不是文章底色，忽略；真实段落底色是不透明的，照常算 */
+        if(c&&c.a>0.03&&!(node===el&&node.dataset&&node.dataset.edit&&c.a<0.9))layers.push(c);
+      }
+      if(node===pv)break;
+      node=node.parentElement;
+    }
+    var t=(typeof themeById==="function"&&typeof article!=="undefined")?themeById(article.themeId):null;
+    var bg=parseColor((typeof article!=="undefined"&&article.bgColor)||(t&&t.bg)||"#ffffff")||{r:255,g:255,b:255,a:1};
+    for(var li=layers.length-1;li>=0;li--){
+      var L=layers[li],a=Math.max(0,Math.min(1,L.a));
+      bg={r:L.r*a+bg.r*(1-a),g:L.g*a+bg.g*(1-a),b:L.b*a+bg.b*(1-a),a:1};
+    }
+    return{bg:bg,cur:cur};
+  }
+  function renderArticleReco(){
+    var panel=document.getElementById("ddColor");
+    if(!panel)return;
+    var box=document.getElementById("v61RecoArticle");
+    if(!box){
+      box=document.createElement("div");box.className="v61-reco";box.id="v61RecoArticle";
+      panel.insertBefore(box,panel.firstChild);
+    }
+    var info=articleBgAndColor();
+    if(!info){box.innerHTML="";return;}
+    var t=(typeof themeById==="function"&&typeof article!=="undefined")?themeById(article.themeId):null;
+    var themeColors=t?[[t.primary,"主题主色"],[t.accent,"主题强调"],[t.deep,"主题深色"],[t.text,"主题字色"]].filter(function(x){return x[0]}):[];
+    var project=(typeof globalProject!=="undefined"&&PROJECT_COLORS[globalProject])?globalProject:"general";
+    box.innerHTML=recoHTML(info.bg,info.cur,project,themeColors,"data-v3color");
+  }
+
+  /* ---------- 封面：背景（含照片）取平均色 ---------- */
+  function coverBgAverage(L){
+    try{
+      var w=180,h=Math.max(40,Math.round(180*cover.h/cover.w));
+      var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      var ctx=cv.getContext("2d");
+      drawBackground(ctx,w,h,cover.bg,coverPhotoImg);
+      var cx=L?L.x/cover.w*w:w/2,cy=L?L.y/cover.h*h:h/2;
+      var rw=Math.max(24,w*0.34),rh=Math.max(18,h*0.4);
+      var x0=Math.max(0,Math.min(w-rw,cx-rw/2)),y0=Math.max(0,Math.min(h-rh,cy-rh/2));
+      var data=ctx.getImageData(Math.round(x0),Math.round(y0),Math.round(rw),Math.round(rh)).data;
+      var r=0,g=0,b=0,n=0;
+      for(var i=0;i<data.length;i+=16){r+=data[i];g+=data[i+1];b+=data[i+2];n++;}
+      if(!n)return null;
+      return{r:r/n,g:g/n,b:b/n,a:1};
+    }catch(e){return null;}
+  }
+  function renderCoverReco(){
+    var panel=document.getElementById("ddCoverColor");
+    if(!panel||typeof selectedId==="undefined"||!selectedId||selectedId===BG_SELECTED_ID)return;
+    var L=findLayer(selectedId);
+    if(!L)return;
+    var box=panel.querySelector(".v61-reco");
+    if(!box){
+      box=document.createElement("div");box.className="v61-reco";
+      panel.insertBefore(box,panel.firstChild);
+    }
+    var bg=coverBgAverage(L)||parseColor("#14532d");
+    var project=(typeof globalProject!=="undefined"&&PROJECT_COLORS[globalProject])?globalProject:"general";
+    box.innerHTML=recoHTML(bg,parseColor(L.color),project,[],"data-v61-cover-color");
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-v61-cover-color]");
+    if(b){
+      e.preventDefault();e.stopPropagation();
+      if(typeof selectedId==="undefined"||!selectedId)return;
+      var L=findLayer(selectedId);if(!L)return;
+      pushHistory();
+      L.color=b.dataset.v61CoverColor;
+      renderCover();renderLayerList();renderSelPanel();saveDrafts();
+      toast("已换成推荐字色 "+L.color+"。");
+      return;
+    }
+    if(e.target.closest&&e.target.closest('[data-dd-btn="ddColor"]'))setTimeout(renderArticleReco,30);
+    if(e.target.closest&&e.target.closest('[data-dd-btn="ddCoverColor"]'))setTimeout(renderCoverReco,30);
+  },true);
+  /* 选字/选块变化后，若颜色下拉开着就刷新推荐 */
+  document.addEventListener("pointerup",function(){
+    var p=document.getElementById("ddColor");
+    if(p&&p.classList.contains("show"))setTimeout(renderArticleReco,60);
+  },true);
+  document.addEventListener("selectionchange",function(){
+    var p=document.getElementById("ddColor");
+    if(p&&p.classList.contains("show"))setTimeout(renderArticleReco,80);
+  });
+  /* 封面属性面板重渲染后补推荐（面板每次选中都重建） */
+  function watchCover(){
+    var sp=document.getElementById("selPanel");
+    if(!sp)return;
+    new MutationObserver(function(){
+      if(document.getElementById("ddCoverColor"))renderCoverReco();
+    }).observe(sp,{childList:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){renderArticleReco();watchCover();});
+  else{renderArticleReco();watchCover();}
+  window.__v61Reco={recommend:recommend,contrast:contrast,parseColor:parseColor,renderArticleReco:renderArticleReco,renderCoverReco:renderCoverReco};
 })();
 </script>
 

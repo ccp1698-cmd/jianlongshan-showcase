@@ -632,7 +632,7 @@ body.hide-right .right-panel{display:none}
         <div class="stage">
           <div class="size-row" id="sizeRow" role="group" aria-label="封面尺寸"></div>
           <canvas id="coverCanvas" width="900" height="383" aria-label="封面编辑区，可以拖动里面的元素和文字"></canvas>
-          <div class="stage-meta" id="stageMeta">点画布里的文字或元素就能选中，拖动换位置，拖右下角小方块改大小。</div>
+          <div class="stage-meta" id="stageMeta">点背景换背景，点文字或元素选中，拖动换位置，拖右下角小方块改大小。</div>
         </div>
       </div>
       <div class="zoom-bar" aria-label="画布缩放">
@@ -664,7 +664,7 @@ body.hide-right .right-panel{display:none}
     <div id="rightCover">
       <div class="panel-head"><h2>属性</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
       <div class="page-body">
-        <div id="selPanel"><p class="hint">还没有选中。点画布里的文字或元素，这里会显示它的字体、大小、颜色等设置；或者点下面清单里的一行。</p></div>
+        <div id="selPanel"><p class="hint">还没有选中。点画布背景就能换背景，点文字或元素改它的字体、大小、颜色；或者点下面清单里的一行。</p></div>
         <div class="divider-line"></div>
         <div class="sec-title">封面里有什么（从上到下）</div>
         <div class="layer-list" id="layerList"></div>
@@ -1725,6 +1725,8 @@ var cover={w:900,h:383,sizeId:"wide",
   bg:{type:"preset",presetId:"bg-yunhai",color:"#14532d",photo:"",scale:100,x:0,y:0,dark:28,vig:30,blur:0},
   layers:[]};
 var coverPhotoImg=null, selectedId=null;
+var BG_SELECTED_ID="__bg__"; /* 背景也是一个可选中对象：点画布背景，右侧直接出背景设置 */
+var coverDragMoved=false; /* 本次画布按下是否拖动过（区分点击与拖动，手机端拖完不弹抽屉） */
 /* 撤销/重做：封面与文章各一条历史栈，上限 50 步。
    图片 dataURL 在快照里只存引用标记，原文只在共享表里留一份，避免每步全量复制。 */
 var histStacks={cover:{undo:[],redo:[]},article:{undo:[],redo:[]}};
@@ -1819,6 +1821,10 @@ function renderCoverTo(ctx,w,h,scale,withSelection){
   ctx.save();ctx.scale(scale,scale);
   drawBackground(ctx,w,h,cover.bg,coverPhotoImg);
   cover.layers.forEach(function(L){drawLayer(ctx,L)});
+  if(withSelection&&selectedId===BG_SELECTED_ID){
+    ctx.save();ctx.strokeStyle="#e7c65a";ctx.lineWidth=3/scale+1;ctx.setLineDash([10,7]);
+    ctx.strokeRect(4,4,w-8,h-8);ctx.restore();
+  }
   if(withSelection&&selectedId){
     var L=findLayer(selectedId);
     if(L){
@@ -1855,7 +1861,7 @@ function fitCoverCanvas(){
   cv.style.width=Math.round(cover.w*scale)+"px";
   cv.style.height=Math.round(cover.h*scale)+"px";
   var zl=$("#zoomLabel");if(zl)zl.textContent=(coverZoom==null?"适应 ":"")+Math.round(scale*100)+"%";
-  $("#stageMeta").textContent="当前尺寸 "+cover.w+"×"+cover.h+"（导出为 2 倍高清 "+(cover.w*2)+"×"+(cover.h*2)+"）。点文字或元素选中，拖动换位置，拖右下角小方块改大小。";
+  $("#stageMeta").textContent="当前尺寸 "+cover.w+"×"+cover.h+"（导出为 2 倍高清 "+(cover.w*2)+"×"+(cover.h*2)+"）。点背景换背景，点文字或元素选中，拖动换位置，拖右下角小方块改大小。";
 }
 function snapshotState(mode){
   var obj=(mode==="cover")?cover:article;
@@ -1926,7 +1932,8 @@ function applyHistoryState(mode,snap){
   try{
     var obj=parseSnapshot(snap);
     if(mode==="cover"){
-      cover=obj;selectedId=null;
+      var wasBg=(selectedId===BG_SELECTED_ID);
+      cover=obj;selectedId=wasBg?BG_SELECTED_ID:null;
       loadCoverPhoto(function(){renderCover();renderLayerList();renderSelPanel();syncBgControls();syncSizeRow()});
       renderCover();renderLayerList();renderSelPanel();syncBgControls();syncSizeRow();
     }else{
@@ -2035,6 +2042,7 @@ function buildCoverUI(){
     btn.addEventListener("click",function(){
       pushHistory();cover.bg.type="preset";cover.bg.presetId=p.id;
       renderCover();syncBgControls();saveDrafts();
+      if(selectedId===BG_SELECTED_ID)renderSelPanel();
     });
     bg.appendChild(btn);
   });
@@ -2045,10 +2053,12 @@ function buildCoverUI(){
     var b=e.target.closest("[data-bgcolor]");if(!b)return;
     pushHistory();cover.bg.type="color";cover.bg.color=b.dataset.bgcolor;
     renderCover();syncBgControls();saveDrafts();
+    if(selectedId===BG_SELECTED_ID)renderSelPanel();
   });
   $("#bgColorPick").addEventListener("input",function(e){
     pushHistoryFor("cover","bgColorPick");
     cover.bg.type="color";cover.bg.color=e.target.value;renderCover();
+    var rp=document.querySelector("[data-sel-bg-colorpick]");if(rp)rp.value=e.target.value;
   });
   $("#bgColorPick").addEventListener("change",function(){saveDrafts()});
 
@@ -2114,6 +2124,7 @@ function buildCoverUI(){
       cover.bg.type="photo";cover.bg.photo=dataUrl;coverPhotoImg=img;
       cover.bg.scale=100;cover.bg.x=0;cover.bg.y=0;
       renderCover();syncBgControls();saveDrafts();
+      if(selectedId===BG_SELECTED_ID)renderSelPanel();
       toast("照片已作背景。字看不清时，把「压暗一点」拉大。");
     });
     e.target.value="";
@@ -2150,6 +2161,8 @@ function syncBgControls(){
     var input=document.getElementById(id);if(!input)return;
     input.value=map[id];
     document.getElementById(id+"Out").textContent=map[id]+((id==="bgScale"||id==="bgDark"||id==="bgVig")?"%":"");
+    var r=document.querySelector('[data-bg-slider="'+id+'"]');
+    if(r){r.value=map[id];var ro=r.parentElement.querySelector("output");if(ro)ro.textContent=map[id]+((id==="bgScale"||id==="bgDark"||id==="bgVig")?"%":"");}
   });
 }
 function renderTplGrid(cat){
@@ -2219,7 +2232,6 @@ function exportCover(kind){
 }
 function renderLayerList(){
   var list=$("#layerList");
-  if(!cover.layers.length){list.innerHTML='<p class="hint">封面里还没有东西，先套个模板或加元素、加文字。</p>';return}
   list.innerHTML="";
   cover.layers.slice().reverse().forEach(function(L){
     var b=document.createElement("button");
@@ -2231,14 +2243,108 @@ function renderLayerList(){
     });
     list.appendChild(b);
   });
+  var bgBtn=document.createElement("button");
+  bgBtn.className="layer-item"+(selectedId===BG_SELECTED_ID?" on":"");
+  bgBtn.innerHTML='<span class="lk">背景</span><span class="ln">'+esc(coverBgName())+'</span>';
+  bgBtn.addEventListener("click",function(){
+    selectedId=BG_SELECTED_ID;renderCover();renderLayerList();renderSelPanel();
+  });
+  list.appendChild(bgBtn);
+  if(!cover.layers.length){
+    var tip=document.createElement("p");tip.className="hint";
+    tip.textContent="封面里还没有文字元素，先套个模板或加元素、加文字。";
+    list.appendChild(tip);
+  }
+}
+function coverBgName(){
+  if(cover.bg.type==="photo")return "照片背景";
+  if(cover.bg.type==="color")return "纯色背景 "+cover.bg.color;
+  return bgById(cover.bg.presetId).name;
 }
 function sliderRowHTML(label,id,min,max,val,unit,withNum){
   if(withNum)return '<div class="slider-row with-num"><span>'+label+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"><input type="number" id="'+id+'Num" min="'+min+'" max="'+max+'" step="1" value="'+val+'" aria-label="'+label+'，'+min+'到'+max+'"></div>';
   return '<div class="slider-row"><span>'+label+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"><output id="'+id+'Out">'+val+(unit||"")+'</output></div>';
 }
+function renderBgSelPanel(panel){
+  var h='<p class="hint" style="margin-top:0">已选中：<b>背景</b>（'+esc(coverBgName())+'）。点下面任意一款立刻换，不用去左边找。</p>';
+  h+='<div class="sec-title" style="margin-top:6px">现成背景（点一下就换）</div>';
+  h+='<div class="thumb-grid cols4" id="selBgGrid"></div>';
+  h+='<div class="sec-title">用自己的照片作背景</div>';
+  h+='<label class="btn primary" style="width:100%">上传照片作背景<input type="file" accept="image/*" class="hidden-file" data-sel-bg-photo></label>';
+  if(cover.bg.type==="photo"){
+    h+='<div style="margin-top:10px">';
+    h+=sliderRowHTML("照片大小","selBgScale",60,260,cover.bg.scale,"%");
+    h+=sliderRowHTML("左右移动","selBgX",-50,50,cover.bg.x);
+    h+=sliderRowHTML("上下移动","selBgY",-50,50,cover.bg.y);
+    h+=sliderRowHTML("压暗一点","selBgDark",0,75,cover.bg.dark,"%");
+    h+=sliderRowHTML("边缘暗角","selBgVig",0,80,cover.bg.vig,"%");
+    h+=sliderRowHTML("背景模糊","selBgBlur",0,18,cover.bg.blur);
+    h+='<p class="hint">也可以直接在画布上拖动照片换位置。字看不清时，把「压暗一点」拉大。</p></div>';
+  }
+  h+='<div class="sec-title">纯色背景</div>';
+  h+='<div class="swatch-row">'+BG_COLORS.map(function(c){
+    return '<button class="swatch'+(cover.bg.type==="color"&&cover.bg.color===c?" on":"")+'" data-sel-bgcolor="'+c+'" style="background:'+c+'" aria-label="纯色背景 '+c+'"></button>';
+  }).join("")+'</div>';
+  h+='<div class="swatch-row" style="margin-top:10px"><span style="font-size:13.5px">自己选颜色</span>'+
+     '<input type="color" data-sel-bg-colorpick value="'+(/^#[0-9a-fA-F]{6}$/.test(cover.bg.color||"")?cover.bg.color:"#14532d")+'" aria-label="选择纯色背景颜色"></div>';
+  panel.innerHTML=h;
+  var grid=panel.querySelector("#selBgGrid");
+  BG_PRESETS.forEach(function(pr){
+    var btn=document.createElement("button");
+    btn.className="thumb"+(cover.bg.type==="preset"&&cover.bg.presetId===pr.id?" on":"");
+    btn.title=pr.name;btn.dataset.selBgPreset=pr.id;
+    btn.innerHTML='<canvas width="180" height="110"></canvas><span class="tname">'+esc(pr.name)+'</span>';
+    drawBackground(btn.querySelector("canvas").getContext("2d"),180,110,{type:"preset",presetId:pr.id},null);
+    btn.addEventListener("click",function(){
+      if(cover.bg.type==="preset"&&cover.bg.presetId===pr.id)return;
+      pushHistory();cover.bg.type="preset";cover.bg.presetId=pr.id;
+      renderCover();syncBgControls();saveDrafts();renderLayerList();renderSelPanel();
+    });
+    grid.appendChild(btn);
+  });
+  panel.querySelectorAll("[data-sel-bgcolor]").forEach(function(b){
+    b.addEventListener("click",function(){
+      pushHistory();cover.bg.type="color";cover.bg.color=b.dataset.selBgcolor;
+      renderCover();syncBgControls();saveDrafts();renderLayerList();renderSelPanel();
+    });
+  });
+  var pick=panel.querySelector("[data-sel-bg-colorpick]");
+  if(pick){
+    pick.addEventListener("input",function(e){
+      pushHistoryFor("cover","bgColorPick");
+      cover.bg.type="color";cover.bg.color=e.target.value;renderCover();
+      var lp=$("#bgColorPick");if(lp)lp.value=e.target.value;
+    });
+    pick.addEventListener("change",function(){saveDrafts();renderLayerList();renderSelPanel()});
+  }
+  var photo=panel.querySelector("[data-sel-bg-photo]");
+  if(photo)photo.addEventListener("change",function(e){
+    var file=e.target.files[0];e.target.value="";if(!file)return;
+    readImageFile(file,1600,function(dataUrl,img){
+      pushHistory();
+      cover.bg.type="photo";cover.bg.photo=dataUrl;coverPhotoImg=img;
+      cover.bg.scale=100;cover.bg.x=0;cover.bg.y=0;
+      renderCover();syncBgControls();saveDrafts();renderLayerList();renderSelPanel();
+      toast("照片已作背景。字看不清时，把「压暗一点」拉大。");
+    });
+  });
+  [["selBgScale","bgScale","scale","%"],["selBgX","bgX","x",""],["selBgY","bgY","y",""],
+   ["selBgDark","bgDark","dark","%"],["selBgVig","bgVig","vig","%"],["selBgBlur","bgBlur","blur",""]].forEach(function(t){
+    var input=document.getElementById(t[0]);if(!input)return;
+    input.dataset.bgSlider=t[1];
+    input.addEventListener("input",function(){
+      pushHistoryFor("cover","bg:"+t[1]);
+      cover.bg[t[2]]=+input.value;
+      var out=document.getElementById(t[0]+"Out");if(out)out.textContent=input.value+t[3];
+      renderCover();syncBgControls();
+    });
+    input.addEventListener("change",function(){saveDrafts()});
+  });
+}
 function renderSelPanel(){
   var panel=$("#selPanel"),L=findLayer(selectedId);
-  if(!L){panel.innerHTML='<p class="hint">还没有选中。点画布里的文字或元素，或者点下面清单里的一行。</p>';return}
+  if(selectedId===BG_SELECTED_ID){renderBgSelPanel(panel);return}
+  if(!L){panel.innerHTML='<p class="hint">还没有选中。点画布背景就能换背景，点文字或元素改它的设置；或者点下面清单里的一行。</p>';return}
   var h="";
   if(L.kind==="text"){
     h+='<label class="fl" style="margin-top:0">文字内容（回车换行）</label><textarea id="selText" rows="2">'+esc(L.text)+'</textarea>';
@@ -2362,6 +2468,7 @@ function initCoverPointer(){
     return null;
   }
   cv.addEventListener("pointerdown",function(e){
+    coverDragMoved=false;
     var p=toDesign(e);
     var sel=findLayer(selectedId);
     if(sel){
@@ -2370,6 +2477,7 @@ function initCoverPointer(){
       if(Math.abs(p.x-hx)<34&&Math.abs(p.y-hy)<34){
         drag={mode:"resize",L:sel,startSize:sel.kind==="text"?sel.fontSize:sel.size,
               startDist:Math.max(10,Math.hypot(p.x-sel.x,p.y-sel.y)),before:snapshotState("cover"),histPushed:false};
+        drag.startClientX=e.clientX;drag.startClientY=e.clientY;
         cv.setPointerCapture(e.pointerId);e.preventDefault();return;
       }
     }
@@ -2378,14 +2486,24 @@ function initCoverPointer(){
       if(L.id!==selectedId){selectedId=L.id;renderLayerList();renderSelPanel()}
       drag={mode:"move",L:L,dx:p.x-L.x,dy:p.y-L.y,moved:false,startX:L.x,startY:L.y,before:snapshotState("cover"),histPushed:false};
     }else{
-      selectedId=null;renderLayerList();renderSelPanel();
+      /* 点画布背景（没点中文字/元素）= 选中背景，右侧直接出背景设置 */
+      if(selectedId!==BG_SELECTED_ID){selectedId=BG_SELECTED_ID;renderLayerList();renderSelPanel()}
       if(cover.bg.type==="photo")drag={mode:"bg",sx:p.x,sy:p.y,bx:cover.bg.x,by:cover.bg.y,before:snapshotState("cover"),histPushed:false};
     }
+    if(!isMobile()&&document.body.classList.contains("hide-right")){
+      document.body.classList.remove("hide-right");
+      try{localStorage.setItem("wx-tool-hide-right","0")}catch(err){}
+      var rb=$("#collapseRight");if(rb)rb.textContent="›";
+      setTimeout(fitCoverCanvas,40);
+    }
+    if(drag){drag.startClientX=e.clientX;drag.startClientY=e.clientY}
     cv.setPointerCapture(e.pointerId);e.preventDefault();renderCover();
   });
   cv.addEventListener("pointermove",function(e){
     if(!drag)return;
     var p=toDesign(e);
+    if(drag.startClientX==null){drag.startClientX=e.clientX;drag.startClientY=e.clientY}
+    if(Math.hypot(e.clientX-drag.startClientX,e.clientY-drag.startClientY)>6)coverDragMoved=true;
     if(drag.mode==="move"){
       drag.L.x=clamp(p.x-drag.dx,-80,cover.w+80);
       drag.L.y=clamp(p.y-drag.dy,-60,cover.h+60);
@@ -2410,7 +2528,7 @@ function initCoverPointer(){
     renderCover();
   });
   function endDrag(){
-    if(drag&&drag.moved){saveDrafts();renderLayerList();renderSelPanel()}
+    if(drag&&drag.moved){saveDrafts();renderLayerList();if(drag.mode!=="bg")renderSelPanel();else syncBgControls()}
     drag=null;
   }
   cv.addEventListener("pointerup",endDrag);
@@ -3259,7 +3377,7 @@ function bindV2(){
   filterGrid("compSearch","compGrid");
   /* 手机端选中元素后打开属性抽屉 */
   $("#coverCanvas").addEventListener("pointerup",function(){
-    if(isMobile()&&selectedId)setTimeout(function(){openSheet("right")},60);
+    if(isMobile()&&selectedId&&!coverDragMoved)setTimeout(function(){openSheet("right")},60);
   });
   $("#layerList").addEventListener("click",function(){
     if(isMobile())setTimeout(function(){openSheet("right")},60);

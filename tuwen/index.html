@@ -1480,19 +1480,51 @@ function projectStyleNote(id){
 
 /* 杂志七色（2026-12-25）：色带谱系取自用户参考图，版式按 Editorial 规则自写 */
 var MAG_PALETTES=[
- {id:"coral",name:"珊瑚红",en:"CORAL · EDITORIAL",colors:["#D14139","#F4C7AD","#FDECDA","#AC7562"],labels:["珊瑚红","暖杏日光","奶油米白","原木暖棕"],bg:"#fdf3e7",soft:"#fdecda",ink:"#2b211c",primary:"#d14139",accent:"#ac7562",deep:"#8a2a24",muted:"#9a7d6d"},
- {id:"sky",name:"晴空蓝",en:"SKY · EDITORIAL",colors:["#F2C21A","#62A2D8","#A7C2DF","#25416C"],labels:["明黄","晴空钴蓝","天雾浅蓝","深海蓝"],bg:"#eef4fb",soft:"#dbe9f6",ink:"#1e2a38",primary:"#25416c",accent:"#62a2d8",deep:"#1b3050",muted:"#7186a0"},
- {id:"berry",name:"莓果红",en:"BERRY · EDITORIAL",colors:["#8E2230","#CA998A","#F7E0D8","#5B3A2E"],labels:["莓果红","粉金日光","柔粉米白","书房木色"],bg:"#faf0ec",soft:"#f7e0d8",ink:"#33231f",primary:"#8e2230",accent:"#ca998a",deep:"#5b3a2e",muted:"#9c7f74"},
- {id:"mint",name:"薄荷绿",en:"MINT · EDITORIAL",colors:["#F07A2A","#F2C230","#8EB39F","#2F6B52"],labels:["橘红","明黄","薄荷青绿","祖母绿"],bg:"#eef7f1",soft:"#ddefe4",ink:"#22332b",primary:"#2f6b52",accent:"#f07a2a",deep:"#1f4d3a",muted:"#718a7d"},
- {id:"cobalt",name:"钴蓝橙",en:"COBALT · EDITORIAL",colors:["#2C4A8C","#F2B33D","#CC954F","#A95516"],labels:["钴蓝","暖鹅黄","琥珀橙","陶土橙"],bg:"#fdf6e3",soft:"#f7ead0",ink:"#2a2f3a",primary:"#2c4a8c",accent:"#a95516",deep:"#1e3566",muted:"#8a8268"},
- {id:"lavender",name:"薰衣草紫",en:"LAVENDER · EDITORIAL",colors:["#F2C230","#C8327A","#A994D0","#533E8C"],labels:["鹅黄","玫红","浅薰衣草紫","深紫罗兰"],bg:"#f3effa",soft:"#e6def5",ink:"#2e2a3d",primary:"#533e8c",accent:"#c8327a",deep:"#3d2d68",muted:"#857ca3"},
- {id:"french",name:"法式红",en:"FRENCH RED · EDITORIAL",colors:["#C8402F","#F6E6DA","#EC977C","#8F2E27"],labels:["法式正红","奶油白","珊瑚粉桃","陶土玫红"],bg:"#fbf0ea",soft:"#f6e6da",ink:"#33231f",primary:"#c8402f",accent:"#ec977c",deep:"#8f2e27",muted:"#9c7a6d"}
+ {id:"coral",name:"珊瑚红",en:"CORAL · EDITORIAL",colors:["#D14139","#F4C7AD","#FDECDA","#AC7562"],labels:["珊瑚红外套","暖杏日光","奶油米白","原木暖棕"],bg:"#fdf3e7",soft:"#fdecda",ink:"#2b211c",primary:"#d14139",accent:"#ac7562",deep:"#8a2a24",muted:"#9a7d6d"},
+ {id:"sky",name:"晴空蓝",en:"SKY · EDITORIAL",colors:["#F2C21A","#62A2D8","#A7C2DF","#25416C"],labels:["明黄外套","晴空钴蓝","天雾浅蓝","深海蓝裤"],bg:"#eef4fb",soft:"#dbe9f6",ink:"#1e2a38",primary:"#25416c",accent:"#62a2d8",deep:"#1b3050",muted:"#7186a0"},
+ {id:"berry",name:"莓果红",en:"BERRY · EDITORIAL",colors:["#8E2230","#CA998A","#F7E0D8","#5B3A2E"],labels:["莓果红裙","粉金日光","柔粉米白","书房木色"],bg:"#faf0ec",soft:"#f7e0d8",ink:"#33231f",primary:"#8e2230",accent:"#ca998a",deep:"#5b3a2e",muted:"#9c7f74"},
+ {id:"mint",name:"薄荷绿",en:"MINT · EDITORIAL",colors:["#F07A2A","#F2C230","#8EB39F","#2F6B52"],labels:["橘红外套","明黄长裤","薄荷青绿","祖母绿植"],bg:"#eef7f1",soft:"#ddefe4",ink:"#22332b",primary:"#2f6b52",accent:"#f07a2a",deep:"#1f4d3a",muted:"#718a7d"},
+ {id:"cobalt",name:"钴蓝橙",en:"COBALT · EDITORIAL",colors:["#2C4A8C","#F2B33D","#CC954F","#A95516"],labels:["钴蓝针织","暖鹅黄色","琥珀橙墙","陶土橙块"],bg:"#fdf6e3",soft:"#f7ead0",ink:"#2a2f3a",primary:"#2c4a8c",accent:"#a95516",deep:"#1e3566",muted:"#8a8268"},
+ {id:"lavender",name:"薰衣草紫",en:"LAVENDER · EDITORIAL",colors:["#F2C230","#C8327A","#A994D0","#533E8C"],labels:["鹅黄大衣","玫红围巾","浅薰衣草紫","深紫罗兰"],bg:"#f3effa",soft:"#e6def5",ink:"#2e2a3d",primary:"#533e8c",accent:"#c8327a",deep:"#3d2d68",muted:"#857ca3"},
+ {id:"french",name:"法式红",en:"FRENCH RED · EDITORIAL",colors:["#C8402F","#F6E6DA","#EC977C","#8F2E27"],labels:["法式正红","奶油白拼色","珊瑚粉桃","陶土玫红"],bg:"#fbf0ea",soft:"#f6e6da",ink:"#33231f",primary:"#c8402f",accent:"#ec977c",deep:"#8f2e27",muted:"#9c7a6d"}
 ];
 function magPaletteByPack(id){
   if(!id||id.indexOf("mag-")!==0)return null;
   var k=id.slice(4);
   for(var i=0;i<MAG_PALETTES.length;i++)if(MAG_PALETTES[i].id===k)return MAG_PALETTES[i];
   return null;
+}
+/* 杂志颜色固定（2026-12-25 用户定）：每个模板固定它写的颜色选择——
+   色带四色/纸面/主色/强调色以 MAG_PALETTES 为准，项目色、配方、换版式、
+   一键美化、切项目、单独换背景/装饰、自定义主题色都不能冲掉。
+   只有用户明确点选另一套风格/主题才离开杂志模板。 */
+function magCurrent(a){return (a&&typeof magPaletteByPack==="function")?magPaletteByPack(a.stylePack):null;}
+function magLockArticle(a,m){
+  m=m||magCurrent(a); if(!a||!m)return null;
+  a.stylePack="mag-"+m.id; a.themeId="mag-"+m.id; a.smartStyle="magazine";
+  a.skeleton="magazine"; a.decorStyle="line"; a.designLang=null;
+  delete a.themeColor;
+  a.bg={type:"color",value:m.bg,color:m.bg}; a.bgColor=m.bg;
+  if(a.contentVisual)a.contentVisual.autoBg=false;
+  a.smartBox={name:"杂志·"+m.name+"框",cardBg:"rgba(255,255,255,.78)",
+    cardBorderColor:m.primary,cardBorderWidth:1,cardRadius:18,cardTex:null};
+  a.smartBoxManual=true; a.smartBoxOff=false;
+  a.baseStyle=Object.assign({},a.baseStyle,{pageMargin:22,color:"#4a4a4a"});
+  a.fieldStyles=a.fieldStyles||{};
+  function mf(k,v){a.fieldStyles[k]=Object.assign({},a.fieldStyles[k],v);}
+  mf("eyebrow",{color:m.primary});
+  mf("title",{font:"song",fontPx:34,weight:500,bold:false,letterSpacing:0.7,color:m.ink,align:"left"});
+  mf("subtitle",{color:m.muted,letterSpacing:0,align:"left"});
+  mf("intro",{color:"#4a4a4a"});
+  mf("quote",{color:m.ink}); mf("quoteMark",{color:m.primary});
+  mf("infoTitle",{color:m.primary}); mf("info",{color:"#4a4a4a"});
+  mf("ending",{color:m.ink});
+  (a.sections||[]).forEach(function(sec){
+    sec.hStyle=Object.assign({},sec.hStyle,{fontPx:19,weight:700,bold:true,letterSpacing:0,color:m.ink});
+    sec.bodyStyle=Object.assign({},sec.bodyStyle,{color:"#4a4a4a"});
+    sec.capStyle=Object.assign({},sec.capStyle,{color:m.muted});
+  });
+  return m;
 }
 var THEMES=[
 {id:"jinlv",name:"剑龙山·山脊运动",scene:"年轻运动 · 时尚简约",cat:"高级简约",primary:"#14532d",deep:"#0a2e1f",accent:"#e86a2a",bg:"#ffffff",card:"#ffffff",text:"#1d2b23",muted:"#7c8a80",font:"hei",title:"bar",divider:"hill",cardStyle:"outline",deco:"mountains",keywords:"年轻运动 · 斜切线条 · 日出橙"},
@@ -1523,7 +1555,7 @@ var THEMES=[
 ];
 var THEME_CATS=["全部","节日喜庆","清新自然","高级简约","夜晚氛围"];
 function themeById(id){
-  if(typeof article!=="undefined"&&article&&article.themeColor&&id===article.themeId){
+  if(typeof article!=="undefined"&&article&&article.themeColor&&id===article.themeId&&String(id).indexOf("mag-")!==0){
     var base0=null;
     for(var i0=0;i0<THEMES.length;i0++)if(THEMES[i0].id===id)base0=THEMES[i0];
     if(base0){var o0={};Object.keys(base0).forEach(function(k){o0[k]=base0[k]});
@@ -2338,6 +2370,8 @@ function recipeFor(a,project){
     label:(projectName(project)||"通用")+"·"+names.join(" · ")};
 }
 function recipeTitleFor(a){
+  var _mt=(typeof magCurrent==="function")?magCurrent(a):null;
+  if(_mt)return "杂志·"+_mt.name+" · 色带谱系 · 编号卡";
   return recipeFor(a,(a&&typeof designProject==="function")?designProject(a):"general").label;
 }
 function recipeApply(D,a,project){
@@ -2755,7 +2789,7 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     return '<div style="margin:'+(idx===0?2:6)+'px 0 10px;display:flex;align-items:flex-start;gap:14px;">'
       +'<span style="font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:34px;line-height:1.1;font-weight:500;color:'+(D.vPrimary||t.primary)+';flex:none;">'+richText(_mn,t,forCopy)+'</span>'
       +'<span style="display:block;width:1px;align-self:stretch;background:'+hexA(D.vPrimary||t.primary,.25)+';flex:none;"></span>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+(D.vDeep||t.deep)+';line-height:1.5;letter-spacing:.02em;padding-top:5px;'+ex20+'">'+txt+'</span></div>';
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+(D.vDeep||t.deep)+';line-height:1.5;letter-spacing:.02em;padding-top:5px;'+ex20.replace(/color:[^;]+;/g,"")+'">'+txt+'</span></div>';
   }
   /* v7.13 taste: skip 01/02, decorative rules, eyebrows. Heading 24, grouped subtitle line 16 muted. */
   if(D.sectionKind==="ed-left"||D.sectionKind==="ed-center"||D.sectionKind==="ed-timeline"){
@@ -3364,6 +3398,8 @@ function themePreviewHTML(t){
 }
 function v57H(a,k){return !!(a&&a.hiddenFields&&a.hiddenFields[k])}
 function articleBgCss(a,t,forCopy){
+  if(typeof ACTIVE_DESIGN!=="undefined"&&ACTIVE_DESIGN&&ACTIVE_DESIGN.mag)
+    return "background:"+ACTIVE_DESIGN.mag.bg+";";
   var bg=a&&a.bg;
   var _vis=(typeof ACTIVE_DESIGN!=="undefined"&&ACTIVE_DESIGN&&ACTIVE_DESIGN.visual)||null;
   var _autoBg=!!(a&&a.contentVisual&&a.contentVisual.autoBg);
@@ -3394,8 +3430,8 @@ function magHeroHTML(a,D,forCopy,pagePad){
   var src=holder.imgs.length?holder.imgs[0].src:"";
   var showSrc=src&&!(forCopy&&src.indexOf("data:")===0)?src:"";
   var no=("0"+(D.magIndex+1)).slice(-2);
-  var grad="linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 54%,"
-    +hexA(m.bg,.35)+" 72%,"+hexA(m.bg,.78)+" 88%,"+m.bg+" 100%)";
+  var grad="linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 42%,"
+    +hexA(m.bg,.45)+" 60%,"+hexA(m.bg,.75)+" 74%,"+hexA(m.bg,.93)+" 88%,"+m.bg+" 100%)";
   var corner=function(pos){
     var b="position:absolute;width:18px;height:18px;"+pos;
     return '<span style="'+b+'"></span>';
@@ -3417,19 +3453,21 @@ function magHeroHTML(a,D,forCopy,pagePad){
       +'radial-gradient(circle at 72% 18%,'+hexA(m.colors[1],.95)+' 0%,rgba(255,255,255,0) 42%),'
       +'linear-gradient(165deg,'+m.colors[1]+' 0%,'+m.soft+' 46%,'+hexA(m.primary,.55)+' 100%);"></div>'
       +'<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:'+grad+';"></div>'
-      +'<div style="position:absolute;left:0;right:0;top:37%;text-align:center;color:'+hexA(m.deep,.72)+';">'
+      +'<div style="position:absolute;left:0;right:0;top:24%;text-align:center;color:'+hexA(m.deep,.72)+';">'
       +'<div style="font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:44px;line-height:1.15;font-weight:500;letter-spacing:.06em;">'+esc(m.name)+'</div>'
       +'<div style="margin-top:10px;font-size:11px;letter-spacing:.4em;color:'+hexA(m.deep,.6)+';">EDITORIAL · HEAD IMAGE</div>'
       +(forCopy?"":'<div style="margin-top:20px;"><span style="display:inline-block;background:rgba(255,255,255,.82);color:'+m.deep+';font-size:13px;font-weight:700;padding:8px 20px;border-radius:999px;">点这里直接换头图照片</span></div>')
       +'</div>';
   }
   return '<section'+(forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"')
-    +' style="position:relative;overflow:hidden;width:calc(100% + '+(pagePad*2)+'px);max-width:none;box-sizing:border-box;margin:-'+(D.pageTop||28)+'px -'+pagePad+'px 20px;background:'+(showSrc?m.deep:m.bg)+';'
+    +' style="position:relative;overflow:hidden;width:calc(100% + '+(pagePad*2)+'px);max-width:none;box-sizing:border-box;margin:-'+(D.pageTop||28)+'px -'+pagePad+'px 0;background:'+(showSrc?m.deep:m.bg)+';'
     +(forCopy?"":"cursor:pointer;")+'">'
     +'<div style="position:relative;width:100%;padding-top:120%;">'+inner+corners+labels+'</div></section>';
 }
 function buildArticleHTML(a,forCopy){
   ensureArticleStyles(a);
+  var _magLock=(typeof magCurrent==="function")?magCurrent(a):null;
+  if(_magLock&&a.themeId!=="mag-"+_magLock.id)a.themeId="mag-"+_magLock.id;
   var t=themeById(a.themeId), f=FONTS[t.font].stack;
   var FS=a.fieldStyles;
   var D=designFor(a,t);ACTIVE_DESIGN=D;
@@ -3449,6 +3487,7 @@ function buildArticleHTML(a,forCopy){
   var _eyeCss='margin:0 0 8px;text-align:'+D.titleAlign+';color:#333333;font-size:14px;letter-spacing:0;font-weight:600;';
   if(false&&a.eyebrow&&a.eyebrow.trim()&&!v57H(a,"eyebrow"))head+='<p'+edAttr("eyebrow",forCopy)+(a.eyebrow?"":' class="v3-ph" data-ph="1"')+' style="'+_eyeCss+styleExtra(FS.eyebrow,13)+'">'+(a.eyebrow?richText(a.eyebrow,t,forCopy):"眉题（点这里写）")+'</p>';
   var _titleFont=(D.titleFont&&FONTS[D.titleFont])?FONTS[D.titleFont].stack:f;
+  if(D.mag)head+='<div style="position:relative;margin:-112px 0 0;">'; /* 标题压在头图渐变区 */
   if(D.mag){
     var _eyeTxt=(a.eyebrow&&a.eyebrow.trim()&&!v57H(a,"eyebrow"))?null:D.mag.en;
     head+='<p'+(_eyeTxt?"":edAttr("eyebrow",forCopy))+' style="margin:0 0 12px;text-align:left;color:'+D.mag.primary+';font-size:11px;letter-spacing:.32em;font-weight:600;">'
@@ -3456,10 +3495,11 @@ function buildArticleHTML(a,forCopy){
   }
   var _strip=(D.headField===false)?"":motifStripSVG(D,44);
   if(_strip)head+='<section style="background:'+(D.vDeep||"#111827")+';border-radius:8px;padding:16px;margin:0 0 16px;"><div style="margin:0 0 16px;">'+_strip+'</div>';
-  if(!v57H(a,"title"))head+='<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+D.titleAlign+';font-family:'+_titleFont+';font-size:'+(D.titlePx||26)+'px;line-height:1.35;font-weight:'+(D.titleWeight||300)+';letter-spacing:'+(D.titleSpacing||".15em")+';color:'+(_strip?'#ffffff':(D.vDeep||'#333333'))+';'+((_strip||D.forceInk)?styleExtra(FS.title,25).replace(/color:[^;]+;/g,""):styleExtra(FS.title,25))+'">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';
-  var _subCss='margin:8px 0 0;text-align:'+(D.subAlign||D.titleAlign)+';font-size:16px;color:'+(_strip?'rgba(255,255,255,.82)':(D.bodyColor==='#f1f1f1'?'#f1f1f1':'#6b7280'))+';line-height:1.75;';
-  if(a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))head+='<p'+edAttr("subtitle",forCopy)+(a.subtitle?"":' class="v3-ph" data-ph="1"')+' style="'+_subCss+((_strip||D.forceInk)?styleExtra(FS.subtitle,15).replace(/color:[^;]+;/g,""):styleExtra(FS.subtitle,15))+'">'+richText(a.subtitle||"副标题（点这里写）",t,forCopy)+'</p>';
+  if(!v57H(a,"title"))head+='<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+D.titleAlign+';font-family:'+_titleFont+';font-size:'+(D.titlePx||26)+'px;line-height:1.35;font-weight:'+(D.titleWeight||300)+';letter-spacing:'+(D.titleSpacing||".15em")+';color:'+(_strip?'#ffffff':(D.vDeep||'#333333'))+';'+((_strip||D.forceInk)?styleExtra(FS.title,25).replace(/color:[^;]+;/g,""):(D.mag?styleExtra(FS.title,25).replace(/color:[^;]+;/g,""):styleExtra(FS.title,25)))+'">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';
+  var _subCss='margin:8px 0 0;text-align:'+(D.subAlign||D.titleAlign)+';font-size:16px;color:'+(_strip?'rgba(255,255,255,.82)':(D.mag?D.mag.muted:(D.bodyColor==='#f1f1f1'?'#f1f1f1':'#6b7280')))+';line-height:1.75;';
+  if(a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))head+='<p'+edAttr("subtitle",forCopy)+(a.subtitle?"":' class="v3-ph" data-ph="1"')+' style="'+_subCss+((_strip||D.forceInk)?styleExtra(FS.subtitle,15).replace(/color:[^;]+;/g,""):(D.mag?styleExtra(FS.subtitle,15).replace(/color:[^;]+;/g,""):styleExtra(FS.subtitle,15)))+'">'+richText(a.subtitle||"副标题（点这里写）",t,forCopy)+'</p>';
   if(_strip)head+='</section>'; /* v7.14 expressive brand field close */
+  if(D.mag)head+='</div>';
   if(D.mag){
     head+='<div style="margin:22px 0 0;">'
       +'<div style="display:flex;justify-content:space-between;font-size:11px;color:'+D.mag.muted+';letter-spacing:.18em;margin-bottom:8px;"><span>色带谱系</span><span>COLOR RIBBON</span></div>'
@@ -3546,6 +3586,7 @@ function buildArticleHTML(a,forCopy){
   if(a.quote&&a.quote.trim()&&!v57H(a,"quote")){
     var qDark=D.quoteKind==="dark"||D.quoteKind==="jl-dark",qCard=D.quoteKind==="card"||D.quoteKind==="dn-card",qMin=D.quoteKind==="minimal";
     var qExtra=styleExtra(FS.quote,17),qMarkExtra=styleExtra(FS.quoteMark,16);
+    if(D.mag){qExtra=qExtra.replace(/color:[^;]+;/g,"");qMarkExtra=qMarkExtra.replace(/color:[^;]+;/g,"");}
     if(qDark){qExtra=qExtra.replace(/color:[^;]+;/g,"");qMarkExtra=qMarkExtra.replace(/color:[^;]+;/g,"");}
     var _qBg=qDark?(D.vDeep||"#111827"):(qMin?"transparent":(D.vSoft||'#f3f4f6'));
     var _qCss=D.mag?('border-top:1px solid '+hexA(D.vPrimary,.3)+';border-bottom:1px solid '+hexA(D.vPrimary,.3)+';padding:20px 10px;')
@@ -3582,14 +3623,14 @@ function buildArticleHTML(a,forCopy){
     var _infoCss=D.mag?('margin:24px 0 0;background:rgba(255,255,255,.78);border:1px solid '+hexA(D.vPrimary,.14)+';border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.05);padding:18px 18px 8px;')
       :(D.infoKind==="plain")?('margin:16px 0 0;padding:0;'):('margin:24px 0 0;background:'+(D.vSoft||"#f1f1f1")+';border-top:4px solid '+(D.vPrimary||t.primary)+';border-radius:8px;padding:16px 16px 8px;');
     /* v8.7 信息框接入智能文本框：框色、纹理、圆角跟随风格与项目 */
-    if(a.smartBox&&!a.smartBoxOff)_infoCss+=cardCss(a.smartBox)+'padding:16px 18px;margin:24px 0 0;';
+    if(a.smartBox&&!a.smartBoxOff&&!D.mag)_infoCss+=cardCss(a.smartBox)+'padding:16px 18px;margin:24px 0 0;';
     h+=blockWrap("info",'<section style="'+_infoCss+'">'+infoTitleHtml+rows+'</section>');
   }
   a.comps.forEach(function(c,i){
     h+=blockWrap("comp:"+i,renderComponent(t,c,forCopy,i,"comp:"+i));
   });
   if(a.ending&&a.ending.trim()&&!v57H(a,"ending")){
-    var endP=(v57H(a,"ending")?"":'<p'+edAttr("ending",forCopy)+((a.ending&&a.ending.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;text-align:'+(D.align==="center"?"center":"left")+';font-family:'+f+';font-size:18px;line-height:1.75;letter-spacing:0;color:'+(D.endingKind==="pill"?"#ffffff":(D.vDeep||"#333333"))+';font-weight:400;'+(D.endingKind==="pill"?styleExtra(FS.ending,16.5).replace(/color:[^;]+;/g,""):styleExtra(FS.ending,16.5))+'">'+richText((a.ending&&a.ending.trim())?a.ending:"结尾句（点这里写）",t,forCopy)+'</p>');
+    var endP=(v57H(a,"ending")?"":'<p'+edAttr("ending",forCopy)+((a.ending&&a.ending.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;text-align:'+(D.align==="center"?"center":"left")+';font-family:'+f+';font-size:18px;line-height:1.75;letter-spacing:0;color:'+(D.endingKind==="pill"?"#ffffff":(D.vDeep||"#333333"))+';font-weight:400;'+((D.endingKind==="pill"||D.mag)?styleExtra(FS.ending,16.5).replace(/color:[^;]+;/g,""):styleExtra(FS.ending,16.5))+'">'+richText((a.ending&&a.ending.trim())?a.ending:"结尾句（点这里写）",t,forCopy)+'</p>');
     var e=""; /* v7.10 结尾前不再自动塞分隔线 */
     if(D.endingKind==="pill")e+='<section style="text-align:center;margin:8px 0 4px;"><span style="display:inline-block;background:'+(D.vPrimary||t.primary)+';border-radius:999px;padding:13px 34px;">'+endP+'</span></section>';
     else if(D.endingKind==="card")e+='<div style="border-top:1px solid '+hexA(t.primary,.25)+';padding-top:16px;margin-top:24px;">'+endP+'</div>';
@@ -5257,17 +5298,20 @@ function bindArticleBgControls(){
   wrap.dataset.bound="1";
   wrap.addEventListener("click",function(e){
     var b=e.target.closest("[data-articlebg]");if(!b)return;
+    var _m4=magCurrent(article);if(_m4){toast("「杂志·"+_m4.name+"」背景固定为它的纸面色 "+_m4.bg+"。",3800);renderArticleBgControls();return;}
     if(article.bgColor!==b.dataset.articlebg)pushArticleHistory();
     article.bgColor=b.dataset.articlebg;
     renderArticleBgControls();updatePreview();saveDrafts();
     toast("整篇文章背景色已换好，复制到公众号也会带上。");
   });
   $("#articleBgPick").addEventListener("input",function(e){
+    var _m5=magCurrent(article);if(_m5){toast("「杂志·"+_m5.name+"」背景固定为它的纸面色 "+_m5.bg+"。",3800);renderArticleBgControls();return;}
     pushArticleHistory("articleBgPick");
     article.bgColor=e.target.value;
     renderArticleBgControls();updatePreview();saveDrafts();
   });
   $("#articleBgReset").addEventListener("click",function(){
+    var _m6=magCurrent(article);if(_m6){toast("「杂志·"+_m6.name+"」背景固定为它的纸面色 "+_m6.bg+"。",3800);return;}
     if(!article.bgColor)return;
     pushArticleHistory();article.bgColor=null;
     renderArticleBgControls();updatePreview();saveDrafts();
@@ -5293,6 +5337,8 @@ function renderThemes(){
       +(typeof v5StarHTML==="function"?v5StarHTML("theme",t.id):"");
     b.addEventListener("click",function(){
       if(article.themeId!==t.id)pushArticleHistory();
+      if(String(t.id).indexOf("mag-")===0){applyStylePack(t.id);return;}
+      if(magCurrent(article))article.stylePack=null;
       article.themeId=t.id;renderThemes();renderTextBlocks();updatePreview();saveDrafts();
       toast("已换成「"+t.name+"」：配色、字体、标题、分隔线、信息卡整套都换好了。");
     });
@@ -6237,6 +6283,10 @@ function renderSkeletonLabels(){
   }
 }
 function cycleSkeleton(){
+  var _mc=(typeof magCurrent==="function")?magCurrent(article):null;
+  if(_mc){magLockArticle(article,_mc);renderSkeletonLabels();updatePreview();saveDrafts();
+    toast("「杂志·"+_mc.name+"」版式和颜色固定为色带四色，不随换版式变；想换样子在风格里选另一套。",4600);
+    return "杂志·"+_mc.name;}
   pushArticleHistory();
   beforeBeautify=JSON.stringify(article);
   var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
@@ -6449,6 +6499,7 @@ function applySmartTypography(a,project,styleId,opts){
     sec.capStyle=Object.assign({},sec.capStyle,{font:"hei",fontPx:14,color:"#6b7280"});
     if(sec.capMark==="▲")sec.capMark="";
   });
+  if(typeof magCurrent==="function"&&magCurrent(a))magLockArticle(a);
   return {project:project,styleId:style.id,styleName:style.name,pairing:pairing.label,titlePx:titlePx,bodyPx:bodyPx,
     genre:contentVisual?contentVisual.name:null,genreVisual:contentVisual?contentVisual.visual:null,
     genreMatched:contentVisual?contentVisual.matched:null,
@@ -6603,6 +6654,7 @@ function applyStylePack(id){
     sec.hStyle=Object.assign({},sec.hStyle,{color:deep});});
   var _magPack=magPaletteByPack(pack.id);
   if(_magPack){
+    magLockArticle(article,_magPack);
     article.fieldStyles.title=Object.assign({},article.fieldStyles.title,
       {font:"song",fontPx:34,weight:500,bold:false,letterSpacing:0.7,color:_magPack.ink,align:"left"});
     article.fieldStyles.subtitle=Object.assign({},article.fieldStyles.subtitle,
@@ -6618,6 +6670,8 @@ function applyStylePack(id){
 }
 function applyDecorStyle(id){
   var dec=decorStyleById(id);if(!dec)return;
+  var _md=magCurrent(article);
+  if(_md){toast("「杂志·"+_md.name+"」颜色固定为色带四色，装饰不单独换；想换样子先选另一套风格。",4200);renderSmartStyleCards();return;}
   pushArticleHistory();
   article.decorStyle=id;
   renderSmartStyleCards();updatePreview();saveDrafts();
@@ -6625,6 +6679,8 @@ function applyDecorStyle(id){
 }
 function applyBgStyle(id){
   var st=bgStyleById(id);if(!st)return;
+  var _mb=magCurrent(article);
+  if(_mb&&id!=="magbg-"+_mb.id){toast("「杂志·"+_mb.name+"」背景固定为它的纸面色 "+_mb.bg+"，不单独换；想换先选另一套风格。",4200);renderSmartStyleCards();return;}
   pushArticleHistory();
   if(st.bg){article.bg=JSON.parse(JSON.stringify(st.bg));article.bgColor=st.bg.color||null;}
   else{article.bg=null;article.bgColor=null;}
@@ -6764,14 +6820,17 @@ function bindSmartStyles(){
     var b=e.target.closest&&e.target.closest("[data-smart-style]");
     if(b)switchSmartStyle(b.dataset.smartStyle);
     var sbt=e.target.closest&&e.target.closest("[data-smartbox-toggle]");
-    if(sbt){pushArticleHistory();article.smartBoxOff=!article.smartBoxOff;renderSmartStyleCards();updatePreview();saveDrafts();}
+    if(sbt){var _m1=magCurrent(article);if(_m1){toast("「杂志·"+_m1.name+"」框色固定为它的色带色，不单独开关。",3800);return;}
+      pushArticleHistory();article.smartBoxOff=!article.smartBoxOff;renderSmartStyleCards();updatePreview();saveDrafts();}
     var dlb=e.target.closest&&e.target.closest("[data-design-lang]");
-    if(dlb){pushArticleHistory();var _dv=dlb.dataset.designLang;article.designLang=_dv==="none"?null:_dv;
+    if(dlb){var _m2=magCurrent(article);if(_m2){toast("「杂志·"+_m2.name+"」颜色固定，设计语言不叠加；想换先选另一套风格。",3800);return;}
+      pushArticleHistory();var _dv=dlb.dataset.designLang;article.designLang=_dv==="none"?null:_dv;
       if(!article.smartBoxManual)article.smartBox=boxStyleFor(article,smartProjectNow());
       if(article.fieldStyles&&article.fieldStyles.title)article.fieldStyles.title.font=(_dv==="warm")?"zhongsong":"titlehei";
       renderSmartStyleCards();updatePreview();saveDrafts();}
     var bc=e.target.closest&&e.target.closest("[data-box-choice]");
     if(bc){
+      var _m3=magCurrent(article);if(_m3){toast("「杂志·"+_m3.name+"」框色固定为它的色带色，不单独选框。",3800);return;}
       pushArticleHistory();
       var _v=bc.dataset.boxChoice;
       if(_v==="auto"){article.smartBoxManual=false;article.smartBox=boxStyleFor(article,smartProjectNow());}
@@ -10246,6 +10305,8 @@ function bindV5(){
   [["#v5ThemePrimary","primary"],["#v5ThemeAccent","accent"]].forEach(function(pair){
     var el=$(pair[0]);if(!el)return;
     el.addEventListener("input",function(){
+      var _m8=magCurrent(article);
+      if(_m8){toast("「杂志·"+_m8.name+"」颜色固定为色带四色，主题色不单独改。",3800);syncThemeColor();return;}
       article.themeColor=article.themeColor||{};
       article.themeColor[pair[1]]=el.value;
       updatePreview();renderTextBlocks();
@@ -13258,6 +13319,8 @@ body.mode-article .article-stage-scroll{padding-right:36px;box-sizing:border-box
     try{return (typeof globalProject!=="undefined"&&globalProject)||article.scenic||"all";}catch(e){return "all";}
   }
   function setBg(bg,msg){
+    var _m7=(typeof magCurrent==="function")?magCurrent(article):null;
+    if(_m7){toast("「杂志·"+_m7.name+"」背景固定为它的纸面色 "+_m7.bg+"，不单独换；想换先选另一套风格。",4200);renderBgSheet();return;}
     pushArticleHistory();
     article.bg=bg;
     if(bg&&bg.type==="color")article.bgColor=bg.value;

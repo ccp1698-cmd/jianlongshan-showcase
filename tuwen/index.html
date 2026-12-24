@@ -168,6 +168,10 @@ input[type=range]{width:100%;accent-color:var(--ink2);height:34px}
 .theme-meta b{font-size:13.5px;display:block}
 .theme-meta span{font-size:11.5px;color:var(--muted)}
 .struct-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.project-style-note{margin:8px 0 10px;padding:9px 11px;border-radius:9px;background:#f2f6f1;border:1px solid #d8e4d8;font-size:12.5px;line-height:1.65;color:#40534a}
+.project-style-note b{color:#173d2c}
+.kw-line{display:block;font-size:11px;color:#7a8a7e;font-weight:400;margin-top:2px;letter-spacing:.02em}
+.thumb .kw-line{padding:0 6px 7px;text-align:center}
 .struct-card{border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:11px 12px;text-align:left;min-height:0}
 .struct-card.on{border-color:var(--ink2);background:#eef5ee}
 .struct-card b{font-size:14.5px;display:block;margin-bottom:3px}
@@ -440,6 +444,7 @@ body.preview-mode .workspace{flex:1}
           <input type="search" id="tplSearch" placeholder="搜模板，比如：节日、云海、通知…" aria-label="搜索封面模板">
           <div class="sec-title" style="margin-top:10px">先选项目</div>
           <div class="chip-row" id="tplProjects"></div>
+          <div class="project-style-note" data-style-note="tplProjects"></div>
           <div class="sec-title">再选用途</div>
           <div class="chip-row" id="tplCats"></div>
           <div class="thumb-grid" id="tplGrid"></div>
@@ -580,6 +585,7 @@ body.preview-mode .workspace{flex:1}
           <div class="divider-line"></div>
           <div class="sec-title">先选项目（每项目有自己的风格）</div>
           <div class="chip-row" id="themeProjects"></div>
+          <div class="project-style-note" data-style-note="themeProjects"></div>
           <input type="search" id="themeSearch" placeholder="搜主题，比如：节日、清新、夜晚、粉色…" aria-label="搜索主题">
           <div class="chip-row" id="themeCats"></div>
           <div class="theme-grid" id="themeGrid"></div>
@@ -591,6 +597,7 @@ body.preview-mode .workspace{flex:1}
           <p class="hint">点一个结构就能换：没改过内容会直接套用模板；改过文字、图片或样式时，会先问你套用模板原文，还是保留自己的文字只换骨架。</p>
           <div class="sec-title" style="margin-top:4px">先选项目（自动带该景区信息卡）</div>
           <div class="chip-row" id="structProjects"></div>
+          <div class="project-style-note" data-style-note="structProjects"></div>
           <div class="sec-title">再选用途</div>
           <div class="chip-row" id="structUses"></div>
           <div class="struct-grid" id="structGrid"></div>
@@ -605,6 +612,7 @@ body.preview-mode .workspace{flex:1}
           <input type="search" id="compSearch" placeholder="搜组件，比如：票价、时间、问答…" aria-label="搜索组件">
           <div class="sec-title" style="margin-top:10px">先选项目</div>
           <div class="chip-row" id="compProjects"></div>
+          <div class="project-style-note" data-style-note="compProjects"></div>
           <div class="sec-title">再选分类</div>
           <div class="chip-row" id="compCats"></div>
           <div class="comp-grid" id="compGrid"></div>
@@ -1015,26 +1023,39 @@ var FONTS={
   hand:{name:"手写感",desc:"手写随性",stack:"'Segoe Print','Bradley Hand','KaiTi','楷体','Kaiti SC','STKaiti',cursive"}
 };
 
+/* 三项目风格定义（2026-12-24 用户定）：模板/主题/结构逐套按此精修 */
+var PROJECT_STYLE={
+  jianlong:{line:"年轻 · 运动 · 时尚简约",desc:"山脊云海、日出夕照，登山的力量感。大标题粗黑体、多留白、斜切速度线与山脊线条，深绿+白+日出橙点缀。",keywords:"年轻运动 · 时尚简约 · 山脊云海"},
+  dongna:{line:"田园清新 · 壮锦铜鼓 · 演出热闹",desc:"河湾稻田的清新打底，壮锦纹、铜鼓纹点缀，节庆色把演出的热闹感拉满，场次信息一眼看清。",keywords:"田园清新 · 壮锦铜鼓 · 河湾稻田"},
+  funa:{line:"神秘 · 探险 · 幽静秘境",desc:"深墨绿水上森林，雾气与光束穿过林间，溪流竹筏带探险感，文字克制、多留白。",keywords:"神秘探险 · 水上森林 · 幽静秘境"},
+  general:{line:"通用中性",desc:"节日、通知、公告等跨景区模板，干净百搭。",keywords:"通用 · 干净百搭"},
+  all:{line:"三项目各有风格",desc:"剑龙山年轻运动、峒那田园壮锦、伏那神秘探险，选一个项目只看它的模板。",keywords:""}
+};
+function projectStyleNote(id){
+  var st=PROJECT_STYLE[id]||PROJECT_STYLE.general;
+  return "<b>"+projectName(id)+"风格："+st.line+"</b><br>"+st.desc;
+}
+
 /* ================= 推文主题（18 套，配色+字体+标题+分隔+信息卡成套） ================= */
 /* title: bar左竖条 center居中线 badge徽章 underline下划线 box描边框 num序号
    divider: diamond dots wave line star hill   card: soft outline topbar dashed tint */
 var THEMES=[
-{id:"jinlv",name:"深绿鎏金",scene:"景区大片 · 庄重",cat:"高级简约",primary:"#14532d",deep:"#0b3d2e",accent:"#c9a227",bg:"#f7f5ec",card:"#ffffff",text:"#24352b",muted:"#6d7a6a",font:"hei",title:"center",divider:"diamond",cardStyle:"outline",deco:"mountains"},
-{id:"tianyuan",name:"清新田园",scene:"日常种草 · 清新",cat:"清新自然",primary:"#4c9a4c",deep:"#2e6b34",accent:"#f2b84b",bg:"#f6faf0",card:"#ffffff",text:"#2c3a2c",muted:"#71816e",font:"hei",title:"badge",divider:"dots",cardStyle:"soft",deco:"rice"},
+{id:"jinlv",name:"剑龙山·山脊运动",scene:"年轻运动 · 时尚简约",cat:"高级简约",primary:"#0e4d33",deep:"#07271b",accent:"#f2762e",bg:"#ffffff",card:"#ffffff",text:"#1d2b23",muted:"#7c8a80",font:"hei",title:"bar",divider:"hill",cardStyle:"outline",deco:"mountains",keywords:"年轻运动 · 斜切线条 · 日出橙"},
+{id:"tianyuan",name:"峒那·清新田园",scene:"田园清新 · 河湾稻田",cat:"清新自然",primary:"#4c9a4c",deep:"#2e6b34",accent:"#f2b84b",bg:"#f6faf0",card:"#ffffff",text:"#2c3a2c",muted:"#71816e",font:"hei",title:"badge",divider:"dots",cardStyle:"soft",deco:"rice"},
 {id:"jijian",name:"极简高级",scene:"品牌公告 · 克制",cat:"高级简约",primary:"#26262a",deep:"#111114",accent:"#b08d4f",bg:"#ffffff",card:"#f7f7f5",text:"#2b2b2e",muted:"#8a8a90",font:"hei",title:"underline",divider:"line",cardStyle:"outline",deco:"mountains"},
-{id:"zhuangjin",name:"壮锦红",scene:"民族节庆 · 热烈",cat:"节日喜庆",primary:"#b3271e",deep:"#7c1712",accent:"#1f4e79",bg:"#fdf6ec",card:"#ffffff",text:"#3a2622",muted:"#8a7168",font:"hei",title:"badge",divider:"diamond",cardStyle:"topbar",deco:"diamonds"},
-{id:"yunhai",name:"云海蓝",scene:"登高望远 · 通透",cat:"清新自然",primary:"#2b6cb0",deep:"#1a4370",accent:"#7fc4e8",bg:"#f2f7fc",card:"#ffffff",text:"#26384a",muted:"#6d8199",font:"hei",title:"bar",divider:"wave",cardStyle:"soft",deco:"suncloud"},
-{id:"wanxia",name:"晚霞橙",scene:"日落打卡 · 温暖",cat:"清新自然",primary:"#e0652a",deep:"#a83e12",accent:"#f5b04c",bg:"#fdf5ec",card:"#ffffff",text:"#43302a",muted:"#96776a",font:"hei",title:"center",divider:"dots",cardStyle:"tint",deco:"suncloud"},
-{id:"daotian",name:"稻田绿",scene:"田园丰收 · 生机",cat:"清新自然",primary:"#6aa832",deep:"#43701c",accent:"#e8c33c",bg:"#f8fbf0",card:"#ffffff",text:"#31402a",muted:"#77856c",font:"hei",title:"bar",divider:"hill",cardStyle:"dashed",deco:"rice"},
-{id:"shilin",name:"石林灰",scene:"地质奇观 · 冷峻",cat:"高级简约",primary:"#4a5560",deep:"#2c343c",accent:"#9fb4a4",bg:"#f4f5f4",card:"#ffffff",text:"#33393f",muted:"#7c868e",font:"hei",title:"num",divider:"hill",cardStyle:"outline",deco:"mountains"},
+{id:"zhuangjin",name:"峒那·壮锦铜鼓",scene:"壮锦纹 · 铜鼓点缀 · 热闹",cat:"节日喜庆",primary:"#b3271e",deep:"#7c1712",accent:"#1f4e79",bg:"#fdf6ec",card:"#ffffff",text:"#3a2622",muted:"#8a7168",font:"hei",title:"badge",divider:"drum",cardStyle:"topbar",deco:"diamonds",keywords:"壮锦纹 · 铜鼓纹 · 节庆热闹"},
+{id:"yunhai",name:"剑龙山·云海日出",scene:"晨爬云海 · 年轻通透",cat:"清新自然",primary:"#0e5a44",deep:"#07332a",accent:"#ff8a3c",bg:"#fbfdfc",card:"#ffffff",text:"#20312a",muted:"#7d8f86",font:"hei",title:"bar",divider:"hill",cardStyle:"soft",deco:"suncloud",keywords:"云海日出 · 粗黑标题 · 多留白"},
+{id:"wanxia",name:"剑龙山·夕照速度",scene:"夕爬晚霞 · 力量感",cat:"清新自然",primary:"#e85d1f",deep:"#173d2c",accent:"#ffb03a",bg:"#fffaf3",card:"#ffffff",text:"#2b2b26",muted:"#8a8578",font:"hei",title:"underline",divider:"line",cardStyle:"outline",deco:"suncloud",keywords:"夕照渐变 · 速度线 · 登山力量"},
+{id:"daotian",name:"峒那·稻田绿",scene:"河湾稻田 · 生机",cat:"清新自然",primary:"#6aa832",deep:"#43701c",accent:"#e8c33c",bg:"#f8fbf0",card:"#ffffff",text:"#31402a",muted:"#77856c",font:"hei",title:"bar",divider:"rice",cardStyle:"dashed",deco:"rice",keywords:"稻田绿 · 河湾 · 田园清新"},
+{id:"shilin",name:"剑龙山·山脊线条",scene:"时尚简约 · 冷峻利落",cat:"高级简约",primary:"#23483a",deep:"#10231c",accent:"#f2762e",bg:"#ffffff",card:"#f6f8f7",text:"#26302b",muted:"#828f87",font:"hei",title:"num",divider:"line",cardStyle:"outline",deco:"mountains",keywords:"山脊线条 · 序号标题 · 克制配色"},
 {id:"xingkong",name:"星空夜",scene:"夜游星空 · 神秘",cat:"夜晚氛围",primary:"#8fb4e8",deep:"#0d1830",accent:"#f2c94c",bg:"#101c36",card:"#1a2a4a",text:"#e6ecf7",muted:"#9db0cc",font:"hei",title:"center",divider:"star",cardStyle:"outline",deco:"stars"},
-{id:"yinghua",name:"樱花粉",scene:"花季亲子 · 柔和",cat:"清新自然",primary:"#d96a8c",deep:"#a83e5f",accent:"#f7b8c8",bg:"#fdf4f6",card:"#ffffff",text:"#46303a",muted:"#9a7684",font:"hei",title:"badge",divider:"dots",cardStyle:"soft",deco:"petals"},
-{id:"qiuri",name:"秋日金",scene:"秋色丰收 · 浓郁",cat:"节日喜庆",primary:"#b5791f",deep:"#7d4f0e",accent:"#d95f2a",bg:"#fbf6ea",card:"#ffffff",text:"#40331f",muted:"#8f7c5c",font:"hei",title:"box",divider:"diamond",cardStyle:"tint",deco:"rice"},
-{id:"poshui",name:"泼水青",scene:"亲水活动 · 清凉",cat:"清新自然",primary:"#0e8a8a",deep:"#075e63",accent:"#53c8d8",bg:"#eefafa",card:"#ffffff",text:"#24403f",muted:"#6b8887",font:"hei",title:"bar",divider:"wave",cardStyle:"soft",deco:"waves"},
-{id:"chaxiang",name:"茶香棕",scene:"慢生活 · 温润",cat:"高级简约",primary:"#7a5230",deep:"#4f3319",accent:"#c8a165",bg:"#faf5ec",card:"#ffffff",text:"#3d3026",muted:"#8d7a66",font:"hei",title:"box",divider:"line",cardStyle:"dashed",deco:"bamboo"},
-{id:"xueshan",name:"雪山白",scene:"冬日纯净 · 留白",cat:"高级简约",primary:"#5b84a8",deep:"#33506b",accent:"#bcd6ea",bg:"#ffffff",card:"#f2f7fb",text:"#2e3d4a",muted:"#7d93a6",font:"hei",title:"center",divider:"line",cardStyle:"soft",deco:"snow"},
-{id:"jieqing",name:"节庆红金",scene:"节日活动 · 喜庆",cat:"节日喜庆",primary:"#c0271b",deep:"#8a150d",accent:"#e7c65a",bg:"#fdf3e3",card:"#fffaf0",text:"#42241e",muted:"#96705f",font:"hei",title:"badge",divider:"diamond",cardStyle:"topbar",deco:"diamonds"},
-{id:"senxi",name:"森系墨绿",scene:"森林秘境 · 沉静",cat:"夜晚氛围",primary:"#1e5c40",deep:"#0d2f21",accent:"#8fd0a8",bg:"#eef5ee",card:"#ffffff",text:"#243830",muted:"#6d8474",font:"hei",title:"bar",divider:"hill",cardStyle:"tint",deco:"bamboo"},
+{id:"yinghua",name:"峒那·花海田园",scene:"花海亲子 · 田园柔和",cat:"清新自然",primary:"#d96a8c",deep:"#a83e5f",accent:"#f7b8c8",bg:"#fdf4f6",card:"#ffffff",text:"#46303a",muted:"#9a7684",font:"hei",title:"badge",divider:"dots",cardStyle:"soft",deco:"petals"},
+{id:"qiuri",name:"峒那·稻田金秋",scene:"稻田丰收 · 田园浓郁",cat:"节日喜庆",primary:"#b5791f",deep:"#7d4f0e",accent:"#d95f2a",bg:"#fbf6ea",card:"#ffffff",text:"#40331f",muted:"#8f7c5c",font:"hei",title:"box",divider:"diamond",cardStyle:"tint",deco:"rice"},
+{id:"poshui",name:"伏那·溪流探险",scene:"溪流竹筏 · 秘境探索",cat:"清新自然",primary:"#0c5f5a",deep:"#06332f",accent:"#63c7b2",bg:"#eef6f3",card:"#ffffff",text:"#223a36",muted:"#6d8680",font:"hei",title:"underline",divider:"wave",cardStyle:"outline",deco:"waves",keywords:"溪流 · 竹筏漂流 · 神秘"},
+{id:"chaxiang",name:"伏那·林间光束",scene:"林间光影 · 克制幽静",cat:"高级简约",primary:"#274d3a",deep:"#0a2a1e",accent:"#c9b37a",bg:"#f4f6f0",card:"#ffffff",text:"#2c3a30",muted:"#7e8c7c",font:"hei",title:"box",divider:"line",cardStyle:"dashed",deco:"bamboo",keywords:"光束 · 幽静 · 文字克制"},
+{id:"xueshan",name:"伏那·晨雾留白",scene:"晨雾秘境 · 大留白",cat:"高级简约",primary:"#3d6b5c",deep:"#14352a",accent:"#a8c8b8",bg:"#fbfdfc",card:"#f0f5f1",text:"#2e4038",muted:"#7d9488",font:"hei",title:"center",divider:"line",cardStyle:"soft",deco:"snow",keywords:"晨雾 · 留白 · 幽静秘境"},
+{id:"jieqing",name:"峒那·演出热闹",scene:"演出场次 · 节庆喜庆",cat:"节日喜庆",primary:"#c0271b",deep:"#8a150d",accent:"#e7a83c",bg:"#fdf3e3",card:"#fffaf0",text:"#42241e",muted:"#96705f",font:"hei",title:"badge",divider:"drum",cardStyle:"topbar",deco:"diamonds",keywords:"演出热闹 · 场次突出 · 铜鼓纹"},
+{id:"senxi",name:"伏那·深墨秘境",scene:"神秘探险 · 幽静留白",cat:"夜晚氛围",primary:"#123c2c",deep:"#061f16",accent:"#57b894",bg:"#edf3ef",card:"#fbfdfc",text:"#22352c",muted:"#71857a",font:"hei",title:"center",divider:"line",cardStyle:"outline",deco:"bamboo",keywords:"深墨绿 · 雾气光束 · 探险"},
 {id:"ziteng",name:"紫藤花语",scene:"浪漫打卡 · 梦幻",cat:"夜晚氛围",primary:"#7a5aa8",deep:"#4c3573",accent:"#c4a8e8",bg:"#f7f3fc",card:"#ffffff",text:"#38304a",muted:"#85789e",font:"hei",title:"center",divider:"star",cardStyle:"soft",deco:"petals"},
 {id:"ningmeng",name:"柠檬夏日",scene:"夏日市集 · 明快",cat:"节日喜庆",primary:"#d9a40f",deep:"#9a7206",accent:"#5aa83c",bg:"#fdfbe9",card:"#ffffff",text:"#403a20",muted:"#8f875c",font:"hei",title:"underline",divider:"dots",cardStyle:"tint",deco:"suncloud"}
 ];
@@ -1064,37 +1085,37 @@ var STRUCTURES=[
 {id:"daily",name:"日常种草",desc:"平日安利，氛围感拉满",eyebrow:"今日种草",title:"在{景区}，把日子过成诗",sub:"不用请假，周末就能出发",intro:"有些地方去一次就忘不掉。{景区}的山、水、风，凑在一起刚刚好。",sections:[["第一眼就心动","【待填：写最打动人的画面，越具体越好。】"],["慢慢逛才有味道","不用赶路，沿着【待填】走走停停，处处是景。"],["拍照小建议","【待填：推荐机位和时间，比如清晨或傍晚光线最柔和。】"]],quote:"生活不在别处，眼前的山水就是答案。",ending:"这个周末，来{景区}走走吧。",comps:["checklist","follow"]},
 {id:"guide",name:"游玩攻略",desc:"路线、时长、避坑一次说清",eyebrow:"游玩攻略",title:"{景区}一日游攻略，照着走不绕路",sub:"路线、时间、花费全整理好了",intro:"第一次来{景区}不知道怎么玩？这一篇从进门到离开都给你安排好。",sections:[["推荐路线","【待填：按顺序写站点，每站一句话。】"],["时间怎么分配","全程大约【待填】小时，建议【待填：出发时间】到达，避开人流。"],["避坑提醒","【待填：容易踩的坑，比如穿什么鞋、带什么。】"]],quote:"攻略做足，风景加倍。",ending:"收藏好，出发前看一遍。",comps:["steps","transport","tips"]},
 {id:"notice",name:"票价/开放通知",desc:"通知类，信息准确放在最前面",eyebrow:"重要通知",title:"{景区}开放与票价说明",sub:"请提前了解，合理安排行程",intro:"为方便大家安排行程，现将{景区}近期开放与票价信息说明如下。",sections:[["开放安排","开放时间：【待填】\n【待填：如有调整写清起止日期。】"],["票价说明","【待填：票种和价格，一条一行。】"],["温馨提示","【待填：预约、入园、退改等注意事项。】"]],quote:"",ending:"感谢理解与配合，祝游玩愉快。",comps:["ticket","hours","phone"]},
-{id:"show",name:"演出时间表",desc:"演出场次排成表，一眼看懂",eyebrow:"演出安排",title:"{景区}演出时间表来了",sub:"提前占好位置，别错过精彩",intro:"来{景区}别只顾着看景，演出同样精彩。场次时间都整理在下面了。",sections:[["今日演出","【待填：演出名称、时间、地点。】"],["观看小建议","提前【待填】分钟到场，【待填：推荐观看位置】视野最好。"]],quote:"山水为幕，歌舞为伴。",ending:"我们在演出现场等你。",comps:["timetable","notice"]},
+{id:"show",name:"演出时间表",desc:"演出场次排成表，一眼看懂",eyebrow:"演出安排",title:"{景区}演出时间表来了",sub:"提前占好位置，别错过精彩",intro:"来{景区}别只顾着看景，演出同样精彩。场次时间都整理在下面了。",sections:[["今日演出","【待填：演出名称、时间、地点。】"],["观看小建议","提前【待填】分钟到场，【待填：推荐观看位置】视野最好。"]],quote:"山水为幕，歌舞为伴，田园里热热闹闹。",ending:"我们在演出现场等你。",comps:["timetable","notice"]},
 {id:"photo",name:"摄影大片",desc:"大图说话，文字做配角",eyebrow:"影像{景区}",title:"镜头里的{景区}，美得不像话",sub:"每一张都值得设成壁纸",intro:"不用多说什么，先看图。",sections:[["清晨的第一束光","【待填：一句图注式短句。】"],["云雾缭绕时","【待填：一句图注式短句。】"],["夜幕降临后","【待填：一句图注式短句。】"]],quote:"风景不语，却胜过千言万语。",ending:"想亲眼看看吗？{景区}等你。",comps:["caption","share"]},
 {id:"family",name:"亲子研学",desc:"带娃家庭最关心的安全和收获",eyebrow:"亲子研学",title:"带娃来{景区}，玩着把知识学了",sub:"自然课堂，就在山水之间",intro:"最好的课堂不在教室里。带孩子来{景区}，看山看水，也看大自然的学问。",sections:[["孩子能学到什么","【待填：研学内容，比如植物、地质、民族文化。】"],["行程安排","【待填：时长、路线、休息点。】"],["家长放心清单","【待填：安全、餐饮、卫生间等安排。】"]],quote:"读万卷书，也要行万里路。",ending:"给孩子一个不一样的周末。",comps:["audience","gear","signup"]},
 {id:"food",name:"美食市集",desc:"吃货专场，烟火气拉满",eyebrow:"美食市集",title:"{景区}的烟火气，藏在这一口里",sub:"边逛边吃，才是假期的正确打开方式",intro:"看景费腿，美食补给。{景区}的好吃的都给你探好了。",sections:[["必吃清单","【待填：招牌美食名称和位置，一条一行。】"],["市集逛吃路线","【待填：从哪进、怎么逛不走回头路。】"],["小提醒","【待填：营业时间、支付方式等。】"]],quote:"人间烟火气，最抚凡人心。",ending:"空着肚子来，扶着墙走。",comps:["checklist","hours"]},
 {id:"announce",name:"重要公告",desc:"严肃通知，简洁准确",eyebrow:"公告",title:"关于{景区}的公告",sub:"请游客朋友们留意",intro:"【待填：一句话说明公告事项。】",sections:[["公告内容","【待填：具体内容，条理清楚。】"],["对游玩的影响","【待填：影响范围和时间。】"],["咨询方式","如有疑问，请拨打下方电话咨询。"]],quote:"",ending:"感谢您的理解与支持。",comps:["phone","notice"]},
 {id:"route",name:"路线打卡",desc:"打卡点串成线，适合拍照党",eyebrow:"打卡路线",title:"{景区}打卡路线，出片率拉满",sub:"【待填】个打卡点，一条线走完",intro:"想拍大片又不想走冤枉路？这条打卡路线亲测好走又出片。",sections:[["路线总览","【待填：打卡点顺序。】"],["每个点怎么拍","【待填：机位、姿势、最佳时间。】"],["穿搭建议","【待填：颜色和风格建议。】"]],quote:"好看的照片，是旅行的纪念品。",ending:"拍完记得发出来，让我们也看看。",comps:["steps","checklist","share"]},
-{id:"jl-climb",project:"jianlong",use:"游玩攻略",name:"剑龙山·晨爬日爬夕爬",desc:"三种时段怎么选，票价一次说清",eyebrow:"登山指南",title:"剑龙山晨爬、日爬、夕爬，怎么选？",sub:"晨爬 35 元 · 日爬 30 元 · 夕爬 35 元",intro:"同一座剑龙山，三种时段三种样子。第一次来，先看这一篇选时段。",sections:[["晨爬：看日出云海","清晨上山，山脊云海翻涌，日出把峰林染成金色。\n适合想拍大片、愿意早起的人。"],["日爬：看青山绿水","白天视野最开阔，山脊线条最立体，适合第一次来、带家人慢慢走。"],["夕爬：看晚霞满天","傍晚光线最柔和，晚霞铺满天际，适合拍照和看日落。"]],quote:"三种时段，三种剑龙山，总有一种适合你。",ending:"选好时段，剑龙山见。",comps:["jl-climb-card","jl-peak","safety"]},
+{id:"jl-climb",project:"jianlong",use:"游玩攻略",name:"剑龙山·晨爬日爬夕爬",desc:"三种时段怎么选，票价一次说清",eyebrow:"登山指南 · 年轻运动",title:"晨爬、日爬、夕爬，选你的时段",sub:"晨爬 35 元 · 日爬 30 元 · 夕爬 35 元",intro:"同一座山，三种玩法。晨爬追日出，日爬看山脊，夕爬等晚霞——选一个时段，出发。",sections:[["晨爬：看日出云海","清晨上山，山脊云海翻涌，日出把峰林染成金色。\n适合想拍大片、愿意早起的人。"],["日爬：看青山绿水","白天视野最开阔，山脊线条最立体，适合第一次来、带家人慢慢走。"],["夕爬：看晚霞满天","傍晚光线最柔和，晚霞铺满天际，适合拍照和看日落。"]],quote:"山就在那里，时段由你选。",ending:"选好时段，剑龙山见。",comps:["jl-climb-card","jl-peak","safety"]},
 {id:"jl-ticket",project:"jianlong",use:"票价通知",name:"剑龙山·票价与救援",desc:"票价、救援、咨询一次说清",eyebrow:"重要通知",title:"剑龙山票价说明",sub:"晨爬 35 元 · 日爬 30 元 · 夕爬 35 元",intro:"为方便大家安排行程，现将剑龙山票价与咨询方式说明如下。",sections:[["票价说明","晨爬 35 元 / 日爬 30 元 / 夕爬 35 元。"],["温馨提示","登山请穿防滑鞋，量力而行；如需帮助请拨打紧急救援 19978123299。"]],quote:"",ending:"祝登山愉快，平安下山。",comps:["jl-climb-card","phone","safety"]},
-{id:"jl-festival",project:"jianlong",use:"节日活动",name:"剑龙山·节日登高",desc:"节日登高活动专版",eyebrow:"节日限定",title:"这个假期，来剑龙山登高望远",sub:"云海、日出、晚霞，一次看够",intro:"假期想找个人少景美的地方？剑龙山把节日过成了山水里的大片。",sections:[["节日玩法","晨爬看云海、日爬看峰林、夕爬看晚霞，选一个时段出发。"],["怎么安排最顺","提前一天看好天气，清晨或傍晚光线最好，拍照最出片。"]],quote:"登高望远，步步高升。",ending:"假期见，在剑龙山等你。",comps:["jl-climb-card","checklist","notice"]},
-{id:"dn-show",project:"dongna",use:"演出安排",name:"峒那·演出安排",desc:"高跷秀与演出场次专版",eyebrow:"演出安排",title:"峒那屿湾演出时间表来了",sub:"呗侬高跷艺术秀 · 提前占好位置",intro:"来峒那屿湾别只顾着看景，演出同样精彩。场次时间都整理在下面了。",sections:[["今日演出","【待填：演出名称、时间、地点，一条一行。】"],["观看小建议","提前【待填】分钟到场，【待填：推荐观看位置】视野最好。"]],quote:"山水为幕，歌舞为伴。",ending:"我们在演出现场等你。",comps:["dn-show-card","dn-gaoqiao","notice"]},
+{id:"jl-festival",project:"jianlong",use:"节日活动",name:"剑龙山·节日登高",desc:"节日登高活动专版",eyebrow:"节日限定 · 登高",title:"假期登高，去剑龙山",sub:"云海、日出、晚霞，一次看够",intro:"假期想找个人少景美的地方？剑龙山把节日过成了山水里的大片。",sections:[["节日玩法","晨爬看云海、日爬看峰林、夕爬看晚霞，选一个时段出发。"],["怎么安排最顺","提前一天看好天气，清晨或傍晚光线最好，拍照最出片。"]],quote:"登高望远，步步高升。",ending:"假期见，在剑龙山等你。",comps:["jl-climb-card","checklist","notice"]},
+{id:"dn-show",project:"dongna",use:"演出安排",name:"峒那·演出安排",desc:"高跷秀与演出场次专版",eyebrow:"演出安排 · 热闹开场",title:"峒那演出时间表来了",sub:"呗侬高跷艺术秀 · 提前占好位置",intro:"河湾稻田边，铜鼓声起，演出开场。场次时间都整理在下面了，别错过最热闹的一场。",sections:[["今日演出","【待填：演出名称、时间、地点，一条一行。】"],["观看小建议","提前【待填】分钟到场，【待填：推荐观看位置】视野最好。"]],quote:"山水为幕，歌舞为伴。",ending:"我们在演出现场等你。",comps:["dn-show-card","dn-gaoqiao","notice"]},
 {id:"dn-festival",project:"dongna",use:"节日活动",name:"峒那·壮族节庆",desc:"三月三/节庆活动专版",eyebrow:"节日限定",title:"来峒那屿湾，过一个壮族的节",sub:"对歌、抛绣球、长桌宴，一次安排明白",intro:"黑水河畔的峒那屿湾，把节庆过成了田园里的派对。",sections:[["节日有什么好玩的","【待填：活动名称、时间、地点，一条一行。】"],["田园慢生活","稻田、河湾、吊桥，逛累了就在咖啡攻略坐一坐。"]],quote:"节日不一定要去人挤人，田园之间也能热热闹闹。",ending:"假期见，在峒那屿湾等你。",comps:["timetable","ticket","notice"]},
 {id:"dn-guide",project:"dongna",use:"游玩攻略",name:"峒那·一日游攻略",desc:"吊桥、岛屿、田园路线",eyebrow:"游玩攻略",title:"峒那屿湾一日游攻略，照着走不绕路",sub:"婆皇岛、蓬莱岛、田园花海全整理",intro:"第一次来峒那屿湾不知道怎么玩？这一篇从进门到离开都给你安排好。",sections:[["推荐路线","安平游客中心出发，过婆皇吊桥上婆皇岛，再去蓬莱岛、龙碧滩，傍晚看田园晚霞。"],["时间怎么分配","全程大约【待填】小时，演出时间提前看好，别错过高跷秀。"]],quote:"攻略做足，风景加倍。",ending:"收藏好，出发前看一遍。",comps:["steps","dn-show-card","tips"]},
-{id:"fn-guide",project:"funa",use:"游玩攻略",name:"伏那·水上森林攻略",desc:"竹筏、溪流、秘境路线",eyebrow:"游玩攻略",title:"伏那秘境怎么玩？水上森林攻略来了",sub:"喀斯特水上森林，藏着清凉",intro:"伏那秘境是恩城自然保护区里的喀斯特水上森林，第一次来先看这一篇。",sections:[["推荐路线","入口在同水河边，沿溪流慢慢走，坐竹筏看两岸林木倒映水里。"],["游玩提醒","林间湿滑，穿防滑鞋；保护区内请勿下水、勿惊扰野生动物。"]],quote:"秘境的清凉，要亲自来感受。",ending:"收藏好，出发前看一遍。",comps:["fn-raft","fn-forest","safety"]},
-{id:"fn-daily",project:"funa",use:"日常种草",name:"伏那·秘境种草",desc:"清凉秘境氛围版",eyebrow:"今日种草",title:"伏那秘境，藏着一整个夏天的清凉",sub:"水上森林 · 竹筏 · 溪流",intro:"有些地方去一次就忘不掉。伏那的水、林、光，凑在一起刚刚好。",sections:[["第一眼就心动","溪水穿过林木，阳光从叶缝漏下来，像走进绿色的梦。"],["慢慢逛才有味道","不用赶路，沿着溪流走走停停，处处是景。"]],quote:"生活不在别处，眼前的山水就是答案。",ending:"这个周末，来伏那秘境走走吧。",comps:["fn-forest","follow"]},
+{id:"fn-guide",project:"funa",use:"游玩攻略",name:"伏那·水上森林攻略",desc:"竹筏、溪流、秘境路线",eyebrow:"秘境探索",title:"进伏那，探水上森林",sub:"竹筏 · 溪流 · 深墨绿",intro:"雾起林间，水穿石隙。伏那秘境藏在恩城自然保护区深处，第一次探，先看这一篇。",sections:[["推荐路线","入口在同水河边，沿溪流慢慢走，坐竹筏看两岸林木倒映水里。"],["游玩提醒","林间湿滑，穿防滑鞋；保护区内请勿下水、勿惊扰野生动物。"]],quote:"秘境的清凉，要亲自来感受。",ending:"收藏好，出发前看一遍。",comps:["fn-raft","fn-forest","safety"]},
+{id:"fn-daily",project:"funa",use:"日常种草",name:"伏那·秘境种草",desc:"清凉秘境氛围版",eyebrow:"秘境探索",title:"伏那，藏着一整个夏天的清凉",sub:"水上森林 · 竹筏 · 溪流",intro:"有些地方去一次就忘不掉。伏那的水、林、光，凑在一起刚刚好。",sections:[["第一眼就心动","溪水穿过林木，阳光从叶缝漏下来，像走进绿色的梦。"],["慢慢逛才有味道","不用赶路，沿着溪流走走停停，处处是景。"]],quote:"林深处，水声里。",ending:"这个周末，进伏那走走。",comps:["fn-forest","follow"]},
 {id:"fn-notice",project:"funa",use:"票价通知",name:"伏那·开放与咨询",desc:"开放、票价、救援说明",eyebrow:"重要通知",title:"伏那秘境开放与咨询说明",sub:"咨询 / 救援：19978119866",intro:"为方便大家安排行程，现将伏那秘境开放与咨询信息说明如下。",sections:[["开放安排","开放时间：【待填】\n票价：【待填】"],["温馨提示","如需帮助请拨打咨询 / 救援 19978119866。"]],quote:"",ending:"祝游玩愉快。",comps:["fn-raft","phone","notice"]},
-{id:"jl-daily",project:"jianlong",use:"日常种草",name:"剑龙山·云海种草",desc:"山脊云海氛围版",eyebrow:"今日种草",title:"在剑龙山，把日子过成诗",sub:"不用请假，周末就能出发",intro:"有些地方去一次就忘不掉。剑龙山的山、水、风，凑在一起刚刚好。",sections:[["第一眼就心动","站在山脊上往下看，云海在脚边翻涌，山峰像一条巨龙卧在天地之间。"],["慢慢爬才有味道","晨爬看日出云海，日爬看青山绿水，夕爬看晚霞满天。"]],quote:"生活不在别处，眼前的山水就是答案。",ending:"这个周末，来剑龙山走走吧。",comps:["jl-peak","follow"]},
+{id:"jl-daily",project:"jianlong",use:"日常种草",name:"剑龙山·云海种草",desc:"山脊云海氛围版",eyebrow:"今日种草",title:"周末上山，看云海日出",sub:"不用请假，说走就走",intro:"有些地方去一次就忘不掉。剑龙山的山、水、风，凑在一起刚刚好。",sections:[["第一眼就心动","站在山脊上往下看，云海在脚边翻涌，山峰像一条巨龙卧在天地之间。"],["慢慢爬才有味道","晨爬看日出云海，日爬看青山绿水，夕爬看晚霞满天。"]],quote:"云海之上，山脊之间。",ending:"这个周末，剑龙山见。",comps:["jl-peak","follow"]},
 {id:"dn-notice",project:"dongna",use:"重要公告",name:"峒那·重要公告",desc:"演出/开放调整公告",eyebrow:"公告",title:"关于峒那屿湾的公告",sub:"请游客朋友们留意",intro:"【待填：一句话说明公告事项。】",sections:[["公告内容","【待填：具体内容，条理清楚。】"],["咨询方式","如有疑问，请拨打一键求助 19978119399。"]],quote:"",ending:"感谢您的理解与支持。",comps:["phone","notice"]},
-{id:"fn-festival",project:"funa",use:"节日活动",name:"伏那·清凉节庆",desc:"夏日清凉活动专版",eyebrow:"节日限定",title:"这个假期，来伏那秘境过清凉节",sub:"水上森林 · 竹筏 · 溪流",intro:"假期想找个清凉人少的地方？伏那秘境把夏天藏进了水上森林。",sections:[["节日玩法","坐竹筏穿溪流，在林间光影里慢慢逛。"],["怎么安排最顺","上午人少光线好，建议【待填：出发时间】到达。"]],quote:"清凉不一定要去海边，秘境里也有。",ending:"假期见，在伏那秘境等你。",comps:["fn-raft","fn-forest","notice"]},
+{id:"fn-festival",project:"funa",use:"节日活动",name:"伏那·清凉节庆",desc:"夏日清凉活动专版",eyebrow:"清凉节 · 秘境探索",title:"假期进秘境，过清凉节",sub:"水上森林 · 竹筏 · 溪流",intro:"假期想找个清凉人少的地方？伏那秘境把夏天藏进了水上森林。",sections:[["节日玩法","坐竹筏穿溪流，在林间光影里慢慢逛。"],["怎么安排最顺","上午人少光线好，建议【待填：出发时间】到达。"]],quote:"清凉不一定要去海边，秘境里也有。",ending:"假期见，在伏那秘境等你。",comps:["fn-raft","fn-forest","notice"]},
 {id:"qa",name:"问答合集",desc:"把游客常问的一次答清",eyebrow:"你问我答",title:"关于{景区}，你想知道的都在这",sub:"收藏这一篇，出发不慌",intro:"最近后台收到很多问题，今天统一回答，出发前看一遍就够了。",sections:[["先说重点","【待填：最重要的一条先说。】"]],quote:"还有问题，留言告诉我们。",ending:"我们在{景区}等你。",comps:["qa","phone","follow"]}
 ];
 var THEME_PROJECT={jinlv:"jianlong",yunhai:"jianlong",shilin:"jianlong",wanxia:"jianlong",
 tianyuan:"dongna",zhuangjin:"dongna",daotian:"dongna",yinghua:"dongna",qiuri:"dongna",jieqing:"dongna",
 senxi:"funa",poshui:"funa",chaxiang:"funa",xueshan:"funa"};
 THEMES.push(
-{id:"jl-sunset",name:"剑龙山·夕照鎏金",scene:"夕爬晚霞 · 力量感",cat:"高级简约",primary:"#8a4b12",deep:"#4a2a08",accent:"#e7c65a",bg:"#fdf6ea",card:"#ffffff",text:"#3a2c1c",muted:"#8a7a5c",font:"hei",title:"bar",divider:"diamond",cardStyle:"outline",deco:"mountains",project:"jianlong"},
-{id:"jl-cloud",name:"剑龙山·云海青峰",scene:"晨爬云海 · 通透",cat:"清新自然",primary:"#1e5c4a",deep:"#0b3d2e",accent:"#7fc4e8",bg:"#f2f8f5",card:"#ffffff",text:"#24352b",muted:"#6d7a6a",font:"hei",title:"num",divider:"wave",cardStyle:"soft",deco:"suncloud",project:"jianlong"},
-{id:"dn-zhuang",name:"峒那·壮锦田园",scene:"壮锦纹 · 演出热闹",cat:"节日喜庆",primary:"#2e6b34",deep:"#1c4a24",accent:"#b3271e",bg:"#fdf8ec",card:"#ffffff",text:"#2c3a2c",muted:"#71816e",font:"hei",title:"badge",divider:"diamond",cardStyle:"topbar",deco:"diamonds",project:"dongna"},
-{id:"dn-river",name:"峒那·河湾稻香",scene:"河湾稻田 · 田园清新",cat:"清新自然",primary:"#4c9a4c",deep:"#2e6b34",accent:"#1f4e79",bg:"#f6faf0",card:"#ffffff",text:"#2c3a2c",muted:"#71816e",font:"hei",title:"bar",divider:"rice",cardStyle:"soft",deco:"rice",project:"dongna"},
-{id:"fn-forest",name:"伏那·水上森林",scene:"深墨绿 · 幽静秘境",cat:"清新自然",primary:"#0e3a2a",deep:"#07251a",accent:"#3aa88f",bg:"#eef6f1",card:"#ffffff",text:"#1e332a",muted:"#5f7a6c",font:"hei",title:"center",divider:"wave",cardStyle:"outline",deco:"bamboo",project:"funa"},
-{id:"fn-stream",name:"伏那·溪流竹筏",scene:"水青 · 竹筏溪流",cat:"清新自然",primary:"#0e6b6b",deep:"#084a4a",accent:"#8fd0c0",bg:"#eef8f6",card:"#ffffff",text:"#1e3330",muted:"#5f7a74",font:"hei",title:"underline",divider:"wave",cardStyle:"soft",deco:"waves",project:"funa"});
-THEMES.forEach(function(t){t.project=t.project||THEME_PROJECT[t.id]||"general"});
+{id:"jl-sunset",name:"剑龙山·日出橙",scene:"日出夕照 · 年轻运动",cat:"高级简约",primary:"#f2762e",deep:"#0b3d2e",accent:"#ffb03a",bg:"#ffffff",card:"#ffffff",text:"#24302a",muted:"#7c8a80",font:"hei",title:"bar",divider:"hill",cardStyle:"outline",deco:"mountains",project:"jianlong",keywords:"日出橙 · 深绿白 · 斜切"},
+{id:"jl-cloud",name:"剑龙山·云海青峰",scene:"晨爬云海 · 时尚简约",cat:"清新自然",primary:"#0e5a44",deep:"#07332a",accent:"#ff8a3c",bg:"#ffffff",card:"#ffffff",text:"#20312a",muted:"#7d8f86",font:"hei",title:"num",divider:"hill",cardStyle:"soft",deco:"suncloud",project:"jianlong",keywords:"云海 · 山脊线 · 粗黑体"},
+{id:"dn-zhuang",name:"峒那·壮锦田园",scene:"壮锦纹 · 演出热闹",cat:"节日喜庆",primary:"#2e6b34",deep:"#1c4a24",accent:"#b3271e",bg:"#fdf8ec",card:"#ffffff",text:"#2c3a2c",muted:"#71816e",font:"hei",title:"badge",divider:"drum",cardStyle:"topbar",deco:"diamonds",project:"dongna",keywords:"壮锦田园 · 铜鼓 · 演出"},
+{id:"dn-river",name:"峒那·河湾稻香",scene:"河湾稻田 · 田园清新",cat:"清新自然",primary:"#4c9a4c",deep:"#2e6b34",accent:"#1f4e79",bg:"#f6faf0",card:"#ffffff",text:"#2c3a2c",muted:"#71816e",font:"hei",title:"bar",divider:"rice",cardStyle:"soft",deco:"rice",project:"dongna",keywords:"河湾稻香 · 田园清新"},
+{id:"fn-forest",name:"伏那·水上森林",scene:"神秘探险 · 深墨绿",cat:"清新自然",primary:"#0a3527",deep:"#041f16",accent:"#4db894",bg:"#e9f1ec",card:"#fbfdfc",text:"#1e332a",muted:"#5f7a6c",font:"hei",title:"center",divider:"line",cardStyle:"outline",deco:"bamboo",project:"funa",keywords:"水上森林 · 雾气 · 秘境探索"},
+{id:"fn-stream",name:"伏那·溪流竹筏",scene:"水青 · 竹筏溪流",cat:"清新自然",primary:"#0e6b6b",deep:"#084a4a",accent:"#8fd0c0",bg:"#eef8f6",card:"#ffffff",text:"#1e3330",muted:"#5f7a74",font:"hei",title:"underline",divider:"wave",cardStyle:"outline",deco:"waves",project:"funa",keywords:"溪流竹筏 · 探险 · 幽静"});
+THEMES.forEach(function(t){t.project=t.project||THEME_PROJECT[t.id]||"general";t.keywords=t.keywords||PROJECT_STYLE[t.project].keywords});
 var PROJECTS=[
 {id:"all",name:"全部"},{id:"jianlong",name:"剑龙山"},{id:"dongna",name:"峒那屿湾"},
 {id:"funa",name:"伏那秘境"},{id:"general",name:"通用"}];
@@ -1102,7 +1123,7 @@ var PROJECT_USES=["全部","节日活动","演出安排","票价通知","游玩�
 var STRUCTURE_USE={festival:"节日活动",recruit:"节日活动",daily:"日常种草",guide:"游玩攻略",
 notice:"票价通知",show:"演出安排",photo:"日常种草",family:"游玩攻略",food:"节日活动",
 announce:"重要公告",route:"游玩攻略",qa:"游玩攻略"};
-STRUCTURES.forEach(function(st){st.project=st.project||"general";st.use=st.use||STRUCTURE_USE[st.id]||"日常种草"});
+STRUCTURES.forEach(function(st){st.project=st.project||"general";st.use=st.use||STRUCTURE_USE[st.id]||"日常种草";st.keywords=st.keywords||PROJECT_STYLE[st.project].keywords});
 function projectName(id){for(var i=0;i<PROJECTS.length;i++)if(PROJECTS[i].id===id)return PROJECTS[i].name;return "通用"}
 function structureById(id){for(var i=0;i<STRUCTURES.length;i++)if(STRUCTURES[i].id===id)return STRUCTURES[i];return STRUCTURES[2]}
 
@@ -1370,7 +1391,7 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
   if(t.title==="underline")return '<div style="margin:30px 0 14px;"><span'+ed+ph+' style="font-family:'+f+';font-size:20px;font-weight:800;color:'+t.deep+';border-bottom:3px solid '+t.accent+';padding-bottom:5px;line-height:1.5;'+ex20+'">'+txt+'</span></div>';
   if(t.title==="box")return '<div style="margin:30px 0 14px;text-align:center;"><span'+ed+ph+' style="display:inline-block;border:1.5px solid '+t.primary+';color:'+t.deep+';font-family:'+f+';font-size:17px;font-weight:700;padding:8px 24px;letter-spacing:.12em;'+ex17+'">'+txt+'</span></div>';
   if(t.title==="num")return '<div style="margin:30px 0 14px;"><span'+(forCopy?"":' data-edit="sec:'+idx+':num" contenteditable="true" spellcheck="false" title="点这里改序号，可清空"')+' style="font-size:26px;font-weight:800;color:'+t.accent+';font-family:Georgia,serif;">'+esc(sec&&sec.numLabel!=null?sec.numLabel:("0"+(idx+1)).slice(-2))+'</span><span'+ed+ph+' style="font-family:'+f+';font-size:20px;font-weight:800;color:'+t.deep+';margin-left:10px;'+ex20+'">'+txt+'</span><div style="border-top:1px solid '+t.accent+';margin-top:8px;opacity:.6;"></div></div>';
-  return '<div style="margin:30px 0 14px;text-align:center;"><div'+(forCopy?"":' data-edit="sec:'+idx+':titledeco" contenteditable="true" spellcheck="false" title="点这里改装饰字，可清空"')+' style="color:'+t.accent+';font-size:12px;letter-spacing:8px;margin-bottom:6px;">'+esc(sec&&sec.titleDeco!=null?sec.titleDeco:"◆ ◆ ◆")+'</div><span'+ed+ph+' style="font-family:'+f+';font-size:20px;font-weight:800;color:'+t.deep+';letter-spacing:.08em;'+ex20+'">'+txt+'</span></div>';
+  return '<div style="margin:30px 0 14px;text-align:center;"><div'+(forCopy?"":' data-edit="sec:'+idx+':titledeco" contenteditable="true" spellcheck="false" title="点这里改装饰字，可清空"')+' style="color:'+t.accent+';font-size:12px;letter-spacing:8px;margin-bottom:6px;">'+esc(sec&&sec.titleDeco!=null?sec.titleDeco:({line:"— · —",wave:"∿ ∿ ∿",drum:"◎ ◉ ◎",hill:"▲ ▲ ▲",rice:"❦ ❦ ❦"}[t.divider]||"◆ ◆ ◆"))+'</div><span'+ed+ph+' style="font-family:'+f+';font-size:20px;font-weight:800;color:'+t.deep+';letter-spacing:.08em;'+ex20+'">'+txt+'</span></div>';
 }
 function compStyleTransform(html,t,style){
   if(!style||(!style.size&&!style.fontPx&&!style.font&&!style.color&&style.bold==null&&!style.align&&!style.highlight))return html;
@@ -1693,7 +1714,7 @@ function buildArticleHTML(a,forCopy){
   return h;
 }
 function dividerHTML(t,kind,forCopy,editKey,a){
-  var chars={diamond:"◆ ◇ ◆",dots:"● ● ●",wave:"∿ ∿ ∿",line:"",star:"✦ · ✦",hill:"▲ ▲ ▲"}[kind||t.divider]||"◆ ◇ ◆";
+  var chars={diamond:"◆ ◇ ◆",dots:"● ● ●",wave:"∿ ∿ ∿",line:"",star:"✦ · ✦",hill:"▲ ▲ ▲",drum:"◎ ◉ ◎ ◉ ◎",rice:"❦ ❦ ❦",zhuang:"◆ ◎ ◆ ◎ ◆"}[kind||t.divider]||"◆ ◇ ◆";
   if(a&&a.dividerText!=null)chars=a.dividerText;
   if(!chars){
     if(forCopy)return "";
@@ -1729,22 +1750,22 @@ function compTitleRow(t,def,inst,forCopy,prefix){
 
 /* ================= 封面：背景预设（18 种） ================= */
 var BG_PRESETS=[
-{id:"bg-jinlv",name:"深绿山峦",c1:"#0b3d2e",c2:"#1e6b4a",deco:"mountains",ink:"#f5efdc",accent:"#e7c65a"},
+{id:"bg-jinlv",name:"山脊日出",c1:"#06231a",c2:"#14503a",deco:"ridge",ink:"#ffffff",accent:"#ffb03a"},
 {id:"bg-yunhai",name:"云海蓝天",c1:"#7fc4e8",c2:"#2b6cb0",deco:"suncloud",ink:"#ffffff",accent:"#fff3c4"},
-{id:"bg-wanxia",name:"晚霞橙红",c1:"#f5a04c",c2:"#c63d1e",deco:"suncloud",ink:"#fff7ea",accent:"#ffe3a3"},
+{id:"bg-wanxia",name:"夕照速度",c1:"#ffb03a",c2:"#0b3d2e",deco:"speed",ink:"#ffffff",accent:"#ffd9a0"},
 {id:"bg-daotian",name:"稻田金绿",c1:"#a8d86a",c2:"#4c8a2a",deco:"rice",ink:"#ffffff",accent:"#fff0a8"},
 {id:"bg-zhuang",name:"壮锦红纹",c1:"#8a150d",c2:"#c0271b",deco:"diamonds",ink:"#fdf3e3",accent:"#e7c65a"},
 {id:"bg-xingkong",name:"星空夜幕",c1:"#0a1428",c2:"#24365e",deco:"stars",ink:"#eef2fb",accent:"#f2c94c"},
 {id:"bg-yinghua",name:"樱花粉雾",c1:"#fbd9e4",c2:"#ef9db8",deco:"petals",ink:"#7c2d47",accent:"#ffffff"},
 {id:"bg-poshui",name:"泼水青波",c1:"#53c8d8",c2:"#0e7a8a",deco:"waves",ink:"#ffffff",accent:"#d8fbff"},
-{id:"bg-senlin",name:"森系竹影",c1:"#123f2c",c2:"#2e7a52",deco:"bamboo",ink:"#eef7ee",accent:"#a8e0bc"},
+{id:"bg-senlin",name:"秘境雾林",c1:"#041f16",c2:"#14503a",deco:"mist",ink:"#eef7ee",accent:"#7fd0ae"},
 {id:"bg-shilin",name:"石林灰调",c1:"#5a6672",c2:"#2c343c",deco:"mountains",ink:"#f2f4f4",accent:"#c8d8cc"},
 {id:"bg-qiuri",name:"秋日金田",c1:"#e8b34c",c2:"#a85f14",deco:"rice",ink:"#fff8ea",accent:"#ffe9b0"},
 {id:"bg-chaxiang",name:"茶香暖棕",c1:"#a87948",c2:"#5f3d1e",deco:"bamboo",ink:"#fdf6ea",accent:"#ecd3a8"},
 {id:"bg-xueshan",name:"雪山清白",c1:"#eaf3fa",c2:"#a8c8e0",deco:"snow",ink:"#2c4a66",accent:"#ffffff"},
 {id:"bg-ziteng",name:"紫藤梦境",c1:"#8a6ab8",c2:"#4c3573",deco:"petals",ink:"#f5eefc",accent:"#e0ccf7"},
 {id:"bg-ningmeng",name:"柠檬夏日",c1:"#f7e26a",c2:"#e0a81c",deco:"rays",ink:"#5c4303",accent:"#ffffff"},
-{id:"bg-hewan",name:"河湾碧水",c1:"#3fae8a",c2:"#14586b",deco:"river",ink:"#ffffff",accent:"#c8f2dc"},
+{id:"bg-hewan",name:"河湾稻田",c1:"#5aa83c",c2:"#14586b",deco:"river",ink:"#ffffff",accent:"#f2e29a"},
 {id:"bg-titian",name:"梯田层叠",c1:"#7ab84c",c2:"#2e6b34",deco:"terraces",ink:"#ffffff",accent:"#f2e29a"},
 {id:"bg-jieqing",name:"节庆红金",c1:"#a81c10",c2:"#6e0d06",deco:"rays",ink:"#fdf3e3",accent:"#e7c65a"}
 ];
@@ -1789,45 +1810,45 @@ var COVER_SIZES=[
 
 /* ================= 封面模板（24 套） ================= */
 var COVER_TEMPLATES=[
-{name:"云海日出",cat:"日常种草",bg:"bg-yunhai",layout:0,title:"云海之上 见剑龙",sub:"清晨的山脊，美得不真实",tag:"剑龙山",els:[["sun",.82,.22,90,"#fff3c4",.95],["cloud2",.18,.78,150,"#ffffff",.75]]},
-{name:"深绿鎏金大片",cat:"日常种草",bg:"bg-jinlv",layout:1,title:"剑龙山",sub:"一条巨龙，卧在云海之间",tag:"景区大片",els:[["mountain",.8,.72,260,"#e7c65a",.9]]},
-{name:"元旦登高",cat:"节日活动",bg:"bg-jieqing",layout:0,title:"新年登高 步步高",sub:"元旦假期 · 剑龙山见",tag:"节日限定",els:[["lantern",.1,.24,90,"#e7c65a",1],["lantern",.9,.24,90,"#e7c65a",1]]},
-{name:"春节庙会",cat:"节日活动",bg:"bg-zhuang",layout:4,title:"热热闹闹过大年",sub:"【待填：活动日期】",tag:"春节",els:[["drum",.5,.16,80,"#e7c65a",.9]]},
-{name:"泼水狂欢",cat:"节日活动",bg:"bg-poshui",layout:0,title:"泼水狂欢 清凉一夏",sub:"峒那屿湾 · 【待填：日期】",tag:"夏日限定",els:[["waves",.5,.94,260,"#ffffff",.55]]},
-{name:"壮族三月三",cat:"节日活动",bg:"bg-zhuang",layout:1,title:"三月三 歌圩节",sub:"对歌、抛绣球、长桌宴",tag:"峒那屿湾",els:[["zhuangband",.5,.92,420,"#e7c65a",.95]]},
+{name:"云海日出",cat:"日常种草",bg:"bg-jinlv",layout:1,title:"云海之上 见剑龙",sub:"晨爬追日出 · 山脊云海",tag:"剑龙山 · 晨爬",els:[["arrow",.93,.16,78,"#ffb03a",.95,-18],["cloud2",.82,.8,150,"#ffffff",.55]]},
+{name:"山脊线条",cat:"日常种草",bg:"bg-jinlv",layout:1,title:"剑龙山",sub:"年轻运动 · 时尚简约",tag:"登山力量感",els:[["peaks",.82,.68,280,"#ffffff",.85],["arrow",.9,.24,110,"#ffb03a",1,-18]]},
+{name:"元旦登高",cat:"节日活动",bg:"bg-wanxia",layout:1,title:"新年登高 步步高",sub:"元旦假期 · 剑龙山见",tag:"节日限定",els:[["arrow",.88,.28,120,"#ffffff",.95,-18],["peaks",.84,.74,240,"#ffffff",.7]]},
+{name:"春节庙会",cat:"节日活动",bg:"bg-zhuang",layout:4,title:"热热闹闹过大年",sub:"峒那屿湾 · 【待填：活动日期】",tag:"春节",els:[["drum",.14,.3,110,"#e7c65a",.95],["drum",.86,.3,110,"#e7c65a",.95],["zhuangband",.5,.96,330,"#e7c65a",.95]]},
+{name:"泼水狂欢",cat:"节日活动",bg:"bg-hewan",layout:0,title:"泼水狂欢 清凉一夏",sub:"峒那屿湾 · 【待填：日期】",tag:"夏日限定",els:[["waves",.5,.94,260,"#ffffff",.55],["drum",.12,.22,84,"#f2e29a",.9],["zhuangband",.5,.06,420,"#ffffff",.8]]},
+{name:"壮族三月三",cat:"节日活动",bg:"bg-zhuang",layout:1,title:"三月三 歌圩节",sub:"对歌、抛绣球、长桌宴",tag:"峒那屿湾",els:[["drum",.86,.3,130,"#e7c65a",.95],["zhuangband",.5,.96,330,"#e7c65a",.95]]},
 {name:"活动招募令",cat:"活动招募",bg:"bg-ningmeng",layout:4,title:"招募啦！",sub:"名额有限 · 先到先得",tag:"报名开启",els:[["sparkle",.16,.2,70,"#ffffff",.95],["sparkle",.86,.76,60,"#ffffff",.9]]},
-{name:"摄影大赛",cat:"活动招募",bg:"bg-shilin",layout:2,title:"镜头里的剑龙山",sub:"摄影大赛征稿中",tag:"征稿",els:[["mountain",.78,.3,200,"#ffffff",.55]]},
+{name:"摄影大赛",cat:"活动招募",bg:"bg-shilin",layout:1,title:"镜头里的剑龙山",sub:"摄影大赛征稿中",tag:"征稿 · 年轻视角",els:[["mountain",.8,.66,260,"#f2762e",.9]]},
 {name:"亲子研学营",cat:"活动招募",bg:"bg-daotian",layout:0,title:"小小探险家出发",sub:"亲子研学 · 【待填：日期】",tag:"亲子",els:[["tree",.12,.72,130,"#ffffff",.85],["sun",.88,.2,80,"#fff0a8",1]]},
-{name:"一日游攻略",cat:"攻略",bg:"bg-hewan",layout:1,title:"峒那屿湾一日游",sub:"路线、时间、花费全整理",tag:"攻略收藏",els:[["boat",.8,.7,220,"#ffffff",.92]]},
+{name:"一日游攻略",cat:"攻略",bg:"bg-hewan",layout:1,title:"峒那屿湾一日游",sub:"河湾稻田 · 吊桥岛屿全整理",tag:"攻略收藏",els:[["boat",.8,.68,220,"#ffffff",.92],["riceplant",.92,.3,100,"#f2e29a",.95],["zhuangband",.5,.96,330,"#ffffff",.75]]},
 {name:"打卡路线",cat:"攻略",bg:"bg-yinghua",layout:5,title:"出片打卡路线",sub:"一条线走完所有机位",tag:"拍照党必看",els:[["pin",.78,.34,110,"#d96a8c",1],["flower",.86,.68,90,"#ffffff",.95]]},
-{name:"登山指南",cat:"攻略",bg:"bg-senlin",layout:1,title:"剑龙山登山指南",sub:"晨爬 · 日爬 · 夕爬怎么选",tag:"新手必读",els:[["peaks",.78,.7,280,"#a8e0bc",.9]]},
+{name:"登山指南",cat:"攻略",bg:"bg-jinlv",layout:1,title:"剑龙山登山指南",sub:"晨爬 · 日爬 · 夕爬怎么选",tag:"新手必读",els:[["peaks",.8,.7,280,"#ffffff",.85],["arrow",.9,.24,100,"#ffb03a",1,-18]]},
 {name:"开放通知",cat:"通知",bg:"bg-xueshan",layout:0,title:"开放时间通知",sub:"请提前了解，合理安排行程",tag:"重要通知",els:[["divider",.5,.72,260,"#5b84a8",.9]]},
-{name:"票价说明",cat:"通知",bg:"bg-chaxiang",layout:4,title:"票价说明",sub:"晨爬 35 · 日爬 30 · 夕爬 35",tag:"剑龙山",els:[["ticket",.5,.84,240,"#ecd3a8",.95]]},
+{name:"票价说明",cat:"通知",bg:"bg-jinlv",layout:1,title:"票价说明",sub:"晨爬 35 · 日爬 30 · 夕爬 35",tag:"剑龙山",els:[["ticket",.84,.66,220,"#ffb03a",.95]]},
 {name:"临时公告",cat:"通知",bg:"bg-shilin",layout:0,title:"公告",sub:"【待填：一句话说明事项】",tag:"请留意",els:[]},
-{name:"演出时间表",cat:"演出",bg:"bg-xingkong",layout:0,title:"今晚有演出",sub:"场次时间看这里",tag:"演出安排",els:[["moon",.86,.2,80,"#f2c94c",1],["star",.14,.24,56,"#ffffff",.95]]},
-{name:"高跷艺术秀",cat:"演出",bg:"bg-wanxia",layout:2,title:"峒那呗侬高跷艺术秀",sub:"【待填：演出时间】",tag:"非遗表演",els:[["sun",.82,.26,110,"#ffe3a3",.95]]},
-{name:"篝火晚会",cat:"演出",bg:"bg-xingkong",layout:1,title:"篝火晚会",sub:"围着火光，唱起山歌",tag:"夜游",els:[["sparkle",.78,.3,90,"#f2c94c",1],["sparkle",.66,.58,60,"#ffffff",.9]]},
-{name:"伏那秘境",cat:"日常种草",bg:"bg-senlin",layout:0,title:"伏那秘境",sub:"喀斯特水上森林，藏着清凉",tag:"秘境探幽",els:[["bamboo",.1,.6,170,"#a8e0bc",.8],["bamboo",.92,.6,150,"#a8e0bc",.7]]},
-{name:"峒那田园",cat:"日常种草",bg:"bg-titian",layout:2,title:"峒那屿湾的田园诗",sub:"稻田、河湾、吊桥和晚风",tag:"田园",els:[["riceplant",.86,.3,110,"#f2e29a",.95]]},
-{name:"秋日丰收",cat:"日常种草",bg:"bg-qiuri",layout:1,title:"秋天是金色的",sub:"稻田黄了，丰收近了",tag:"秋日限定",els:[["riceplant",.8,.68,180,"#ffe9b0",.95]]},
-{name:"星空露营",cat:"活动招募",bg:"bg-xingkong",layout:0,title:"在山顶看星星",sub:"星空露营招募中",tag:"夜游",els:[["moon",.14,.2,86,"#f2c94c",1],["star",.84,.3,64,"#ffffff",.95],["star",.72,.16,44,"#ffffff",.8]]},
+{name:"演出时间表",cat:"演出",bg:"bg-zhuang",layout:0,title:"今晚有演出",sub:"场次时间看这里 · 提前占位",tag:"演出安排",els:[["drum",.12,.24,96,"#e7c65a",.95],["drum",.88,.24,96,"#e7c65a",.95],["zhuangband",.5,.96,330,"#e7c65a",.95]]},
+{name:"高跷艺术秀",cat:"演出",bg:"bg-zhuang",layout:0,title:"峒那呗侬高跷艺术秀",sub:"【待填：演出时间】 · 提前占位",tag:"非遗表演",els:[["drum",.12,.24,96,"#e7c65a",.95],["drum",.88,.24,96,"#e7c65a",.95],["zhuangband",.5,.96,330,"#e7c65a",.95]]},
+{name:"篝火晚会",cat:"演出",bg:"bg-xingkong",layout:1,title:"篝火晚会",sub:"围着火光，唱起山歌",tag:"夜游 · 演出",els:[["drum",.86,.3,120,"#f2c94c",.95],["sparkle",.7,.58,60,"#ffffff",.9],["zhuangband",.5,.96,330,"#f2c94c",.8]]},
+{name:"伏那秘境",cat:"日常种草",bg:"bg-senlin",layout:0,title:"伏那秘境",sub:"深墨绿 · 水上森林",tag:"秘境探索",els:[["bamboo",.04,.62,120,"#7fd0ae",.5],["bamboo",.97,.62,110,"#7fd0ae",.45],["waves",.5,.95,240,"#bfe8d8",.45]]},
+{name:"峒那田园",cat:"日常种草",bg:"bg-titian",layout:1,title:"峒那屿湾的田园诗",sub:"稻田、河湾、吊桥和晚风",tag:"田园清新",els:[["riceplant",.86,.32,120,"#f2e29a",.95],["boat",.82,.72,200,"#ffffff",.9],["zhuangband",.5,.96,330,"#ffffff",.7]]},
+{name:"秋日丰收",cat:"日常种草",bg:"bg-qiuri",layout:1,title:"稻田黄了，丰收近了",sub:"峒那屿湾 · 河湾稻田",tag:"秋日限定",els:[["riceplant",.82,.64,190,"#ffe9b0",.95],["drum",.9,.24,84,"#ffffff",.85]]},
+{name:"星空露营",cat:"活动招募",bg:"bg-xingkong",layout:1,title:"在山顶看星星",sub:"星空露营招募中",tag:"夜游 · 年轻出发",els:[["moon",.86,.24,86,"#ffb03a",1],["star",.72,.52,52,"#ffffff",.9]]},
 {name:"美食市集",cat:"节日活动",bg:"bg-ningmeng",layout:5,title:"边逛边吃",sub:"美食市集开市啦",tag:"吃货专场",els:[["lantern",.8,.3,120,"#c0271b",.95],["lantern",.66,.62,90,"#e0652a",.95]]},
-{name:"伏那竹筏",cat:"日常种草",bg:"bg-hewan",layout:1,title:"坐竹筏 进秘境",sub:"伏那秘境 · 水上森林",tag:"竹筏溪流",els:[["boat",.8,.7,220,"#ffffff",.92],["bamboo",.1,.55,150,"#a8e0bc",.8]]},
-{name:"水上森林",cat:"日常种草",bg:"bg-senlin",layout:2,title:"水上森林",sub:"喀斯特秘境，幽静清凉",tag:"伏那秘境",els:[["tree",.86,.3,140,"#a8e0bc",.9],["waves",.5,.94,260,"#ffffff",.5]]},
-{name:"溪流光影",cat:"攻略",bg:"bg-poshui",layout:0,title:"伏那秘境攻略",sub:"路线、竹筏、提醒全整理",tag:"攻略收藏",els:[["waves",.5,.9,280,"#ffffff",.55]]},
-{name:"秘境清凉节",cat:"节日活动",bg:"bg-senlin",layout:4,title:"清凉节来啦",sub:"【待填：活动日期】",tag:"伏那秘境",els:[["bamboo",.12,.6,160,"#a8e0bc",.85],["bamboo",.9,.6,140,"#a8e0bc",.75]]},
-{name:"伏那开放通知",cat:"通知",bg:"bg-xueshan",layout:0,title:"开放与咨询说明",sub:"咨询 / 救援 19978119866",tag:"伏那秘境",els:[["divider",.5,.72,260,"#3aa88f",.9]]},
-{name:"剑龙山夕照",cat:"日常种草",bg:"bg-wanxia",layout:1,title:"夕爬剑龙山",sub:"晚霞满天，山脊鎏金",tag:"夕爬 35 元",els:[["sun",.82,.26,110,"#ffe3a3",.95],["mountain",.78,.72,240,"#e7c65a",.85]]},
+{name:"伏那竹筏",cat:"日常种草",bg:"bg-senlin",layout:1,title:"坐竹筏 进秘境",sub:"溪流深处，雾气未散",tag:"竹筏漂流",els:[["boat",.8,.7,220,"#d8f2e6",.92],["bamboo",.94,.5,150,"#7fd0ae",.7]]},
+{name:"水上森林",cat:"日常种草",bg:"bg-senlin",layout:0,title:"水上森林",sub:"光束穿林，溪流无声",tag:"秘境探索",els:[["tree",.88,.34,140,"#7fd0ae",.85],["waves",.5,.95,240,"#bfe8d8",.45]]},
+{name:"溪流光影",cat:"攻略",bg:"bg-senlin",layout:1,title:"伏那探险攻略",sub:"路线、竹筏、提醒全整理",tag:"秘境探索",els:[["waves",.82,.78,240,"#bfe8d8",.55],["bamboo",.94,.42,140,"#7fd0ae",.7]]},
+{name:"秘境清凉节",cat:"节日活动",bg:"bg-senlin",layout:0,title:"进秘境 过清凉节",sub:"【待填：活动日期】",tag:"伏那秘境",els:[["bamboo",.08,.62,160,"#7fd0ae",.8],["bamboo",.94,.62,140,"#7fd0ae",.7]]},
+{name:"伏那开放通知",cat:"通知",bg:"bg-senlin",layout:0,title:"开放与咨询说明",sub:"咨询 / 救援 19978119866",tag:"伏那秘境",els:[["divider",.5,.72,260,"#7fd0ae",.9],["waves",.5,.92,220,"#bfe8d8",.4]]},
+{name:"剑龙山夕照",cat:"日常种草",bg:"bg-wanxia",layout:1,title:"夕爬剑龙山",sub:"晚霞满天，追光上山",tag:"夕爬 35 元",els:[["arrow",.9,.24,110,"#ffffff",.95,-18],["mountain",.8,.74,240,"#ffffff",.75]]},
 {name:"印章落款风",cat:"日常种草",bg:"bg-jinlv",layout:3,title:"山水有相逢",sub:"剑龙山 · 峒那屿湾 · 伏那秘境",tag:"",els:[["seal",.88,.3,96,"#c8402a",1]]}
 ];
-var COVER_PROJECT_BY_NAME={"云海日出":"jianlong","深绿鎏金大片":"jianlong","元旦登高":"jianlong",
+var COVER_PROJECT_BY_NAME={"云海日出":"jianlong","山脊线条":"jianlong","元旦登高":"jianlong",
 "春节庙会":"dongna","泼水狂欢":"dongna","壮族三月三":"dongna","活动招募令":"general",
 "摄影大赛":"jianlong","亲子研学营":"general","一日游攻略":"dongna","打卡路线":"general",
 "登山指南":"jianlong","开放通知":"general","票价说明":"jianlong","临时公告":"general",
 "演出时间表":"dongna","高跷艺术秀":"dongna","篝火晚会":"dongna","伏那秘境":"funa",
 "峒那田园":"dongna","秋日丰收":"dongna","星空露营":"jianlong","美食市集":"general","印章落款风":"general",
 "伏那竹筏":"funa","水上森林":"funa","溪流光影":"funa","秘境清凉节":"funa","伏那开放通知":"funa","剑龙山夕照":"jianlong"};
-COVER_TEMPLATES.forEach(function(spec){spec.project=COVER_PROJECT_BY_NAME[spec.name]||"general"});
+COVER_TEMPLATES.forEach(function(spec){spec.project=COVER_PROJECT_BY_NAME[spec.name]||"general";spec.keywords=PROJECT_STYLE[spec.project].keywords});
 var TPL_CATS=["全部","节日活动","活动招募","日常种草","攻略","通知","演出"];
 
 /* ================= 程序绘制：背景装饰 ================= */
@@ -1873,6 +1894,12 @@ function drawBgDeco(ctx,w,h,deco,accent){
       x=col*s+(row%2?s/2:0);y=row*s*.72;
       ctx.beginPath();ctx.moveTo(x,y-s*.36);ctx.lineTo(x+s*.5,y);ctx.lineTo(x,y+s*.36);ctx.lineTo(x-s*.5,y);ctx.closePath();ctx.stroke();
     }
+    ctx.globalAlpha=.5;ctx.strokeStyle=accent;
+    [[.12,.2],[.88,.2],[.12,.82],[.88,.82]].forEach(function(pt){
+      circ(ctx,w*pt[0],h*pt[1],Math.min(w,h)*.055);ctx.stroke();
+      circ(ctx,w*pt[0],h*pt[1],Math.min(w,h)*.03);ctx.stroke();
+      ctx.fillStyle=accent;circ(ctx,w*pt[0],h*pt[1],3);ctx.fill();
+    });
     ctx.globalAlpha=1;
   }else if(deco==="stars"){
     rnd=seededRand(42);
@@ -1926,6 +1953,47 @@ function drawBgDeco(ctx,w,h,deco,accent){
       ctx.quadraticCurveTo(w*.5,ty-h*.09,w,ty-h*.02);ctx.lineTo(w,h);ctx.closePath();ctx.fill();
       ctx.strokeStyle="rgba(255,240,170,.55)";ctx.lineWidth=2.5;ctx.beginPath();
       ctx.moveTo(0,ty);ctx.quadraticCurveTo(w*.5,ty-h*.09,w,ty-h*.02);ctx.stroke()}
+  }else if(deco==="ridge"){
+    /* 剑龙山：锐利山脊线 + 斜切速度线 + 日出圆 */
+    ctx.fillStyle=accent;ctx.globalAlpha=.95;circ(ctx,w*.84,h*.24,Math.min(w,h)*.12);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=Math.max(2,h*.008);ctx.lineCap="round";
+    for(i=0;i<4;i++){ctx.beginPath();ctx.moveTo(w*(.04+i*.05),h*(.2+i*.09));ctx.lineTo(w*(.3+i*.05),h*(.12+i*.09));ctx.stroke()}
+    [[.58,"rgba(255,255,255,.18)"],[.72,"rgba(0,0,0,.28)"],[.86,"rgba(0,0,0,.5)"]].forEach(function(L){
+      ctx.fillStyle=L[1];ctx.beginPath();ctx.moveTo(0,h);
+      var pts=[[.0,.06],[.14,-.1],[.3,.02],[.46,-.16],[.62,-.02],[.78,-.12],[1,-.04]];
+      pts.forEach(function(pt){ctx.lineTo(w*pt[0],h*(L[0]+pt[1]))});
+      ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+    });
+    drawCloudShape(ctx,w*.24,h*.3,w*.15,"#ffffff",.5);
+  }else if(deco==="speed"){
+    /* 夕照：斜切光带 + 山脊剪影 */
+    ctx.save();ctx.translate(w*.5,h*.5);ctx.rotate(-.32);
+    for(i=-3;i<4;i++){ctx.fillStyle="rgba(255,255,255,"+(.1+Math.abs(i)*.03)+")";
+      ctx.fillRect(-w,i*h*.16,w*2,h*.045)}
+    ctx.restore();
+    ctx.fillStyle=accent;ctx.globalAlpha=.9;circ(ctx,w*.8,h*.26,Math.min(w,h)*.1);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle="rgba(4,26,18,.72)";ctx.beginPath();ctx.moveTo(0,h);
+    [[0,.82],[.18,.66],[.36,.8],[.55,.6],[.74,.78],[1,.64]].forEach(function(pt){ctx.lineTo(w*pt[0],h*pt[1])});
+    ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+  }else if(deco==="mist"){
+    /* 伏那：雾气横带 + 林间光束 + 溪流 */
+    ctx.save();ctx.translate(w*.62,-h*.1);ctx.rotate(.42);
+    for(i=0;i<3;i++){var lg=ctx.createLinearGradient(0,0,w*.16,0);
+      lg.addColorStop(0,"rgba(255,255,220,0)");lg.addColorStop(.5,"rgba(255,255,220,.11)");lg.addColorStop(1,"rgba(255,255,220,0)");
+      ctx.fillStyle=lg;ctx.fillRect(i*w*.17,0,w*.16,h*1.5)}
+    ctx.restore();
+    [0.05,0.11,0.89,0.95].forEach(function(fx,bi){
+      x=w*fx;ctx.fillStyle="rgba(0,0,0,.4)";ctx.fillRect(x,h*.04,w*.015,h*.96);
+      ctx.fillStyle="rgba(255,255,255,.22)";
+      for(i=0;i<5;i++){ctx.save();ctx.translate(x+w*.008,h*(.14+i*.17));ctx.rotate((bi%2?-.7:.7));
+        ctx.beginPath();ctx.ellipse(w*.035,0,w*.04,h*.014,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+    });
+    for(i=0;i<4;i++){var my=h*(.3+i*.18);
+      var mg=ctx.createLinearGradient(0,my,0,my+h*.13);
+      mg.addColorStop(0,"rgba(255,255,255,0)");mg.addColorStop(.5,"rgba(255,255,255,"+(.16-i*.02)+")");mg.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=mg;ctx.fillRect(0,my,w,h*.13)}
+    ctx.strokeStyle="rgba(180,240,220,.5)";ctx.lineWidth=Math.max(2.5,h*.009);ctx.lineCap="round";
+    ctx.beginPath();for(x=0;x<=w;x+=8){y=h*.9+Math.sin(x/w*Math.PI*5)*h*.016;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
   }
   ctx.restore();
 }
@@ -2172,9 +2240,13 @@ function buildTemplateLayers(spec,w,h){
   var p=bgById(spec.bg),ink=p.ink,accent=p.accent;
   var u=w/900, layers=[];
   (spec.els||[]).forEach(function(e){
-    layers.push(elLayer(e[0],e[1]*w,e[2]*h,e[3]*u,e[4],e[5]));
+    var el=elLayer(e[0],e[1]*w,e[2]*h,e[3]*u,e[4],e[5]);
+    if(e[6])el.rot=e[6];
+    layers.push(el);
   });
-  var titleSize=(spec.title.length>11?44:spec.title.length>8?54:66)*u;
+  var proj=spec.project||"general";
+  var titleMul=proj==="jianlong"?1.16:(proj==="funa"?.92:1);
+  var titleSize=(spec.title.length>11?44:spec.title.length>8?54:66)*u*titleMul;
   function lx(text,size,edge){return edge*w+text.length*size/2}
   var subSize=27*u, tagSize=23*u;
   var tall=h/w>0.8;
@@ -2606,7 +2678,7 @@ function renderTplGrid(cat){
     if(tplProject!=="all"&&spec.project!==tplProject)return;
     if(cat!=="全部"&&spec.cat!==cat)return;
     var btn=document.createElement("button");btn.className="thumb";
-    btn.innerHTML='<canvas width="300" height="128"></canvas><span class="tname">'+esc(spec.name)+' · '+projectName(spec.project)+'</span>';
+    btn.innerHTML='<canvas width="300" height="128"></canvas><span class="tname">'+esc(spec.name)+' · '+projectName(spec.project)+'</span><span class="kw-line">'+esc(spec.keywords||"")+'</span>';
     var ctx=btn.querySelector("canvas").getContext("2d");
     drawBackground(ctx,300,128,{type:"preset",presetId:spec.bg},null);
     buildTemplateLayers(spec,300,128).forEach(function(L){drawLayer(ctx,L)});
@@ -3021,7 +3093,7 @@ function renderThemes(){
   THEMES.forEach(function(t){
     if(typeof themeProject!=="undefined"&&themeProject!=="all"&&t.project!==themeProject)return;
     if(themeCat!=="全部"&&t.cat!==themeCat)return;
-    if(q&&(t.name+t.scene+t.cat).indexOf(q)<0)return;
+    if(q&&(t.name+t.scene+t.cat+(t.keywords||"")).indexOf(q)<0)return;
     var b=document.createElement("button");
     b.className="theme-card"+(t.id===article.themeId?" on":"");
     b.innerHTML='<div class="theme-mini" style="background:'+t.bg+'">'+
@@ -3029,7 +3101,7 @@ function renderThemes(){
       '<div class="tm-title" style="color:'+t.deep+';font-family:'+FONTS[t.font].stack+'">山水之间</div>'+
       '<div class="tm-line" style="background:'+t.primary+'"></div>'+
       '<div class="tm-dots"><i style="background:'+t.primary+'"></i><i style="background:'+t.accent+'"></i><i style="background:'+t.deep+'"></i></div></div>'+
-      '<div class="theme-meta"><b>'+t.name+'</b><span>'+projectName(t.project)+' · '+t.scene+'</span></div>';
+      '<div class="theme-meta"><b>'+t.name+'</b><span>'+projectName(t.project)+' · '+t.scene+'</span><span class="kw-line">'+esc(t.keywords||"")+'</span></div>';
     b.addEventListener("click",function(){
       if(article.themeId!==t.id)pushArticleHistory();
       article.themeId=t.id;renderThemes();updatePreview();saveDrafts();
@@ -3046,6 +3118,8 @@ function renderProjectChips(){
     wrap.innerHTML=PROJECTS.map(function(pr){
       return '<button class="chip'+(pr.id===cfg[1]?" on":"")+'" data-project="'+pr.id+'" data-project-for="'+cfg[2]+'">'+pr.name+'</button>';
     }).join("");
+    var note=document.querySelector('[data-style-note="'+wrap.id+'"]');
+    if(note)note.innerHTML=projectStyleNote(cfg[1]);
   });
   var uses=$("#structUses");
   if(uses)uses.innerHTML=PROJECT_USES.map(function(u){
@@ -3076,7 +3150,7 @@ function renderStructs(){
     if(structUse!=="全部"&&s.use!==structUse)return;
     var b=document.createElement("button");
     b.className="struct-card"+(s.id===article.structureId?" on":"");
-    b.innerHTML="<b>"+s.name+"</b><span>"+projectName(s.project)+" · "+s.use+"<br>"+s.desc+"</span>";
+    b.innerHTML="<b>"+s.name+"</b><span>"+projectName(s.project)+" · "+s.use+"<br>"+s.desc+'</span><span class="kw-line">'+esc(s.keywords||"")+"</span>";
     b.addEventListener("click",function(){applyStructure(s)});
     grid.appendChild(b);
   });

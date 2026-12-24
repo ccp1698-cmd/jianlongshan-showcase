@@ -8296,5 +8296,127 @@ document.addEventListener("click",function(e){
 },true);
 </script>
 
+
+<style>
+/* ===== v5.9 × 只显示当前项：悬停/点选哪项，只显示那一项一个 × ===== */
+#articlePreview .v3-block .v3-del{opacity:0!important;pointer-events:none!important}
+#articlePreview .v3-block .v3-del.v59-show{opacity:1!important;pointer-events:auto!important}
+#articlePreview .v57-subdel{display:none!important}
+#articlePreview .v57-subdel.v59-show{display:flex!important}
+#articlePreview .v57-item .v57-bar{display:none!important}
+#articlePreview .v57-item .v57-bar.v59-show{display:flex!important}
+</style>
+<script>
+/* ===== v5.9 × 只显示当前项（块×/子项×/框内项操作条，全程最多一个） ===== */
+(function(){
+  var hoverBtn=null, pinnedBtn=null, pinnedDesc=null;
+  function preview(){return document.getElementById("articlePreview")}
+  function escAttr(v){return String(v).replace(/\\/g,"\\\\").replace(/"/g,'\\"')}
+  function descOf(btn){
+    if(!btn)return null;
+    if(btn.classList.contains("v3-del"))return{t:"block",block:btn.dataset.delBlock};
+    if(btn.dataset.v57Subdel)return{t:"sub",block:btn.dataset.v57Block,key:btn.dataset.v57Subdel};
+    if(btn.dataset.v57Subimg)return{t:"img",block:btn.dataset.v57Block,key:btn.dataset.v57Subimg};
+    if(btn.classList.contains("v57-bar")){
+      var item=btn.closest(".v57-item");
+      if(item)return{t:"inner",block:item.dataset.innerBlock,id:item.dataset.innerId};
+    }
+    return null;
+  }
+  function resolve(desc){
+    var pv=preview();if(!pv||!desc)return null;
+    if(desc.t==="block")return pv.querySelector('.v3-del[data-del-block="'+escAttr(desc.block)+'"]');
+    if(desc.t==="sub")return pv.querySelector('.v57-subdel[data-v57-subdel="'+escAttr(desc.key)+'"][data-v57-block="'+escAttr(desc.block)+'"]');
+    if(desc.t==="img")return pv.querySelector('.v57-subdel[data-v57-subimg="'+escAttr(desc.key)+'"][data-v57-block="'+escAttr(desc.block)+'"]');
+    if(desc.t==="inner"){
+      var item=pv.querySelector('.v57-item[data-inner-block="'+escAttr(desc.block)+'"][data-inner-id="'+escAttr(desc.id)+'"]');
+      return item?item.querySelector(".v57-bar"):null;
+    }
+    return null;
+  }
+  function apply(){
+    var pv=preview();if(!pv)return;
+    if(hoverBtn&&!hoverBtn.isConnected)hoverBtn=null;
+    if(pinnedBtn&&!pinnedBtn.isConnected)pinnedBtn=resolve(pinnedDesc);
+    if(!pinnedBtn)pinnedDesc=null;
+    var cur=hoverBtn||pinnedBtn;
+    pv.querySelectorAll(".v3-del,.v57-subdel,.v57-bar").forEach(function(b){
+      b.classList.toggle("v59-show",b===cur);
+    });
+  }
+  function btnForTarget(target){
+    var pv=preview();
+    if(!pv||!target||!target.closest||!pv.contains(target))return null;
+    /* 悬停在 ×/操作条本身：保持当前显示的那一个，不闪烁 */
+    var own=target.closest(".v3-del,.v57-subdel,.v57-bar");
+    if(own)return own.classList.contains("v57-bar")?own:own;
+    /* 框内插入项：显示它自己的操作条（含 ×） */
+    var inner=target.closest(".v57-item");
+    if(inner)return inner.querySelector(".v57-bar");
+    var block=target.closest(".v3-block");
+    if(!block)return null;
+    /* 子项：取最深的那个（图/图库/可编辑文字），只显示它的 × */
+    var edit=target.closest("[data-edit]");
+    if(edit&&edit.dataset.edit.indexOf("inner:")===0)edit=null;
+    var img=target.closest("[data-img],[data-gallery]");
+    var pick=null;
+    if(edit&&img)pick=edit.contains(img)?img:(img.contains(edit)?edit:img);
+    else pick=img||edit;
+    if(pick===img&&img){
+      var spec=img.dataset.img!=null
+        ?"sec:"+img.dataset.img+":"+(img.dataset.imgidx||0)
+        :"gal:"+img.dataset.gallery+":"+(img.dataset.imgidx||0);
+      var ib=block.querySelector('.v57-subdel[data-v57-subimg="'+escAttr(spec)+'"]');
+      if(ib)return ib;
+    }
+    if(edit){
+      var eb=block.querySelector('.v57-subdel[data-v57-subdel="'+escAttr(edit.dataset.edit)+'"]');
+      if(eb)return eb;
+    }
+    /* 块内空白/把手/框内插入条：显示整块的 × */
+    return block.querySelector(".v3-del");
+  }
+  document.addEventListener("pointerover",function(e){
+    var pv=preview();
+    if(!pv||!pv.contains(e.target)){if(hoverBtn){hoverBtn=null;apply();}return;}
+    var btn=btnForTarget(e.target);
+    if(btn!==hoverBtn){hoverBtn=btn;apply();}
+  },true);
+  document.addEventListener("pointerleave",function(e){
+    var pv=preview();
+    if(pv&&e.target===pv&&hoverBtn){hoverBtn=null;apply();}
+  },true);
+  function pinFromEvent(e){
+    var pv=preview();
+    if(!pv||!e.target||!e.target.closest)return;
+    if(e.target.closest(".v3-del,.v57-subdel,.v57-bar button"))return; /* 点 × 本身不改选中项 */
+    if(!pv.contains(e.target))return; /* 点工具条/右栏不清除已选中的 × */
+    var btn=btnForTarget(e.target);
+    pinnedBtn=btn;pinnedDesc=descOf(btn);
+    if(e.pointerType&&e.pointerType!=="mouse")hoverBtn=null; /* 手机点选：只显示点中的那一个 */
+    apply();
+  }
+  document.addEventListener("pointerdown",pinFromEvent,true);
+  document.addEventListener("focusin",function(e){
+    var pv=preview();
+    if(pv&&pv.contains(e.target)&&e.target.closest&&e.target.closest("[data-edit]"))pinFromEvent(e);
+  },true);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){pinnedBtn=null;pinnedDesc=null;hoverBtn=null;apply();}
+  },true);
+  /* 重渲染（删除/撤销/恢复/调序后）按钮会重建：按描述找回已选中的那一个，其余仍隐藏 */
+  var scheduled=false;
+  function watch(){
+    var pv=preview();if(!pv)return;
+    new MutationObserver(function(){
+      if(scheduled)return;scheduled=true;
+      requestAnimationFrame(function(){scheduled=false;apply();});
+    }).observe(pv,{childList:true,subtree:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);
+  else watch();
+})();
+</script>
+
 </body>
 </html>

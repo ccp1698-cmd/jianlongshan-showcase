@@ -560,13 +560,16 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
   body.v56-dragging .v3-sheet.show{transform:translateY(calc(100% - 44px))!important}
 }
 
-/* ===== v5.6 全局项目选择（只选一次） ===== */
+/* ===== v5.6 全局项目选择（只选一次）/ v5.8 改下拉 ===== */
 .global-project{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1.5px solid var(--line2);
   padding:10px 14px 9px}
-.global-project .gp-label{font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:7px}
-.global-project .gp-label span{font-weight:600;color:var(--muted);font-size:11.5px}
-.global-project .chip-row{margin:0}
-.left-panel .panel-head{top:96px}
+.global-project .gp-row{display:flex;align-items:center;gap:10px}
+.global-project .gp-label{font-size:13px;font-weight:800;color:var(--ink2);flex:none}
+.global-project .gp-select{flex:1;min-width:0;width:auto;height:40px;min-height:40px;padding:0 10px;
+  border:1.5px solid var(--line2);border-radius:10px;background:#fff;
+  font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.global-project .gp-select:focus{outline:2px solid var(--ink2);outline-offset:1px;border-color:var(--ink2)}
+.left-panel .panel-head{top:var(--gpbar-h,160px)}
 
 .struct-thumb{border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-bottom:8px;text-align:center;overflow:hidden}
 .struct-thumb .st-eyebrow{font-size:9px;letter-spacing:.28em;font-weight:700}
@@ -622,8 +625,10 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
   <!-- 左侧素材面板 -->
   <aside class="left-panel" id="leftPanel" aria-label="素材面板">
     <div class="global-project" id="globalProjectBar">
-      <div class="gp-label">项目 <span>全局只选一次，封面/模板/素材/组件全部跟随</span></div>
-      <div class="chip-row" id="globalProjects"></div>
+      <label class="gp-row" for="globalProjectSelect">
+        <span class="gp-label">项目</span>
+        <select class="gp-select" id="globalProjectSelect" aria-label="选择项目，全局只选一次，封面、模板、素材、组件全部跟随"></select>
+      </label>
       <div class="project-style-note" data-style-note="globalProjects"></div>
     </div>
     <div id="leftCover">
@@ -4070,13 +4075,23 @@ var globalProject="all";
 try{var _gp=localStorage.getItem("wx-tool-project");if(["all","jianlong","dongna","funa","general"].indexOf(_gp)>=0)globalProject=_gp;}catch(e){}
 var structProject=globalProject,structUse="全部",compProject=globalProject,tplProject=globalProject,themeProject=globalProject,textProject=globalProject,elProject=globalProject,elCat="全部";
 function renderProjectChips(){
-  var wrap=$("#globalProjects");
-  if(wrap){
-    wrap.innerHTML=PROJECTS.map(function(pr){
-      return '<button class="chip'+(pr.id===globalProject?" on":"")+'" data-project="'+pr.id+'" data-project-for="global">'+pr.name+'</button>';
-    }).join("");
+  var sel=$("#globalProjectSelect");
+  if(sel){
+    if(!sel.options.length){
+      sel.innerHTML=PROJECTS.map(function(pr){
+        return '<option value="'+pr.id+'">'+pr.name+'</option>';
+      }).join("");
+      sel.addEventListener("change",function(){selectProject(sel.value,"global")});
+    }
+    if(sel.value!==globalProject)sel.value=globalProject;
     var note=document.querySelector('[data-style-note="globalProjects"]');
     if(note)note.innerHTML=projectStyleNote(globalProject);
+    var bar=$("#globalProjectBar");
+    if(bar){
+      var syncBarH=function(){document.documentElement.style.setProperty("--gpbar-h",bar.offsetHeight+"px")};
+      syncBarH();
+      if(!bar.dataset.hSync){bar.dataset.hSync="1";window.addEventListener("resize",syncBarH);}
+    }
   }
   var uses=$("#structUses");
   if(uses)uses.innerHTML=PROJECT_USES.map(function(u){

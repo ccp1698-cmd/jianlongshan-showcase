@@ -929,7 +929,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
         <div class="page-body">
           <div class="sec-title" style="margin-top:0">Word 文档智能排版</div>
           <p class="hint">把写好的 .docx 选进来，工具自动判断大标题、副标题、小标题、正文、清单、信息行和金句，按当前项目风格排成标准推文；需要放图的地方留好图片位并写明建议放什么图，点占位就能插入。文档里自带的图片会直接放到对应位置。</p>
-          <p class="hint" style="margin-bottom:6px">先选风格再导入：每项目 19 套完整风格，含<b>本项目三套特性模板</b>与<b>杂志七色</b>（珊瑚红/晴空蓝/莓果红/薄荷绿/钴蓝橙/薰衣草紫/法式红）。选哪套，导入的文档就按哪套排：<b>内容用你文档原文逐字，颜色固定为该套色带四色</b>，不被项目色冲掉；已有文章点风格卡立即切换，文字不丢。</p>
+          <p class="hint" style="margin-bottom:6px">先选风格再导入：每项目 22 套完整风格，含<b>日常三套</b>、<b>专属三套</b>与<b>杂志七色</b>（珊瑚红/晴空蓝/莓果红/薄荷绿/钴蓝橙/薰衣草紫/法式红）。选哪套，导入的文档就按哪套排：<b>内容用你文档原文逐字，颜色固定为该套色带四色</b>，不被项目色冲掉；已有文章点风格卡立即切换，文字不丢。</p>
           <div id="docxStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
           <button class="btn gold" id="importDocxBtn" type="button" style="width:100%">📄 导入 Word 文档 · 智能排版</button>
           <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -1116,7 +1116,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="btn small" id="v5ExportHtml">导出 HTML 文件</button>
         </div>
         <div class="divider-line"></div>
-        <div class="sec-title">风格选择（每项目 19 套完整风格，点卡立即切换）</div>
+        <div class="sec-title">风格选择（每项目 22 套完整风格，点卡立即切换）</div>
         <div id="beautifyStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
         <button class="btn gold big-action" id="beautifyBtn">一键美化全文</button>
         <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -1490,15 +1490,26 @@ var MAG_PALETTES=[
  {id:"french",name:"法式红",en:"FRENCH RED · EDITORIAL",colors:["#C8402F","#F6E6DA","#EC977C","#8F2E27"],labels:["法式正红","奶油白拼色","珊瑚粉桃","陶土玫红"],bg:"#fbf0ea",soft:"#f6e6da",ink:"#33231f",primary:"#c8402f",accent:"#ec977c",deep:"#8f2e27",muted:"#9c7a6d"},
  /* 三项目特性模板（2026-12-25 用户定）：每项目三套自己特性风格，
     内容展示可不用框也可有框；颜色固定各套色带，只在对应项目可选 */
- {id:"jl-fashion",project:"jianlong",packName:"剑龙山·破晓户外季",name:"破晓户外季",en:"STEGOSAURUS MOUNTAIN",desc:"深绿底白卡 · 日出橙药丸 · 吉祥物海报感",colors:["#123E2C","#F2611C","#A8D93A","#FFFFFF"],labels:["深绿山场","日出橙","小剑龙绿","云海白"],bg:"#123e2c",soft:"#eaf3ec",ink:"#ffffff",primary:"#f2611c",accent:"#a8d93a",deep:"#0a2a1e",muted:"#b9cfc0",dark:1,body:"#2c3a32",cardInk:"#14261d",titleFont:"hei",titleWeight:900,align:"left",slogan:"剑龙山 · 顶峰见",sloganEn:"RUN TO THE PEAK · STEGOSAURUS MOUNTAIN"},
- {id:"jl-ridge",project:"jianlong",packName:"剑龙山·越野技术",name:"越野技术",en:"JIANLONG SHAN · OUTDOOR TECHNICAL",desc:"米白等高线 · 粗黑大字 · 橙色时间轴",colors:["#173D2C","#F2762E","#F4F1E8","#8FAE9B"],labels:["山脊墨绿","破晓橙","技术米白","等高线绿"],bg:"#f4f1e8",soft:"#e8eee6",ink:"#14261d",primary:"#173d2c",accent:"#f2762e",deep:"#0d2a1f",muted:"#6d7d70",body:"#333a34",titleFont:"hei",titleWeight:900,align:"left",slogan:"登顶见日出 · 青春不设限",sloganEn:"JIANLONG SHAN OUTDOOR PARK"},
- {id:"jl-cloud",project:"jianlong",packName:"剑龙山·山野漫游记",name:"山野漫游记",en:"STEGOSAURUS MOUNTAIN WANDERLUST",desc:"复古手绘 · 奶油纸深绿卡其 · 棕线框",colors:["#1E4A34","#E3B76B","#F7EFDB","#7A9B5A"],labels:["漫游深绿","卡其标签","手绘奶油纸","山野草绿"],bg:"#f7efdb",soft:"#efe3c2",ink:"#1c2b20",primary:"#1e4a34",accent:"#b98a3e",deep:"#123524",muted:"#7d7358",body:"#3d3a2c",titleFont:"hei",titleWeight:800,align:"left",slogan:"慢行山野，自由生长",sloganEn:"NATURAL LIFE · MOUNTAIN WANDERER"},
- {id:"dn-field",project:"dongna",packName:"峒那·壮锦游园会",name:"壮锦游园会",en:"TONGNA YUWAN · RIVER BAY FESTIVAL",desc:"壮锦纹边 · 青绿底奶油卡 · 铜鼓金",colors:["#1E6B5E","#D9A441","#FBF3DC","#B4232A"],labels:["河湾青绿","铜鼓金","奶油卡面","壮锦红"],bg:"#2a7f6f",soft:"#fbf3dc",ink:"#ffffff",primary:"#14594d",accent:"#d9a441",deep:"#0f463c",muted:"#cfe3d8",dark:1,body:"#33413a",cardInk:"#1e332b",titleFont:"zhongsong",titleWeight:800,align:"center",slogan:"峒那屿湾 · 梦里壮乡",sloganEn:"TONGNA YUWAN · ZHUANG HERITAGE"},
- {id:"dn-zhuang",project:"dongna",packName:"峒那·田园水彩",name:"田园水彩",en:"TONGNA YUWAN SLOW LIFE",desc:"水彩河湾 · 米白纸淡绿线 · 居中章节",colors:["#7FA88F","#E8C766","#FAF7EC","#4E7D6B"],labels:["水彩淡绿","稻田金","米白纸面","河湾青"],bg:"#faf7ec",soft:"#eef2e2",ink:"#22332a",primary:"#4e7d6b",accent:"#c9a227",deep:"#2c4a3c",muted:"#7d8a76",body:"#3d4740",titleFont:"hei",titleWeight:800,align:"center",slogan:"在这里，把时间还给生活",sloganEn:"SLOW LIVING · RURAL PEACE"},
- {id:"dn-rice",project:"dongna",packName:"峒那·河湾游记",name:"河湾游记",en:"TONGNA YUWAN · SLOW LIFE & RIVER WANDERLUST",desc:"宋体大题 · 奶油底青绿序号 · 拍立得感",colors:["#2E7D6B","#E9D9A8","#F8F3E4","#8FC1B5"],labels:["游记青绿","稻穗米金","奶油底","河水浅青"],bg:"#f8f3e4",soft:"#e6efe4",ink:"#1e2e28",primary:"#2e7d6b",accent:"#c9a227",deep:"#174a3e",muted:"#75857a",body:"#3a453e",titleFont:"song",titleWeight:700,align:"center",slogan:"峒那屿湾 · 把时间还给生活",sloganEn:"TONGNA YUWAN NATURE RESORT"},
- {id:"fn-quiet",project:"funa",packName:"伏那·金字秘境",name:"金字秘境",en:"FUNA MIJING · FLOODED FOREST",desc:"深墨绿金字 · 金边深卡 · 药丸标签",colors:["#0A2E22","#D8BE8A","#17503C","#EFE6CC"],labels:["秘境墨绿","秘境金字","深潭卡面","雾金米白"],bg:"#0a2e22",soft:"#17503c",ink:"#e8d5a3",primary:"#d8be8a",accent:"#b9975a",deep:"#051a12",muted:"#a9bfae",dark:1,body:"#e6efe7",cardInk:"#e6efe7",titleFont:"song",titleWeight:700,align:"center",slogan:"伏那秘境 · 探索未至之境",sloganEn:"FUNA MIJING · EXPLORE THE UNCHARTED"},
- {id:"fn-water",project:"funa",packName:"伏那·硬核探险",name:"硬核探险",en:"FUNA MIJING · EXPEDITION",desc:"探险深绿 · 金色大序号 · 细线规格表",colors:["#0B2A20","#D9A441","#1B4A38","#C7D8CE"],labels:["探险墨绿","探险金","路线深绿","雾气灰绿"],bg:"#0b2a20",soft:"#14382a",ink:"#ffffff",primary:"#d9a441",accent:"#8fb8a4",deep:"#04150f",muted:"#9db8a9",dark:1,body:"#dfe9e1",cardInk:"#dfe9e1",titleFont:"hei",titleWeight:800,align:"left",slogan:"致敬未知的探索者 · 伏那秘境",sloganEn:"EXPLORE THE UNKNOWN · NATURE SANCTUARY"},
- {id:"fn-explore",project:"funa",packName:"伏那·绿野仙踪",name:"绿野仙踪",en:"THE ENCHANTED FLOODED FOREST OF FUNA",desc:"奇幻深青 · 金字藤蔓 · 圆角金边卡",colors:["#0C3B32","#E3C98F","#17685A","#7FD1C0"],labels:["仙踪深青","萤火金","溪流青","水光薄荷"],bg:"#0c3b32",soft:"#124a3f",ink:"#f0dcab",primary:"#e3c98f",accent:"#7fd1c0",deep:"#06231c",muted:"#a8c8bc",dark:1,body:"#e2f0e9",cardInk:"#e2f0e9",titleFont:"hei",titleWeight:800,align:"center",slogan:"保持好奇，相信自然有魔法",sloganEn:"WHERE MAGIC MEETS NATURE · FUNA MIJING"},
+ /* 日常九套（2026-12-25 用户定：日常使用，与专属九套并存；定义/配色取自 proj9colors 版） */
+ {id:"jl-fashion-d",project:"jianlong",packName:"日常·剑龙山·时尚运动",name:"时尚运动",en:"JIANLONG · SPORT",desc:"日常使用 · 年轻运动 · 墨绿荧光绿日出橙 · 斜切速度线 · 无框",colors:["#07271D","#FF5A1F","#B7E332","#FFFFFF"],labels:["墨绿山脊","日出橙","荧光速度绿","云海白"],bg:"#f7faf7",soft:"#e4f0e4",ink:"#0a1f18",primary:"#07271d",accent:"#ff5a1f",deep:"#041a13",muted:"#60766a"},
+ {id:"jl-ridge-d",project:"jianlong",packName:"日常·剑龙山·山脊海报",name:"山脊海报",en:"JIANLONG · RIDGE POSTER",desc:"日常使用 · 海报大字 · 夕照朱砂晚霞琥珀 · 山脊切角框",colors:["#D64516","#FFB43A","#102E24","#FFF1DC"],labels:["夕照朱砂","晚霞琥珀","山脊墨绿","霞光奶油"],bg:"#fff4e4",soft:"#ffe3c2",ink:"#2a1a10",primary:"#d64516",accent:"#102e24",deep:"#7a2408",muted:"#966f4f"},
+ {id:"jl-cloud-d",project:"jianlong",packName:"日常·剑龙山·云海杂志",name:"云海杂志",en:"JIANLONG · SEA OF CLOUDS",desc:"日常使用 · 云海日出 · 云海青雾蓝晨曦橙 · 无框留白",colors:["#176B63","#9FC6CF","#F1F7F5","#FF9A5C"],labels:["云海青","天际雾蓝","云雾白","晨曦桃橙"],bg:"#eef6f4",soft:"#dcebe8",ink:"#15302c",primary:"#176b63",accent:"#ff9a5c",deep:"#0b3d38",muted:"#68858a"},
+ {id:"dn-field-d",project:"dongna",packName:"日常·峒那·清新田园",name:"清新田园",en:"DONGNA · PASTORAL",desc:"日常使用 · 河湾稻田花海 · 田园清新 · 柔圆框",colors:["#2E8B74","#8FC15A","#FAF6E7","#E07A8B"],labels:["河湾碧","稻田嫩绿","田园米白","花海粉"],bg:"#faf7ea",soft:"#eaf2d8",ink:"#263a2e",primary:"#2e8b74",accent:"#e07a8b",deep:"#1d5c4a",muted:"#6f8270"},
+ {id:"dn-zhuang-d",project:"dongna",packName:"日常·峒那·壮锦热闹",name:"壮锦热闹",en:"DONGNA · ZHUANG BROCADE",desc:"日常使用 · 壮锦红靛蓝铜鼓金 · 菱格纹 · 节庆框",colors:["#B4232A","#1E3A5F","#D9A441","#2A7F6F"],labels:["壮锦红","壮锦靛蓝","铜鼓金","壮锦青绿"],bg:"#fff6e3",soft:"#f8e7c3",ink:"#2e2220",primary:"#b4232a",accent:"#1e3a5f",deep:"#6e161c",muted:"#8f6b58"},
+ {id:"dn-rice-d",project:"dongna",packName:"日常·峒那·稻田杂志",name:"稻田杂志",en:"DONGNA · RICE FIELD",desc:"日常使用 · 稻穗金秋稻橄榄 · 杂志留白 · 无框发丝线",colors:["#C99612","#7C8A2D","#F8EFD2","#8A5A24"],labels:["稻穗金","秋稻橄榄","秋日米纸","田埂赭棕"],bg:"#fbf4df",soft:"#f0e2b8",ink:"#33301c",primary:"#66731f",accent:"#c99612",deep:"#3f4a14",muted:"#8a7d52"},
+ {id:"fn-quiet-d",project:"funa",packName:"日常·伏那·幽静秘境",name:"幽静秘境",en:"FUNA · QUIET SECRET",desc:"日常使用 · 秘境墨绿苔藓萤火 · 雾气留白 · 无框克制",colors:["#06231A","#47785A","#E6EFE7","#B9D97A"],labels:["秘境墨绿","苔藓绿","雾气白","萤火微光"],bg:"#e9f0e9",soft:"#d5e3d6",ink:"#12291f",primary:"#0b3527",accent:"#5e9c76",deep:"#03150f",muted:"#667a6c"},
+ {id:"fn-water-d",project:"funa",packName:"日常·伏那·水上森林",name:"水上森林",en:"FUNA · WATER FOREST",desc:"日常使用 · 深潭青溪流水光 · 水上森林 · 波纹框",colors:["#064E4A","#35B5A0","#EAF6F1","#173F2E"],labels:["深潭青","溪流水光","林雾白","树影墨绿"],bg:"#eaf6f1",soft:"#d2ebe2",ink:"#16332f",primary:"#075e57",accent:"#35b5a0",deep:"#04332f",muted:"#5f7f78"},
+ {id:"fn-explore-d",project:"funa",packName:"日常·伏那·探险手记",name:"探险手记",en:"FUNA · EXPEDITION NOTES",desc:"日常使用 · 森林墨路线锈橙牛皮纸 · 虚线手记框",colors:["#1E3A2A","#C05A24","#F2E4C4","#B08A3E"],labels:["森林墨","路线锈橙","手记牛皮纸","光束铜金"],bg:"#f6ecd4",soft:"#ead9b0",ink:"#2e2a1e",primary:"#1e3a2a",accent:"#c05a24",deep:"#10241a",muted:"#85744f"},
+ /* 专属九套（参考图素材专属使用） */
+ {id:"jl-fashion",project:"jianlong",packName:"专属·剑龙山·破晓户外季",name:"破晓户外季",en:"STEGOSAURUS MOUNTAIN",desc:"专属使用 · 深绿底白卡 · 日出橙药丸 · 吉祥物海报感",colors:["#123E2C","#F2611C","#A8D93A","#FFFFFF"],labels:["深绿山场","日出橙","小剑龙绿","云海白"],bg:"#123e2c",soft:"#eaf3ec",ink:"#ffffff",primary:"#f2611c",accent:"#a8d93a",deep:"#0a2a1e",muted:"#b9cfc0",dark:1,body:"#2c3a32",cardInk:"#14261d",titleFont:"hei",titleWeight:900,align:"left",slogan:"剑龙山 · 顶峰见",sloganEn:"RUN TO THE PEAK · STEGOSAURUS MOUNTAIN"},
+ {id:"jl-ridge",project:"jianlong",packName:"专属·剑龙山·越野技术",name:"越野技术",en:"JIANLONG SHAN · OUTDOOR TECHNICAL",desc:"专属使用 · 米白等高线 · 粗黑大字 · 橙色时间轴",colors:["#173D2C","#F2762E","#F4F1E8","#8FAE9B"],labels:["山脊墨绿","破晓橙","技术米白","等高线绿"],bg:"#f4f1e8",soft:"#e8eee6",ink:"#14261d",primary:"#173d2c",accent:"#f2762e",deep:"#0d2a1f",muted:"#6d7d70",body:"#333a34",titleFont:"hei",titleWeight:900,align:"left",slogan:"登顶见日出 · 青春不设限",sloganEn:"JIANLONG SHAN OUTDOOR PARK"},
+ {id:"jl-cloud",project:"jianlong",packName:"专属·剑龙山·山野漫游记",name:"山野漫游记",en:"STEGOSAURUS MOUNTAIN WANDERLUST",desc:"专属使用 · 复古手绘 · 奶油纸深绿卡其 · 棕线框",colors:["#1E4A34","#E3B76B","#F7EFDB","#7A9B5A"],labels:["漫游深绿","卡其标签","手绘奶油纸","山野草绿"],bg:"#f7efdb",soft:"#efe3c2",ink:"#1c2b20",primary:"#1e4a34",accent:"#b98a3e",deep:"#123524",muted:"#7d7358",body:"#3d3a2c",titleFont:"hei",titleWeight:800,align:"left",slogan:"慢行山野，自由生长",sloganEn:"NATURAL LIFE · MOUNTAIN WANDERER"},
+ {id:"dn-field",project:"dongna",packName:"专属·峒那·壮锦游园会",name:"壮锦游园会",en:"TONGNA YUWAN · RIVER BAY FESTIVAL",desc:"专属使用 · 壮锦纹边 · 青绿底奶油卡 · 铜鼓金",colors:["#1E6B5E","#D9A441","#FBF3DC","#B4232A"],labels:["河湾青绿","铜鼓金","奶油卡面","壮锦红"],bg:"#2a7f6f",soft:"#fbf3dc",ink:"#ffffff",primary:"#14594d",accent:"#d9a441",deep:"#0f463c",muted:"#cfe3d8",dark:1,body:"#33413a",cardInk:"#1e332b",titleFont:"zhongsong",titleWeight:800,align:"center",slogan:"峒那屿湾 · 梦里壮乡",sloganEn:"TONGNA YUWAN · ZHUANG HERITAGE"},
+ {id:"dn-zhuang",project:"dongna",packName:"专属·峒那·田园水彩",name:"田园水彩",en:"TONGNA YUWAN SLOW LIFE",desc:"专属使用 · 水彩河湾 · 米白纸淡绿线 · 居中章节",colors:["#7FA88F","#E8C766","#FAF7EC","#4E7D6B"],labels:["水彩淡绿","稻田金","米白纸面","河湾青"],bg:"#faf7ec",soft:"#eef2e2",ink:"#22332a",primary:"#4e7d6b",accent:"#c9a227",deep:"#2c4a3c",muted:"#7d8a76",body:"#3d4740",titleFont:"hei",titleWeight:800,align:"center",slogan:"在这里，把时间还给生活",sloganEn:"SLOW LIVING · RURAL PEACE"},
+ {id:"dn-rice",project:"dongna",packName:"专属·峒那·河湾游记",name:"河湾游记",en:"TONGNA YUWAN · SLOW LIFE & RIVER WANDERLUST",desc:"专属使用 · 宋体大题 · 奶油底青绿序号 · 拍立得感",colors:["#2E7D6B","#E9D9A8","#F8F3E4","#8FC1B5"],labels:["游记青绿","稻穗米金","奶油底","河水浅青"],bg:"#f8f3e4",soft:"#e6efe4",ink:"#1e2e28",primary:"#2e7d6b",accent:"#c9a227",deep:"#174a3e",muted:"#75857a",body:"#3a453e",titleFont:"song",titleWeight:700,align:"center",slogan:"峒那屿湾 · 把时间还给生活",sloganEn:"TONGNA YUWAN NATURE RESORT"},
+ {id:"fn-quiet",project:"funa",packName:"专属·伏那·金字秘境",name:"金字秘境",en:"FUNA MIJING · FLOODED FOREST",desc:"专属使用 · 深墨绿金字 · 金边深卡 · 药丸标签",colors:["#0A2E22","#D8BE8A","#17503C","#EFE6CC"],labels:["秘境墨绿","秘境金字","深潭卡面","雾金米白"],bg:"#0a2e22",soft:"#17503c",ink:"#e8d5a3",primary:"#d8be8a",accent:"#b9975a",deep:"#051a12",muted:"#a9bfae",dark:1,body:"#e6efe7",cardInk:"#e6efe7",titleFont:"song",titleWeight:700,align:"center",slogan:"伏那秘境 · 探索未至之境",sloganEn:"FUNA MIJING · EXPLORE THE UNCHARTED"},
+ {id:"fn-water",project:"funa",packName:"专属·伏那·硬核探险",name:"硬核探险",en:"FUNA MIJING · EXPEDITION",desc:"专属使用 · 探险深绿 · 金色大序号 · 细线规格表",colors:["#0B2A20","#D9A441","#1B4A38","#C7D8CE"],labels:["探险墨绿","探险金","路线深绿","雾气灰绿"],bg:"#0b2a20",soft:"#14382a",ink:"#ffffff",primary:"#d9a441",accent:"#8fb8a4",deep:"#04150f",muted:"#9db8a9",dark:1,body:"#dfe9e1",cardInk:"#dfe9e1",titleFont:"hei",titleWeight:800,align:"left",slogan:"致敬未知的探索者 · 伏那秘境",sloganEn:"EXPLORE THE UNKNOWN · NATURE SANCTUARY"},
+ {id:"fn-explore",project:"funa",packName:"专属·伏那·绿野仙踪",name:"绿野仙踪",en:"THE ENCHANTED FLOODED FOREST OF FUNA",desc:"专属使用 · 奇幻深青 · 金字藤蔓 · 圆角金边卡",colors:["#0C3B32","#E3C98F","#17685A","#7FD1C0"],labels:["仙踪深青","萤火金","溪流青","水光薄荷"],bg:"#0c3b32",soft:"#124a3f",ink:"#f0dcab",primary:"#e3c98f",accent:"#7fd1c0",deep:"#06231c",muted:"#a8c8bc",dark:1,body:"#e2f0e9",cardInk:"#e2f0e9",titleFont:"hei",titleWeight:800,align:"center",slogan:"保持好奇，相信自然有魔法",sloganEn:"WHERE MAGIC MEETS NATURE · FUNA MIJING"},
 ];
 /* 七套杂志框框各有相应样式：珊瑚暖圆色带/晴空瑞士直角/莓果书房双线/
    薄荷虚线/钴蓝几何切角/薰衣草渐变/法式上下线，颜色仍固定各套色带 */
@@ -1518,7 +1529,16 @@ var MAG_FRAMES={
  "dn-rice":{name:"游记奶油卡",radius:10,imgRadius:14},
  "fn-quiet":{name:"金边深卡",radius:8,imgRadius:12},
  "fn-water":{name:"探险细线框",radius:20,imgRadius:16},
- "fn-explore":{name:"仙踪金边卡",radius:6,imgRadius:8}
+ "fn-explore":{name:"仙踪金边卡",radius:6,imgRadius:8},
+ "jl-fashion-d":{name:"无框速度线",radius:6,imgRadius:10},
+ "jl-ridge-d":{name:"山脊切角框",radius:4,imgRadius:6},
+ "jl-cloud-d":{name:"无框云海留白",radius:18,imgRadius:18},
+ "dn-field-d":{name:"田园柔圆框",radius:24,imgRadius:18},
+ "dn-zhuang-d":{name:"壮锦菱格框",radius:12,imgRadius:12},
+ "dn-rice-d":{name:"无框稻田发丝线",radius:10,imgRadius:14},
+ "fn-quiet-d":{name:"无框幽静留白",radius:8,imgRadius:12},
+ "fn-water-d":{name:"水上波纹框",radius:20,imgRadius:16},
+ "fn-explore-d":{name:"手记虚线框",radius:6,imgRadius:8}
 };
 /* 参考图素材（2026-12-25 用户纹样图切图）：徽章/分割线/装饰图符进专属模板 */
 var MAG_MATERIALS={
@@ -1558,6 +1578,24 @@ function magFrameCss(m){
     case "fn-quiet": return "background:linear-gradient(165deg,#17503c,#0e3a2c);border:1px solid "+hexA(m.primary,.65)+";border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.3);color:#e6efe7;";
     case "fn-water": return "background:rgba(255,255,255,.04);border:none;border-top:1px solid "+hexA(m.accent,.4)+";border-bottom:1px solid "+hexA(m.accent,.25)+";border-radius:0;box-shadow:none;color:#dfe9e1;";
     case "fn-explore": return "background:linear-gradient(165deg,rgba(23,104,90,.55),rgba(8,44,37,.75));border:1px solid "+hexA(m.primary,.6)+";border-radius:24px;box-shadow:0 12px 28px rgba(0,0,0,.28);color:#e2f0e9;";
+    case "jl-fashion-d": /* 日常·时尚运动：无框，左斜切速度线 */
+      return "background:transparent;border:none;border-left:6px solid "+m.accent+";border-radius:0;box-shadow:none;";
+    case "jl-ridge-d": /* 日常·山脊海报：切角+深绿描边+橙色硬影 */
+      return "background:rgba(255,255,255,.9);border:2px solid "+m.accent+";border-radius:0 26px 0 26px;box-shadow:7px 7px 0 "+hexA(m.primary,.32)+";margin-right:7px;";
+    case "jl-cloud-d": /* 日常·云海杂志：无框，顶部发丝线+大留白 */
+      return "background:transparent;border:none;border-top:1px solid "+hexA(m.primary,.35)+";border-radius:0;box-shadow:none;";
+    case "dn-field-d": /* 日常·清新田园：柔圆暖白卡+花海粉细边 */
+      return "background:rgba(255,255,255,.85);border:1px solid "+hexA(m.accent,.5)+";border-radius:24px;box-shadow:0 8px 22px "+hexA(m.primary,.12)+";";
+    case "dn-zhuang-d": /* 日常·壮锦热闹：红顶条+靛蓝描边+铜鼓金错位影 */
+      return "background:#fffaf0;border:1.5px solid "+m.accent+";border-top:7px solid "+m.primary+";border-radius:12px;box-shadow:5px 5px 0 "+hexA(m.colors[2],.55)+";margin-right:5px;";
+    case "dn-rice-d": /* 日常·稻田杂志：无框，底部稻穗金发丝线 */
+      return "background:transparent;border:none;border-bottom:1px solid "+hexA(m.accent,.65)+";border-radius:0;box-shadow:none;";
+    case "fn-quiet-d": /* 日常·幽静秘境：无框，深墨绿细线+雾面 */
+      return "background:rgba(255,255,255,.45);border:none;border-left:2px solid "+hexA(m.primary,.55)+";border-radius:0;box-shadow:none;";
+    case "fn-water-d": /* 日常·水上森林：波纹感大圆角+青绿渐变底 */
+      return "background:linear-gradient(165deg,"+hexA(m.soft,.95)+",rgba(255,255,255,.9) 65%);border:1px solid "+hexA(m.accent,.55)+";border-radius:20px 20px 20px 6px;box-shadow:0 8px 22px "+hexA(m.primary,.14)+";";
+    case "fn-explore-d": /* 日常·探险手记：牛皮纸虚线框+路线锈橙边 */
+      return "background:rgba(255,252,244,.85);border:1.5px dashed "+hexA(m.accent,.75)+";border-radius:6px;box-shadow:0 4px 14px rgba(90,70,30,.08);";
     default: /* coral 暖圆色带：大圆角暖白卡+柔影，顶部四色小色带 */
       return "background:rgba(255,255,255,.82);border:1px solid "+hexA(m.primary,.16)+";border-radius:22px;box-shadow:0 8px 24px "+hexA(m.primary,.1)+";";
   }
@@ -1569,6 +1607,7 @@ function magFrameTopHTML(m){
     if(m.id==="dn-field")return '<div style="height:12px;margin:-6px -6px 14px;border-radius:6px;background:repeating-linear-gradient(45deg,'+m.colors[3]+' 0 8px,'+m.accent+' 8px 16px,'+m.primary+' 16px 24px,'+m.accent+' 24px 32px);"></div>';
     if(m.id==="jl-ridge")return '<div style="height:10px;margin:0 0 12px;background:repeating-radial-gradient(circle at 0 100%,transparent 0 14px,'+hexA(m.primary,.28)+' 14px 15px,transparent 15px 28px);"></div>';
     if(m.id==="fn-explore"||m.id==="fn-quiet")return '<div style="text-align:center;color:'+m.primary+';font-size:15px;letter-spacing:.5em;margin:0 0 10px;">❧ ✦ ❧</div>';
+    if(m.id==="jl-fashion-d"||m.id==="dn-zhuang-d")return '<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin:0 0 14px;">'+m.colors.map(function(c){return '<span style="flex:1;background:'+c+';"></span>';}).join("")+'</div>';
     if(m.id==="jl-cloud")return '<div style="height:6px;margin:0 0 12px;border-radius:3px;background:repeating-linear-gradient(90deg,'+m.primary+' 0 18px,'+m.colors[1]+' 18px 36px,'+hexA(m.accent,.7)+' 36px 54px);"></div>';
     return "";
   }
@@ -1593,7 +1632,16 @@ var MAG_NUMS={
  "dn-rice":{name:"青绿序号"},
  "fn-quiet":{name:"金字序号"},
  "fn-water":{name:"金色大序号"},
- "fn-explore":{name:"仙踪藤蔓序号"}
+ "fn-explore":{name:"仙踪藤蔓序号"},
+ "jl-fashion-d":{name:"斜切速度数字"},
+ "jl-ridge-d":{name:"山脊三角标记"},
+ "jl-cloud-d":{name:"云海细圈数字"},
+ "dn-field-d":{name:"稻穗圆标记"},
+ "dn-zhuang-d":{name:"铜鼓圆标记"},
+ "dn-rice-d":{name:"稻田序号线"},
+ "fn-quiet-d":{name:"秘境细字标记"},
+ "fn-water-d":{name:"溪流波纹标记"},
+ "fn-explore-d":{name:"探险印章标记"}
 };
 function magNumName(m){return ((m&&MAG_NUMS[m.id])||MAG_NUMS.coral).name;}
 function magRoman(n){
@@ -1630,6 +1678,24 @@ function magNumHTML(m,mn,t,forCopy){
     case "fn-quiet": return '<span style="display:inline-block;flex:none;background:'+hexA(m.primary,.16)+';color:'+m.primary+';font-family:'+serif+';font-size:20px;font-weight:700;line-height:1;padding:10px 14px;border-radius:999px;border:1px solid '+hexA(m.primary,.7)+';">'+richText(mn,t,forCopy)+'<span style="opacity:.6;margin-left:6px;">|</span></span>';
     case "fn-water": return '<span style="display:inline-block;flex:none;font-family:'+sans+';font-size:40px;font-weight:800;color:'+m.primary+';line-height:.95;">'+richText(mn,t,forCopy)+'</span>';
     case "fn-explore": return '<span style="display:inline-block;flex:none;text-align:center;color:'+m.primary+';font-family:'+serif+';line-height:1;"><span style="display:block;font-size:14px;">❧</span><span style="display:block;font-size:24px;font-weight:700;">'+richText(mn,t,forCopy)+'</span></span>';
+    case "jl-fashion-d":
+      return '<span style="display:inline-block;flex:none;background:'+m.accent+';color:#ffffff;font-family:'+sans+';font-size:22px;font-weight:800;font-style:italic;line-height:1;padding:11px 14px 11px 10px;border-radius:2px 14px 2px 14px;box-shadow:4px 4px 0 '+hexA(m.primary,.35)+';">'+richText(mn,t,forCopy)+'</span>';
+    case "jl-ridge-d":
+      return '<span style="display:inline-block;flex:none;text-align:center;color:'+m.primary+';font-family:'+sans+';line-height:1;"><span style="display:block;font-size:20px;color:'+m.accent+';line-height:.9;">▲</span><span style="display:block;font-size:24px;font-weight:800;letter-spacing:.02em;">'+richText(mn,t,forCopy)+'</span></span>';
+    case "jl-cloud-d":
+      return '<span style="display:inline-block;flex:none;width:48px;height:48px;line-height:48px;text-align:center;border-radius:50%;background:rgba(255,255,255,.7);border:1px solid '+hexA(m.primary,.5)+';font-family:'+serif+';font-size:20px;color:'+m.primary+';box-shadow:inset 0 -8px 14px '+hexA(m.accent,.22)+';">'+richText(mn,t,forCopy)+'</span>';
+    case "dn-field-d":
+      return '<span style="display:inline-block;flex:none;width:48px;height:48px;line-height:48px;text-align:center;border-radius:50% 50% 50% 8px;background:'+hexA(m.colors[1],.55)+';border:1.5px solid '+m.accent+';font-family:'+song+';font-size:21px;font-weight:600;color:'+m.deep+';">'+richText(mn,t,forCopy)+'</span>';
+    case "dn-zhuang-d":
+      return '<span style="display:inline-block;flex:none;width:50px;height:50px;line-height:50px;text-align:center;border-radius:50%;background:'+hexA(m.colors[2],.35)+';border:2px solid '+m.primary+';box-shadow:inset 0 0 0 4px '+m.bg+',inset 0 0 0 6px '+hexA(m.accent,.8)+';font-family:'+serif+';font-size:19px;font-weight:700;color:'+m.primary+';">'+richText(mn,t,forCopy)+'</span>';
+    case "dn-rice-d":
+      return '<span style="display:inline-block;flex:none;text-align:center;font-family:'+serif+';color:'+m.primary+';line-height:1;padding-bottom:6px;border-bottom:3px solid '+m.accent+';"><span style="font-size:28px;font-weight:600;">'+richText(mn,t,forCopy)+'</span></span>';
+    case "fn-quiet-d":
+      return '<span style="display:inline-block;flex:none;text-align:center;font-family:'+serif+';color:'+m.primary+';line-height:1;"><span style="display:block;font-size:9px;letter-spacing:.34em;color:'+hexA(m.primary,.65)+';margin-bottom:4px;">NO.</span><span style="font-size:25px;font-weight:400;">'+richText(mn,t,forCopy)+'</span></span>';
+    case "fn-water-d":
+      return '<span style="display:inline-block;flex:none;width:50px;height:50px;text-align:center;border-radius:50%;background:linear-gradient(160deg,'+m.accent+','+m.primary+');color:#ffffff;font-family:'+serif+';box-shadow:0 8px 18px '+hexA(m.primary,.3)+';padding-top:6px;box-sizing:border-box;"><span style="display:block;font-size:11px;line-height:1;">∿</span><span style="display:block;font-size:20px;font-weight:600;line-height:1.2;">'+richText(mn,t,forCopy)+'</span></span>';
+    case "fn-explore-d":
+      return '<span style="display:inline-block;flex:none;width:50px;height:50px;text-align:center;border-radius:8px;background:'+m.accent+';color:#fff8ea;font-family:'+serif+';border:1.5px dashed rgba(255,248,234,.75);box-shadow:0 6px 16px rgba(90,70,30,.25);padding-top:7px;box-sizing:border-box;"><span style="display:block;font-size:8px;font-weight:700;letter-spacing:.3em;line-height:1;">TREK</span><span style="display:block;font-size:23px;font-weight:600;line-height:1.2;">'+richText(mn,t,forCopy)+'</span></span>';
     default: /* coral 珊瑚：珊瑚红印章方块 + 白色衬线数字 + 暖杏小点（2026-12-25 用户令换掉中文数字） */
       return '<span style="display:inline-block;flex:none;width:50px;height:50px;text-align:center;border-radius:14px 14px 14px 4px;background:linear-gradient(150deg,'+m.primary+','+m.accent+');color:#ffffff;font-family:'+serif+';box-shadow:0 8px 18px '+hexA(m.primary,.28)+';padding-top:7px;box-sizing:border-box;"><span style="display:block;font-size:8px;font-weight:700;letter-spacing:.28em;line-height:1;color:'+hexA("#ffffff",.82)+';">PART</span><span style="display:block;font-size:24px;font-weight:600;line-height:1.15;">'+richText(mn,t,forCopy)+'</span></span>';
   }
@@ -1648,6 +1714,11 @@ function magNumRuleHTML(m){
     case "dn-zhuang": return '<span style="display:block;width:5px;align-self:stretch;background:repeating-linear-gradient(45deg,'+m.primary+' 0 6px,'+m.colors[2]+' 6px 12px,'+m.accent+' 12px 18px);flex:none;"></span>';
     case "fn-water": return '<span style="display:block;width:4px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,'+m.accent+','+m.primary+');flex:none;"></span>';
     case "fn-explore": return '<span style="display:block;width:0;align-self:stretch;border-left:2px dashed '+hexA(m.accent,.8)+';flex:none;"></span>';
+    case "jl-fashion-d": return '<span style="display:block;width:5px;align-self:stretch;background:linear-gradient(180deg,'+m.accent+','+m.primary+');flex:none;"></span>';
+    case "jl-ridge-d": return '<span style="display:block;width:6px;align-self:stretch;background:'+m.accent+';flex:none;"></span>';
+    case "dn-zhuang-d": return '<span style="display:block;width:5px;align-self:stretch;background:repeating-linear-gradient(45deg,'+m.primary+' 0 6px,'+m.colors[2]+' 6px 12px,'+m.accent+' 12px 18px);flex:none;"></span>';
+    case "fn-water-d": return '<span style="display:block;width:4px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,'+m.accent+','+m.primary+');flex:none;"></span>';
+    case "fn-explore-d": return '<span style="display:block;width:0;align-self:stretch;border-left:2px dashed '+hexA(m.accent,.8)+';flex:none;"></span>';
     default: return '<span style="display:block;width:1px;align-self:stretch;background:'+hexA(m.primary,.25)+';flex:none;"></span>';
   }
 }
@@ -1725,15 +1796,24 @@ var THEMES=[
 {id:"mag-mint",name:"杂志·薄荷绿",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#2f6b52",deep:"#22332b",accent:"#f07a2a",bg:"#eef7f1",card:"#ffffff",text:"#33473c",muted:"#718a7d",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 薄荷绿 · 色带谱系"},
 {id:"mag-cobalt",name:"杂志·钴蓝橙",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#2c4a8c",deep:"#2a2f3a",accent:"#a95516",bg:"#fdf6e3",card:"#ffffff",text:"#3d4356",muted:"#8a8268",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 钴蓝橙 · 色带谱系"},
 {id:"mag-lavender",name:"杂志·薰衣草紫",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#533e8c",deep:"#2e2a3d",accent:"#c8327a",bg:"#f3effa",card:"#ffffff",text:"#423d5c",muted:"#857ca3",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 薰衣草紫 · 色带谱系"},
-{id:"mag-jl-fashion",name:"剑龙山·破晓户外季",scene:"深绿底白卡 · 日出橙",cat:"高级简约",primary:"#f2611c",deep:"#ffffff",accent:"#a8d93a",bg:"#123e2c",card:"#ffffff",text:"#eaf3ec",muted:"#b9cfc0",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"破晓户外季 · 吉祥物"},
-{id:"mag-jl-ridge",name:"剑龙山·越野技术",scene:"米白等高线 · 粗黑大字",cat:"高级简约",primary:"#173d2c",deep:"#14261d",accent:"#f2762e",bg:"#f4f1e8",card:"#ffffff",text:"#333a34",muted:"#6d7d70",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"越野技术 · 时间轴"},
-{id:"mag-jl-cloud",name:"剑龙山·山野漫游记",scene:"复古手绘 · 奶油纸",cat:"清新自然",primary:"#1e4a34",deep:"#1c2b20",accent:"#b98a3e",bg:"#f7efdb",card:"#fffcf2",text:"#3d3a2c",muted:"#7d7358",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"山野漫游记 · 手绘"},
-{id:"mag-dn-field",name:"峒那·壮锦游园会",scene:"壮锦纹边 · 青绿底奶油卡",cat:"节日喜庆",primary:"#14594d",deep:"#ffffff",accent:"#d9a441",bg:"#2a7f6f",card:"#fbf3dc",text:"#eaf3ec",muted:"#cfe3d8",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"壮锦游园会 · 铜鼓"},
-{id:"mag-dn-zhuang",name:"峒那·田园水彩",scene:"水彩河湾 · 米白纸",cat:"清新自然",primary:"#4e7d6b",deep:"#22332a",accent:"#c9a227",bg:"#faf7ec",card:"#ffffff",text:"#3d4740",muted:"#7d8a76",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"田园水彩 · 慢生活"},
-{id:"mag-dn-rice",name:"峒那·河湾游记",scene:"宋体大题 · 奶油底",cat:"清新自然",primary:"#2e7d6b",deep:"#1e2e28",accent:"#c9a227",bg:"#f8f3e4",card:"#ffffff",text:"#3a453e",muted:"#75857a",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"河湾游记 · 慢生活"},
-{id:"mag-fn-quiet",name:"伏那·金字秘境",scene:"深墨绿金字 · 金边深卡",cat:"夜晚氛围",primary:"#d8be8a",deep:"#e8d5a3",accent:"#b9975a",bg:"#0a2e22",card:"#17503c",text:"#e6efe7",muted:"#a9bfae",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"金字秘境 · 水上森林"},
-{id:"mag-fn-water",name:"伏那·硬核探险",scene:"探险深绿 · 金色大序号",cat:"夜晚氛围",primary:"#d9a441",deep:"#ffffff",accent:"#8fb8a4",bg:"#0b2a20",card:"#14382a",text:"#dfe9e1",muted:"#9db8a9",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"硬核探险 · 规格表"},
-{id:"mag-fn-explore",name:"伏那·绿野仙踪",scene:"奇幻深青 · 金字藤蔓",cat:"夜晚氛围",primary:"#e3c98f",deep:"#f0dcab",accent:"#7fd1c0",bg:"#0c3b32",card:"#124a3f",text:"#e2f0e9",muted:"#a8c8bc",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"绿野仙踪 · 奇幻"},
+{id:"mag-jl-fashion",name:"专属·剑龙山·破晓户外季",scene:"专属使用 · 深绿底白卡 · 日出橙",cat:"高级简约",primary:"#f2611c",deep:"#ffffff",accent:"#a8d93a",bg:"#123e2c",card:"#ffffff",text:"#eaf3ec",muted:"#b9cfc0",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"破晓户外季 · 吉祥物"},
+{id:"mag-jl-ridge",name:"专属·剑龙山·越野技术",scene:"专属使用 · 米白等高线 · 粗黑大字",cat:"高级简约",primary:"#173d2c",deep:"#14261d",accent:"#f2762e",bg:"#f4f1e8",card:"#ffffff",text:"#333a34",muted:"#6d7d70",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"越野技术 · 时间轴"},
+{id:"mag-jl-cloud",name:"专属·剑龙山·山野漫游记",scene:"专属使用 · 复古手绘 · 奶油纸",cat:"清新自然",primary:"#1e4a34",deep:"#1c2b20",accent:"#b98a3e",bg:"#f7efdb",card:"#fffcf2",text:"#3d3a2c",muted:"#7d7358",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"山野漫游记 · 手绘"},
+{id:"mag-dn-field",name:"专属·峒那·壮锦游园会",scene:"专属使用 · 壮锦纹边 · 青绿底奶油卡",cat:"节日喜庆",primary:"#14594d",deep:"#ffffff",accent:"#d9a441",bg:"#2a7f6f",card:"#fbf3dc",text:"#eaf3ec",muted:"#cfe3d8",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"壮锦游园会 · 铜鼓"},
+{id:"mag-dn-zhuang",name:"专属·峒那·田园水彩",scene:"专属使用 · 水彩河湾 · 米白纸",cat:"清新自然",primary:"#4e7d6b",deep:"#22332a",accent:"#c9a227",bg:"#faf7ec",card:"#ffffff",text:"#3d4740",muted:"#7d8a76",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"田园水彩 · 慢生活"},
+{id:"mag-dn-rice",name:"专属·峒那·河湾游记",scene:"专属使用 · 宋体大题 · 奶油底",cat:"清新自然",primary:"#2e7d6b",deep:"#1e2e28",accent:"#c9a227",bg:"#f8f3e4",card:"#ffffff",text:"#3a453e",muted:"#75857a",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"河湾游记 · 慢生活"},
+{id:"mag-fn-quiet",name:"专属·伏那·金字秘境",scene:"专属使用 · 深墨绿金字 · 金边深卡",cat:"夜晚氛围",primary:"#d8be8a",deep:"#e8d5a3",accent:"#b9975a",bg:"#0a2e22",card:"#17503c",text:"#e6efe7",muted:"#a9bfae",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"金字秘境 · 水上森林"},
+{id:"mag-fn-water",name:"专属·伏那·硬核探险",scene:"专属使用 · 探险深绿 · 金色大序号",cat:"夜晚氛围",primary:"#d9a441",deep:"#ffffff",accent:"#8fb8a4",bg:"#0b2a20",card:"#14382a",text:"#dfe9e1",muted:"#9db8a9",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"硬核探险 · 规格表"},
+{id:"mag-fn-explore",name:"专属·伏那·绿野仙踪",scene:"专属使用 · 奇幻深青 · 金字藤蔓",cat:"夜晚氛围",primary:"#e3c98f",deep:"#f0dcab",accent:"#7fd1c0",bg:"#0c3b32",card:"#124a3f",text:"#e2f0e9",muted:"#a8c8bc",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"绿野仙踪 · 奇幻"},
+{id:"mag-jl-fashion-d",name:"日常·剑龙山·时尚运动",scene:"日常使用 · 年轻运动 · 墨绿荧光绿日出橙",cat:"高级简约",primary:"#07271d",deep:"#0a1f18",accent:"#ff5a1f",bg:"#f7faf7",card:"#ffffff",text:"#2c3a32",muted:"#60766a",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"时尚运动 · 斜切速度线"},
+{id:"mag-jl-ridge-d",name:"日常·剑龙山·山脊海报",scene:"日常使用 · 海报大字 · 夕照朱砂晚霞琥珀",cat:"高级简约",primary:"#d64516",deep:"#2a1a10",accent:"#102e24",bg:"#fff4e4",card:"#ffffff",text:"#3d332a",muted:"#966f4f",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"山脊海报 · 登山力量"},
+{id:"mag-jl-cloud-d",name:"日常·剑龙山·云海杂志",scene:"日常使用 · 云海日出 · 云海青雾蓝",cat:"清新自然",primary:"#176b63",deep:"#15302c",accent:"#ff9a5c",bg:"#eef6f4",card:"#ffffff",text:"#33473f",muted:"#68858a",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"云海杂志 · 日出夕照"},
+{id:"mag-dn-field-d",name:"日常·峒那·清新田园",scene:"日常使用 · 河湾稻田花海 · 田园清新",cat:"清新自然",primary:"#2e8b74",deep:"#263a2e",accent:"#e07a8b",bg:"#faf7ea",card:"#ffffff",text:"#3a463a",muted:"#6f8270",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"清新田园 · 河湾稻田"},
+{id:"mag-dn-zhuang-d",name:"日常·峒那·壮锦热闹",scene:"日常使用 · 壮锦红靛蓝铜鼓金 · 演出热闹",cat:"节日喜庆",primary:"#b4232a",deep:"#2e2220",accent:"#1e3a5f",bg:"#fff6e3",card:"#fffaf0",text:"#4a3530",muted:"#8f6b58",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"壮锦热闹 · 铜鼓纹"},
+{id:"mag-dn-rice-d",name:"日常·峒那·稻田杂志",scene:"日常使用 · 稻穗金秋稻橄榄 · 杂志留白",cat:"清新自然",primary:"#66731f",deep:"#33301c",accent:"#c99612",bg:"#fbf4df",card:"#ffffff",text:"#45402c",muted:"#8a7d52",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"稻田杂志 · 稻穗金"},
+{id:"mag-fn-quiet-d",name:"日常·伏那·幽静秘境",scene:"日常使用 · 秘境墨绿苔藓萤火 · 幽静留白",cat:"夜晚氛围",primary:"#0b3527",deep:"#12291f",accent:"#5e9c76",bg:"#e9f0e9",card:"#ffffff",text:"#33473f",muted:"#667a6c",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"幽静秘境 · 深墨绿"},
+{id:"mag-fn-water-d",name:"日常·伏那·水上森林",scene:"日常使用 · 深潭青溪流水光 · 水上森林",cat:"清新自然",primary:"#075e57",deep:"#16332f",accent:"#35b5a0",bg:"#eaf6f1",card:"#ffffff",text:"#33473f",muted:"#5f7f78",font:"hei",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"水上森林 · 溪流"},
+{id:"mag-fn-explore-d",name:"日常·伏那·探险手记",scene:"日常使用 · 森林墨路线锈橙 · 牛皮纸手记",cat:"高级简约",primary:"#1e3a2a",deep:"#2e2a1e",accent:"#c05a24",bg:"#f6ecd4",card:"#fffcf4",text:"#45402c",muted:"#85744f",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"探险手记 · 路线"},
 {id:"mag-french",name:"杂志·法式红",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#c8402f",deep:"#33231f",accent:"#ec977c",bg:"#fbf0ea",card:"#ffffff",text:"#4a3530",muted:"#9c7a6d",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 法式红 · 色带谱系"}
 ];
 var THEME_CATS=["全部","节日喜庆","清新自然","高级简约","夜晚氛围"];
@@ -6762,7 +6842,7 @@ function smartProjectNow(){
     ?globalProject:((typeof article!=="undefined"&&article.scenic)||"general");
 }
 
-/* ===== v7.10 风格扩量：每项目 19 套完整风格（9 骨架+杂志七色+本项目三特性）（排版骨架×装饰样式×背景色/纹理×配色成套）
+/* ===== v7.10 风格扩量：每项目 22 套完整风格（9 骨架+杂志七色+日常三套+专属三套）（排版骨架×装饰样式×背景色/纹理×配色成套）
    点卡即换、文字不丢；按文章题材推荐置顶；装饰与背景也可单独换 ===== */
 var DECOR_STYLES=[
  {id:"proj",name:"项目默认",motif:"",divider:""},
@@ -6808,7 +6888,16 @@ var BG_STYLES=[
  {id:"magbg-dn-rice",name:"河湾游记纸",bg:{type:"color",value:"#f8f3e4"},sw:"#f8f3e4"},
  {id:"magbg-fn-quiet",name:"金字秘境纸",bg:{type:"color",value:"#0a2e22"},sw:"#0a2e22"},
  {id:"magbg-fn-water",name:"硬核探险纸",bg:{type:"color",value:"#0b2a20"},sw:"#0b2a20"},
- {id:"magbg-fn-explore",name:"绿野仙踪纸",bg:{type:"color",value:"#0c3b32"},sw:"#0c3b32"}
+ {id:"magbg-fn-explore",name:"绿野仙踪纸",bg:{type:"color",value:"#0c3b32"},sw:"#0c3b32"},
+ {id:"magbg-jl-fashion-d",name:"日常·时尚运动纸",bg:{type:"color",value:"#f7faf7"},sw:"#f7faf7"},
+ {id:"magbg-jl-ridge-d",name:"日常·山脊海报纸",bg:{type:"color",value:"#fff4e4"},sw:"#fff4e4"},
+ {id:"magbg-jl-cloud-d",name:"日常·云海杂志纸",bg:{type:"color",value:"#eef6f4"},sw:"#eef6f4"},
+ {id:"magbg-dn-field-d",name:"日常·清新田园纸",bg:{type:"color",value:"#faf7ea"},sw:"#faf7ea"},
+ {id:"magbg-dn-zhuang-d",name:"日常·壮锦热闹纸",bg:{type:"color",value:"#fff6e3"},sw:"#fff6e3"},
+ {id:"magbg-dn-rice-d",name:"日常·稻田杂志纸",bg:{type:"color",value:"#fbf4df"},sw:"#fbf4df"},
+ {id:"magbg-fn-quiet-d",name:"日常·幽静秘境纸",bg:{type:"color",value:"#e9f0e9"},sw:"#e9f0e9"},
+ {id:"magbg-fn-water-d",name:"日常·水上森林纸",bg:{type:"color",value:"#eaf6f1"},sw:"#eaf6f1"},
+ {id:"magbg-fn-explore-d",name:"日常·探险手记纸",bg:{type:"color",value:"#f6ecd4"},sw:"#f6ecd4"}
 ];
 function bgStyleById(id){for(var i=0;i<BG_STYLES.length;i++)if(BG_STYLES[i].id===id)return BG_STYLES[i];return null}
 var STYLE_PACKS={

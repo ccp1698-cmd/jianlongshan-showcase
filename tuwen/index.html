@@ -878,15 +878,16 @@ function downloadBlob(blob,name){
 function downloadText(text,name,type){
   downloadBlob(new Blob([text],{type:type||"text/plain;charset=utf-8"}),name);
 }
+/* 字体栈必须用单引号：它会被拼进 style="..." 属性里，用双引号会把属性截断、font-family 整条失效（v3.3 修） */
 var FONTS={
-  hei:{name:"黑体",desc:"粗黑有力",stack:'"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif'},
-  song:{name:"宋体",desc:"宋体雅致",stack:'"Songti SC","STSong","SimSun","Source Han Serif SC",serif'},
-  kai:{name:"楷体",desc:"楷体亲切",stack:'"Kaiti SC","STKaiti","KaiTi","楷体",serif'},
-  fangsong:{name:"仿宋",desc:"仿宋端正",stack:'"FangSong","STFangsong","仿宋","Songti SC",serif'},
-  yuan:{name:"圆体",desc:"圆体亲和",stack:'"Yuanti SC","PingFang SC","Microsoft YaHei",sans-serif'},
-  mono:{name:"等宽",desc:"等宽整齐",stack:'"SF Mono",Consolas,"Courier New","PingFang SC",monospace'},
-  serif:{name:"英文衬线",desc:"Georgia 衬线",stack:'Georgia,"Times New Roman","Songti SC","SimSun",serif'},
-  hand:{name:"手写感",desc:"手写随性",stack:'"Segoe Print","Bradley Hand","Kaiti SC","STKaiti",cursive'}
+  hei:{name:"黑体",desc:"粗黑有力",stack:"'Microsoft YaHei','微软雅黑','PingFang SC','Hiragino Sans GB','Source Han Sans SC','Noto Sans SC',sans-serif"},
+  song:{name:"宋体",desc:"宋体雅致",stack:"'SimSun','宋体','Songti SC','STSong','Source Han Serif SC','Noto Serif SC',serif"},
+  kai:{name:"楷体",desc:"楷体亲切",stack:"'KaiTi','楷体','Kaiti SC','STKaiti',serif"},
+  fangsong:{name:"仿宋",desc:"仿宋端正",stack:"'FangSong','仿宋','STFangsong','Songti SC','SimSun',serif"},
+  yuan:{name:"圆体",desc:"圆体亲和",stack:"'YouYuan','幼圆','Yuanti SC','PingFang SC','Microsoft YaHei',sans-serif"},
+  mono:{name:"等宽",desc:"等宽整齐",stack:"Consolas,'Courier New','SF Mono','Microsoft YaHei',monospace"},
+  serif:{name:"英文衬线",desc:"Georgia 衬线",stack:"Georgia,'Times New Roman','SimSun','Songti SC',serif"},
+  hand:{name:"手写感",desc:"手写随性",stack:"'Segoe Print','Bradley Hand','KaiTi','楷体','Kaiti SC','STKaiti',cursive"}
 };
 
 /* ================= 推文主题（18 套，配色+字体+标题+分隔+信息卡成套） ================= */

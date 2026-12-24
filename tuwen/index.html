@@ -5,462 +5,545 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>公众号推文模板库 · 封面 + 排版 + 美化</title>
+<title>公众号推文模板库 · 封面设计 + 文章排版</title>
 <style>
 :root{
-  --ink:#10231c; --ink2:#1c3a2f; --paper:#edf0ea; --card:#ffffff; --line:#d8ded2;
-  --gold:#c9a227; --gold2:#e7c65a; --red:#c8402a; --muted:#5d6d62; --soft:#f4f6f0;
-  --radius:14px; --shadow:0 6px 24px rgba(16,35,28,.10);
+  --ink:#1a2b23;--ink2:#14532d;--ink3:#0e4023;--gold:#c9a227;--gold2:#e7c65a;
+  --line:#e2e5e0;--line2:#d3d8d1;--muted:#6b776d;--soft:#f5f7f4;--work:#e8eae7;
+  --red:#c8402a;--radius:8px;--topbar:54px;--rail:66px;--left:302px;--right:292px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:var(--work);overflow:hidden;
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  display:flex;flex-direction:column;height:100dvh}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer;min-height:40px}
-:focus-visible{outline:3px solid rgba(201,162,39,.55);outline-offset:2px}
-.topbar{position:sticky;top:0;z-index:60;background:var(--ink);color:#f2efe4;box-shadow:0 4px 18px rgba(16,35,28,.28)}
-.topbar-in{max-width:1440px;margin:0 auto;padding:10px 16px 0}
-.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#1e5c40,#0b3d2e);
-  border:1.5px solid var(--gold);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
-.brand h1{font-size:19px;margin:0;letter-spacing:.04em;font-weight:800}
-.brand p{margin:2px 0 0;font-size:12.5px;color:#c8d4c6}
-.brand .counts{margin-left:auto;font-size:12.5px;color:#e7c65a;background:rgba(255,255,255,.08);
-  border:1px solid rgba(231,198,90,.45);padding:6px 12px;border-radius:999px;white-space:nowrap}
-.tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:1 0 auto;min-width:132px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);
-  color:#eef2e6;border-radius:12px;padding:10px 14px;text-align:left;line-height:1.25}
-.tab b{display:block;font-size:16.5px}
-.tab span{font-size:12px;color:#b9c8b6}
-.tab.on{background:var(--gold);border-color:var(--gold);color:#231a02}
-.tab.on span{color:#5c4a08}
-.wrap{max-width:1440px;margin:0 auto;padding:18px 16px 90px}
-.panel{display:none}
-.panel.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
-.card h2{margin:0 0 4px;font-size:17px}
-.card h3{margin:18px 0 8px;font-size:15px}
-.card h3:first-child{margin-top:0}
-.hint{color:var(--muted);font-size:13px;line-height:1.6;margin:4px 0 10px}
-.warn{background:#fdf3e3;border:1px solid #ecc987;color:#6b4d08;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.65}
-.ok{background:#e9f4e4;border:1px solid #b5d6a4;color:#2c5522;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.65}
-.btn{border:1.5px solid var(--ink2);background:#fff;color:var(--ink);border-radius:11px;
-  padding:9px 16px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:44px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid rgba(20,83,45,.55);outline-offset:1px}
+.hidden-file{display:none}
+
+/* ===== 顶部工具条 ===== */
+.topbar{height:var(--topbar);flex:none;background:#fff;border-bottom:1px solid var(--line2);
+  display:flex;align-items:center;gap:14px;padding:0 14px;z-index:80;position:relative}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(145deg,#1e5c40,#0b3d2e);
+  display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
+.brand h1{font-size:15.5px;margin:0;font-weight:800;white-space:nowrap}
+.brand p{margin:0;font-size:11px;color:var(--muted);white-space:nowrap}
+.mode-tabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;background:var(--soft);
+  border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
+.mode-tab{border:0;background:transparent;border-radius:6px;padding:7px 22px;font-size:14.5px;font-weight:700;color:var(--muted);min-height:36px}
+.mode-tab.on{background:var(--ink2);color:#fff;box-shadow:0 1px 4px rgba(20,83,45,.35)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.save-state{font-size:12px;color:var(--muted);white-space:nowrap}
+.counts{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.icon-tool{width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.icon-tool:hover{background:var(--soft)}
+.icon-tool:disabled{opacity:.35;cursor:not-allowed}
+.icon-tool svg{width:18px;height:18px}
+.primary-action{border:0;background:var(--ink2);color:#fff;border-radius:8px;padding:9px 20px;
+  font-size:14.5px;font-weight:800;min-height:38px;box-shadow:0 2px 8px rgba(20,83,45,.3);white-space:nowrap}
+.primary-action:hover{background:var(--ink3)}
+
+/* ===== 编辑器骨架 ===== */
+.editor{flex:1;display:flex;min-height:0;position:relative}
+.rail{width:var(--rail);flex:none;background:#fff;border-right:1px solid var(--line2);
+  display:flex;flex-direction:column;align-items:stretch;padding:8px 6px;gap:2px;z-index:60}
+.rail-group{display:flex;flex-direction:column;gap:2px}
+.rail-group.off{display:none}
+.rail-btn{border:0;background:transparent;border-radius:9px;padding:8px 2px 6px;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;min-height:54px}
+.rail-btn svg{width:21px;height:21px}
+.rail-btn:hover{background:var(--soft);color:var(--ink)}
+.rail-btn.on{background:#e7f0e8;color:var(--ink2)}
+.left-panel{width:var(--left);flex:none;background:#fff;border-right:1px solid var(--line2);
+  overflow-y:auto;overscroll-behavior:contain;z-index:55}
+.right-panel{width:var(--right);flex:none;background:#fff;border-left:1px solid var(--line2);
+  overflow-y:auto;overscroll-behavior:contain;z-index:55}
+.panel-head{position:sticky;top:0;background:#fff;z-index:3;padding:13px 16px 9px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px}
+.panel-head h2{font-size:15px;margin:0;flex:1}
+.panel-head .sub{font-size:11.5px;color:var(--muted)}
+.sheet-close{display:none;border:1px solid var(--line);background:#fff;border-radius:7px;width:32px;height:32px;font-size:15px}
+.page-body{padding:13px 16px 22px}
+.tool-page,.side-page{display:none}
+.tool-page.on,.side-page.on{display:block}
+.workspace{flex:1;min-width:0;background:var(--work);position:relative;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.panel.on{display:flex}
+.stage-scroll{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:34px 30px 64px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto}
+#coverCanvas{display:block;background:#fff;border-radius:4px;box-shadow:0 10px 36px rgba(20,40,30,.28);
+  touch-action:none;cursor:grab;max-width:none}
+#coverCanvas:active{cursor:grabbing}
+.stage-meta{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6;max-width:640px}
+.zoom-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:20;
+  display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line2);border-radius:9px;
+  box-shadow:0 4px 16px rgba(20,40,30,.16);padding:3px}
+.zoom-bar button{border:0;background:transparent;min-width:36px;height:32px;border-radius:6px;font-size:15px;color:var(--ink)}
+.zoom-bar button:hover{background:var(--soft)}
+.zoom-bar .zoom-label{font-size:12.5px;color:var(--muted);min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.zoom-bar .zoom-fit{font-size:12.5px;padding:0 10px;font-weight:600}
+.size-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.size-btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;line-height:1.3;min-height:42px}
+.size-btn span{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+.size-btn.on{border-color:var(--ink2);background:#e7f0e8;color:var(--ink2)}
+
+/* ===== 通用控件 ===== */
+.hint{color:var(--muted);font-size:12.5px;line-height:1.65;margin:4px 0 10px}
+.warn{background:#fdf3e3;border:1px solid #ecc987;color:#6b4d08;border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.65}
+.ok{background:#e9f4e4;border:1px solid #b5d6a4;color:#2c5522;border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.65}
+.btn{border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:8px;
+  padding:8px 14px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:40px}
 .btn:hover{background:var(--soft)}
 .btn.primary{background:var(--ink2);color:#fff;border-color:var(--ink2)}
 .btn.gold{background:var(--gold);border-color:#a9871c;color:#231a02}
-.btn.gold:hover{background:var(--gold2)}
-.btn.small{min-height:38px;padding:6px 12px;font-size:13.5px;border-radius:9px}
+.btn.small{min-height:36px;padding:6px 11px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btnrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-label.fl{display:block;font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--ink2)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big-action{width:100%;padding:13px;font-size:16px;border-radius:9px;font-weight:800;min-height:50px}
+label.fl{display:block;font-size:13px;font-weight:700;margin:13px 0 5px;color:var(--ink)}
 input[type=text],input[type=url],input[type=search],select,textarea{
-  width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;
-  font-size:15px;line-height:1.55;color:var(--ink);min-height:44px}
-textarea{resize:vertical;min-height:64px}
-input[type=color]{width:52px;height:42px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:3px;cursor:pointer}
-input[type=range]{width:100%;accent-color:var(--ink2);height:38px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.slider-row{display:grid;grid-template-columns:76px 1fr 46px;align-items:center;gap:8px;font-size:13.5px}
+  width:100%;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;background:#fff;
+  font-size:14px;line-height:1.55;color:var(--ink);min-height:40px}
+textarea{resize:vertical;min-height:60px}
+input[type=color]{width:48px;height:38px;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:3px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--ink2);height:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slider-row{display:grid;grid-template-columns:72px 1fr 44px;align-items:center;gap:7px;font-size:13px}
 .slider-row output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-.check{display:flex;align-items:center;gap:9px;font-size:14.5px;padding:9px 0;cursor:pointer;min-height:40px}
-.check input{width:20px;height:20px;accent-color:var(--ink2);flex:none}
-.cover-layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
-.stage-card{padding:14px}
-.stage{background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.16) 1px,transparent 1.6px) 0 0/22px 22px,
-  linear-gradient(160deg,#24382f,#16261f);border-radius:12px;padding:22px 14px;
-  display:flex;flex-direction:column;align-items:center;gap:12px}
-#coverCanvas{display:block;background:#fff;border-radius:6px;box-shadow:0 14px 44px rgba(0,0,0,.45);
-  touch-action:none;cursor:grab;max-width:100%}
-#coverCanvas:active{cursor:grabbing}
-.stage-meta{color:#c8d4c6;font-size:13px;text-align:center;line-height:1.6}
-.size-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.size-btn{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;font-size:14px;font-weight:600;line-height:1.3;min-height:48px}
-.size-btn span{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
-.size-btn.on{border-color:var(--gold);background:#fbf3d9;box-shadow:inset 0 0 0 1px var(--gold)}
-.tool-tabs{display:flex;gap:6px;margin-bottom:12px}
-.tool-tab{flex:1;border:1.5px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 4px;font-size:14.5px;font-weight:700;min-height:44px}
-.tool-tab.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
-.tool-page{display:none}
-.tool-page.on{display:block}
-.thumb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.thumb-grid.cols4{grid-template-columns:repeat(4,1fr)}
-.thumb{border:2px solid var(--line);border-radius:11px;padding:0;overflow:hidden;background:#fff;text-align:center;min-height:0}
-.thumb.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,39,.35)}
-.thumb canvas{display:block;width:100%;height:auto}
-.thumb .tname{display:block;font-size:12px;padding:5px 3px 6px;line-height:1.3;color:var(--ink2);font-weight:600}
-.el-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.el-btn{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:5px 2px 4px;min-height:0}
-.el-btn:hover{border-color:var(--gold);background:#fdf9ec}
-.el-btn canvas{display:block;margin:0 auto;width:44px;height:44px}
-.el-btn span{display:block;font-size:11.5px;color:var(--muted);line-height:1.25}
-.chip-row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;min-height:40px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 0;cursor:pointer;min-height:38px}
+.check input{width:18px;height:18px;accent-color:var(--ink2);flex:none}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;min-height:32px}
 .chip.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
-.layer-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
-.layer-item{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;
-  padding:8px 10px;background:#fff;text-align:left;width:100%;font-size:14px;min-height:44px}
-.layer-item.on{border-color:var(--gold);background:#fdf6dd}
-.layer-item .lk{font-size:11px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--muted);flex:none}
-.layer-item .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.swatch-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.swatch{width:38px;height:38px;border-radius:9px;border:2px solid rgba(0,0,0,.14);padding:0;min-height:38px}
-.preset-text-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{flex:1;border:0;background:#fff;padding:9px 4px;font-size:14px;font-weight:600;min-height:44px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:8px 4px;font-size:13.5px;font-weight:600;min-height:40px}
 .seg button.on{background:var(--ink2);color:#fff}
-.article-layout{display:grid;grid-template-columns:minmax(0,1fr) 408px;gap:16px;align-items:start}
-.preview-col{position:sticky;top:132px}
-.phone{width:min(375px,100%);margin:0 auto;background:#111;border-radius:38px;padding:11px;box-shadow:0 18px 48px rgba(16,35,28,.35)}
-.phone-screen{background:#fff;border-radius:29px;overflow:hidden;height:min(720px,calc(100vh - 220px));overflow-y:auto;overscroll-behavior:contain}
-.phone-bar{background:#f7f7f7;border-bottom:1px solid #e6e6e6;text-align:center;font-size:12.5px;color:#666;
-  padding:9px 8px;position:sticky;top:0;z-index:2}
-.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.theme-card{border:2px solid var(--line);border-radius:13px;padding:0;overflow:hidden;background:#fff;text-align:left;min-height:0}
-.theme-card.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,39,.35)}
-.theme-mini{padding:12px 12px 10px;min-height:86px}
-.theme-mini .tm-eyebrow{font-size:10px;letter-spacing:.22em;margin-bottom:5px}
-.theme-mini .tm-title{font-size:17px;line-height:1.3;font-weight:800}
-.theme-mini .tm-line{height:5px;border-radius:3px;margin-top:9px;width:62%}
-.theme-mini .tm-dots{display:flex;gap:5px;margin-top:8px}
-.theme-mini .tm-dots i{width:15px;height:15px;border-radius:5px;display:block}
-.theme-meta{padding:8px 12px 10px;border-top:1px solid var(--line)}
-.theme-meta b{font-size:14.5px;display:block}
-.theme-meta span{font-size:12px;color:var(--muted)}
-.struct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
-.struct-card{border:2px solid var(--line);border-radius:13px;background:#fff;padding:12px;text-align:left;min-height:0}
-.struct-card.on{border-color:var(--gold);background:#fdf6dd}
-.struct-card b{font-size:15px;display:block;margin-bottom:4px}
-.struct-card span{font-size:12.5px;color:var(--muted);line-height:1.5;display:block}
-.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
-.comp-btn{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:10px 8px;font-size:14px;font-weight:600;line-height:1.35;min-height:52px}
-.comp-btn span{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
-.comp-btn:hover{border-color:var(--gold);background:#fdf9ec}
-.sec-box{border:1.5px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px;background:var(--soft)}
+.sec-title{font-size:13.5px;font-weight:800;margin:18px 0 8px}
+.sec-title:first-child{margin-top:0}
+.divider-line{border-top:1px solid var(--line);margin:16px 0}
+
+/* ===== 素材网格 ===== */
+.thumb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.thumb-grid.cols4{grid-template-columns:repeat(3,1fr)}
+.thumb{border:2px solid var(--line);border-radius:8px;padding:0;overflow:hidden;background:#fff;text-align:center;min-height:0}
+.thumb:hover{border-color:var(--line2);box-shadow:0 3px 10px rgba(20,40,30,.12)}
+.thumb.on{border-color:var(--ink2);box-shadow:0 0 0 2px rgba(20,83,45,.25)}
+.thumb canvas{display:block;width:100%;height:auto}
+.thumb .tname{display:block;font-size:11.5px;padding:5px 3px 6px;line-height:1.3;color:var(--ink);font-weight:600}
+.el-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.el-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 2px 5px;min-height:0}
+.el-btn:hover{border-color:var(--ink2);background:#f2f7f2}
+.el-btn canvas{display:block;margin:0 auto;width:42px;height:42px}
+.el-btn span{display:block;font-size:11px;color:var(--muted);line-height:1.25}
+.swatch-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.swatch{width:36px;height:36px;border-radius:8px;border:1px solid rgba(0,0,0,.16);padding:0;min-height:36px}
+.preset-text-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.layer-list{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}
+.layer-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;
+  padding:7px 10px;background:#fff;text-align:left;width:100%;font-size:13.5px;min-height:40px}
+.layer-item.on{border-color:var(--ink2);background:#e7f0e8}
+.layer-item .lk{font-size:11px;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:var(--muted);flex:none}
+.layer-item .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== 文章模式 ===== */
+.phone{width:min(375px,100%);margin:auto;background:#fff;border-radius:10px;
+  box-shadow:0 10px 36px rgba(20,40,30,.25);overflow:hidden;flex:none}
+.phone-screen{background:#fff;max-height:calc(100dvh - var(--topbar) - 70px);overflow-y:auto;overscroll-behavior:contain}
+.phone-bar{background:#f7f7f7;border-bottom:1px solid #e6e6e6;text-align:center;font-size:12px;color:#666;
+  padding:8px;position:sticky;top:0;z-index:2}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.theme-card{border:2px solid var(--line);border-radius:9px;padding:0;overflow:hidden;background:#fff;text-align:left;min-height:0}
+.theme-card.on{border-color:var(--ink2);box-shadow:0 0 0 2px rgba(20,83,45,.25)}
+.theme-mini{padding:11px 11px 9px;min-height:80px}
+.theme-mini .tm-eyebrow{font-size:9.5px;letter-spacing:.22em;margin-bottom:4px}
+.theme-mini .tm-title{font-size:16px;line-height:1.3;font-weight:800}
+.theme-mini .tm-line{height:5px;border-radius:3px;margin-top:8px;width:62%}
+.theme-mini .tm-dots{display:flex;gap:5px;margin-top:7px}
+.theme-mini .tm-dots i{width:14px;height:14px;border-radius:4px;display:block}
+.theme-meta{padding:7px 11px 9px;border-top:1px solid var(--line)}
+.theme-meta b{font-size:13.5px;display:block}
+.theme-meta span{font-size:11.5px;color:var(--muted)}
+.struct-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.struct-card{border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:11px 12px;text-align:left;min-height:0}
+.struct-card.on{border-color:var(--ink2);background:#eef5ee}
+.struct-card b{font-size:14.5px;display:block;margin-bottom:3px}
+.struct-card span{font-size:12px;color:var(--muted);line-height:1.5;display:block}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.comp-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 8px;font-size:13.5px;font-weight:600;line-height:1.35;min-height:50px}
+.comp-btn span{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.comp-btn:hover{border-color:var(--ink2);background:#f2f7f2}
+.sec-box{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:11px;background:var(--soft)}
 .sec-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.sec-head b{flex:1;font-size:14.5px}
-.icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:9px;min-width:40px;min-height:40px;padding:5px 10px;font-size:13.5px;font-weight:600}
+.sec-head b{flex:1;font-size:14px}
+.icon-btn{border:1px solid var(--line2);background:#fff;border-radius:7px;min-width:38px;min-height:38px;padding:5px 10px;font-size:13px;font-weight:600}
 .icon-btn.danger{color:var(--red);border-color:#eec4bb}
-.big-action{width:100%;padding:16px;font-size:18px;border-radius:14px;font-weight:800;min-height:58px}
-.sticky-actions{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-top:16px}
-.check-list{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.check-list li{border-radius:10px;padding:10px 13px;font-size:14.5px;line-height:1.6}
+.check-list{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.check-list li{border-radius:8px;padding:9px 12px;font-size:13.5px;line-height:1.6}
 .check-list li.bad{background:#fdecea;border:1px solid #f0c4bc;color:#7c2415}
 .check-list li.mid{background:#fdf3e3;border:1px solid #ecc987;color:#6b4d08}
 .check-list li.good{background:#e9f4e4;border:1px solid #b5d6a4;color:#2c5522}
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0}
-.stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
-.stat b{font-size:23px;display:block;line-height:1.15}
-.stat span{font-size:12px;color:var(--muted)}
-.deco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
-.deco-btn{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:12px 8px 8px;min-height:0}
-.deco-btn .dv{font-size:15px;letter-spacing:2px;white-space:nowrap;overflow:hidden}
-.deco-btn span{display:block;font-size:12px;color:var(--muted);margin-top:6px}
-canvas.gen{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:11px;
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center}
+.stat b{font-size:20px;display:block;line-height:1.15}
+.stat span{font-size:11px;color:var(--muted)}
+.deco-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.deco-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:11px 8px 8px;min-height:0}
+.deco-btn .dv{font-size:14px;letter-spacing:2px;white-space:nowrap;overflow:hidden}
+.deco-btn span{display:block;font-size:11.5px;color:var(--muted);margin-top:5px}
+canvas.gen{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
   background:repeating-conic-gradient(#e8e8e8 0% 25%,#fff 0% 50%) 0 0/18px 18px}
-.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  transform:translateX(-50%) translateY(20px);background:var(--ink);color:#f4f1e2;border:1px solid var(--gold);
-  border-radius:13px;padding:14px 20px;font-size:15px;line-height:1.6;max-width:min(92vw,560px);z-index:200;
-  opacity:0;pointer-events:none;transition:.28s;box-shadow:0 16px 44px rgba(0,0,0,.35);text-align:center}
+.footer-note{color:var(--muted);font-size:12px;line-height:1.75}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%) translateY(16px);background:var(--ink);color:#f4f1e2;
+  border-radius:10px;padding:13px 19px;font-size:14.5px;line-height:1.6;max-width:min(92vw,560px);z-index:300;
+  opacity:0;pointer-events:none;transition:.25s;box-shadow:0 14px 40px rgba(0,0,0,.32);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.footer-note{color:var(--muted);font-size:13px;line-height:1.75;text-align:center;margin-top:26px}
-.hidden-file{display:none}
-@media (max-width:1020px){
-  .cover-layout,.article-layout{grid-template-columns:1fr}
-  .preview-col{position:static}
-  .phone-screen{height:640px}
-  .brand .counts{display:none}
+
+@media (max-width:1180px){:root{--left:272px;--right:262px}.counts{display:none}}
+@media (max-width:860px){
+  :root{--topbar:50px}
+  .brand,.save-state{display:none}
+  .topbar{gap:8px;padding:0 10px}
+  .mode-tabs{position:static;transform:none;margin:0 auto;flex:none}
+  .mode-tab{padding:6px 14px;font-size:13.5px;white-space:nowrap}
+  .icon-tool{width:34px;height:34px;flex:none}
+  .zoom-bar .zoom-label,.zoom-bar .zoom-fit{white-space:nowrap}
+  .primary-action{padding:8px 13px;font-size:13.5px}
+  .editor{padding-bottom:62px}
+  .rail{position:fixed;left:0;right:0;bottom:0;width:auto;height:62px;flex-direction:row;
+    border-right:0;border-top:1px solid var(--line2);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));z-index:90}
+  .rail-group{flex-direction:row;flex:1}
+  .rail-btn{flex:1;min-height:50px;padding:5px 1px 3px;font-size:11px}
+  .rail-btn svg{width:20px;height:20px}
+  .left-panel,.right-panel{position:fixed;left:0;right:0;bottom:62px;width:auto;max-height:48dvh;
+    border:0;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;
+    box-shadow:0 -10px 34px rgba(20,40,30,.22);z-index:85;transform:translateY(105%);transition:transform .25s}
+  .left-panel.open,.right-panel.open{transform:translateY(0)}
+  .sheet-close{display:inline-flex;align-items:center;justify-content:center}
+  .stage-scroll{padding:20px 14px 70px}
+  .phone-screen{max-height:calc(100dvh - var(--topbar) - 132px)}
+  .zoom-bar{bottom:74px}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .thumb-grid{grid-template-columns:repeat(3,1fr)}
+  .el-grid{grid-template-columns:repeat(5,1fr)}
 }
-@media (max-width:560px){
-  .wrap{padding:12px 10px 80px}
-  .card{padding:13px}
-  .brand h1{font-size:17px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
-  .tab{min-width:0;padding:9px 11px}
-  .tab b{font-size:15px}
-  .thumb-grid{grid-template-columns:repeat(2,1fr)}
-  .thumb-grid.cols4{grid-template-columns:repeat(3,1fr)}
-  .el-grid{grid-template-columns:repeat(4,1fr)}
-  .grid2{grid-template-columns:1fr}
-  .stat-row{grid-template-columns:repeat(2,1fr)}
-  .stage{padding:14px 8px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
 </style>
 </head>
 <body>
-
 <header class="topbar">
-  <div class="topbar-in">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="34" height="26" viewBox="0 0 34 26"><path d="M0 26 L9 8 L15 18 L21 4 L27 15 L34 26 Z" fill="#e7c65a"/></svg>
-      </div>
-      <div>
-        <h1>公众号推文模板库</h1>
-        <p>封面、排版、美化都在这里，不用懂设计，选好填字就能发</p>
-      </div>
-      <div class="counts" id="topCounts"></div>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="28" height="21" viewBox="0 0 34 26"><path d="M0 26 L9 8 L15 18 L21 4 L27 15 L34 26 Z" fill="#e7c65a"/></svg>
     </div>
-    <nav class="tabs" role="tablist" aria-label="功能">
-      <button class="tab on" data-tab="cover" role="tab"><b>① 做封面</b><span>加背景 · 加元素 · 加文字</span></button>
-      <button class="tab" data-tab="article" role="tab"><b>② 排推文</b><span>选主题 · 填空 · 复制去公众号</span></button>
-      <button class="tab" data-tab="beautify" role="tab"><b>③ 一键美化</b><span>自动整理排版 + 体检提醒</span></button>
-      <button class="tab" data-tab="assets" role="tab"><b>④ 小素材</b><span>标题条 · 分割线 · 照片处理</span></button>
-    </nav>
+    <div>
+      <h1>公众号推文模板库</h1>
+      <p>封面设计 · 文章排版</p>
+    </div>
+  </div>
+  <nav class="mode-tabs" role="tablist" aria-label="模式">
+    <button class="mode-tab tab on" data-tab="cover" role="tab">封面设计</button>
+    <button class="mode-tab tab" data-tab="article" role="tab">文章排版</button>
+  </nav>
+  <div class="top-right">
+    <span class="counts" id="topCounts"></span>
+    <span class="save-state" id="saveState">草稿自动保存</span>
+    <button class="icon-tool" id="undoBtn" title="撤销" aria-label="撤销"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="icon-tool" id="redoBtn" title="重做" aria-label="重做"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="primary-action" id="primaryAction">导出图片</button>
   </div>
 </header>
 
-<main class="wrap">
-
-<section class="panel on" id="panel-cover">
-  <div class="cover-layout">
-    <div class="card stage-card">
-      <div class="size-row" id="sizeRow" role="group" aria-label="封面尺寸"></div>
-      <div class="stage" style="margin-top:14px">
-        <canvas id="coverCanvas" width="900" height="383" aria-label="封面编辑区，可以拖动里面的元素和文字"></canvas>
-        <div class="stage-meta" id="stageMeta">点画布里的文字或元素就能选中，拖动换位置，拖右下角小方块改大小。</div>
-      </div>
-      <div class="btnrow" style="margin-top:14px">
-        <button class="btn gold" id="exportPng" style="flex:1;min-width:150px">导出图片（高清）</button>
-        <button class="btn" id="exportJpg">导出 JPG</button>
-        <button class="btn" id="undoBtn">↩ 撤销</button>
-        <button class="btn" id="redoBtn">↪ 重做</button>
-      </div>
-      <p class="hint" style="margin-top:10px">导出的图片保存到手机/电脑后，再到公众号后台上传作封面图。导出是 2 倍高清尺寸，不会糊。</p>
+<div class="editor">
+  <!-- 左侧图标栏 -->
+  <nav class="rail" aria-label="素材分类">
+    <div class="rail-group" id="railCover">
+      <button class="rail-btn tool-tab on" data-tool="tpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>模板</button>
+      <button class="rail-btn tool-tab" data-tool="bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>背景</button>
+      <button class="rail-btn tool-tab" data-tool="el"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9.2l-4.2 3.9 1.1 5.9L12 16.2 7.1 19l1.1-5.9L4 9.2l5.8-.9z"/></svg>元素</button>
+      <button class="rail-btn tool-tab" data-tool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+      <button class="rail-btn tool-tab" data-tool="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>图片</button>
     </div>
+    <div class="rail-group off" id="railArticle">
+      <button class="rail-btn side-tab on" data-side="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>内容</button>
+      <button class="rail-btn side-tab" data-side="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2.5a3.5 3.5 0 0 0 3.5-3.5"/></svg>主题</button>
+      <button class="rail-btn side-tab" data-side="struct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>结构</button>
+      <button class="rail-btn side-tab" data-side="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>组件</button>
+      <button class="rail-btn side-tab" data-side="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>图片</button>
+      <button class="rail-btn side-tab" data-side="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>设置</button>
+    </div>
+  </nav>
 
-    <div class="card">
-      <div class="tool-tabs" role="tablist" aria-label="封面工具">
-        <button class="tool-tab on" data-tool="tpl">现成模板</button>
-        <button class="tool-tab" data-tool="bg">加背景</button>
-        <button class="tool-tab" data-tool="el">加元素</button>
-        <button class="tool-tab" data-tool="text">加文字</button>
-      </div>
-
+  <!-- 左侧素材面板 -->
+  <aside class="left-panel" id="leftPanel" aria-label="素材面板">
+    <div id="leftCover">
       <div class="tool-page on" id="tool-tpl">
-        <p class="hint" id="tplHint"></p>
-        <div class="chip-row" id="tplCats"></div>
-        <div class="thumb-grid" id="tplGrid"></div>
+        <div class="panel-head"><h2>封面模板</h2><span class="sub" id="tplCount"></span><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint" id="tplHint"></p>
+          <input type="search" id="tplSearch" placeholder="搜模板，比如：节日、云海、通知…" aria-label="搜索封面模板">
+          <div class="chip-row" id="tplCats"></div>
+          <div class="thumb-grid" id="tplGrid"></div>
+        </div>
       </div>
-
       <div class="tool-page" id="tool-bg">
-        <h3>用自己的照片作背景</h3>
-        <label class="btn primary" style="width:100%">上传照片作背景
-          <input type="file" id="bgPhotoInput" accept="image/*" class="hidden-file">
-        </label>
-        <div id="bgPhotoCtrls" style="display:none">
-          <div class="slider-row"><span>照片大小</span><input type="range" id="bgScale" min="60" max="260" value="100"><output id="bgScaleOut">100%</output></div>
-          <div class="slider-row"><span>左右移动</span><input type="range" id="bgX" min="-50" max="50" value="0"><output id="bgXOut">0</output></div>
-          <div class="slider-row"><span>上下移动</span><input type="range" id="bgY" min="-50" max="50" value="0"><output id="bgYOut">0</output></div>
-          <div class="slider-row"><span>压暗一点</span><input type="range" id="bgDark" min="0" max="75" value="28"><output id="bgDarkOut">28%</output></div>
-          <div class="slider-row"><span>边缘暗角</span><input type="range" id="bgVig" min="0" max="80" value="30"><output id="bgVigOut">30%</output></div>
-          <div class="slider-row"><span>背景模糊</span><input type="range" id="bgBlur" min="0" max="18" value="0"><output id="bgBlurOut">0</output></div>
-          <p class="hint">小窍门：照片太花、字看不清时，把「压暗一点」拉大，文字立刻清楚。</p>
-        </div>
-        <h3>现成背景（点一下就换）</h3>
-        <div class="thumb-grid cols4" id="bgGrid"></div>
-        <h3>纯色背景</h3>
-        <div class="swatch-row" id="bgColors"></div>
-        <div class="swatch-row" style="margin-top:10px">
-          <span style="font-size:14px">自己选颜色</span>
-          <input type="color" id="bgColorPick" value="#14532d" aria-label="选择纯色背景颜色">
+        <div class="panel-head"><h2>背景</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <div class="sec-title">用自己的照片作背景</div>
+          <label class="btn primary" style="width:100%">上传照片作背景
+            <input type="file" id="bgPhotoInput" accept="image/*" class="hidden-file">
+          </label>
+          <div id="bgPhotoCtrls" style="display:none;margin-top:10px">
+            <div class="slider-row"><span>照片大小</span><input type="range" id="bgScale" min="60" max="260" value="100"><output id="bgScaleOut">100%</output></div>
+            <div class="slider-row"><span>左右移动</span><input type="range" id="bgX" min="-50" max="50" value="0"><output id="bgXOut">0</output></div>
+            <div class="slider-row"><span>上下移动</span><input type="range" id="bgY" min="-50" max="50" value="0"><output id="bgYOut">0</output></div>
+            <div class="slider-row"><span>压暗一点</span><input type="range" id="bgDark" min="0" max="75" value="28"><output id="bgDarkOut">28%</output></div>
+            <div class="slider-row"><span>边缘暗角</span><input type="range" id="bgVig" min="0" max="80" value="30"><output id="bgVigOut">30%</output></div>
+            <div class="slider-row"><span>背景模糊</span><input type="range" id="bgBlur" min="0" max="18" value="0"><output id="bgBlurOut">0</output></div>
+            <p class="hint">小窍门：照片太花、字看不清时，把「压暗一点」拉大，文字立刻清楚。</p>
+          </div>
+          <div class="sec-title">现成背景（点一下就换）</div>
+          <input type="search" id="bgSearch" placeholder="搜背景，比如：山峦、星空、稻田…" aria-label="搜索背景" style="margin-bottom:9px">
+          <div class="thumb-grid cols4" id="bgGrid"></div>
+          <div class="sec-title">纯色背景</div>
+          <div class="swatch-row" id="bgColors"></div>
+          <div class="swatch-row" style="margin-top:10px">
+            <span style="font-size:13.5px">自己选颜色</span>
+            <input type="color" id="bgColorPick" value="#14532d" aria-label="选择纯色背景颜色">
+          </div>
         </div>
       </div>
-
       <div class="tool-page" id="tool-el">
-        <p class="hint" id="elHint"></p>
-        <div class="chip-row" id="elCats"></div>
-        <div class="el-grid" id="elGrid"></div>
-      </div>
-
-      <div class="tool-page" id="tool-text">
-        <p class="hint">点一种样式加到封面上，再改字、拖位置。</p>
-        <div class="preset-text-grid" id="presetTextGrid"></div>
-        <button class="btn primary" id="addTextBtn" style="width:100%;margin-top:10px">＋ 加一段普通文字</button>
-      </div>
-
-      <h3 style="margin-top:20px">选中的东西（改这里）</h3>
-      <div id="selPanel"><p class="hint">还没有选中。点画布里的文字或元素，或者点下面清单里的一行。</p></div>
-
-      <h3>封面里有什么（从上到下）</h3>
-      <div class="layer-list" id="layerList"></div>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="btn small" id="coverClear">清空重来</button>
-        <button class="btn small" id="coverExportJson">导出封面工程</button>
-        <label class="btn small">导入封面工程
-          <input type="file" id="coverImportJson" accept=".json,application/json" class="hidden-file">
-        </label>
-      </div>
-      <p class="hint">封面草稿会自动存在这台设备的浏览器里，刷新不丢。换电脑做，就先「导出封面工程」把文件带过去。</p>
-    </div>
-  </div>
-</section>
-
-<section class="panel" id="panel-article">
-  <div class="article-layout">
-    <div>
-      <div class="card">
-        <h2>第一步：选长相</h2>
-        <p class="hint" id="comboHint"></p>
-        <input type="search" id="themeSearch" placeholder="搜主题，比如：节日、清新、夜晚、粉色…" aria-label="搜索主题">
-        <div class="chip-row" id="themeCats"></div>
-        <div class="theme-grid" id="themeGrid"></div>
-        <h3>文章结构（点一下换骨架，文字跟着换）</h3>
-        <div class="struct-grid" id="structGrid"></div>
-      </div>
-
-      <div class="card" style="margin-top:16px">
-        <h2>第二步：填内容</h2>
-        <p class="hint">像填空一样写就行。右边手机预览会实时变样。带【待填】的地方记得换成真的时间和价格。</p>
-        <label class="fl" for="scenicSel">哪个景区</label>
-        <select id="scenicSel">
-          <option value="jianlong">剑龙山</option>
-          <option value="dongna">峒那屿湾</option>
-          <option value="funa">伏那秘境</option>
-          <option value="custom">自定义（自己写）</option>
-        </select>
-        <div class="grid2">
-          <div><label class="fl" for="fEyebrow">眉题（标题上方小字）</label><input type="text" id="fEyebrow"></div>
-          <div><label class="fl" for="fSubtitle">副标题（一句话说清）</label><input type="text" id="fSubtitle"></div>
+        <div class="panel-head"><h2>元素</h2><span class="sub" id="elCount"></span><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint" id="elHint"></p>
+          <input type="search" id="elSearch" placeholder="搜元素，比如：太阳、印章、船…" aria-label="搜索元素">
+          <div class="chip-row" id="elCats"></div>
+          <div class="el-grid" id="elGrid"></div>
         </div>
-        <label class="fl" for="fTitle">大标题</label>
-        <input type="text" id="fTitle">
-        <label class="fl" for="fIntro">开头（先把人留住，2–4 句）</label>
-        <textarea id="fIntro" rows="4"></textarea>
-        <h3>正文章节</h3>
-        <div id="sectionList"></div>
-        <button class="btn" id="addSection" style="width:100%">＋ 再加一节</button>
-        <p class="warn" style="margin-top:12px">图片怎么放才不会丢：正式发文前，先把照片传到公众号素材库，再把图片链接粘到「图片链接」里；或者在公众号后台粘贴完文字后，再在对应位置插入图片。直接从电脑/手机选的本地图只方便在这里预览，粘到公众号很可能不显示。</p>
-        <label class="fl" for="fQuote">金句（最想让人记住的一句，可空）</label>
-        <textarea id="fQuote" rows="2"></textarea>
-        <label class="fl" for="fInfo">信息卡（一行一条，写法：名称：内容）</label>
-        <textarea id="fInfo" rows="5"></textarea>
-        <label class="fl" for="fEnding">结尾句</label>
-        <textarea id="fEnding" rows="2"></textarea>
       </div>
-
-      <div class="card" style="margin-top:16px">
-        <h2>第三步：加小组件</h2>
-        <p class="hint" id="compHint"></p>
-        <div class="chip-row" id="compCats"></div>
-        <div class="comp-grid" id="compGrid"></div>
-        <h3>已加进文章的组件（可改字、删除）</h3>
-        <div id="compList"><p class="hint">还没有加。点上面的组件就会出现在文章末尾。</p></div>
-        <h3>分割装饰（点一下插进文章）</h3>
-        <div class="deco-grid" id="decoGrid"></div>
+      <div class="tool-page" id="tool-text">
+        <div class="panel-head"><h2>文字</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint">点一种样式加到封面上，再在右边改字、调大小，拖动换位置。</p>
+          <div class="preset-text-grid" id="presetTextGrid"></div>
+          <button class="btn primary" id="addTextBtn" style="width:100%;margin-top:10px">＋ 加一段普通文字</button>
+          <div class="divider-line"></div>
+          <p class="hint">小窍门：大标题放画面正中偏上，副标题在它下面，日期和落款放角落，封面立刻有层次。</p>
+        </div>
       </div>
+      <div class="tool-page" id="tool-photo">
+        <div class="panel-head"><h2>图片处理</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint">照片传上来，统一裁成整齐比例、加主题色边框、底部加标题条，导出成图片文件，再传到公众号素材库。这一步导出的是图片文件，不是直接粘贴。处理在本地完成，照片不会传到任何地方。</p>
+          <label class="btn primary" style="width:100%">上传一张照片
+            <input type="file" id="photoInput" accept="image/*" class="hidden-file">
+          </label>
+          <label class="fl">裁成什么比例</label>
+          <div class="seg" id="ratioSeg">
+            <button data-ratio="1.7778" class="on">横图 16:9</button>
+            <button data-ratio="1.3333">横图 4:3</button>
+            <button data-ratio="1">方图 1:1</button>
+          </div>
+          <label class="check"><input type="checkbox" id="photoBorder" checked> 加主题色边框和圆角</label>
+          <label class="fl" for="photoCaption">底部标题条文字（可空）</label>
+          <input type="text" id="photoCaption" placeholder="比如：剑龙山 · 云海日出">
+          <canvas class="gen" id="photoCanvas" width="1080" height="608" style="margin-top:10px"></canvas>
+          <div class="btnrow" style="margin-top:12px">
+            <button class="btn primary" id="photoMake" style="flex:1">处理这张照片</button>
+            <button class="btn gold" id="photoDownload">下载图片</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      <div class="sticky-actions">
-        <button class="btn gold big-action" id="copyRich">复制到公众号</button>
-        <div class="btnrow" style="margin-top:9px">
-          <button class="btn small" id="copySource">备用：复制源码</button>
-          <button class="btn small" id="downloadHtml">备用：下载文件</button>
-          <button class="btn small" id="exportDraft">导出草稿</button>
-          <label class="btn small">导入草稿
-            <input type="file" id="importDraft" accept=".json,application/json" class="hidden-file">
+    <div id="leftArticle" style="display:none">
+      <div class="side-page on" id="side-content">
+        <div class="panel-head"><h2>填内容</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint">像填空一样写就行，中间预览实时变样。带【待填】的地方记得换成真的时间和价格。</p>
+          <label class="fl" for="scenicSel" style="margin-top:0">哪个景区</label>
+          <select id="scenicSel">
+            <option value="jianlong">剑龙山</option>
+            <option value="dongna">峒那屿湾</option>
+            <option value="funa">伏那秘境</option>
+            <option value="custom">自定义（自己写）</option>
+          </select>
+          <div class="grid2">
+            <div><label class="fl" for="fEyebrow">眉题（标题上方小字）</label><input type="text" id="fEyebrow"></div>
+            <div><label class="fl" for="fSubtitle">副标题（一句话说清）</label><input type="text" id="fSubtitle"></div>
+          </div>
+          <label class="fl" for="fTitle">大标题</label>
+          <input type="text" id="fTitle">
+          <label class="fl" for="fIntro">开头（先把人留住，2–4 句）</label>
+          <textarea id="fIntro" rows="4"></textarea>
+          <div class="sec-title">正文章节</div>
+          <div id="sectionList"></div>
+          <button class="btn" id="addSection" style="width:100%">＋ 再加一节</button>
+          <p class="warn" style="margin-top:12px">图片怎么放才不会丢：正式发文前，先把照片传到公众号素材库，再把图片链接粘到「图片链接」里；或者在公众号后台粘贴完文字后，再在对应位置插入图片。直接从电脑/手机选的本地图只方便在这里预览，粘到公众号很可能不显示。</p>
+          <label class="fl" for="fQuote">金句（最想让人记住的一句，可空）</label>
+          <textarea id="fQuote" rows="2"></textarea>
+          <label class="fl" for="fInfo">信息卡（一行一条，写法：名称：内容）</label>
+          <textarea id="fInfo" rows="5"></textarea>
+          <label class="fl" for="fEnding">结尾句</label>
+          <textarea id="fEnding" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="side-page" id="side-theme">
+        <div class="panel-head"><h2>文章主题</h2><span class="sub" id="themeCount"></span><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint" id="comboHint"></p>
+          <input type="search" id="themeSearch" placeholder="搜主题，比如：节日、清新、夜晚、粉色…" aria-label="搜索主题">
+          <div class="chip-row" id="themeCats"></div>
+          <div class="theme-grid" id="themeGrid"></div>
+        </div>
+      </div>
+      <div class="side-page" id="side-struct">
+        <div class="panel-head"><h2>文章结构</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint">点一下换骨架，示例文字跟着换，改成你们的内容就行。换结构会覆盖当前标题和章节，先确认旧内容不用了。</p>
+          <div class="struct-grid" id="structGrid"></div>
+        </div>
+      </div>
+      <div class="side-page" id="side-comp">
+        <div class="panel-head"><h2>组件</h2><span class="sub" id="compCount"></span><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint" id="compHint"></p>
+          <input type="search" id="compSearch" placeholder="搜组件，比如：票价、时间、问答…" aria-label="搜索组件">
+          <div class="chip-row" id="compCats"></div>
+          <div class="comp-grid" id="compGrid"></div>
+          <div class="sec-title">已加进文章的组件（可改字、删除）</div>
+          <div id="compList"><p class="hint">还没有加。点上面的组件就会出现在文章末尾。</p></div>
+          <div class="sec-title">分割装饰（点一下插进文章）</div>
+          <div class="deco-grid" id="decoGrid"></div>
+        </div>
+      </div>
+      <div class="side-page" id="side-image">
+        <div class="panel-head"><h2>图片素材</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <div class="sec-title">章节标题条</div>
+          <p class="hint">做一张标题小图，下载后传到公众号素材库，插在章节前面。颜色跟着当前推文主题走。</p>
+          <label class="fl" for="titleBarText" style="margin-top:0">标题文字</label>
+          <input type="text" id="titleBarText" value="今日推荐">
+          <label class="check"><input type="checkbox" id="titleBarTransparent"> 透明底（没有背景色）</label>
+          <canvas class="gen" id="titleBarCanvas" width="1080" height="260"></canvas>
+          <div class="btnrow" style="margin-top:12px">
+            <button class="btn primary" id="titleBarMake" style="flex:1">生成标题条</button>
+            <button class="btn gold" id="titleBarDownload">下载图片</button>
+          </div>
+          <div class="sec-title">分割线小图</div>
+          <p class="hint">选一种装饰，下载成小图传素材库；也可以在「组件」里直接插进文章（那种是文字装饰，复制就能显示，不用传图）。</p>
+          <div class="deco-grid" id="decoGrid2"></div>
+          <canvas class="gen" id="decoCanvas" width="1080" height="140" style="margin-top:12px"></canvas>
+          <div class="btnrow" style="margin-top:12px">
+            <button class="btn gold" id="decoDownload" style="flex:1">下载这条分割线图片</button>
+          </div>
+        </div>
+      </div>
+      <div class="side-page" id="side-settings">
+        <div class="panel-head"><h2>设置</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <div class="sec-title">草稿</div>
+          <p class="hint">草稿会自动存在这台设备的浏览器里，刷新不丢。换电脑做，就先导出草稿把文件带过去。</p>
+          <div class="btnrow">
+            <button class="btn small" id="exportDraft">导出草稿</button>
+            <label class="btn small">导入草稿
+              <input type="file" id="importDraft" accept=".json,application/json" class="hidden-file">
+            </label>
+          </div>
+          <div class="sec-title">复制备用方式</div>
+          <p class="hint">正常用右上角「复制到公众号」就行。复制没反应时用这两个备用办法。</p>
+          <div class="btnrow">
+            <button class="btn small" id="copySource">备用：复制源码</button>
+            <button class="btn small" id="downloadHtml">备用：下载文件</button>
+          </div>
+          <div class="divider-line"></div>
+          <p class="footer-note" id="footerNote"></p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 中间画布区 -->
+  <main class="workspace">
+    <section class="panel on" id="panel-cover">
+      <div class="stage-scroll" id="stageScroll">
+        <div class="stage">
+          <div class="size-row" id="sizeRow" role="group" aria-label="封面尺寸"></div>
+          <canvas id="coverCanvas" width="900" height="383" aria-label="封面编辑区，可以拖动里面的元素和文字"></canvas>
+          <div class="stage-meta" id="stageMeta">点画布里的文字或元素就能选中，拖动换位置，拖右下角小方块改大小。</div>
+        </div>
+      </div>
+      <div class="zoom-bar" aria-label="画布缩放">
+        <button id="zoomOut" aria-label="缩小">−</button>
+        <span class="zoom-label" id="zoomLabel">适应</span>
+        <button id="zoomIn" aria-label="放大">＋</button>
+        <button class="zoom-fit" id="zoomFit">适应屏幕</button>
+      </div>
+    </section>
+    <section class="panel" id="panel-article">
+      <div class="stage-scroll">
+        <div class="phone" aria-label="手机预览">
+          <div class="phone-screen" id="phoneScreen">
+            <div class="phone-bar">公众号文章预览</div>
+            <div id="articlePreview"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右侧属性面板 -->
+  <aside class="right-panel" id="rightPanel" aria-label="属性面板">
+    <div id="rightCover">
+      <div class="panel-head"><h2>属性</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+      <div class="page-body">
+        <div id="selPanel"><p class="hint">还没有选中。点画布里的文字或元素，这里会显示它的字体、大小、颜色等设置；或者点下面清单里的一行。</p></div>
+        <div class="divider-line"></div>
+        <div class="sec-title">封面里有什么（从上到下）</div>
+        <div class="layer-list" id="layerList"></div>
+        <div class="btnrow" style="margin-top:12px">
+          <button class="btn small" id="coverClear">清空重来</button>
+          <button class="btn small" id="coverExportJson">导出封面工程</button>
+          <label class="btn small">导入封面工程
+            <input type="file" id="coverImportJson" accept=".json,application/json" class="hidden-file">
           </label>
         </div>
-        <p class="hint" style="margin:8px 0 0">复制好之后：打开公众号后台 → 新建图文 → 在正文里粘贴 → 封面图单独上传 → 预览一遍再发。草稿会自动存在这台设备，刷新不丢。</p>
+        <p class="hint">封面草稿会自动存在这台设备的浏览器里，刷新不丢。换电脑做，就先「导出封面工程」把文件带过去。</p>
+        <div class="divider-line"></div>
+        <button class="btn gold big-action" id="exportPng">导出图片（高清）</button>
+        <button class="btn" id="exportJpg" style="width:100%;margin-top:8px">导出 JPG</button>
+        <p class="hint">导出的图片保存到手机/电脑后，再到公众号后台上传作封面图。导出是 2 倍高清尺寸，不会糊。</p>
       </div>
     </div>
-
-    <div class="preview-col">
-      <div class="phone" aria-label="手机预览">
-        <div class="phone-screen" id="phoneScreen">
-          <div class="phone-bar">公众号文章预览</div>
-          <div id="articlePreview"></div>
-        </div>
-      </div>
-      <p class="hint" style="text-align:center;margin-top:10px">这就是读者在手机上看到的样子，主体居中显示。</p>
-    </div>
-  </div>
-</section>
-
-<section class="panel" id="panel-beautify">
-  <div class="article-layout">
-    <div>
-      <div class="card">
-        <h2>一键美化排版</h2>
-        <p class="hint">写好的文字不用自己调格式。点这个大按钮，工具会按公众号阅读习惯自动整理：太长的段落拆开、重点句变色加粗、空行和标点收拾干净、标题和图注统一。规则都在工具里，不用联网。</p>
+    <div id="rightArticle" style="display:none">
+      <div class="panel-head"><h2>美化与发布</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+      <div class="page-body">
         <button class="btn gold big-action" id="beautifyBtn">一键美化全文</button>
-        <div class="btnrow" style="margin-top:10px">
-          <button class="btn" id="loadMessy">载入一段乱排版示例试试</button>
-          <button class="btn" id="undoBeautify" disabled>还原美化前</button>
+        <p class="hint">太长的段落自动拆开、重点句变色加粗、空行标点收拾干净。规则都在工具里，不用联网。</p>
+        <div class="btnrow">
+          <button class="btn small" id="loadMessy">载入乱排版示例</button>
+          <button class="btn small" id="undoBeautify" disabled>还原美化前</button>
         </div>
         <div id="beautifyResult" style="margin-top:12px"></div>
-      </div>
-      <div class="card" style="margin-top:16px">
-        <h2>排版体检</h2>
+        <div class="divider-line"></div>
+        <div class="sec-title">排版体检</div>
         <p class="hint">发之前看一眼，哪里有问题会用大白话告诉你。</p>
         <div class="stat-row" id="statRow"></div>
         <ul class="check-list" id="checkList"></ul>
         <button class="btn primary" id="recheck" style="width:100%">重新体检</button>
+        <div class="divider-line"></div>
+        <button class="btn gold big-action" id="copyRich">复制到公众号</button>
+        <p class="hint">复制好之后：打开公众号后台 → 新建图文 → 在正文里粘贴 → 封面图单独上传 → 预览一遍再发。</p>
+        <div style="display:none"><div id="beautifyPreview"></div></div>
       </div>
     </div>
-    <div class="preview-col">
-      <div class="phone" aria-label="美化预览">
-        <div class="phone-screen">
-          <div class="phone-bar">美化后预览</div>
-          <div id="beautifyPreview"></div>
-        </div>
-      </div>
-      <p class="hint" style="text-align:center;margin-top:10px">美化完去「排推文」页点「复制到公众号」。</p>
-    </div>
-  </div>
-</section>
-
-<section class="panel" id="panel-assets">
-  <div class="grid2" style="align-items:start">
-    <div class="card">
-      <h2>章节标题条</h2>
-      <p class="hint">做一张标题小图，下载后传到公众号素材库，插在章节前面。颜色跟着当前推文主题走。</p>
-      <label class="fl" for="titleBarText">标题文字</label>
-      <input type="text" id="titleBarText" value="今日推荐">
-      <label class="check"><input type="checkbox" id="titleBarTransparent"> 透明底（没有背景色）</label>
-      <canvas class="gen" id="titleBarCanvas" width="1080" height="260"></canvas>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="btn primary" id="titleBarMake" style="flex:1">生成标题条</button>
-        <button class="btn gold" id="titleBarDownload">下载图片</button>
-      </div>
-      <h3 style="margin-top:24px">分割线小图</h3>
-      <p class="hint">选一种装饰，下载成小图传素材库；也可以在「排推文」页直接插进文章（那种是文字装饰，复制就能显示，不用传图）。</p>
-      <div class="deco-grid" id="decoGrid2"></div>
-      <canvas class="gen" id="decoCanvas" width="1080" height="140" style="margin-top:12px"></canvas>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="btn gold" id="decoDownload" style="flex:1">下载这条分割线图片</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>照片一键处理</h2>
-      <p class="hint">照片传上来，统一裁成整齐比例、加主题色边框、底部加标题条，导出成图片文件，再传到公众号素材库。这一步导出的是图片文件，不是直接粘贴。</p>
-      <label class="btn primary" style="width:100%">上传一张照片
-        <input type="file" id="photoInput" accept="image/*" class="hidden-file">
-      </label>
-      <label class="fl">裁成什么比例</label>
-      <div class="seg" id="ratioSeg">
-        <button data-ratio="1.7778" class="on">横图 16:9</button>
-        <button data-ratio="1.3333">横图 4:3</button>
-        <button data-ratio="1">方图 1:1</button>
-      </div>
-      <label class="check"><input type="checkbox" id="photoBorder" checked> 加主题色边框和圆角</label>
-      <label class="fl" for="photoCaption">底部标题条文字（可空）</label>
-      <input type="text" id="photoCaption" placeholder="比如：剑龙山 · 云海日出">
-      <canvas class="gen" id="photoCanvas" width="1080" height="608"></canvas>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="btn primary" id="photoMake" style="flex:1">处理这张照片</button>
-        <button class="btn gold" id="photoDownload">下载处理好的图片</button>
-      </div>
-      <p class="hint">没上传照片时上面是空白。处理在本地完成，照片不会传到任何地方。</p>
-    </div>
-  </div>
-</section>
-
-<p class="footer-note" id="footerNote"></p>
-</main>
+  </aside>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1307,13 +1390,16 @@ function renderCover(){
   renderCoverTo(ctx,cover.w,cover.h,dpr,true);
   fitCoverCanvas();
 }
+var coverZoom=null; /* null=适应屏幕，数字=缩放倍数（相对画布原始宽） */
 function fitCoverCanvas(){
-  var cv=$("#coverCanvas"),stage=cv.parentElement;
-  var availW=Math.min(stage.clientWidth-28,980);
-  var maxH=window.innerHeight*.62;
-  var scale=Math.min(availW/cover.w,maxH/cover.h);
+  var cv=$("#coverCanvas"),scroll=$("#stageScroll");
+  var availW=Math.max(240,scroll.clientWidth-56);
+  var availH=Math.max(220,scroll.clientHeight-150);
+  var fit=Math.min(availW/cover.w,availH/cover.h);
+  var scale=(coverZoom==null?fit:coverZoom);
   cv.style.width=Math.round(cover.w*scale)+"px";
   cv.style.height=Math.round(cover.h*scale)+"px";
+  var zl=$("#zoomLabel");if(zl)zl.textContent=(coverZoom==null?"适应 ":"")+Math.round(scale*100)+"%";
   $("#stageMeta").textContent="当前尺寸 "+cover.w+"×"+cover.h+"（导出为 2 倍高清 "+(cover.w*2)+"×"+(cover.h*2)+"）。点文字或元素选中，拖动换位置，拖右下角小方块改大小。";
 }
 function pushHistory(){
@@ -2089,8 +2175,8 @@ function runBeautify(){
   if(stats.splits)msgs.push("拆开了 "+stats.splits+" 段太长的文字，手机上更好读");
   if(stats.highlights)msgs.push("把 "+stats.highlights+" 处重点（价格、时间、提醒）变色加粗了");
   msgs.push("标题层级、段间距、行高、图片圆角和图注已统一");
-  $("#beautifyResult").innerHTML='<div class="ok"><b>美化完成。</b><br>'+msgs.join("；")+'。<br>右边预览就是美化后的样子，不满意可以点「还原美化前」。</div>';
-  toast("一键美化完成，去右边预览看效果。");
+  $("#beautifyResult").innerHTML='<div class="ok"><b>美化完成。</b><br>'+msgs.join("；")+'。<br>中间预览就是美化后的样子，不满意可以点「还原美化前」。</div>';
+  toast("一键美化完成，看中间预览的效果。");
 }
 function articleStats(){
   var texts=[article.intro,article.quote,article.ending];
@@ -2148,7 +2234,7 @@ function loadMessy(){
   article.quote="";article.ending="祝大家玩得开心,平安回家。";
   article.info=SCENIC.jianlong.info;article.comps=[];
   syncArticleForm();updatePreview();saveDrafts();
-  $("#beautifyResult").innerHTML='<div class="warn">已载入乱排版示例：一段话挤在一起、标点半角、重点不突出。现在点上面金色大按钮「一键美化全文」，对比右边预览。</div>';
+  $("#beautifyResult").innerHTML='<div class="warn">已载入乱排版示例：一段话挤在一起、标点半角、重点不突出。现在点上面金色大按钮「一键美化全文」，对比中间预览。</div>';
   toast("乱排版示例已载入，点「一键美化全文」试试。");
 }
 function buildBeautifyUI(){
@@ -2278,12 +2364,15 @@ function buildAssetsUI(){
 /* ================= 草稿存储 / 页签 / 初始化 ================= */
 var saveTimer=null;
 function saveDrafts(){
+  var ss=$("#saveState");if(ss)ss.textContent="保存中…";
   clearTimeout(saveTimer);
   saveTimer=setTimeout(function(){
     try{
       localStorage.setItem("wx-tool-article",JSON.stringify(article));
       localStorage.setItem("wx-tool-cover",JSON.stringify(cover));
-    }catch(e){/* 本地存储不可用时静默，导出草稿仍可用 */}
+      var d=new Date(),p=function(n){return (n<10?"0":"")+n};
+      if(ss)ss.textContent="已保存 "+p(d.getHours())+":"+p(d.getMinutes());
+    }catch(e){if(ss)ss.textContent="本地保存不可用，请导出草稿"}
   },350);
 }
 function loadDrafts(){
@@ -2295,19 +2384,99 @@ function loadDrafts(){
     return !!(a||c);
   }catch(e){return false}
 }
+var currentMode="cover";
 function switchTab(name){
-  $$(".tab").forEach(function(x){x.classList.toggle("on",x.dataset.tab===name)});
-  $$(".panel").forEach(function(p){p.classList.toggle("on",p.id==="panel-"+name)});
-  if(name==="cover")setTimeout(fitCoverCanvas,30);
-  window.scrollTo({top:0,behavior:"smooth"});
+  var mode=(name==="cover")?"cover":"article";
+  currentMode=mode;
+  $$(".tab").forEach(function(x){x.classList.toggle("on",x.dataset.tab===mode)});
+  $$(".panel").forEach(function(p){p.classList.toggle("on",p.id==="panel-"+mode)});
+  $("#railCover").classList.toggle("off",mode!=="cover");
+  $("#railArticle").classList.toggle("off",mode!=="article");
+  $("#leftCover").style.display=(mode==="cover")?"":"none";
+  $("#leftArticle").style.display=(mode==="article")?"":"none";
+  $("#rightCover").style.display=(mode==="cover")?"":"none";
+  $("#rightArticle").style.display=(mode==="article")?"":"none";
+  $("#undoBtn").style.display=(mode==="cover")?"":"none";
+  $("#redoBtn").style.display=(mode==="cover")?"":"none";
+  $("#primaryAction").textContent=(mode==="cover")?"导出图片":"复制到公众号";
+  closeSheets();
+  if(mode==="cover")setTimeout(fitCoverCanvas,30);
+}
+function isMobile(){return window.innerWidth<=860}
+function closeSheets(){
+  $("#leftPanel").classList.remove("open");
+  $("#rightPanel").classList.remove("open");
+}
+function openSheet(which){
+  if(!isMobile())return;
+  $("#leftPanel").classList.toggle("open",which==="left");
+  $("#rightPanel").classList.toggle("open",which==="right");
+}
+function filterGrid(inputId,gridId){
+  var input=document.getElementById(inputId);if(!input)return;
+  input.addEventListener("input",function(){
+    var q=input.value.trim();
+    $$("#"+gridId+" > *").forEach(function(el){
+      el.style.display=(!q||el.textContent.indexOf(q)>=0)?"":"none";
+    });
+  });
+}
+function bindV2(){
+  /* 文章模式左栏切换 */
+  $$(".side-tab").forEach(function(tab){
+    tab.addEventListener("click",function(){
+      $$(".side-tab").forEach(function(x){x.classList.toggle("on",x===tab)});
+      $$(".side-page").forEach(function(p){p.classList.toggle("on",p.id==="side-"+tab.dataset.side)});
+      openSheet("left");
+    });
+  });
+  /* 封面模式左栏：切换后手机端打开抽屉 */
+  $$(".tool-tab").forEach(function(tab){
+    tab.addEventListener("click",function(){openSheet("left")});
+  });
+  $$("[data-close-sheet]").forEach(function(b){
+    b.addEventListener("click",closeSheets);
+  });
+  /* 顶部主按钮随模式变化 */
+  $("#primaryAction").addEventListener("click",function(){
+    if(currentMode==="cover")$("#exportPng").click();
+    else $("#copyRich").click();
+  });
+  /* 画布缩放 */
+  function zoomBy(f){
+    var cv=$("#coverCanvas");
+    var cur=coverZoom==null?(cv.clientWidth/cover.w):coverZoom;
+    coverZoom=clamp(cur*f,.15,3);
+    fitCoverCanvas();
+  }
+  $("#zoomIn").addEventListener("click",function(){zoomBy(1.2)});
+  $("#zoomOut").addEventListener("click",function(){zoomBy(1/1.2)});
+  $("#zoomFit").addEventListener("click",function(){coverZoom=null;fitCoverCanvas()});
+  /* 素材搜索 */
+  filterGrid("tplSearch","tplGrid");
+  filterGrid("bgSearch","bgGrid");
+  filterGrid("elSearch","elGrid");
+  filterGrid("compSearch","compGrid");
+  /* 手机端选中元素后打开属性抽屉 */
+  $("#coverCanvas").addEventListener("pointerup",function(){
+    if(isMobile()&&selectedId)setTimeout(function(){openSheet("right")},60);
+  });
+  $("#layerList").addEventListener("click",function(){
+    if(isMobile())setTimeout(function(){openSheet("right")},60);
+  });
+  /* 面板计数小字 */
+  $("#tplCount").textContent=COVER_TEMPLATES.length+" 套";
+  $("#elCount").textContent=ELEMENTS.length+" 个";
+  $("#themeCount").textContent=THEMES.length+" 套";
+  $("#compCount").textContent=COMPONENTS.length+" 个";
 }
 function init(){
   var hadDraft=loadDrafts();
-  $("#topCounts").textContent="封面模板 "+COVER_TEMPLATES.length+" 套 · 元素 "+ELEMENTS.length+" 个 · 主题 "+THEMES.length+"×结构 "+STRUCTURES.length+"="+(THEMES.length*STRUCTURES.length)+" 种组合";
+  $("#topCounts").textContent="封面 "+COVER_TEMPLATES.length+" 套 · 元素 "+ELEMENTS.length+" · 主题×结构 "+(THEMES.length*STRUCTURES.length)+" 组合";
   $("#footerNote").innerHTML="全部模板、元素、背景均为原创程序绘制，没有版权问题，可放心商用。<br>"+
     "封面 "+COVER_TEMPLATES.length+" 套 · 背景预设 "+BG_PRESETS.length+" 种 · 元素 "+ELEMENTS.length+" 个 · 推文主题 "+THEMES.length+" 套 × 结构 "+STRUCTURES.length+" 种 = "+(THEMES.length*STRUCTURES.length)+" 种组合 · 组件 "+COMPONENTS.length+" 个 · 分割装饰 "+DECOS.length+" 种。<br>"+
     "草稿存在这台设备的浏览器里；换设备请用「导出草稿 / 导出封面工程」。";
-  buildCoverUI();buildArticleUI();buildBeautifyUI();buildAssetsUI();
+  buildCoverUI();buildArticleUI();buildBeautifyUI();buildAssetsUI();bindV2();switchTab("cover");
   $$(".tab").forEach(function(tab){
     tab.addEventListener("click",function(){switchTab(tab.dataset.tab)});
   });
@@ -2326,7 +2495,7 @@ function demoModes(){
   var h=location.hash||"";
   if(h.indexOf("demo-article")>=0)switchTab("article");
   if(h.indexOf("demo-beautify")>=0){
-    switchTab("beautify");loadMessy();
+    switchTab("article");loadMessy();
     setTimeout(runBeautify,60);
   }
   if(h.indexOf("demo-cover-photo")>=0||h.indexOf("demo-export")>=0){

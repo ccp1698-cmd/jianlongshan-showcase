@@ -2230,17 +2230,17 @@ var RECIPE_BASE={
 /* 题材加权（任何项目都生效） */
 var RECIPE_GENRE={
  notice:{"head.minimal":4,"quote.minimal":3,"ending.small":3,"ornament.none":3,"section.sk-underline":3,"image.after-md":2,"info.plain":2},
- festival:{"art.dark":1,"head.poster":4,"quote.dark":3,"ending.pill":3,"ornament.drum":2,"ornament.motif":2,"image.before-full":2,"section.sk-badge":2},
- night:{"art.dark":3,"head.poster":2,"quote.dark":2,"ornament.none":1,"image.before-full":1},
- show:{"art.dark":2,"head.poster":3,"ornament.drum":3,"section.sk-badge":2,"quote.dark":2,"ending.pill":2},
+ festival:{"head.poster":4,"quote.dark":3,"ending.pill":3,"ornament.drum":2,"ornament.motif":2,"image.before-full":2,"section.sk-badge":2},
+ night:{"art.dark":5,"head.poster":2,"quote.dark":2,"ornament.none":1,"image.before-full":1},
+ show:{"art.dark":1,"head.poster":3,"ornament.drum":3,"section.sk-badge":2,"quote.dark":2,"ending.pill":2},
  food:{"head.card":3,"quote.dn-card":2,"info.chip":2,"section.card":2,"ornament.lotus":2,"image.before-lg":1},
  family:{"head.card":3,"quote.card":2,"ending.card":2,"section.card":2,"ornament.motif":2,"info.chip":1},
- adventure:{"art.mono":3,"head.magazine":4,"section.sk-underline":3,"image.after-lg":4,"quote.magazine":3,"ending.small":2,"ornament.wave":5,"rhythm.airy":2},
+ adventure:{"art.mono":2,"head.magazine":4,"section.sk-underline":3,"image.after-lg":4,"quote.magazine":3,"ending.small":2,"ornament.wave":5,"rhythm.airy":2},
  scenery:{"art.mono":3,"head.magazine":4,"head.classic":1,"image.after-lg":4,"quote.magazine":3,"section.ed-center":2,"ending.small":2,"rhythm.airy":2,"ornament.motif":1}
 };
 /* 情绪加权 */
 var RECIPE_EMO={
- hot:{"art.dark":2,"head.poster":2,"quote.dark":2,"ending.pill":2},
+ hot:{"art.dark":1,"head.poster":2,"quote.dark":2,"ending.pill":2},
  quiet:{"art.mono":2,"quote.magazine":2,"rhythm.airy":2},
  warm:{"head.card":2,"quote.dn-card":2,"ending.card":2},
  power:{"head.poster":2,"section.sk-badge":2},
@@ -2251,7 +2251,7 @@ function recipeScores(a,project){
   var S={};
   function add(map){if(map)Object.keys(map).forEach(function(k){S[k]=(S[k]||0)+map[k];});}
   function inc(k,n){S[k]=(S[k]||0)+n;}
-  inc("art.none",2);
+  inc("art.none",4);
   add(RECIPE_BASE[project]||RECIPE_BASE.general);
   var genre=(a&&a.contentVisual&&a.contentVisual.genre)||null;
   add(RECIPE_GENRE[genre]);
@@ -5830,8 +5830,8 @@ var PROJECT_SMART_VARIANTS={
       titleFont:"titlehei",bodyFont:"pingfang",quoteFont:"hei",titlePx:24,lineHeight:1.75,paraGap:16,pageMargin:16},
     fashion:{name:"剑龙山·时尚运动",desc:"年轻简约 · 日常推文 · 粗黑左对齐网格",deco:"▲ ▲ ▲",
       titleFont:"titlehei",bodyFont:"pingfang",quoteFont:"hei",titlePx:24,lineHeight:1.75,paraGap:16,pageMargin:16},
-    magazine:{name:"剑龙山·云海杂志",desc:"日出夕照 · 粗黑大留白 · 高级感",deco:"▲ ▲ ▲",
-      titleFont:"titlehei",bodyFont:"pingfang",quoteFont:"siyuan",titlePx:24,lineHeight:1.75,paraGap:16,pageMargin:16}
+    magazine:{name:"剑龙山·云海杂志",desc:"日出夕照 · 宋体大留白 · 高级感",deco:"▲ ▲ ▲",
+      titleFont:"siyuan",bodyFont:"pingfang",quoteFont:"siyuan",titlePx:24,lineHeight:1.75,paraGap:16,pageMargin:16}
   },
   dongna:{
     fresh:{name:"峒那·河湾田园",desc:"粗黑左对齐 · 田园绿 · 大留白",deco:"",

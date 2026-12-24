@@ -576,6 +576,96 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
 .struct-thumb .st-title{font-size:12.5px;font-weight:800;line-height:1.35;margin:3px 0}
 .struct-thumb .st-bar{height:5px;border-radius:3px;margin:4px auto;opacity:.55}
 .struct-thumb .st-sec{font-size:9.5px;font-weight:700;text-align:left;margin-top:5px}
+
+/* ===== v6.2 顶栏明显导入入口 ===== */
+.top-import-btn{border:1.5px solid #2b7cd3;background:#2b7cd3;color:#fff;border-radius:8px;
+  min-height:38px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(43,124,211,.28);flex:none}
+.top-import-btn:hover{background:#1d6fb8;border-color:#1d6fb8}
+.top-import-btn:active{transform:translateY(1px)}
+.top-import-btn svg{width:18px;height:18px;flex:none}
+@media (max-width:1520px){.counts{display:none}}
+@media (max-width:860px){
+  .top-import-btn{min-height:36px;padding:0 11px;font-size:13.5px}
+  .top-import-btn svg{width:17px;height:17px}
+}
+@media (max-width:640px){
+  :root{--topbar:94px}
+  .topbar{flex-wrap:wrap;align-content:center;row-gap:6px;column-gap:8px;padding:6px 8px}
+  .mode-tabs{order:1;margin:0}
+  .mode-tab{padding:6px 13px}
+  .top-right{order:2;flex:1 0 100%;margin-left:0;gap:6px}
+  .top-import-btn{margin-right:auto;min-height:38px;padding:0 14px}
+  .primary-action{padding:8px 12px}
+}
+
+/* ===== v6.2 素材图预览：实际样子缩略图 + 小字名字 ===== */
+.mat-preview{position:relative;height:84px;overflow:hidden;border:1px solid #e3e9e3;border-radius:8px;
+  background:linear-gradient(180deg,#fff,#fbfcfa);margin-bottom:7px;pointer-events:none}
+.mat-preview-inner{width:232px;transform:scale(.56);transform-origin:top left;pointer-events:none}
+.mat-preview-inner>*{margin-top:0!important}
+.mat-preview-inner img{max-width:100%}
+.mat-preview .mat-mascot{display:block;width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
+.mat-name{display:block;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--ink)}
+.mat-meta{display:block;font-size:10.5px;font-weight:400;line-height:1.35;color:var(--muted);margin-top:2px}
+.mat-kw{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.comp-btn{padding:7px;text-align:left;overflow:hidden}
+.comp-btn .mat-preview{height:84px}
+.deco-btn{padding:7px;text-align:left;overflow:hidden}
+.deco-btn .mat-preview{height:58px;margin-bottom:6px}
+.deco-btn .mat-preview-inner{transform:scale(.56)}
+.text-block-btn{padding:9px 10px}
+.text-block-btn .mat-preview{height:78px;display:flex;align-items:center;justify-content:center;padding:8px 14px 24px;box-sizing:border-box;text-align:center}
+.text-block-btn .tb-prev{max-height:58px}
+.text-block-btn .tb-name{margin-top:0;font-size:11.5px}
+.mat-skeleton{position:absolute;left:14px;right:14px;bottom:9px;pointer-events:none}
+.mat-skeleton i{display:block;height:5px;border-radius:3px;background:#d8e2d8;margin-top:5px}
+.mat-skeleton i:nth-child(2){width:68%}
+.mat-img-placeholder{height:100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  background:linear-gradient(150deg,#14532d,#2e7d6b 58%,#f2762e);color:rgba(255,255,255,.95);font-size:24px;letter-spacing:5px}
+.mat-gallery-preview{height:100%;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:5px;box-sizing:border-box;background:#eef4ee}
+.mat-gallery-preview i{display:flex;align-items:center;justify-content:center;border-radius:6px;color:#fff;font-style:normal;font-size:18px;background:linear-gradient(150deg,#14532d,#2e7d6b)}
+.mat-gallery-preview i:first-child{grid-row:1/3;background:linear-gradient(160deg,#0e4d33,#67a98a 65%,#f2b04e)}
+.mat-gallery-preview i:last-child{background:linear-gradient(150deg,#2e7d6b,#f2762e)}
+.mat-qr-preview{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink2);font-size:11px;font-weight:700}
+.mat-qr-grid{width:46px;height:46px;border:2px solid var(--ink2);border-radius:5px;background:
+  linear-gradient(90deg,#173d2a 18%,transparent 18% 36%,#173d2a 36% 54%,transparent 54% 72%,#173d2a 72%),
+  linear-gradient(#173d2a 18%,transparent 18% 36%,#173d2a 36% 54%,transparent 54% 72%,#173d2a 72%),#fff;background-blend-mode:multiply}
+.mat-blank-preview{height:100%;display:flex;align-items:center;justify-content:center}
+.mat-blank-preview i{display:block;width:72%;height:34px;border:1.5px dashed #9db8a5;border-radius:7px;background:repeating-linear-gradient(180deg,#f4f8f4 0 7px,#e7efe7 7px 8px)}
+.preset-text-grid .preset-text-btn{padding:7px;text-align:left;background:#fff}
+.preset-text-btn .mat-preview{height:76px;display:flex;align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(150deg,#0e4d33,#14532d 58%,#2e7d6b);border-color:#0e4d33;padding:8px;box-sizing:border-box}
+.preset-text-btn .preset-sample{display:block;line-height:1.25;white-space:pre-line;text-shadow:0 1px 5px rgba(0,0,0,.28)}
+.preset-text-btn.is-seal .mat-preview{background:#fff7ed;border-color:#e8c9b8}
+.preset-text-btn.is-seal .preset-sample{width:48px;height:48px;border-radius:50%;background:#c8402a;color:#fff!important;
+  display:flex;align-items:center;justify-content:center;text-shadow:none}
+.img-action-btn{padding:7px!important;text-align:left}
+.img-action-btn .mat-preview{height:72px;margin-bottom:6px}
+.v5-list-item .mat-preview{width:94px;height:60px;flex:none;margin-bottom:0}
+.v5-list-item .mat-preview-inner{transform:scale(.405)}
+.v5-list-item .mat-preview .struct-thumb,.v5-list-item .mat-preview .theme-mini{height:100%;box-sizing:border-box;margin:0}
+.my-tpl-preview{height:96px;margin-bottom:9px;padding:11px 13px;box-sizing:border-box;text-align:center}
+.my-tpl-preview .mtp-eyebrow{font-size:9px;letter-spacing:.26em;font-weight:700}
+.my-tpl-preview .mtp-title{font-size:16px;font-weight:800;line-height:1.35;margin:3px 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-tpl-preview .mtp-bar{height:5px;border-radius:3px;margin:5px auto;opacity:.55}
+.v5-lib-grid .mat-lib-name{display:block;font-size:10.5px;color:var(--muted);padding:3px 2px 4px;text-align:center}
+#v57Grid button{padding:6px;text-align:left;overflow:hidden}
+#v57Grid .mat-preview{height:74px;margin-bottom:6px}
+#v57Grid .mat-preview-inner{transform:scale(.40)}
+#v57Grid .mat-preview canvas{display:block;margin:5px auto;width:62px;height:62px}
+#v57Grid .mat-action-icon{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#1d6fb8;background:#eef6fd}
+#v57Grid .mat-action-icon svg{width:34px;height:34px}
+#v57Grid .mat-action-icon span{font-size:10.5px;color:var(--muted)}
+#v57Grid .mat-text-preview{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 8px 24px;box-sizing:border-box}
+.el-btn canvas{width:52px;height:52px}
+.el-btn img{width:52px!important;height:52px!important}
+@media (max-width:640px){
+  .comp-btn .mat-preview{height:78px}
+  #v57Grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  #v57Grid .mat-preview{height:70px}
+  #v57Grid .mat-preview-inner{transform:scale(.375)}
+}
 </style>
 </head>
 <body>
@@ -594,6 +684,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
   <div class="top-right">
     <span class="counts" id="topCounts"></span>
     <span class="save-state" id="saveState">草稿自动保存</span>
+    <button class="top-import-btn" id="topImportBtn" type="button" title="导入设计、草稿或模板" aria-label="打开导入面板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>导入</button>
     <button class="icon-tool" id="undoBtn" title="撤销（Ctrl+Z）" aria-label="撤销" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="icon-tool" id="redoBtn" title="重做（Ctrl+Shift+Z / Ctrl+Y）" aria-label="重做" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button class="icon-tool" id="previewModeBtn" title="预览模式：收起两边面板只看效果" style="width:auto;padding:0 12px;font-size:13px;font-weight:700">预览</button>
@@ -801,8 +892,8 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <div class="sec-title" style="margin-top:0">点一下插入到文章</div>
           <p class="hint">和秀米一样点选插入：插入到选中块下方，然后点画布上的图片换照片、加多图、粘素材库链接、写图注。</p>
           <div class="btnrow">
-            <button class="btn primary" id="insertImageBlock" style="flex:1">＋ 图片块</button>
-            <button class="btn" id="insertGalleryBlock" style="flex:1">＋ 多图画廊</button>
+            <button class="btn img-action-btn" id="insertImageBlock" style="flex:1"><span class="mat-preview"><span class="mat-img-placeholder">▲</span></span><span class="mat-name">图片块</span><span class="mat-meta">点选或拖到文章里</span></button>
+            <button class="btn img-action-btn" id="insertGalleryBlock" style="flex:1"><span class="mat-preview"><span class="mat-gallery-preview"><i>▲</i><i>▲</i><i>▲</i></span></span><span class="mat-name">多图画廊</span><span class="mat-meta">点选或拖到文章里</span></button>
           </div>
           <div class="sec-title">我的图库（本机保存，点图插入）</div>
           <label class="btn small" style="display:inline-block">＋ 上传图片到图库
@@ -848,6 +939,13 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="btn gold" id="saveMyTpl" style="width:100%;margin-top:10px">把当前文章存为我的模板</button>
           <div class="sec-title">我的模板（点一下套用）</div>
           <div id="myTemplates"><p class="hint">还没有存过模板。</p></div>
+          <div class="divider-line"></div>
+          <div class="sec-title">从文件导入</div>
+          <div class="btnrow">
+            <button class="btn small" id="importDraftFromPanel" type="button">导入草稿</button>
+            <button class="btn small" id="importCoverFromPanel" type="button">导入封面工程</button>
+          </div>
+          <p class="hint">草稿是本工具导出的「推文草稿.json」；封面工程是导出的「封面工程.json」。导入后可按 Ctrl+Z 退回。</p>
           <div class="divider-line"></div>
           <p class="hint">版权提醒：只导入自己有权使用的设计——自己做的、买了授权的、免费开源的。付费模板库的设计不要整库导入商用。</p>
         </div>
@@ -2378,6 +2476,97 @@ function renderComponent(t,inst,forCopy,idx,prefix){
   }
   return compStyleTransform(out,t,inst.style);
 }
+
+/* ===== v6.2 素材实际图预览（复用真实渲染，缩成缩略图） ===== */
+var MAT_PREVIEW_CACHE={};
+function stripPreviewHTML(html){
+  return String(html||"")
+    .replace(/ contenteditable="true"/g,"")
+    .replace(/ data-(edit|gallery|star)="[^"]*"/g,"")
+    .replace(/<a /g,"<span ").replace(/<\/a>/g,"</span>")
+    .replace(/ href="[^"]*"/g,"");
+}
+function matPreviewWrap(inner,cls){
+  return '<div class="mat-preview '+(cls||"")+'" aria-hidden="true">'+inner+'</div>';
+}
+function compPreviewHTML(c,cls){
+  if(!c)return matPreviewWrap('<div class="mat-img-placeholder">▲</div>',cls);
+  var t=themeById(article.themeId);
+  var key=c.id+"|"+t.id+"|"+(cls||"");
+  if(MAT_PREVIEW_CACHE[key])return MAT_PREVIEW_CACHE[key];
+  var html;
+  if(c.pattern==="mascot"){
+    var mm=mascotById(c.mascotId);
+    html=matPreviewWrap('<img class="mat-mascot" src="'+mm.img+'" alt="">',cls);
+  }else if(c.pattern==="gallery"){
+    html=matPreviewWrap('<div class="mat-gallery-preview"><i>▲</i><i>▲</i><i>▲</i></div>',cls);
+  }else if(c.pattern==="qrcode"){
+    html=matPreviewWrap('<div class="mat-qr-preview"><div class="mat-qr-grid"></div><span>'+esc(String(c.def||"长按识别二维码").split(/\n+/)[0])+'</span></div>',cls);
+  }else if(c.pattern==="blankline"){
+    html=matPreviewWrap('<div class="mat-blank-preview"><i></i></div>',cls);
+  }else{
+    var inst=ensureCompFields({type:c.id,text:c.def||"",style:{}});
+    var rendered="";
+    try{rendered=renderComponent(t,inst,true,0,"matprev");}catch(e){rendered="";}
+    if(!rendered)rendered='<div style="padding:22px;text-align:center;color:'+t.primary+';font-size:30px;font-weight:800;">'+esc(c.icon||"◆")+'</div>';
+    html=matPreviewWrap('<div class="mat-preview-inner">'+stripPreviewHTML(rendered)+'</div>',cls);
+  }
+  MAT_PREVIEW_CACHE[key]=html;
+  return html;
+}
+function decoPreviewHTML(d,cls){
+  var t=themeById(article.themeId);
+  var inst=ensureCompFields({type:"deco:"+d.id,text:d.chars,style:{}});
+  var rendered="";
+  try{rendered=renderComponent(t,inst,true,0,"matprev");}catch(e){}
+  if(!rendered)rendered='<div style="text-align:center;color:'+t.primary+';font-size:15px;letter-spacing:4px;">'+esc(d.chars)+'</div>';
+  return matPreviewWrap('<div class="mat-preview-inner">'+stripPreviewHTML(rendered)+'</div>',cls);
+}
+function blockPreviewHTML(wrap,cls){
+  var t=themeById(article.themeId);
+  if(!wrap)return matPreviewWrap('<div class="mat-img-placeholder">◆</div>',cls);
+  var data=wrap.data||wrap;
+  if(wrap.kind==="comp"&&data&&data.type)return compPreviewHTML(compById(data.type),cls);
+  if(data&&data.kind==="comp"&&data.compType){
+    var cdef=compById(data.compType);
+    var inst=ensureCompFields({type:data.compType,text:data.body||cdef.def||"",title:data.compTitle,icon:data.compIcon,marker:data.compMarker,imgs:data.imgs||[],imgLayout:data.imgLayout,style:data.bodyStyle||{}});
+    var rendered="";
+    try{rendered=renderComponent(t,inst,true,0,"matprev");}catch(e){}
+    if(rendered)return matPreviewWrap('<div class="mat-preview-inner">'+stripPreviewHTML(rendered)+'</div>',cls);
+    return compPreviewHTML(cdef,cls);
+  }
+  var imgs=(data&&data.imgs)||[];
+  var src=(imgs[0]&&imgs[0].src)||(data&&data.img)||"";
+  if(src)return matPreviewWrap('<img class="mat-mascot" src="'+esc(src)+'" alt="" style="object-fit:cover;padding:0">',cls);
+  if(data&&(data.kind==="image"||data.kind==="gallery"))return matPreviewWrap('<div class="mat-gallery-preview"><i>▲</i><i>▲</i><i>▲</i></div>',cls);
+  var title=String((data&&(data.h||data.title))||"").replace(/<[^>]+>/g,"").trim();
+  var body=String((data&&data.body)||"").replace(/<[^>]+>/g,"").trim();
+  return matPreviewWrap('<div style="padding:12px 14px;text-align:center">'
+    +(title?'<div style="font-size:16px;font-weight:800;color:'+t.deep+';line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(title)+'</div>':"")
+    +(body?'<div style="font-size:12px;color:'+t.muted+';line-height:1.55;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+esc(body)+'</div>':"")
+    +'<div class="mat-skeleton"><i></i><i></i></div></div>',cls);
+}
+function articlePreviewHTML(a,cls){
+  a=a||{};
+  var t=themeById(a.themeId||article.themeId);
+  var secs=(a.sections||[]).slice(0,2);
+  var bars=secs.map(function(sec){
+    return '<div class="mtp-bar" style="background:'+t.primary+';width:88%"></div>'
+      +'<div class="mtp-bar" style="background:'+t.accent+';width:58%"></div>';
+  }).join("");
+  if(!bars)bars='<div class="mtp-bar" style="background:'+t.primary+';width:88%"></div><div class="mtp-bar" style="background:'+t.accent+';width:58%"></div>';
+  return '<div class="mat-preview my-tpl-preview '+(cls||"")+'" style="background:'+t.bg+'" aria-hidden="true">'
+    +'<div class="mtp-eyebrow" style="color:'+t.accent+'">'+esc(a.eyebrow||"我的模板")+'</div>'
+    +'<div class="mtp-title" style="color:'+t.deep+'">'+esc(a.title||"未命名推文")+'</div>'
+    +bars+'</div>';
+}
+function themePreviewHTML(t){
+  return '<div class="mat-preview" aria-hidden="true"><div class="theme-mini" style="background:'+t.bg+';height:100%;box-sizing:border-box">'
+    +'<div class="tm-eyebrow" style="color:'+t.accent+'">景区推文</div>'
+    +'<div class="tm-title" style="color:'+t.deep+';font-family:'+FONTS[t.font].stack+'">山水之间</div>'
+    +'<div class="tm-line" style="background:'+t.primary+'"></div>'
+    +'<div class="tm-dots"><i style="background:'+t.primary+'"></i><i style="background:'+t.accent+'"></i><i style="background:'+t.deep+'"></i></div></div></div>';
+}
 function v57H(a,k){return !!(a&&a.hiddenFields&&a.hiddenFields[k])}
 function buildArticleHTML(a,forCopy){
   ensureArticleStyles(a);
@@ -3547,7 +3736,12 @@ function buildCoverUI(){
   renderElGrid("全部");
 
   $("#presetTextGrid").innerHTML=PRESET_TEXTS.map(function(p,i){
-    return '<button class="btn" data-preset-text="'+i+'">'+p.name+'</button>';
+    var L=p.make(900,383);
+    var fs=Math.max(13,Math.min(25,Math.round((L.fontSize||24)*.42)));
+    var sample=String(L.text||p.name).replace(/【待填：日期】/,"12月25日");
+    return '<button class="btn preset-text-btn'+(p.name==="印章字"?" is-seal":"")+'" data-preset-text="'+i+'" title="点选加到封面：'+esc(p.name)+'">'
+      +'<span class="mat-preview"><span class="preset-sample" style="font-size:'+fs+'px;color:'+esc(L.color||"#ffffff")+';font-weight:'+(L.bold===false?"400":"800")+';letter-spacing:'+Math.min(4,L.ls||0)+'px">'+esc(sample)+'</span></span>'
+      +'<span class="mat-name">'+esc(p.name)+'</span></button>';
   }).join("");
   $("#presetTextGrid").addEventListener("click",function(e){
     var b=e.target.closest("[data-preset-text]");if(!b)return;
@@ -4357,8 +4551,8 @@ function renderTextBlocks(){
   TEXT_BLOCKS.forEach(function(b){
     if(textProject!=="all"&&b.project!==textProject&&b.project!=="general")return;
     var btn=document.createElement("button");btn.className="text-block-btn";btn.dataset.dragMaterial="text:"+b.id;btn.title="点选插入，或按住拖到文章任意位置（手机长按后拖）";
-    btn.innerHTML='<span class="tb-prev" style="'+b.pv+';color:'+(b.pv.indexOf("color:")>=0?"inherit":t.deep)+'">'+esc(b.prev)+'</span>'+
-      '<span class="tb-name">'+esc(b.name)+' · '+projectName(b.project)+' · 点一下插入到选中块下方</span>';
+    btn.innerHTML='<span class="mat-preview"><span class="tb-prev" style="'+b.pv+';color:'+(b.pv.indexOf("color:")>=0?"inherit":t.deep)+'">'+esc(b.prev)+'</span><span class="mat-skeleton"><i></i><i></i></span></span>'+
+      '<span class="mat-name">'+esc(b.name)+'</span><span class="tb-name">'+projectName(b.project)+' · 点选或拖到文章里</span>';
     btn.addEventListener("click",function(){
       var made=b.make(t);
       if(made.comp)insertComponentBelow(made.comp);
@@ -4463,7 +4657,7 @@ function renderCompGrid(){
     if(compProject!=="all"&&(c.project!==compProject&&c.project!=="general"))return;
     if(compCat!=="全部"&&c.cat!==compCat)return;
     var b=document.createElement("button");b.className="comp-btn";b.dataset.dragMaterial="comp:"+c.id;b.title="点选插入，或按住拖到文章任意位置（手机长按后拖）";
-    b.innerHTML=(c.pattern==="mascot"?'<img src="'+mascotById(c.mascotId).img+'" alt="" style="display:block;margin:0 auto 4px;width:54px;height:54px;object-fit:contain">':"")+esc(c.name)+"<span>"+projectName(c.project)+" · "+c.cat+(c.cat==="动效"?" · 公众号可用":c.pattern==="mascot"?" · 本地图复制带不过去":"")+" · 点一下加入</span><span class=\"kw-line\">"+esc(c.keywords||"")+"</span>"
+    b.innerHTML=compPreviewHTML(c)+'<span class="mat-name">'+esc(c.name)+'</span><span class="mat-meta">'+projectName(c.project)+" · "+c.cat+(c.cat==="动效"?" · 公众号可用":c.pattern==="mascot"?" · 本地图":"")+'</span><span class="mat-kw">'+esc(c.keywords||"")+'</span>' 
       +(typeof v5StarHTML==="function"?v5StarHTML("comp",c.id):"");
     b.addEventListener("click",function(){
       insertComponentBelow(c.id);
@@ -4497,7 +4691,7 @@ function renderDecoGrid(el,mode){
   DECOS.forEach(function(d){
     if(mode==="insert"&&typeof compProject!=="undefined"&&compProject!=="all"&&d.project!==compProject&&d.project!=="general")return;
     var b=document.createElement("button");b.className="deco-btn";b.title=d.name+"（"+projectName(d.project)+" · "+(d.keywords||"")+"）";
-    if(mode==="insert"){b.dataset.dragMaterial="comp:deco:"+d.id;b.title="点选插入，或按住拖到文章任意位置（手机长按后拖）";}b.innerHTML='<div class="dv" style="color:'+t.primary+'">'+esc(d.chars)+'</div><span>'+d.name+' · '+projectName(d.project)+(mode==="insert"?" · 点一下插入":" · 点一下生成")+'</span><span class="kw-line">'+esc(d.keywords||"")+'</span>';
+    if(mode==="insert"){b.dataset.dragMaterial="comp:deco:"+d.id;b.title="点选插入，或按住拖到文章任意位置（手机长按后拖）";}b.innerHTML=decoPreviewHTML(d)+'<span class="mat-name">'+esc(d.name)+'</span><span class="mat-meta">'+projectName(d.project)+(mode==="insert"?" · 点选或拖到文章里":" · 点一下生成小图")+'</span><span class="mat-kw">'+esc(d.keywords||"")+'</span>';
     b.addEventListener("click",function(){
       if(mode==="insert"){
         insertComponentBelow("deco:"+d.id);
@@ -5046,6 +5240,28 @@ function bindV2(){
       openSheet("left");
     });
   });
+  /* 顶栏导入：封面/文章模式都在；导入设计属于文章，点开自动切到文章并打开完整导入面板 */
+  var topImportBtn=$("#topImportBtn");
+  if(topImportBtn)topImportBtn.addEventListener("click",function(){
+    if(document.body.classList.contains("preview-mode")){
+      document.body.classList.remove("preview-mode");
+      var pv=$("#previewModeBtn");if(pv)pv.textContent="预览";
+    }
+    if(currentMode!=="article")switchTab("article");
+    if(document.body.classList.contains("hide-left")){
+      document.body.classList.remove("hide-left");
+      try{localStorage.setItem("wx-tool-hide-left","0")}catch(e){}
+      var cl=$("#collapseLeft");if(cl)cl.textContent="‹";
+      setTimeout(function(){applyPreviewWidth();updatePreview();v3SelectBlock(v3Block);},40);
+    }
+    var importTab=document.querySelector('.side-tab[data-side="import"]');
+    if(importTab)importTab.click();
+    setTimeout(function(){var u=$("#importUrl");if(u&&!isMobile())u.focus({preventScroll:true});},80);
+  });
+  var importDraftFromPanel=$("#importDraftFromPanel");
+  if(importDraftFromPanel)importDraftFromPanel.addEventListener("click",function(){var f=$("#importDraft");if(f)f.click();});
+  var importCoverFromPanel=$("#importCoverFromPanel");
+  if(importCoverFromPanel)importCoverFromPanel.addEventListener("click",function(){var f=$("#coverImportJson");if(f)f.click();});
   /* 封面模式左栏：切换后手机端打开抽屉 */
   $$(".tool-tab").forEach(function(tab){
     tab.addEventListener("click",function(){openSheet("left")});
@@ -5830,7 +6046,8 @@ function renderMyTemplates(){
     var wrap=$(sel);if(!wrap)return;
     if(!list.length){wrap.innerHTML='<p class="hint">还没有存过模板。导入设计或排好一版后，在「导入」里存为我的模板。</p>';return;}
     wrap.innerHTML=list.map(function(t,i){
-      return '<div class="sec-box" style="margin-bottom:8px"><div class="sec-head"><b>'+esc(t.name)+'</b>'
+      return '<div class="sec-box" style="margin-bottom:8px">'+articlePreviewHTML(t.article)
+        +'<div class="sec-head"><span class="mat-name">'+esc(t.name)+'</span>'
         +'<button class="icon-btn" data-mytpl-apply="'+i+'" data-drag-material="mytpl:'+i+'" title="点选套用，或拖到文章上套用">套用</button>'
         +'<button class="icon-btn danger" data-mytpl-del="'+i+'">删除</button></div>'
         +'<p class="hint" style="margin:0">'+esc(t.created||"")+'</p></div>';
@@ -6867,6 +7084,13 @@ function v5ToggleFav(kind,id,name){
   v5Save(V5_FAV_KEY,list);v5RenderFavs();
   renderCompGrid();renderThemes();renderStructs();
 }
+function v5FavPreviewHTML(f){
+  if(f.kind==="comp")return compPreviewHTML(compById(f.id));
+  if(f.kind==="struct"){var st=structureById(f.id);return st?matPreviewWrap(structThumbHTML(st)):matPreviewWrap('<div class="mat-img-placeholder">◆</div>');}
+  if(f.kind==="theme")return themePreviewHTML(themeById(f.id));
+  if(f.kind==="block"&&f.data)return blockPreviewHTML(f.data);
+  return matPreviewWrap('<div class="mat-img-placeholder">★</div>');
+}
 function v5RenderFavs(){
   var wrap=$("#v5FavList");if(!wrap)return;
   var list=v5Load(V5_FAV_KEY);
@@ -6875,7 +7099,7 @@ function v5RenderFavs(){
   list.forEach(function(f,i){
     var row=document.createElement("div");row.className="v5-list-item";
     var tag={comp:"组件",struct:"模板",theme:"主题",block:"块"}[f.kind]||f.kind;
-    row.innerHTML='<span class="nm">★ '+esc(f.name)+' <span style="color:var(--muted)">'+tag+'</span></span>'
+    row.innerHTML=v5FavPreviewHTML(f)+'<span class="nm"><span class="mat-name">★ '+esc(f.name)+'</span><span class="mat-meta">'+tag+'</span></span>'
       +'<button class="btn small" data-fav-use="'+i+'" data-drag-material="fav:'+i+'" title="点选使用，或按住拖到文章任意位置">使用</button>'
       +'<button class="btn small" data-fav-del="'+i+'">删除</button>';
     wrap.appendChild(row);
@@ -6921,7 +7145,7 @@ function v5RenderClip(){
   wrap.innerHTML="";
   list.forEach(function(c,i){
     var row=document.createElement("div");row.className="v5-list-item";
-    row.innerHTML='<span class="nm">'+esc(c.name||"一块内容")+'</span>'
+    row.innerHTML=blockPreviewHTML(c.wrap||c)+'<span class="nm"><span class="mat-name">'+esc(c.name||"一块内容")+'</span><span class="mat-meta">剪贴板块</span></span>'
       +'<button class="btn small" data-clip-use="'+i+'" data-drag-material="clip:'+i+'" title="点选插入，或按住拖到文章任意位置">插入</button>'
       +'<button class="btn small" data-clip-del="'+i+'">删除</button>';
     wrap.appendChild(row);
@@ -7087,7 +7311,7 @@ function v5RenderLibrary(){
   var list=v5Load(V5_LIB_KEY);
   grid.innerHTML=list.map(function(im,i){
     return '<button type="button" data-lib-use="'+i+'" data-drag-material="lib:'+i+'" title="点图插入，或按住拖到文章任意位置"><img src="'+esc(im.src)+'" alt="">'
-      +'<span class="del" data-lib-del="'+i+'" title="删除">×</span></button>';
+      +'<span class="mat-lib-name">图库图片</span><span class="del" data-lib-del="'+i+'" title="删除">×</span></button>';
   }).join("")||'<p class="hint" style="grid-column:1/-1">图库是空的，上传几张常用的图放这里。</p>';
 }
 function v5InsertLibraryImage(src){
@@ -8014,14 +8238,15 @@ function v57RenderGrid(){
   function btn(html,fn){var b=document.createElement("button");b.innerHTML=html;b.addEventListener("click",fn);g.appendChild(b);return b}
   g.innerHTML="";
   if(v57Tab==="img"){
-    btn("📷<br>上传图片<br><span>可多选，插进框里</span>",function(){$("#v57File").click()});
-    btn("🔗<br>粘贴图片链接<br><span>外链图复制能带走</span>",function(){
+    btn('<span class="mat-preview"><span class="mat-img-placeholder">▲</span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选，插进框里</span>',function(){$("#v57File").click()});
+    btn('<span class="mat-preview"><span class="mat-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>粘贴链接</span></span></span><span class="mat-name">图片链接</span><span class="mat-meta">外链图复制能带走</span>',function(){
       var u=prompt("粘贴图片链接（https://…）：","");if(!u)return;
       v57Insert(bk,{kind:"img",src:u.trim(),w:90,align:"center"});
     });
   }else if(v57Tab==="text"){
     [["正文一行","在这里写一行字。",16],["小标题一行","小标题写在这里",19],["金句一行","最想让人记住的一句。",18],["注释一行","小字注释写在这里",13]].forEach(function(r){
-      btn(esc(r[0])+"<br><span>"+esc(r[1])+"</span>",function(){
+      var t57=themeById(article.themeId);
+      btn('<span class="mat-preview"><span class="mat-text-preview" style="font-size:'+Math.min(19,r[2])+'px;font-weight:'+(r[2]>=18?"800":"400")+';color:'+t57.deep+'">'+esc(r[1])+'</span><span class="mat-skeleton"><i></i><i></i></span></span><span class="mat-name">'+esc(r[0])+'</span>',function(){
         v57Insert(bk,{kind:"text",text:r[1],align:"center",style:{fontPx:r[2],bold:r[2]>=18?true:null}});
       });
     });
@@ -8030,14 +8255,13 @@ function v57RenderGrid(){
       var ok=v57Tab==="mascot"?c.pattern==="mascot":(c.pattern==="minideco"||c.pattern==="stylepack");
       if(!ok)return;
       if(proj!=="all"&&c.project!==proj&&c.project!=="general")return;
-      var img=c.pattern==="mascot"?'<img src="'+mascotById(c.mascotId).img+'" alt="">':"";
-      btn(img+esc(c.name.replace(/^剑龙山吉祥物·/,""))+"<br><span>"+projectName(c.project)+"</span>",function(){
+      btn(compPreviewHTML(c)+'<span class="mat-name">'+esc(c.name.replace(/^剑龙山吉祥物·/,""))+'</span><span class="mat-meta">'+projectName(c.project)+'</span>',function(){
         v57Insert(bk,{kind:"comp",compType:c.id,text:c.def||"",w:c.pattern==="mascot"?55:100,align:"center"});
       });
     });
     if(v57Tab==="deco")DECOS.forEach(function(d){
       if(proj!=="all"&&d.project!==proj&&d.project!=="general")return;
-      btn('<div style="color:#14532d;font-size:15px">'+esc(d.chars)+'</div>'+esc(d.name)+"<br><span>分割装饰</span>",function(){
+      btn(decoPreviewHTML(d)+'<span class="mat-name">'+esc(d.name)+'</span><span class="mat-meta">分割装饰 · '+projectName(d.project)+'</span>',function(){
         v57Insert(bk,{kind:"comp",compType:"deco:"+d.id,text:d.chars,w:100,align:"center"});
       });
     });
@@ -8045,7 +8269,7 @@ function v57RenderGrid(){
     ELEMENTS.forEach(function(el){
       if(el.mascot)return;
       if(proj!=="all"&&el.project!==proj&&el.project!=="general")return;
-      var b=btn('<canvas width="72" height="72"></canvas>'+esc(el.name),function(){
+      var b=btn('<span class="mat-preview"><canvas width="72" height="72"></canvas></span><span class="mat-name">'+esc(el.name)+'</span><span class="mat-meta">'+projectName(el.project)+'</span>',function(){
         var t=themeById(article.themeId);
         v57Insert(bk,{kind:"el",elId:el.id,color:t.accent,w:38,align:"center"});
       });
@@ -8056,7 +8280,7 @@ function v57RenderGrid(){
     var lib=(typeof v5Load==="function")?v5Load(V5_LIB_KEY):[];
     if(!lib.length)g.innerHTML='<p class="hint">图库还是空的。先在左栏「我的图库」上传，或用上面「图片」直接上传。</p>';
     lib.forEach(function(im){
-      btn('<img src="'+esc(im.src)+'" alt="">图库图片',function(){
+      btn('<span class="mat-preview"><img class="mat-mascot" src="'+esc(im.src)+'" alt="" style="object-fit:cover;padding:0"></span><span class="mat-name">图库图片</span>',function(){
         v57Insert(bk,{kind:"img",src:im.src,w:90,align:"center"});
       });
     });

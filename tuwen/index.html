@@ -441,6 +441,40 @@ body.v3-toolbar-on .phone-screen{padding-top:176px;padding-bottom:44px}
 .v5-lib-grid .del{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:18px;text-align:center}
 #v5FindSheet input[type=text]{width:100%}
 .v5-meta input{width:100%;margin:4px 0 8px}
+
+/* ===== v5.4 细条工具条 + 顺手拖拽 ===== */
+.v3-toolbar{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:10px;
+  box-shadow:0 6px 22px rgba(20,40,30,.18);width:min(1020px,calc(100vw - var(--rail) - var(--left) - var(--right) - 14px))}
+.v3-toolbar .v3-trow{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;scrollbar-width:none;padding:0;gap:4px}
+.v3-toolbar .v3-trow::-webkit-scrollbar{display:none}
+#v3StyleRow{flex:1 1 auto;min-width:0}
+#v3BlockRow{flex:none;border-left:1px solid var(--line);padding-left:7px;margin-left:3px}
+.v3-toolbar .v3-tbtn{min-width:32px;min-height:32px;padding:4px 7px;font-size:13px;border-radius:7px}
+.v3-toolbar .v3-px input[type=number]{width:50px;min-height:32px;padding:4px}
+.v3-toolbar .v3-dd-btn .dot{width:14px;height:14px}
+#v3BlockLabel,#v3ToolbarHint{display:none}
+#v3SelHint{font-size:11px;white-space:nowrap}
+body.v3-toolbar-on .phone-screen{padding-top:96px}
+#ddMore{max-height:72vh;overflow-y:auto}
+#ddMore .v3-tbtn{min-height:36px}
+#ddMore .v3-dd-item{width:auto;display:inline-flex;min-height:36px;padding:6px 10px;border:1px solid var(--line)}
+#articlePreview .v3-drag{left:-40px;top:0;width:34px;height:min(100%,150px);min-height:44px;border-radius:9px;
+  font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,83,45,.92);box-shadow:0 3px 10px rgba(20,40,30,.25)}
+#articlePreview .v3-block.v3-selected .v3-drag{opacity:1}
+#articlePreview .v3-block.v3-drop-before{box-shadow:0 -4px 0 0 #e0652a}
+#articlePreview .v3-block.v3-drop-after{box-shadow:0 4px 0 0 #e0652a}
+#articlePreview .v3-block.v3-dragging{opacity:.5;box-shadow:0 0 0 2px rgba(224,101,42,.95)}
+@media (max-width:860px){
+  .v3-toolbar{width:calc(100vw - 10px);padding:5px 6px;overflow-x:auto;scrollbar-width:none}
+  .v3-toolbar::-webkit-scrollbar{display:none}
+  #v3StyleRow,#v3BlockRow{overflow:visible;flex:none}
+  .v3-toolbar .v3-tbtn{min-width:38px;min-height:38px;font-size:13px;padding:5px 7px}
+  body.v3-toolbar-on .phone-screen{padding-top:84px}
+  .v3-toolbar .v3-dd-panel{top:calc(var(--topbar) + 58px)}
+  #articlePreview .v3-drag{opacity:0;left:3px;top:3px;width:26px;height:56px;min-height:48px}
+  #articlePreview .v3-block.v3-selected .v3-drag{opacity:.92}
+}
 </style>
 </head>
 <body>
@@ -951,18 +985,15 @@ body.v3-toolbar-on .phone-screen{padding-top:176px;padding-bottom:44px}
       </span>
     </span>
     <span class="v3-dd">
-      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddPara" aria-haspopup="true">段落样式<span class="caret">▾</span></button>
-      <span class="v3-dd-panel align-right" id="ddPara" style="min-width:170px">
+      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddMore" aria-haspopup="true">更多<span class="caret">▾</span></button>
+      <span class="v3-dd-panel align-right" id="ddMore" style="min-width:300px">
+<span class="dd-title" style="display:block">段落样式</span><span class="dd-row" style="display:flex;flex-wrap:wrap;gap:5px">
         <button class="v3-dd-item" data-parastyle="body">正文（16 · 常规）</button>
         <button class="v3-dd-item" data-parastyle="heading">小标题（20 · 加粗）</button>
         <button class="v3-dd-item" data-parastyle="bigtitle">大标题（25 · 加粗居中）</button>
         <button class="v3-dd-item" data-parastyle="caption">注释（13 · 灰色居中）</button>
         <button class="v3-dd-item" data-parastyle="quote">引用（18 · 加粗）</button>
-      </span>
-    </span>
-    <span class="v3-dd">
-      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddSpacing" aria-haspopup="true">行距字距<span class="caret">▾</span></button>
-      <span class="v3-dd-panel align-right" id="ddSpacing" style="min-width:190px">
+      </span><span class="dd-title" style="display:block">行距字距</span><span class="dd-row" style="display:flex;flex-wrap:wrap;gap:5px">
         <span class="dd-title" style="display:block">行距</span>
         <span class="dd-row">
           <button class="v3-tbtn" data-lineheight="1.5">1.5</button>
@@ -977,34 +1008,17 @@ body.v3-toolbar-on .phone-screen{padding-top:176px;padding-bottom:44px}
           <button class="v3-tbtn" data-letterspacing="2">2px</button>
           <button class="v3-tbtn" data-letterspacing="4">4px</button>
         </span>
-      </span>
-    </span>
-    <button class="v3-tbtn" id="v3Link" title="选中文字后点这里加超链接">链接</button>
-    <span class="v3-dd">
-      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddList" aria-haspopup="true">列表<span class="caret">▾</span></button>
-      <span class="v3-dd-panel align-right" id="ddList" style="min-width:150px">
+      </span><span class="dd-title" style="display:block;margin-top:10px">链接 · 列表 · 其他</span><span class="dd-row" style="display:flex;flex-wrap:wrap;gap:5px">    <button class="v3-tbtn" id="v3Link" title="选中文字后点这里加超链接">链接</button>
+    
         <button class="v3-dd-item" data-v5list="ul">● 无序列表</button>
         <button class="v3-dd-item" data-v5list="ol">1. 有序列表</button>
         <button class="v3-dd-item" data-v5list="">不要列表</button>
       </span>
-    </span>
     <button class="v3-tbtn" id="v5Indent" title="首行缩进两字">首行缩进</button>
     <button class="v3-tbtn" id="v3FormatBrush" title="格式刷：先点这段，再点另一段，样式刷过去">格式刷</button>
     <button class="v3-tbtn" id="v3ClearInline" title="清除选中字的颜色/底色/加粗等">清除选中样式</button>
     <button class="v3-tbtn" id="v3ClearStyle">还原样式</button>
-  </div>
-  <div class="v3-trow" id="v3BlockRow">
-    <span class="v3-tlabel" id="v3BlockLabel">这一块</span>
-    <button class="v3-tbtn" data-v3block="up">↑ 上移</button>
-    <button class="v3-tbtn" data-v3block="down">↓ 下移</button>
-    <button class="v3-tbtn" data-v3block="dup">复制</button>
-    <button class="v3-tbtn danger" data-v3block="del">删除</button>
-    <button class="v3-tbtn" id="v3AddLine" style="display:none">＋ 加一行</button>
-    <button class="v3-tbtn" id="v3DelLine" style="display:none">－ 删一行</button>
-    <button class="v3-tbtn" id="v3CompTitleToggle" style="display:none">卡片标题</button>
-    <span class="v3-dd" id="v3CardBorderWrap" style="display:none">
-      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddCardBorder" aria-haspopup="true"><span class="dot" id="v3CardBorderDot"></span>卡片边框<span class="caret">▾</span></button>
-      <span class="v3-dd-panel" id="ddCardBorder">
+<span class="dd-title" style="display:block;margin-top:10px">卡片边框 · 底色</span><span class="dd-row" style="display:flex;flex-wrap:wrap;gap:5px">    <span id="v3CardBorderWrap" style="display:none">
         <span class="dd-title" style="display:block">边框颜色</span>
         <span class="dd-row" id="v3CardBorderColors"></span>
         <span class="dd-title" style="display:block">边框粗细</span>
@@ -1023,15 +1037,25 @@ body.v3-toolbar-on .phone-screen{padding-top:176px;padding-bottom:44px}
         <span class="dd-row" style="margin-top:8px"><button class="v3-tbtn" id="v3CardReset">恢复主题卡片</button></span>
       </span>
     </span>
-    <span class="v3-dd" id="v3CardBgWrap" style="display:none">
-      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddCardBg" aria-haspopup="true"><span class="dot" id="v3CardBgDot"></span>卡片底色<span class="caret">▾</span></button>
-      <span class="v3-dd-panel" id="ddCardBg">
+    <span id="v3CardBgWrap" style="display:none">
         <span class="dd-title" style="display:block">卡片底色</span>
         <span class="dd-row" id="v3CardBgColors"></span>
       </span>
+    </span></span>
+</span>      </span>
     </span>
+  </div>
+  <div class="v3-trow" id="v3BlockRow">
+    <span class="v3-tlabel" id="v3BlockLabel">这一块</span>
+    <button class="v3-tbtn" data-v3block="up" title="上移一块">↑</button>
+    <button class="v3-tbtn" data-v3block="down" title="下移一块">↓</button>
+    <button class="v3-tbtn" data-v3block="dup">复制</button>
+    <button class="v3-tbtn danger" data-v3block="del">删除</button>
+    <button class="v3-tbtn" id="v3AddLine" style="display:none">＋ 加一行</button>
+    <button class="v3-tbtn" id="v3DelLine" style="display:none">－ 删一行</button>
+    <button class="v3-tbtn" id="v3CompTitleToggle" style="display:none">卡片标题</button>
     <span class="v3-dd">
-      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddAdd" aria-haspopup="true">在下方加<span class="caret">▾</span></button>
+      <button class="v3-tbtn v3-dd-btn" data-dd-btn="ddAdd" aria-haspopup="true" title="在下方加">＋加<span class="caret">▾</span></button>
       <span class="v3-dd-panel align-right" id="ddAdd" style="min-width:160px">
         <button class="v3-dd-item" data-v3add="para"><span class="fs" style="font-size:14px">段落</span></button>
         <button class="v3-dd-item" data-v3add="heading"><span class="fs" style="font-size:14px">小标题</span></button>
@@ -1039,8 +1063,8 @@ body.v3-toolbar-on .phone-screen{padding-top:176px;padding-bottom:44px}
         <button class="v3-dd-item" data-v3add="comp"><span class="fs" style="font-size:14px">组件</span></button>
       </span>
     </span>
-    <button class="v3-tbtn" id="v5BlankBefore" title="在这一块前面插空行">前插空行</button>
-    <button class="v3-tbtn" id="v5BlankAfter" title="在这一块后面插空行">后插空行</button>
+    <button class="v3-tbtn" id="v5BlankBefore" title="在这一块前面插空行">空行↑</button>
+    <button class="v3-tbtn" id="v5BlankAfter" title="在这一块后面插空行">空行↓</button>
     <span class="v3-tlabel" id="v3ToolbarHint">点画布文字开始改</span>
   </div>
 </div>
@@ -1505,26 +1529,91 @@ function richPlain(s,t,forCopy){
   });
   return h;
 }
-function richText(s,t,forCopy){
+function inlineStyleObj(css){
+  var o={};
+  sanitizeInlineStyle(css).split(";").forEach(function(part){
+    var i=part.indexOf(":");if(i>0)o[part.slice(0,i).trim()]=part.slice(i+1).trim();
+  });
+  return o;
+}
+function inlineStyleCss(o){
+  return Object.keys(o).filter(function(k){return o[k]!=null&&o[k]!==""})
+    .map(function(k){return k+":"+o[k]}).join(";");
+}
+/* 修复存量损坏：漏出的字面标签、嵌套 span 拍平；损坏字段去掉误套的字号/底色恢复段落默认 */
+function repairInlineMarkup(s){
   s=String(s==null?"":s);
-  var out="",last=0,m;
-  var re=/<span\s+style="([^"]*)">([\s\S]*?)<\/span>|<a\s+href="([^"]*)">([\s\S]*?)<\/a>/g;
+  if(!/<\/?(span|a|strong|b|i|em|u|s)\b|&lt;\/?(span|a)\b/i.test(s))return s;
+  var corrupt=/&lt;\/?(span|a)\b/i.test(s);
+  s=s.replace(/&lt;(\/?(?:span|a)(?:\s[^&]*?)?)&gt;/gi,"<$1>");
+  /* 统计孤儿闭合标签 = 已损坏 */
+  var depth=0,orphan=false;
+  s.replace(/<(\/?)span\b[^>]*>/gi,function(m,close){
+    if(close){if(depth===0)orphan=true;else depth--;}else{depth++;if(depth>1)orphan=true;}
+    return m;
+  });
+  if(orphan||depth>0)corrupt=true;
+  var out="",stack=[],last=0,m;
+  var re=/<span\s+style="([^"]*)">|<span\b[^>]*>|<\/span\s*>|<a\s+href="([^"]*)">|<\/a\s*>/gi;
+  function emitText(txt){
+    if(!txt)return;
+    txt=txt.replace(/<\/?[a-z][^>]*>/gi,"");
+    if(!txt)return;
+    var merged={};
+    stack.forEach(function(o){Object.keys(o).forEach(function(k){merged[k]=o[k]})});
+    if(corrupt){delete merged["font-size"];delete merged.background;delete merged["background-color"];}
+    var css=inlineStyleCss(merged);
+    out+=css?('<span style="'+css+'">'+txt+'</span>'):txt;
+  }
   while((m=re.exec(s))){
-    out+=richPlain(s.slice(last,m.index),t,forCopy);
-    if(m[3]!=null){
-      var href=String(m[3]).replace(/&amp;/g,"&").trim();
-      var ainner=richPlain(m[4].replace(/<[^>]*>/g,""),t,forCopy);
-      if(/^(https?:\/\/|tel:|mailto:|#)/i.test(href)&&!/["'<>\s]/.test(href))
-        out+='<a href="'+esc(href)+'" style="color:'+t.primary+';text-decoration:underline;">'+ainner+'</a>';
-      else out+=ainner;
-    }else{
-      var css=sanitizeInlineStyle(m[1].replace(/&quot;/g,'"'));
-      var inner=richPlain(m[2].replace(/<[^>]*>/g,""),t,forCopy);
-      out+=css?('<span'+(forCopy?"":' class="v3-inline"')+' style="'+esc(css)+'">'+inner+'</span>'):inner;
-    }
+    emitText(s.slice(last,m.index));
+    if(/^<span/i.test(m[0]))stack.push(inlineStyleObj((m[1]||"").replace(/&quot;/g,'"')));
+    else if(/^<\/span/i.test(m[0])){if(stack.length)stack.pop();}
+    else if(/^<a/i.test(m[0]))out+='<a href="'+String(m[2]||"").replace(/"/g,"")+'">';
+    else if(/^<\/a/i.test(m[0]))out+="</a>";
     last=m.index+m[0].length;
   }
-  out+=richPlain(s.slice(last),t,forCopy);
+  emitText(s.slice(last));
+  return out;
+}
+function repairArticleMarkup(a){
+  if(!a||typeof a!=="object")return a;
+  Object.keys(a).forEach(function(k){
+    var v=a[k];
+    if(typeof v==="string")a[k]=repairInlineMarkup(v);
+    else if(Array.isArray(v))v.forEach(function(item){
+      if(item&&typeof item==="object")repairArticleMarkup(item);
+      else if(typeof item==="string")a[k][a[k].indexOf(item)]=repairInlineMarkup(item);
+    });
+    else if(v&&typeof v==="object"&&k!=="fieldStyles"&&k!=="blockStyles"&&k!=="meta")repairArticleMarkup(v);
+  });
+  return a;
+}
+function richText(s,t,forCopy){
+  s=repairInlineMarkup(String(s==null?"":s));
+  var out="",last=0,m,stack=[],linkHref=null;
+  var re=/<span\s+style="([^"]*)">|<\/span\s*>|<a\s+href="([^"]*)">|<\/a\s*>/g;
+  function emit(txt){
+    if(!txt)return;
+    var inner=richPlain(txt.replace(/<[^>]*>/g,""),t,forCopy);
+    if(!inner)return;
+    var merged={};
+    stack.forEach(function(o){Object.keys(o).forEach(function(k){merged[k]=o[k]})});
+    var css=sanitizeInlineStyle(inlineStyleCss(merged));
+    if(css)inner='<span'+(forCopy?"":' class="v3-inline"')+' style="'+esc(css)+'">'+inner+'</span>';
+    if(linkHref&&/^(https?:\/\/|tel:|mailto:|#)/i.test(linkHref)&&!/["'<>\s]/.test(linkHref))
+      inner='<a href="'+esc(linkHref)+'" style="color:'+t.primary+';text-decoration:underline;">'+inner+'</a>';
+    out+=inner;
+  }
+  while((m=re.exec(s))){
+    emit(s.slice(last,m.index));
+    if(m[1]!=null)stack.push(inlineStyleObj(m[1].replace(/&quot;/g,'"')));
+    else if(m[2]!=null)linkHref=String(m[2]).replace(/&amp;/g,"&").trim();
+    else if(/^<\/span/.test(m[0])){if(stack.length)stack.pop();}
+    else linkHref=null;
+    last=m.index+m[0].length;
+  }
+  emit(s.slice(last));
   return out;
 }
 function boxCss(bs){
@@ -1586,6 +1675,7 @@ function ensureCompFields(inst){
   return inst;
 }
 function ensureArticleStyles(a){
+  repairArticleMarkup(a);
   if(a.infoTitle==null)a.infoTitle="实用信息";
   if(a.infoHidden==null)a.infoHidden=false;
   if(a.quoteMark==null)a.quoteMark="❝";
@@ -4072,45 +4162,67 @@ function v3DecorateBlocks(){
   });
 }
 function bindBlockDrag(){
-  var drag=null;
+  var drag=null,rafId=null;
+  function clearMarks(){
+    $$("#articlePreview .v3-block").forEach(function(el){
+      el.classList.remove("v3-drop-before","v3-drop-after","v3-dragging");
+    });
+  }
+  function update(e){
+    if(!drag)return;
+    var ps=$("#phoneScreen");
+    if(ps){var pr=ps.getBoundingClientRect();
+      if(e.clientY>pr.bottom-80)ps.scrollTop+=Math.min(36,(e.clientY-(pr.bottom-80))/2+6);
+      else if(e.clientY<pr.top+170)ps.scrollTop-=Math.min(36,(pr.top+170-e.clientY)/2+6);
+    }
+    var blocks=$$("#articlePreview .v3-block").filter(function(el){
+      return el.dataset.block.indexOf(drag.kind+":")===0;});
+    /* 插入点 = 指针越过块中线的位置，指示线画在目标块上/下沿 */
+    var insertAt=blocks.length,target=null,before=false;
+    for(var i=0;i<blocks.length;i++){
+      var r=blocks[i].getBoundingClientRect();
+      if(e.clientY<r.top+r.height/2){insertAt=i;target=blocks[i];before=true;break;}
+    }
+    if(!target&&blocks.length){target=blocks[blocks.length-1];before=false;}
+    drag.insertAt=insertAt;
+    blocks.forEach(function(el){el.classList.remove("v3-drop-before","v3-drop-after")});
+    if(target)target.classList.add(before?"v3-drop-before":"v3-drop-after");
+  }
   document.addEventListener("pointerdown",function(e){
     var h=e.target.closest&&e.target.closest("#articlePreview .v3-drag");
     if(!h)return;
     var el=h.closest("[data-block]");if(!el)return;
     var m=el.dataset.block.match(/^(sec|comp):(\d+)$/);if(!m)return;
     e.preventDefault();
-    drag={kind:m[1],from:+m[2],to:+m[2],el:el};
+    try{h.setPointerCapture(e.pointerId)}catch(err){}
+    drag={kind:m[1],from:+m[2],insertAt:+m[2],el:el,lastY:e.clientY};
     el.classList.add("v3-dragging");
     v3SelectBlock(el.dataset.block);v3ShowToolbar();
+    update(e);
   });
   document.addEventListener("pointermove",function(e){
     if(!drag)return;
-    var ps=$("#phoneScreen");
-    if(ps){var pr=ps.getBoundingClientRect();
-      if(e.clientY>pr.bottom-70)ps.scrollTop+=Math.min(42,(e.clientY-(pr.bottom-70))/2+8);
-      else if(e.clientY<pr.top+150)ps.scrollTop-=24;
-    }
-    var blocks=$$("#articlePreview .v3-block").filter(function(el){
-      return el.dataset.block.indexOf(drag.kind+":")===0;});
-    var to=drag.from;
-    blocks.forEach(function(el){
-      var r=el.getBoundingClientRect();
-      if(e.clientY>r.top+12)to=+el.dataset.block.slice(drag.kind.length+1);
-    });
-    drag.to=to;
-  });
-  document.addEventListener("pointerup",function(){
+    e.preventDefault();
+    drag.lastY=e.clientY;
+    if(rafId)return;
+    rafId=requestAnimationFrame(function(){rafId=null;if(drag)update({clientY:drag.lastY})});
+  },{passive:false});
+  function finish(cancel){
     if(!drag)return;
-    var d=drag;drag=null;
-    if(d.to===d.from){updatePreview();v3SelectBlock(d.kind+":"+d.from);return;}
+    var d=drag;drag=null;clearMarks();
     var list=d.kind==="sec"?article.sections:article.comps;
-    if(d.from<0||d.from>=list.length)return;
+    var to=d.insertAt;
+    if(d.from<to)to-=1; /* 抽出后下标左移 */
+    to=Math.max(0,Math.min(to,list.length-1));
+    if(cancel||to===d.from){updatePreview();v3SelectBlock(d.kind+":"+d.from);v3ShowToolbar();return;}
     pushArticleHistory();
     var item=list.splice(d.from,1)[0];
-    list.splice(Math.min(d.to,list.length),0,item);
-    v3AfterBlockChange(d.kind+":"+Math.min(d.to,list.length-1));
+    list.splice(to,0,item);
+    v3AfterBlockChange(d.kind+":"+to);
     toast("已拖到新位置。");
-  });
+  }
+  document.addEventListener("pointerup",function(){finish(false)});
+  document.addEventListener("pointercancel",function(){finish(true)});
 }
 function renderCompGrid(){
   var grid=$("#compGrid");grid.innerHTML="";
@@ -4139,7 +4251,8 @@ function renderCompList(){
     b.addEventListener("click",function(){
       v3SelectBlock("comp:"+i);v3ShowToolbar();
       var el=$('#articlePreview [data-block="comp:'+i+'"]');
-      if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+      if(el){var r=el.getBoundingClientRect(),ps=$("#phoneScreen"),pr=ps?ps.getBoundingClientRect():null;
+      if(!pr||r.top<pr.top+90||r.bottom>pr.bottom-30)el.scrollIntoView({block:"center",behavior:"smooth"});}
       if(isMobile())closeSheets();
     });
     wrap.appendChild(b);
@@ -4766,41 +4879,45 @@ function v3StyleForKey(key){
 }
 function v3Serialize(el){
   var out="";
-  function walk(node){
+  function walk(node,styleObj){
     node.childNodes.forEach(function(n){
-      if(n.nodeType===3){out+=n.textContent;return;}
+      if(n.nodeType===3){
+        var txt=n.textContent;
+        if(!txt)return;
+        var css=inlineStyleCss(styleObj||{});
+        out+=css?('<span style="'+css+'">'+txt+'</span>'):txt;
+        return;
+      }
       if(n.nodeType!==1)return;
       var tag=n.tagName.toLowerCase();
       if(tag==="br"){out+="\n";return;}
-      if(tag==="strong"||tag==="b"){
-        if(n.closest&&n.closest("span.v3-inline")){out+=n.textContent;return;}
-        out+="**"+n.textContent+"**";return;
-      }
       if(tag==="a"){
         var href=n.getAttribute("href")||"";
-        if(/^(https?:\/\/|tel:|mailto:|#)/i.test(href))out+='<a href="'+href.replace(/"/g,"")+'">'+n.textContent+"</a>";
-        else out+=n.textContent;
+        if(/^(https?:\/\/|tel:|mailto:|#)/i.test(href)){
+          var before=out;out="";walk(n,styleObj);var inner=out;out=before;
+          out+='<a href="'+href.replace(/"/g,"")+'">'+inner+"</a>";
+        }else walk(n,styleObj);
         return;
       }
+      var next={};
+      Object.keys(styleObj||{}).forEach(function(k){next[k]=styleObj[k]});
       if(tag==="span"&&n.getAttribute&&n.getAttribute("style")&&!n.hasAttribute("data-todo")){
-        var css=sanitizeInlineStyle(n.getAttribute("style"));
-        var before=out;out="";
-        walk(n);
-        var inner=out;out=before;
-        if(inner)out+=css?('<span style="'+css+'">'+inner+'</span>'):inner;
-        return;
+        var o=inlineStyleObj(n.getAttribute("style"));
+        Object.keys(o).forEach(function(k){next[k]=o[k]});
+        walk(n,next);return;
       }
-      if(tag==="i"||tag==="em"){if(n.textContent)out+='<span style="font-style:italic">'+n.textContent+'</span>';return;}
-      if(tag==="u"){if(n.textContent)out+='<span style="text-decoration:underline">'+n.textContent+'</span>';return;}
-      if(tag==="s"||tag==="strike"||tag==="del"){if(n.textContent)out+='<span style="text-decoration:line-through">'+n.textContent+'</span>';return;}
+      if(tag==="strong"||tag==="b"){next["font-weight"]="800";walk(n,next);return;}
+      if(tag==="i"||tag==="em"){next["font-style"]="italic";walk(n,next);return;}
+      if(tag==="u"){next["text-decoration"]="underline";walk(n,next);return;}
+      if(tag==="s"||tag==="strike"||tag==="del"){next["text-decoration"]="line-through";walk(n,next);return;}
       var block=(tag==="p"||tag==="div"||tag==="li");
       if(block&&out&&out.slice(-1)!=="\n")out+="\n";
-      walk(n);
+      walk(n,next);
       if(block)out+="\n";
     });
   }
-  walk(el);
-  return out.replace(/\u00a0/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  walk(el,{});
+  return repairInlineMarkup(out.replace(/\u00a0/g," ").replace(/\n{3,}/g,"\n\n").trim());
 }
 function v3SetField(key,value){
   var m;
@@ -5045,6 +5162,17 @@ function toggleDropdown(id){
     var clampPanel=function(){
       if(!pn.classList.contains("show"))return;
       pn.style.transform="";
+      /* 细条横滑会裁下拉：工具条内下拉改固定定位贴按钮下方 */
+      var btn=document.querySelector('[data-dd-btn="'+id+'"]');
+      if(btn&&btn.closest("#v3Toolbar")&&window.innerWidth>860){
+        var br=btn.getBoundingClientRect();
+        pn.style.position="fixed";pn.style.top=(br.bottom+8)+"px";pn.style.bottom="auto";
+        var w=pn.offsetWidth||300;
+        var left=pn.classList.contains("align-right")?br.right-w:br.left;
+        left=Math.max(8,Math.min(left,window.innerWidth-w-8));
+        pn.style.left=left+"px";pn.style.right="auto";
+        return;
+      }
       var r=pn.getBoundingClientRect(),shift=0;
       if(r.right>window.innerWidth-8)shift=window.innerWidth-8-r.right;
       if(r.left+shift<8)shift=8-r.left;

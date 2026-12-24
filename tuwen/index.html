@@ -1432,6 +1432,7 @@ function downloadText(text,name,type){
 /* 字体栈必须用单引号：它会被拼进 style="..." 属性里，用双引号会把属性截断、font-family 整条失效（v3.3 修） */
 var FONTS={
   hei:{name:"安藤清水",cat:"黑体",desc:"默认 · Helvetica Neue",stack:"'Helvetica Neue',Arial,sans-serif"},
+  magen:{name:"杂志英文",cat:"英文衬线",desc:"EDITORIAL · Georgia 衬线",stack:"Georgia,'Songti SC','SimSun',serif"},
   pingfang:{name:"苹方",cat:"黑体",desc:"苹果设备清爽黑体",stack:"'PingFang SC','苹方-简','Hiragino Sans GB','Microsoft YaHei','微软雅黑',sans-serif"},
   yahei:{name:"微软雅黑",cat:"黑体",desc:"Windows 常用黑体",stack:"'Microsoft YaHei','微软雅黑','PingFang SC','Source Han Sans SC',sans-serif"},
   siyuanhei:{name:"思源黑体",cat:"黑体",desc:"思源黑体 · 安卓常见",stack:"'Source Han Sans SC','思源黑体','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"},
@@ -7505,7 +7506,7 @@ function v3RenderFonts(){
   cats.forEach(function(c){
     html+='<div class="v3-font-cat">'+c+'</div>';
     byCat[c].forEach(function(k){
-      html+='<button class="v3-dd-item'+(cur===k?" on":"")+'" data-v3font="'+k+'" title="'+FONTS[k].name+' · '+FONTS[k].desc+'"><span class="ck">'+(cur===k?"✓":"")+'</span><span class="fs" style="font-family:'+FONTS[k].stack+'">'+FONTS[k].name+' 山水</span><span class="fn">'+FONTS[k].desc+'</span></button>';
+      html+='<button class="v3-dd-item'+(cur===k?" on":"")+'" data-v3font="'+k+'" title="'+FONTS[k].name+' · '+FONTS[k].desc+'"><span class="ck">'+(cur===k?"✓":"")+'</span><span class="fs" style="font-family:'+FONTS[k].stack+'">'+FONTS[k].name+(k==="magen"?' EDITORIAL':' 山水')+'</span><span class="fn">'+FONTS[k].desc+'</span></button>';
     });
   });
   $("#v3Fonts").innerHTML=html;

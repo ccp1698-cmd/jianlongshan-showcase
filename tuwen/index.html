@@ -928,7 +928,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
         <div class="page-body">
           <div class="sec-title" style="margin-top:0">Word 文档智能排版</div>
           <p class="hint">把写好的 .docx 选进来，工具自动判断大标题、副标题、小标题、正文、清单、信息行和金句，按当前项目风格排成标准推文；需要放图的地方留好图片位并写明建议放什么图，点占位就能插入。文档里自带的图片会直接放到对应位置。</p>
-          <p class="hint" style="margin-bottom:6px">先选风格：每项目 9 套完整风格（排版骨架×装饰×背景×配色成套），导入按这个风格排；已有文章点风格卡立即切换，文字不丢；装饰和背景还能单独换。</p>
+          <p class="hint" style="margin-bottom:6px">先选风格：每项目 16 套完整风格（排版骨架×装饰×背景×配色成套），导入按这个风格排；已有文章点风格卡立即切换，文字不丢；装饰和背景还能单独换。</p>
           <div id="docxStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
           <button class="btn gold" id="importDocxBtn" type="button" style="width:100%">📄 导入 Word 文档 · 智能排版</button>
           <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -1115,7 +1115,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="btn small" id="v5ExportHtml">导出 HTML 文件</button>
         </div>
         <div class="divider-line"></div>
-        <div class="sec-title">风格选择（每项目 9 套完整风格，点卡立即切换）</div>
+        <div class="sec-title">风格选择（每项目 16 套完整风格，点卡立即切换）</div>
         <div id="beautifyStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
         <button class="btn gold big-action" id="beautifyBtn">一键美化全文</button>
         <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -1476,6 +1476,23 @@ function projectStyleNote(id){
 /* ================= 推文主题（18 套，配色+字体+标题+分隔+信息卡成套） ================= */
 /* title: bar左竖条 center居中线 badge徽章 underline下划线 box描边框 num序号
    divider: diamond dots wave line star hill   card: soft outline topbar dashed tint */
+
+/* 杂志七色（2026-12-25）：色带谱系取自用户参考图，版式按 Editorial 规则自写 */
+var MAG_PALETTES=[
+ {id:"coral",name:"珊瑚红",en:"CORAL · EDITORIAL",colors:["#D14139","#F4C7AD","#FDECDA","#AC7562"],labels:["珊瑚红","暖杏日光","奶油米白","原木暖棕"],bg:"#fdf3e7",soft:"#fdecda",ink:"#2b211c",primary:"#d14139",accent:"#ac7562",deep:"#8a2a24",muted:"#9a7d6d"},
+ {id:"sky",name:"晴空蓝",en:"SKY · EDITORIAL",colors:["#F2C21A","#62A2D8","#A7C2DF","#25416C"],labels:["明黄","晴空钴蓝","天雾浅蓝","深海蓝"],bg:"#eef4fb",soft:"#dbe9f6",ink:"#1e2a38",primary:"#25416c",accent:"#62a2d8",deep:"#1b3050",muted:"#7186a0"},
+ {id:"berry",name:"莓果红",en:"BERRY · EDITORIAL",colors:["#8E2230","#CA998A","#F7E0D8","#5B3A2E"],labels:["莓果红","粉金日光","柔粉米白","书房木色"],bg:"#faf0ec",soft:"#f7e0d8",ink:"#33231f",primary:"#8e2230",accent:"#ca998a",deep:"#5b3a2e",muted:"#9c7f74"},
+ {id:"mint",name:"薄荷绿",en:"MINT · EDITORIAL",colors:["#F07A2A","#F2C230","#8EB39F","#2F6B52"],labels:["橘红","明黄","薄荷青绿","祖母绿"],bg:"#eef7f1",soft:"#ddefe4",ink:"#22332b",primary:"#2f6b52",accent:"#f07a2a",deep:"#1f4d3a",muted:"#718a7d"},
+ {id:"cobalt",name:"钴蓝橙",en:"COBALT · EDITORIAL",colors:["#2C4A8C","#F2B33D","#CC954F","#A95516"],labels:["钴蓝","暖鹅黄","琥珀橙","陶土橙"],bg:"#fdf6e3",soft:"#f7ead0",ink:"#2a2f3a",primary:"#2c4a8c",accent:"#a95516",deep:"#1e3566",muted:"#8a8268"},
+ {id:"lavender",name:"薰衣草紫",en:"LAVENDER · EDITORIAL",colors:["#F2C230","#C8327A","#A994D0","#533E8C"],labels:["鹅黄","玫红","浅薰衣草紫","深紫罗兰"],bg:"#f3effa",soft:"#e6def5",ink:"#2e2a3d",primary:"#533e8c",accent:"#c8327a",deep:"#3d2d68",muted:"#857ca3"},
+ {id:"french",name:"法式红",en:"FRENCH RED · EDITORIAL",colors:["#C8402F","#F6E6DA","#EC977C","#8F2E27"],labels:["法式正红","奶油白","珊瑚粉桃","陶土玫红"],bg:"#fbf0ea",soft:"#f6e6da",ink:"#33231f",primary:"#c8402f",accent:"#ec977c",deep:"#8f2e27",muted:"#9c7a6d"}
+];
+function magPaletteByPack(id){
+  if(!id||id.indexOf("mag-")!==0)return null;
+  var k=id.slice(4);
+  for(var i=0;i<MAG_PALETTES.length;i++)if(MAG_PALETTES[i].id===k)return MAG_PALETTES[i];
+  return null;
+}
 var THEMES=[
 {id:"jinlv",name:"剑龙山·山脊运动",scene:"年轻运动 · 时尚简约",cat:"高级简约",primary:"#14532d",deep:"#0a2e1f",accent:"#e86a2a",bg:"#ffffff",card:"#ffffff",text:"#1d2b23",muted:"#7c8a80",font:"hei",title:"bar",divider:"hill",cardStyle:"outline",deco:"mountains",keywords:"年轻运动 · 斜切线条 · 日出橙"},
 {id:"tianyuan",name:"峒那·清新田园",scene:"田园清新 · 河湾稻田",cat:"清新自然",primary:"#3e7d4e",deep:"#234d31",accent:"#c79a45",bg:"#fbfcf7",card:"#ffffff",text:"#2c3a2c",muted:"#71816e",font:"hei",title:"badge",divider:"dots",cardStyle:"soft",deco:"rice"},
@@ -1494,7 +1511,14 @@ var THEMES=[
 {id:"jieqing",name:"峒那·演出热闹",scene:"演出场次 · 节庆喜庆",cat:"节日喜庆",primary:"#a63a2e",deep:"#5c2e28",accent:"#c49a4a",bg:"#fdfcfa",card:"#ffffff",text:"#42241e",muted:"#96705f",font:"hei",title:"badge",divider:"drum",cardStyle:"topbar",deco:"diamonds",keywords:"演出热闹 · 场次突出 · 铜鼓纹"},
 {id:"senxi",name:"伏那·深墨秘境",scene:"神秘探险 · 幽静留白",cat:"夜晚氛围",primary:"#123c2c",deep:"#061f16",accent:"#57b894",bg:"#edf3ef",card:"#fbfdfc",text:"#22352c",muted:"#71857a",font:"hei",title:"center",divider:"line",cardStyle:"outline",deco:"bamboo",keywords:"深墨绿 · 雾气光束 · 探险"},
 {id:"ziteng",name:"紫藤花语",scene:"浪漫打卡 · 梦幻",cat:"夜晚氛围",primary:"#7a5aa8",deep:"#4c3573",accent:"#c4a8e8",bg:"#f7f3fc",card:"#ffffff",text:"#38304a",muted:"#85789e",font:"hei",title:"center",divider:"star",cardStyle:"soft",deco:"petals"},
-{id:"ningmeng",name:"柠檬夏日",scene:"夏日市集 · 明快",cat:"节日喜庆",primary:"#d9a40f",deep:"#9a7206",accent:"#5aa83c",bg:"#fdfbe9",card:"#ffffff",text:"#403a20",muted:"#8f875c",font:"hei",title:"underline",divider:"dots",cardStyle:"tint",deco:"suncloud"}
+{id:"ningmeng",name:"柠檬夏日",scene:"夏日市集 · 明快",cat:"节日喜庆",primary:"#d9a40f",deep:"#9a7206",accent:"#5aa83c",bg:"#fdfbe9",card:"#ffffff",text:"#403a20",muted:"#8f875c",font:"hei",title:"underline",divider:"dots",cardStyle:"tint",deco:"suncloud"},
+{id:"mag-coral",name:"杂志·珊瑚红",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#d14139",deep:"#2b211c",accent:"#ac7562",bg:"#fdf3e7",card:"#ffffff",text:"#4a3a32",muted:"#9a7d6d",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 珊瑚红 · 色带谱系"},
+{id:"mag-sky",name:"杂志·晴空蓝",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#25416c",deep:"#1e2a38",accent:"#62a2d8",bg:"#eef4fb",card:"#ffffff",text:"#33465c",muted:"#7186a0",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 晴空蓝 · 色带谱系"},
+{id:"mag-berry",name:"杂志·莓果红",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#8e2230",deep:"#33231f",accent:"#ca998a",bg:"#faf0ec",card:"#ffffff",text:"#4a3530",muted:"#9c7f74",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 莓果红 · 色带谱系"},
+{id:"mag-mint",name:"杂志·薄荷绿",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#2f6b52",deep:"#22332b",accent:"#f07a2a",bg:"#eef7f1",card:"#ffffff",text:"#33473c",muted:"#718a7d",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 薄荷绿 · 色带谱系"},
+{id:"mag-cobalt",name:"杂志·钴蓝橙",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#2c4a8c",deep:"#2a2f3a",accent:"#a95516",bg:"#fdf6e3",card:"#ffffff",text:"#3d4356",muted:"#8a8268",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 钴蓝橙 · 色带谱系"},
+{id:"mag-lavender",name:"杂志·薰衣草紫",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#533e8c",deep:"#2e2a3d",accent:"#c8327a",bg:"#f3effa",card:"#ffffff",text:"#423d5c",muted:"#857ca3",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 薰衣草紫 · 色带谱系"},
+{id:"mag-french",name:"杂志·法式红",scene:"电子杂志 · 色带编号卡",cat:"高级简约",primary:"#c8402f",deep:"#33231f",accent:"#ec977c",bg:"#fbf0ea",card:"#ffffff",text:"#4a3530",muted:"#9c7a6d",font:"song",title:"num",divider:"line",cardStyle:"soft",deco:"line",keywords:"杂志风 · 法式红 · 色带谱系"}
 ];
 var THEME_CATS=["全部","节日喜庆","清新自然","高级简约","夜晚氛围"];
 function themeById(id){
@@ -2464,6 +2488,26 @@ function v712Design(D,a,project){
     D.titleWeight=300;D.secWeight=400;
     if(!D.titleSpacing||D.titleSpacing==="0")D.titleSpacing=".15em";
   }
+  /* 杂志七色压轴：用户点选杂志风格包时整套 Editorial 版式生效，不被配方/项目色冲掉 */
+  var _mag=(a&&typeof magPaletteByPack==="function")?magPaletteByPack(a.stylePack):null;
+  if(_mag){
+    D.mag=_mag;D.magIndex=MAG_PALETTES.indexOf(_mag);
+    D.align="left";D.titleAlign="left";D.capAlign="left";D.subAlign="left";
+    D.titleFont="song";D.titlePx=34;D.titleWeight=500;D.titleSpacing=".02em";
+    D.secWeight=700;D.secPx=19;D.quotePx=20;
+    D.sectionKind="mag-num";D.sectionCard=true;D.radius=18;D.imgRadius=14;
+    D.imgPos="before";D.skImgW="full";
+    D.quoteKind="magazine";D.infoKind="table";D.endingKind="small";
+    D.headKind="magazine";D.headField=false;D.noMotif=true;D.secMark=false;
+    D.motif="";D.sectionDeco="";D.dividerChars="";
+    D.vBg=_mag.bg;D.vSoft=_mag.soft;D.vDeep=_mag.ink;
+    D.vPrimary=_mag.primary;D.vAccent=_mag.accent;D.vGold=_mag.accent;
+    D.bodyColor="#4a4a4a";D.forceInk=false;
+    D.pagePad=22;D.pageTop=28;D.pageBottom=30;
+    D.sectionTop=18;D.sectionBottom=10;
+    D.secOffset=null;D.bodyOffset=null;
+    D.recipeLabel="杂志·"+_mag.name+" · 色带谱系 · 编号卡";
+  }
   return D;
 }
 function designProject(a){
@@ -2701,6 +2745,16 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
   var mt=(idx===0?0:D.sectionTop),mb=D.sectionBottom; /* v7.17 首节不上叠边距，节距用8pt网格 */
   var num=plainDecorText(sec&&sec.numLabel!=null?sec.numLabel:("0"+(idx+1)).slice(-2));
   var numEd=forCopy?"":' data-edit="sec:'+idx+':num" contenteditable="true" spellcheck="false" title="点这里改序号，可清空"';
+  /* 杂志编号卡节题：大号宋体序号 + 发丝竖线 + 节题（卡片由 sectionCard 包） */
+  if(D.sectionKind==="mag-num"){
+    var _mn=num;
+    if(!_mn){var _c=0;try{(article.sections||[]).forEach(function(x,xi){if(xi<=idx&&(x.kind==="section"||x.kind==="heading")&&x.h&&x.h.trim())_c++;});}catch(e){}
+      _mn=("0"+Math.max(_c,1)).slice(-2);}
+    return '<div style="margin:'+(idx===0?2:6)+'px 0 10px;display:flex;align-items:flex-start;gap:14px;">'
+      +'<span style="font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:34px;line-height:1.1;font-weight:500;color:'+(D.vPrimary||t.primary)+';flex:none;">'+richText(_mn,t,forCopy)+'</span>'
+      +'<span style="display:block;width:1px;align-self:stretch;background:'+hexA(D.vPrimary||t.primary,.25)+';flex:none;"></span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+(D.vDeep||t.deep)+';line-height:1.5;letter-spacing:.02em;padding-top:5px;'+ex20+'">'+txt+'</span></div>';
+  }
   /* v7.13 taste: skip 01/02, decorative rules, eyebrows. Heading 24, grouped subtitle line 16 muted. */
   if(D.sectionKind==="ed-left"||D.sectionKind==="ed-center"||D.sectionKind==="ed-timeline"){
     var _lines=String(h||"").split("\n").filter(function(x){return x.trim()});
@@ -3347,12 +3401,29 @@ function buildArticleHTML(a,forCopy){
   var _eyeCss='margin:0 0 8px;text-align:'+D.titleAlign+';color:#333333;font-size:14px;letter-spacing:0;font-weight:600;';
   if(false&&a.eyebrow&&a.eyebrow.trim()&&!v57H(a,"eyebrow"))head+='<p'+edAttr("eyebrow",forCopy)+(a.eyebrow?"":' class="v3-ph" data-ph="1"')+' style="'+_eyeCss+styleExtra(FS.eyebrow,13)+'">'+(a.eyebrow?richText(a.eyebrow,t,forCopy):"眉题（点这里写）")+'</p>';
   var _titleFont=(D.titleFont&&FONTS[D.titleFont])?FONTS[D.titleFont].stack:f;
+  if(D.mag){
+    var _eyeTxt=(a.eyebrow&&a.eyebrow.trim()&&!v57H(a,"eyebrow"))?null:D.mag.en;
+    head+='<p'+(_eyeTxt?"":edAttr("eyebrow",forCopy))+' style="margin:0 0 12px;text-align:left;color:'+D.mag.primary+';font-size:11px;letter-spacing:.32em;font-weight:600;">'
+      +(_eyeTxt?esc(_eyeTxt):richText(a.eyebrow,t,forCopy))+'</p>';
+  }
   var _strip=(D.headField===false)?"":motifStripSVG(D,44);
   if(_strip)head+='<section style="background:'+(D.vDeep||"#111827")+';border-radius:8px;padding:16px;margin:0 0 16px;"><div style="margin:0 0 16px;">'+_strip+'</div>';
   if(!v57H(a,"title"))head+='<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+D.titleAlign+';font-family:'+_titleFont+';font-size:'+(D.titlePx||26)+'px;line-height:1.35;font-weight:'+(D.titleWeight||300)+';letter-spacing:'+(D.titleSpacing||".15em")+';color:'+(_strip?'#ffffff':(D.vDeep||'#333333'))+';'+((_strip||D.forceInk)?styleExtra(FS.title,25).replace(/color:[^;]+;/g,""):styleExtra(FS.title,25))+'">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';
   var _subCss='margin:8px 0 0;text-align:'+(D.subAlign||D.titleAlign)+';font-size:16px;color:'+(_strip?'rgba(255,255,255,.82)':(D.bodyColor==='#f1f1f1'?'#f1f1f1':'#6b7280'))+';line-height:1.75;';
   if(a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))head+='<p'+edAttr("subtitle",forCopy)+(a.subtitle?"":' class="v3-ph" data-ph="1"')+' style="'+_subCss+((_strip||D.forceInk)?styleExtra(FS.subtitle,15).replace(/color:[^;]+;/g,""):styleExtra(FS.subtitle,15))+'">'+richText(a.subtitle||"副标题（点这里写）",t,forCopy)+'</p>';
   if(_strip)head+='</section>'; /* v7.14 expressive brand field close */
+  if(D.mag){
+    head+='<div style="margin:22px 0 0;">'
+      +'<div style="display:flex;justify-content:space-between;font-size:11px;color:'+D.mag.muted+';letter-spacing:.18em;margin-bottom:8px;"><span>色带谱系</span><span>COLOR RIBBON</span></div>'
+      +'<div style="display:flex;height:14px;border-radius:3px;overflow:hidden;">'
+      +D.mag.colors.map(function(c){return '<span style="flex:1;background:'+c+';"></span>';}).join("")
+      +'</div>'
+      +'<div style="display:flex;justify-content:space-between;margin-top:9px;">'
+      +D.mag.colors.map(function(c,i){
+          return '<span style="font-size:11px;color:'+D.mag.muted+';line-height:1.6;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c+';margin-right:5px;vertical-align:-1px;"></span>'+c.toUpperCase()+'<br>'+D.mag.labels[i]+'</span>';
+        }).join("")
+      +'</div></div>';
+  }
   /* v7.10 不自动塞分隔线：只有用户明确写了分割文字才显示，想加去素材加分割线 */
   if(a.dividerText&&a.dividerText.trim()&&!v57H(a,"dividerText"))head+=dividerHTML(t,null,forCopy,"dividerText",a);
   if(a.intro&&a.intro.trim()&&!v57H(a,"intro")){
@@ -3416,7 +3487,9 @@ function buildArticleHTML(a,forCopy){
       bodyHtml+=paras(sec.body,t,null,"sec:"+i+":body",sec.bodyStyle,forCopy);
     }
     inner=titleHtml+(D.imgPos==="after"?(bodyHtml+imgHtml):(imgHtml+bodyHtml));
-    if(D.sectionCard&&kind==="section")
+    if(D.sectionCard&&kind==="section"&&D.mag)
+      inner='<section style="background:rgba(255,255,255,.78);border:1px solid '+hexA(D.vPrimary,.14)+';border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.05);padding:18px 18px 4px;margin:16px 0;">'+inner+'</section>';
+    else if(D.sectionCard&&kind==="section")
       inner='<section style="background:'+(D.visual==="dongna"?"rgba(255,255,255,.85)":t.card)+';border:1px solid '+hexA(D.vPrimary||t.primary,.2)+';border-radius:'+D.radius+'px;'+(D.visual==="jianlong"?"box-shadow:6px 6px 0 "+hexA(D.vAccent,.75)+";margin-right:6px;":D.visual==="funa"?"box-shadow:none;":"box-shadow:0 4px 18px rgba(0,0,0,.06);")+'padding:16px 16px 0;margin:16px 0;">'+inner+'</section>';
     else if(false&&D.skeleton==="timeline"&&kind==="section")
       inner='<section style="border-left:2px solid '+hexA(t.primary,.28)+';padding-left:16px;margin-left:8px;">'+inner+'</section>';
@@ -3427,11 +3500,12 @@ function buildArticleHTML(a,forCopy){
     var qExtra=styleExtra(FS.quote,17),qMarkExtra=styleExtra(FS.quoteMark,16);
     if(qDark){qExtra=qExtra.replace(/color:[^;]+;/g,"");qMarkExtra=qMarkExtra.replace(/color:[^;]+;/g,"");}
     var _qBg=qDark?(D.vDeep||"#111827"):(qMin?"transparent":(D.vSoft||'#f3f4f6'));
-    var _qCss=qDark?('background:'+_qBg+';border-radius:8px;padding:16px;')
+    var _qCss=D.mag?('border-top:1px solid '+hexA(D.vPrimary,.3)+';border-bottom:1px solid '+hexA(D.vPrimary,.3)+';padding:20px 10px;')
+      :qDark?('background:'+_qBg+';border-radius:8px;padding:16px;')
       :qMin?('border-top:1px solid '+hexA(D.vPrimary||t.primary,.3)+';border-bottom:1px solid '+hexA(D.vPrimary||t.primary,.3)+';padding:16px 8px;')
       :D.quoteKind==="magazine"||D.quoteKind==="editorial"?('padding:8px 0;')
       :('background:'+_qBg+';border-left:4px solid '+(D.vAccent||t.accent)+';border-radius:8px;padding:16px;');
-    var q='<section style="margin:24px 0;'+_qCss+'text-align:'+(D.align==="center"?"center":"left")+';'+cardCss(FS.quote)+'">'
+    var q='<section style="margin:24px 0;'+_qCss+'text-align:'+((D.mag||D.align==="center")?"center":"left")+';'+cardCss(FS.quote)+'">'
       +(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:'+(D.quotePx||18)+'px;line-height:1.7;color:'+(qDark?'#ffffff':(D.vDeep||'#333333'))+';font-weight:400;letter-spacing:.03em;'+qExtra+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')
       +'</section>';
     h+=blockWrap("quote",q);
@@ -3457,7 +3531,8 @@ function buildArticleHTML(a,forCopy){
     if(a.infoTitle&&a.infoTitle.trim()&&!v57H(a,"infoTitle")){
       infoTitleHtml='<div style="margin-bottom:14px;text-align:'+D.titleAlign+';"><span style="font-size:13px;font-weight:800;color:'+hexA(t.primary,.85)+';letter-spacing:.3em;'+styleExtra(FS.infoTitle,16)+'">— '+(forCopy?richText(a.infoTitle.trim(),t,true):'<span'+edAttr("infoTitle",false)+' title="点这里改卡片标题，清空可隐藏">'+richText(a.infoTitle.trim(),t,false)+'</span>')+'</span></div>';
     }
-    var _infoCss=(D.infoKind==="plain")?('margin:16px 0 0;padding:0;'):('margin:24px 0 0;background:'+(D.vSoft||"#f1f1f1")+';border-top:4px solid '+(D.vPrimary||t.primary)+';border-radius:8px;padding:16px 16px 8px;');
+    var _infoCss=D.mag?('margin:24px 0 0;background:rgba(255,255,255,.78);border:1px solid '+hexA(D.vPrimary,.14)+';border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.05);padding:18px 18px 8px;')
+      :(D.infoKind==="plain")?('margin:16px 0 0;padding:0;'):('margin:24px 0 0;background:'+(D.vSoft||"#f1f1f1")+';border-top:4px solid '+(D.vPrimary||t.primary)+';border-radius:8px;padding:16px 16px 8px;');
     /* v8.7 信息框接入智能文本框：框色、纹理、圆角跟随风格与项目 */
     if(a.smartBox&&!a.smartBoxOff)_infoCss+=cardCss(a.smartBox)+'padding:16px 18px;margin:24px 0 0;';
     h+=blockWrap("info",'<section style="'+_infoCss+'">'+infoTitleHtml+rows+'</section>');
@@ -3473,6 +3548,13 @@ function buildArticleHTML(a,forCopy){
     else if(D.endingKind==="small"){var _es=motifStripSVG(D,24);e+='<div style="margin-top:24px;">'+(_es?'<div style="margin-bottom:8px;">'+_es+'</div>':"")+endP+'</div>';}
     else e+=endP;
     h+=blockWrap("ending",e);
+  }
+  if(D.mag){
+    var _dots=MAG_PALETTES.map(function(m,i){
+      return '<span style="display:inline-block;width:'+(i===D.magIndex?'18':'7')+'px;height:7px;border-radius:4px;background:'+(i===D.magIndex?D.mag.primary:hexA(D.mag.primary,.3))+';margin:0 3px;vertical-align:middle;"></span>';
+    }).join("");
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:30px;padding-top:16px;border-top:1px solid '+hexA(D.mag.primary,.2)+';font-size:10px;letter-spacing:.28em;color:'+D.mag.muted+';">'
+      +'<span>EDITORIAL CARDS</span><span>'+_dots+'</span><span>NO. 0'+(D.magIndex+1)+'</span></div>';
   }
   h+='</section>';
   return h;
@@ -6334,7 +6416,7 @@ function smartProjectNow(){
     ?globalProject:((typeof article!=="undefined"&&article.scenic)||"general");
 }
 
-/* ===== v7.10 风格扩量：每项目 9 套完整风格（排版骨架×装饰样式×背景色/纹理×配色成套）
+/* ===== v7.10 风格扩量：每项目 16 套完整风格（排版骨架×装饰样式×背景色/纹理×配色成套）
    点卡即换、文字不丢；按文章题材推荐置顶；装饰与背景也可单独换 ===== */
 var DECOR_STYLES=[
  {id:"proj",name:"项目默认",motif:"",divider:""},
@@ -6364,7 +6446,14 @@ var BG_STYLES=[
  {id:"diamondbg",name:"壮锦菱纹",bg:{type:"pattern",color:"#fffaf0",size:"32px 32px",value:"repeating-linear-gradient(45deg,rgba(179,39,30,.06) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(199,154,69,.08) 0 2px,transparent 2px 16px)"},sw:"repeating-linear-gradient(45deg,rgba(179,39,30,.25) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(199,154,69,.3) 0 2px,transparent 2px 8px),#fffaf0"},
  {id:"wavebg",name:"溪流横纹",bg:{type:"pattern",color:"#eef6f3",size:"36px 18px",value:"repeating-linear-gradient(0deg,rgba(12,95,90,.10) 0 2px,transparent 2px 9px)"},sw:"repeating-linear-gradient(0deg,rgba(12,95,90,.3) 0 2px,transparent 2px 6px),#eef6f3"},
  {id:"sunset",name:"夕照渐变",bg:{type:"gradient",value:"linear-gradient(180deg,#fff3e2,#fffaf3 340px,#ffffff)"},sw:"linear-gradient(180deg,#ffd9ae,#fffaf3)"},
- {id:"mist",name:"晨雾渐变",bg:{type:"gradient",value:"linear-gradient(180deg,#e3ede7,#f4f8f5 360px,#ffffff)"},sw:"linear-gradient(180deg,#b9d2c4,#f4f8f5)"}
+ {id:"mist",name:"晨雾渐变",bg:{type:"gradient",value:"linear-gradient(180deg,#e3ede7,#f4f8f5 360px,#ffffff)"},sw:"linear-gradient(180deg,#b9d2c4,#f4f8f5)"},
+ {id:"magbg-coral",name:"杂志珊瑚纸",bg:{type:"color",value:"#fdf3e7"},sw:"#fdf3e7"},
+ {id:"magbg-sky",name:"杂志晴空纸",bg:{type:"color",value:"#eef4fb"},sw:"#eef4fb"},
+ {id:"magbg-berry",name:"杂志莓果纸",bg:{type:"color",value:"#faf0ec"},sw:"#faf0ec"},
+ {id:"magbg-mint",name:"杂志薄荷纸",bg:{type:"color",value:"#eef7f1"},sw:"#eef7f1"},
+ {id:"magbg-cobalt",name:"杂志钴蓝纸",bg:{type:"color",value:"#fdf6e3"},sw:"#fdf6e3"},
+ {id:"magbg-lavender",name:"杂志薰衣草纸",bg:{type:"color",value:"#f3effa"},sw:"#f3effa"},
+ {id:"magbg-french",name:"杂志法式纸",bg:{type:"color",value:"#fbf0ea"},sw:"#fbf0ea"}
 ];
 function bgStyleById(id){for(var i=0;i<BG_STYLES.length;i++)if(BG_STYLES[i].id===id)return BG_STYLES[i];return null}
 var STYLE_PACKS={
@@ -6413,6 +6502,16 @@ var STYLE_PACKS={
   {id:"gn-notice",name:"克制公告",desc:"极简留白 · 无装饰 · 通知专用",base:"fashion",skeleton:"minimal",theme:"jijian",bg:"white",decor:"none",genres:["notice"],d:{align:"left",titleAlign:"left",sectionKind:"sk-underline",quoteKind:"minimal",radius:4,imgRadius:4}}
  ]
 };
+/* 杂志七色风格包：三项目+通用都能选，点卡即换 */
+Object.keys(STYLE_PACKS).forEach(function(pk){
+  MAG_PALETTES.forEach(function(m){
+    STYLE_PACKS[pk].push({id:"mag-"+m.id,name:"杂志·"+m.name,
+      desc:"电子杂志 · 色带谱系 · 编号卡 · 宋体大标题",base:"magazine",skeleton:"magazine",
+      theme:"mag-"+m.id,bg:"magbg-"+m.id,decor:"line",
+      genres:["show","festival","scenery","food","family","adventure","night","notice"],
+      d:{titleAlign:"left",mag:m.id}});
+  });
+});
 function stylePackById(id){
   if(!id)return null;
   var keys=Object.keys(STYLE_PACKS);
@@ -6453,6 +6552,16 @@ function applyStylePack(id){
   if(article.fieldStyles.quoteMark)article.fieldStyles.quoteMark.color=accent;
   (article.sections||[]).forEach(function(sec){
     sec.hStyle=Object.assign({},sec.hStyle,{color:deep});});
+  var _magPack=magPaletteByPack(pack.id);
+  if(_magPack){
+    article.fieldStyles.title=Object.assign({},article.fieldStyles.title,
+      {font:"song",fontPx:34,weight:500,bold:false,letterSpacing:0.7,color:_magPack.ink,align:"left"});
+    article.fieldStyles.subtitle=Object.assign({},article.fieldStyles.subtitle,
+      {letterSpacing:0,align:"left"});
+    (article.sections||[]).forEach(function(sec){
+      sec.hStyle=Object.assign({},sec.hStyle,{fontPx:19,weight:700,bold:true,letterSpacing:0,color:_magPack.ink});});
+    if(article.baseStyle)article.baseStyle.pageMargin=22;
+  }
   renderSmartStyleCards();renderThemes();syncArticleForm();updatePreview();saveDrafts();
   if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
   toast("已换「"+projectName(project)+"·"+pack.name+"」完整风格（"+pack.desc+"），文字没动。装饰和背景还能在下面单独换，点「还原美化前」可退回。",5200);
@@ -6534,6 +6643,7 @@ function renderSmartStyleCards(){
       +'<div style="font-size:9px;letter-spacing:2px;color:'+smartSafeColor(t.accent,cardBg,3.2)+';font-weight:700;text-align:'+align+';">'
       +(rec?"★ 推荐 · ":"")+(dec&&dec.motif?dec.motif:projectName(project))+'</div>'
       +'<div style="font-size:16px;font-weight:800;color:'+smartSafeColor(t.deep,cardBg,4.5)+';line-height:1.35;margin:3px 0 5px;text-align:'+align+';">山水之间</div>'
+      +(pack.id.indexOf("mag-")===0?'<div style="display:flex;height:8px;border-radius:2px;overflow:hidden;margin:0 0 6px;">'+magPaletteByPack(pack.id).colors.map(function(c){return '<span style="flex:1;background:'+c+';"></span>';}).join("")+'</div>':'')
       +'<div style="height:3px;border-radius:2px;background:'+t.primary+';width:55%;margin:0 '+(align==="center"?"auto":"0")+' 4px;"></div>'
       +'<div style="height:3px;border-radius:2px;background:'+t.muted+';opacity:.55;width:88%;margin:0 '+(align==="center"?"auto":"0")+' 3px;"></div>'
       +'<div style="height:3px;border-radius:2px;background:'+t.muted+';opacity:.4;width:72%;margin:0 '+(align==="center"?"auto":"0")+' 7px;"></div>'

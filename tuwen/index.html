@@ -929,6 +929,12 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <p class="hint" style="margin-bottom:6px">先选风格（结合当前项目配色），导入按这个风格排；已有文章点风格卡立即切换，文字不丢。</p>
           <div id="docxStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
           <button class="btn gold" id="importDocxBtn" type="button" style="width:100%">📄 导入 Word 文档 · 智能排版</button>
+          <div class="btnrow" style="margin-top:8px;align-items:center">
+            <button class="btn small" type="button" data-cycle-skeleton="1" style="flex:1">⇄ 换个版式（骨架）</button>
+            <span class="hint" data-skeleton-name style="margin:0">当前版式：经典居中</span>
+          </div>
+          <p class="hint" style="margin-top:6px"><b>生成逻辑：项目定位 × 文章内容 → 生成风格。</b>项目定气质（剑龙山运动时尚 / 峒那田园壮锦 / 伏那神秘秘境的配色、字体、装饰），文章内容定版式骨架与视觉重点（题材、结构、长短、情绪），两者叠加生成，不是只换颜色、也不是同一骨架。6 套骨架轮换，不满意点「换个版式」一键换，文字不丢。</p>
+          <p class="hint" data-gen-logic style="margin-top:4px;color:var(--deep,#14503a);font-weight:700"></p>
           <input type="file" id="importDocxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
           <div class="divider-line"></div>
           <p class="hint">看到好看的设计页，粘贴链接直接导入进来改。标题、段落、小标题、图片、配色会转成可编辑的文章。导入会替换当前文章，可按 Ctrl+Z 退回。</p>
@@ -1110,7 +1116,12 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
         <div class="sec-title">美化风格（三选一，点卡立即切换）</div>
         <div id="beautifyStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
         <button class="btn gold big-action" id="beautifyBtn">一键美化全文</button>
-        <p class="hint">按选的风格智能定字体、字号、行高和色彩搭配；太长的段落自动拆开、重点词句变色加粗、空行标点收拾干净。规则都在工具里，不用联网。</p>
+        <div class="btnrow" style="margin-top:8px;align-items:center">
+          <button class="btn small" type="button" data-cycle-skeleton="1" style="flex:1">⇄ 换个版式（骨架）</button>
+          <span class="hint" data-skeleton-name style="margin:0">当前版式：经典居中</span>
+        </div>
+        <p class="hint"><b>生成逻辑：项目定位 × 文章内容 → 生成风格。</b>项目定气质配色字体装饰，内容（题材/结构/长短/情绪）定骨架与视觉重点，叠加生成。太长的段落自动拆开、重点词句变色加粗。规则都在工具里，不用联网。</p>
+        <p class="hint" data-gen-logic style="color:var(--deep,#14503a);font-weight:700"></p>
         <div class="btnrow">
           <button class="btn small" id="loadMessy">载入乱排版示例</button>
           <button class="btn small" id="undoBeautify" disabled>还原美化前</button>
@@ -2044,6 +2055,27 @@ function styleExtra(style,baseSize){
 }
 
 /* v7.5 设计令牌：三风格独立设计语言（对齐/标题/分隔/金句/卡片/圆角/间距），克制装饰、留白分级 */
+/* v7.8 智能排版多骨架：开头/节标题/金句/信息卡/图片位/结尾成套变体，版式一眼可辨 */
+var SKELETONS=[
+ {id:"classic",name:"经典居中",desc:"居中标题 · 序号节题 · 图片在文前 · 柔和金句卡",
+  head:"classic",sec:null,quote:null,info:"card",imgPos:"before",imgW:null,ending:"classic"},
+ {id:"poster",name:"海报大字",desc:"色块大标题区 · 药丸节题 · 深色金句 · 信息表格 · 满幅图",
+  head:"poster",sec:"sk-badge",quote:"dark",info:"table",imgPos:"before",imgW:"full",imgRadius:4,ending:"pill",
+  align:"left",titleAlign:"left",capAlign:"left",radius:10,sectionTop:34},
+ {id:"magazine",name:"杂志专栏",desc:"宋体居中大留白 · 大序号节题 · 图在文后小一号 · 发丝线金句",
+  head:"magazine",sec:"sk-bignum",quote:"magazine",info:"plain",imgPos:"after",imgW:"lg",imgRadius:2,ending:"small",
+  align:"center",titleAlign:"center",radius:2,pageTop:46,sectionTop:46},
+ {id:"card",name:"卡片流",desc:"标题卡 · 每节一张卡 · 图片圆角 · 信息虚线卡",
+  head:"card",sec:"sk-bar",quote:"card",info:"dashed",imgPos:"before",imgW:null,imgRadius:16,ending:"card",
+  align:"left",titleAlign:"left",capAlign:"left",radius:16,sectionTop:26,sectionCard:true},
+ {id:"timeline",name:"时间线",desc:"左竖线串节 · 圆点序号 · 标签信息行 · 图文交替感",
+  head:"timeline",sec:"sk-timeline",quote:"fashion",info:"chip",imgPos:"after",imgW:"lg",imgRadius:10,ending:"left",
+  align:"left",titleAlign:"left",capAlign:"left",radius:10,sectionTop:32},
+ {id:"minimal",name:"极简留白",desc:"无装饰 · 发丝线节题 · 小图居中 · 信息纯文字行",
+  head:"minimal",sec:"sk-underline",quote:"minimal",info:"plain",imgPos:"after",imgW:"md",imgRadius:6,ending:"small",
+  align:"center",titleAlign:"center",radius:6,pageTop:48,sectionTop:44,dividerChars:""}
+];
+function skeletonById(id){for(var i=0;i<SKELETONS.length;i++)if(SKELETONS[i].id===id)return SKELETONS[i];return SKELETONS[0];}
 var ACTIVE_DESIGN=null;
 function hexA(hex,a){
   var m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return hex;
@@ -2094,6 +2126,28 @@ function designFor(a,t){
   /* v7.6 内容题材视觉：装饰随文章内容变（手动切换风格时清除） */
   var cv=a&&a.contentVisual;
   if(cv&&cv.deco){D.sectionDeco=cv.deco;if(project==="general")D.dividerChars=cv.divider;}
+  /* v7.8 骨架覆盖：开头/节题/金句/信息/图片位/结尾成套换 */
+  var sk=skeletonById(a&&a.skeleton);
+  D.skeleton=sk.id;D.skeletonName=sk.name;
+  D.headKind=sk.head;D.infoKind=sk.info;D.imgPos=sk.imgPos;D.skImgW=sk.imgW;
+  D.endingKind=sk.ending;D.sectionCard=!!sk.sectionCard;
+  if(sk.sec)D.sectionKind=sk.sec;
+  if(sk.quote)D.quoteKind=sk.quote;
+  ["align","titleAlign","capAlign","radius","pageTop","sectionTop"].forEach(function(k){
+    if(sk[k]!=null)D[k]=sk[k];
+  });
+  if(sk.imgRadius!=null)D.imgRadius=sk.imgRadius;
+  if(sk.dividerChars!=null)D.dividerChars=sk.dividerChars;
+  /* v7.8 项目定位压轴：骨架定结构，项目气质（对齐/装饰/圆角倾向）不被骨架抹掉 */
+  if(project==="jianlong"){D.titleAlign="left";D.sectionDeco="▲ ▲ ▲";
+    if(sk.id!=="minimal")D.dividerChars="▲ ▲ ▲";D.radius=Math.min(D.radius,10);}
+  else if(project==="dongna"){D.titleAlign="center";
+    D.sectionDeco=(id==="fashion"?"◎ ◉ ◎":"❦ ❦ ❦");
+    if(sk.id!=="minimal")D.dividerChars=(id==="fresh"?"❦ ❦ ❦":(id==="fashion"?"◎ ◉ ◎ ◉ ◎":"◆ ◎ ◆"));
+    D.radius=Math.max(D.radius,12);}
+  else if(project==="funa"){D.titleAlign="center";D.sectionDeco="∿ ∿ ∿";
+    if(sk.id!=="minimal")D.dividerChars="∿ ∿ ∿";D.radius=Math.min(D.radius,6);}
+  if(cv&&cv.deco&&project==="general")D.sectionDeco=cv.deco;
   return D;
 }
 function paras(s,t,align,editKey,style,forCopy){
@@ -2126,6 +2180,31 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
   var mt=D.sectionTop,mb=D.sectionBottom;
   var num=plainDecorText(sec&&sec.numLabel!=null?sec.numLabel:("0"+(idx+1)).slice(-2));
   var numEd=forCopy?"":' data-edit="sec:'+idx+':num" contenteditable="true" spellcheck="false" title="点这里改序号，可清空"';
+  if(D.sectionKind==="sk-badge"){
+    return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span style="display:inline-block;background:'+t.deep+';color:#ffffff;font-size:12px;font-weight:800;letter-spacing:.18em;padding:5px 12px;border-radius:999px;vertical-align:middle;">'+richText(num,t,forCopy)+'</span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:20px;font-weight:800;color:'+t.deep+';line-height:1.4;margin-left:10px;vertical-align:middle;'+ex20+'">'+txt+'</span></div>';
+  }
+  if(D.sectionKind==="sk-bignum"){
+    return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
+      +'<div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:'+hexA(t.accent,.9)+';line-height:1;margin-bottom:6px;">'+richText(num,t,forCopy)+'</div>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';letter-spacing:.08em;line-height:1.5;'+ex20+'">'+txt+'</span>'
+      +'<div style="width:36px;border-top:1px solid '+hexA(t.primary,.4)+';margin:12px auto 0;"></div></div>';
+  }
+  if(D.sectionKind==="sk-bar"){
+    return '<div style="margin:6px 0 '+mb+'px;display:flex;align-items:center;gap:10px;">'
+      +'<span style="display:inline-block;width:5px;height:22px;border-radius:3px;background:'+t.accent+';"></span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.4;'+ex20+'">'+txt+'</span>'
+      +'<span style="font-size:11px;font-weight:700;letter-spacing:.2em;color:'+hexA(t.primary,.6)+';">'+richText(num,t,forCopy)+'</span></div>';
+  }
+  if(D.sectionKind==="sk-timeline"){
+    return '<div style="margin:'+mt+'px 0 '+mb+'px;position:relative;padding-left:26px;">'
+      +'<span style="position:absolute;left:0;top:2px;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:'+t.primary+';color:#ffffff;font-size:10px;font-weight:800;">'+richText(num,t,forCopy)+'</span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.4;'+ex20+'">'+txt+'</span></div>';
+  }
+  if(D.sectionKind==="sk-underline"){
+    return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:700;color:'+t.deep+';letter-spacing:.1em;border-bottom:1px solid '+hexA(t.primary,.45)+';padding-bottom:7px;line-height:1.6;'+ex20+'">'+txt+'</span></div>';
+  }
   if(D.sectionKind==="fresh"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
       +'<div style="font-size:10px;letter-spacing:.5em;color:'+hexA(t.primary,.75)+';font-weight:700;margin-bottom:8px;">'+richText(num,t,forCopy)+'</div>'
@@ -2719,8 +2798,21 @@ function buildArticleHTML(a,forCopy){
   if((a.eyebrow||!forCopy)&&!v57H(a,"eyebrow"))head+='<p'+edAttr("eyebrow",forCopy)+(a.eyebrow?"":' class="v3-ph" data-ph="1"')+' style="margin:0 0 14px;text-align:'+D.titleAlign+';color:'+hexA(t.primary,.82)+';font-size:11px;letter-spacing:.42em;font-weight:700;'+styleExtra(FS.eyebrow,13)+'">'+(a.eyebrow?richText(a.eyebrow,t,forCopy):"眉题（点这里写）")+'</p>';
   if(!v57H(a,"title"))head+='<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+D.titleAlign+';font-family:'+f+';font-size:26px;line-height:1.38;font-weight:800;letter-spacing:.01em;color:'+t.deep+';'+styleExtra(FS.title,25)+'">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';
   if((a.subtitle||!forCopy)&&!v57H(a,"subtitle"))head+='<p'+edAttr("subtitle",forCopy)+(a.subtitle?"":' class="v3-ph" data-ph="1"')+' style="margin:14px 0 0;text-align:'+D.titleAlign+';font-size:14.5px;color:'+t.muted+';line-height:1.75;'+styleExtra(FS.subtitle,15)+'">'+richText(a.subtitle||"副标题（点这里写）",t,forCopy)+'</p>';
-  if(!v57H(a,"dividerText"))head+=dividerHTML(t,null,forCopy,"dividerText",a);
-  if(!v57H(a,"intro"))head+=paras(a.intro,t,null,"intro",FS.intro,forCopy);
+  if(D.headKind!=="minimal"&&!v57H(a,"dividerText"))head+=dividerHTML(t,null,forCopy,"dividerText",a);
+  if(!v57H(a,"intro")){
+    var introHtml=paras(a.intro,t,null,"intro",FS.intro,forCopy);
+    if(D.headKind==="magazine"||D.headKind==="timeline")
+      introHtml='<section style="border-left:3px solid '+hexA(t.accent,.75)+';padding:2px 0 2px 16px;margin:6px 0 10px;">'+introHtml+'</section>';
+    head+=introHtml;
+  }
+  if(D.headKind==="poster")
+    head='<section style="background:linear-gradient(150deg,'+hexA(t.primary,.13)+','+hexA(t.accent,.13)+');border-left:6px solid '+t.accent+';border-radius:6px;padding:26px 22px 14px;margin-bottom:26px;">'+head+'</section>';
+  else if(D.headKind==="card")
+    head='<section style="background:'+t.card+';border:1px solid '+hexA(t.primary,.16)+';border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.07);padding:28px 24px 14px;margin-bottom:26px;">'+head+'</section>';
+  else if(D.headKind==="magazine")
+    head='<div style="border-top:2px solid '+t.deep+';border-bottom:1px solid '+hexA(t.primary,.35)+';padding:6px 0;margin-bottom:8px;"></div>'+head;
+  else if(D.headKind==="timeline")
+    head='<section style="border-left:3px solid '+hexA(t.primary,.5)+';padding:2px 0 2px 20px;margin-bottom:22px;">'+head+'</section>';
   if(a.topHidden){if(!forCopy)h+=blockWrap("top",'<div data-top-restore="1" title="点这里恢复标题区" style="margin:6px 0 14px;padding:12px;border:1.5px dashed '+t.accent+';border-radius:12px;text-align:center;font-size:13px;color:'+t.muted+';cursor:pointer;">标题区已删除，点这里恢复</div>');}
   else h+=blockWrap("top",head);
   a.sections.forEach(function(sec,i){
@@ -2736,32 +2828,52 @@ function buildArticleHTML(a,forCopy){
       h+=blockWrap("sec:"+i,inner);
       return;
     }
+    var titleHtml="",imgHtml="",bodyHtml="";
     if(kind==="section"||kind==="heading"){
-      if((sec.h||!forCopy)&&!v57H(a,"sec:"+i+":h"))inner+=sectionTitleHTML(t,sec.h,i,"sec:"+i+":h",sec.hStyle,forCopy,sec);
+      if((sec.h||!forCopy)&&!v57H(a,"sec:"+i+":h"))titleHtml+=sectionTitleHTML(t,sec.h,i,"sec:"+i+":h",sec.hStyle,forCopy,sec);
     }
     if((kind==="section"||kind==="image")&&!v57H(a,"sec:"+i+":img")){
       ensureImgs(sec);
       var wmap={full:"100%",lg:"85%",md:"65%",sm:"45%"};
-      var iw=wmap[sec.imgW]||"100%";
+      var effImgW=(D.skImgW&&(!sec.imgW||sec.imgW==="full"))?D.skImgW:sec.imgW;
+      var iw=wmap[effImgW]||"100%";
       var radius=sec.imgRound===false?"0":"12px";
       if(sec.imgs.length){
-        inner+=galleryHTML(t,sec.imgs,sec.imgLayout||"single",forCopy,function(j){
+        imgHtml+=galleryHTML(t,sec.imgs,sec.imgLayout||"single",forCopy,function(j){
           return 'data-img="'+i+'" data-imgidx="'+j+'" title="点图片加图/换排版"';
-        },sec.imgW,sec.imgRound,sec);
+        },effImgW,sec.imgRound,sec);
       }else if(!forCopy){
-        inner+='<div data-img="'+i+'" data-imgidx="0" title="点这里放照片，可多选" style="margin:0 auto 8px;width:'+iw+';min-height:168px;border-radius:'+radius+';background:linear-gradient(150deg,'+t.deep+','+t.primary+' 60%,'+t.accent+');color:rgba(255,255,255,.94);text-align:center;padding:38px 18px 30px;box-sizing:border-box;cursor:pointer;"><div style="font-size:30px;letter-spacing:6px;">▲ ▲ ▲</div>'+(sec.imgHint?'<div style="font-size:15px;font-weight:700;margin-top:12px;line-height:1.6;">📷 '+esc(sec.imgHint)+'</div>':'')+'<div style="font-size:13px;margin-top:8px;letter-spacing:.14em;">点这里上传插入照片（可多选）</div></div>';
+        imgHtml+='<div data-img="'+i+'" data-imgidx="0" title="点这里放照片，可多选" style="margin:0 auto 8px;width:'+iw+';min-height:168px;border-radius:'+radius+';background:linear-gradient(150deg,'+t.deep+','+t.primary+' 60%,'+t.accent+');color:rgba(255,255,255,.94);text-align:center;padding:38px 18px 30px;box-sizing:border-box;cursor:pointer;"><div style="font-size:30px;letter-spacing:6px;">▲ ▲ ▲</div>'+(sec.imgHint?'<div style="font-size:15px;font-weight:700;margin-top:12px;line-height:1.6;">📷 '+esc(sec.imgHint)+'</div>':'')+'<div style="font-size:13px;margin-top:8px;letter-spacing:.14em;">点这里上传插入照片（可多选）</div></div>';
       }
       if((sec.cap||!forCopy)&&!v57H(a,"sec:"+i+":cap")){
-        inner+='<p style="margin:2px 0 18px;text-align:'+D.capAlign+';font-size:12px;color:'+t.muted+';line-height:1.65;letter-spacing:.02em;'+styleExtra(sec.capStyle,13)+'">'+(forCopy?richText(plainDecorText(sec.capMark==null?"▲":sec.capMark),t,forCopy):'<span'+edAttr("sec:"+i+":capmark",false)+' title="点这里改图注标记，可清空">'+richText(plainDecorText(sec.capMark==null?"▲":sec.capMark),t,forCopy)+'</span>')+' <span'+edAttr("sec:"+i+":cap",forCopy)+(sec.cap?"":' class="v3-ph" data-ph="1"')+'>'+(sec.cap?richText(sec.cap,t,forCopy):"点这里写图注")+'</span></p>';
+        imgHtml+='<p style="margin:2px 0 18px;text-align:'+D.capAlign+';font-size:12px;color:'+t.muted+';line-height:1.65;letter-spacing:.02em;'+styleExtra(sec.capStyle,13)+'">'+(forCopy?richText(plainDecorText(sec.capMark==null?"▲":sec.capMark),t,forCopy):'<span'+edAttr("sec:"+i+":capmark",false)+' title="点这里改图注标记，可清空">'+richText(plainDecorText(sec.capMark==null?"▲":sec.capMark),t,forCopy)+'</span>')+' <span'+edAttr("sec:"+i+":cap",forCopy)+(sec.cap?"":' class="v3-ph" data-ph="1"')+'>'+(sec.cap?richText(sec.cap,t,forCopy):"点这里写图注")+'</span></p>';
       }
     }
     if((kind==="section"||kind==="para")&&!v57H(a,"sec:"+i+":body")){
-      inner+=paras(sec.body,t,null,"sec:"+i+":body",sec.bodyStyle,forCopy);
+      bodyHtml+=paras(sec.body,t,null,"sec:"+i+":body",sec.bodyStyle,forCopy);
     }
+    inner=titleHtml+(D.imgPos==="after"?(bodyHtml+imgHtml):(imgHtml+bodyHtml));
+    if(D.sectionCard&&kind==="section")
+      inner='<section style="background:'+t.card+';border:1px solid '+hexA(t.primary,.14)+';border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.06);padding:20px 20px 8px;margin:22px 0;">'+inner+'</section>';
+    else if(D.skeleton==="timeline"&&kind==="section")
+      inner='<section style="border-left:2px solid '+hexA(t.primary,.28)+';padding-left:20px;margin-left:9px;">'+inner+'</section>';
     h+=blockWrap("sec:"+i,inner);
   });
   if((a.quote&&a.quote.trim())||!forCopy){
-    var q='<section style="margin:36px 0;padding:26px 22px;text-align:'+(D.align==='left'?'left':'center')+';background:'+hexA(t.primary,.05)+';border-radius:'+D.radius+'px;'+(D.quoteKind==='fashion'?'border-left:3px solid '+t.accent+';':'')+(D.quoteKind==='magazine'?'border-top:1px solid '+hexA(t.primary,.25)+';border-bottom:1px solid '+hexA(t.primary,.25)+';background:transparent;':'')+cardCss(FS.quote)+'">'+(v57H(a,"quoteMark")?"":'<div style="color:'+hexA(t.accent,.9)+';font-size:16px;margin-bottom:10px;'+styleExtra(FS.quoteMark,16)+'">'+(forCopy?richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy):'<span'+edAttr("quoteMark",false)+' title="点这里改符号，可清空">'+richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy)+'</span>')+'</div>')+(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:17px;line-height:1.9;color:'+t.deep+';font-weight:700;letter-spacing:.02em;'+styleExtra(FS.quote,17)+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')+'</section>';
+    var qDark=D.quoteKind==="dark",qCard=D.quoteKind==="card",qMin=D.quoteKind==="minimal";
+    var qExtra=styleExtra(FS.quote,17),qMarkExtra=styleExtra(FS.quoteMark,16);
+    if(qDark){qExtra=qExtra.replace(/color:[^;]+;/g,"");qMarkExtra=qMarkExtra.replace(/color:[^;]+;/g,"");}
+    var q='<section style="margin:36px 0;padding:'+(qMin?"10px 6px":"26px 22px")+';text-align:'+(D.align==='left'?'left':'center')+';'
+      +(qDark?'background:'+t.deep+';border-radius:'+D.radius+'px;'
+        :qCard?'background:'+t.card+';border:1.5px dashed '+hexA(t.accent,.7)+';border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.06);'
+        :qMin?'background:transparent;'
+        :'background:'+hexA(t.primary,.05)+';border-radius:'+D.radius+'px;')
+      +(D.quoteKind==='fashion'?'border-left:3px solid '+t.accent+';':'')
+      +(D.quoteKind==='magazine'?'border-top:1px solid '+hexA(t.primary,.25)+';border-bottom:1px solid '+hexA(t.primary,.25)+';background:transparent;':'')
+      +cardCss(FS.quote)+'">'
+      +(v57H(a,"quoteMark")?"":'<div style="color:'+(qDark?hexA(t.accent,.95):hexA(t.accent,.9))+';font-size:16px;margin-bottom:10px;'+qMarkExtra+'">'+(forCopy?richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy):'<span'+edAttr("quoteMark",false)+' title="点这里改符号，可清空">'+richText(plainDecorText(a.quoteMark==null?"❝":a.quoteMark),t,forCopy)+'</span>')+'</div>')
+      +(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:17px;line-height:1.9;color:'+(qDark?"#ffffff":t.deep)+';font-weight:700;letter-spacing:.02em;'+qExtra+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')
+      +'</section>';
     h+=blockWrap("quote",q);
   }
   if(a.infoHidden){
@@ -2771,6 +2883,13 @@ function buildArticleHTML(a,forCopy){
     var rows=infoLines.map(function(l,li){
       var i=l.search(/[:：]/);
       if(i<0)return '<p style="margin:0 0 10px;font-size:15px;color:'+t.text+';line-height:1.75;'+styleExtra(FS.info,15.5)+'">'+(forCopy?richText(l,t,true):'<span'+edAttr("info:"+li+":0",false)+'>'+richText(l,t,false)+'</span>')+'</p>';
+      if(D.infoKind==="table"||D.infoKind==="chip"){
+        var lab2=forCopy?richText(l.slice(0,i),t,true):'<span'+edAttr("info:"+li+":0",false)+'>'+richText(l.slice(0,i),t,false)+'</span>';
+        var val2=forCopy?richText(l.slice(i+1),t,true):'<span'+edAttr("info:"+li+":1",false)+'>'+richText(l.slice(i+1),t,false)+'</span>';
+        if(D.infoKind==="chip")
+          return '<p style="margin:0 0 11px;font-size:15px;line-height:1.75;'+styleExtra(FS.info,15.5)+'"><span style="display:inline-block;background:'+hexA(t.primary,.12)+';color:'+t.deep+';font-weight:800;font-size:13px;padding:2px 11px;border-radius:999px;margin-right:9px;">'+lab2+'</span><span style="color:'+t.text+';">'+val2+'</span></p>';
+        return '<p style="margin:0;padding:10px 2px;border-bottom:1px solid '+hexA(t.primary,.16)+';font-size:15px;line-height:1.7;'+styleExtra(FS.info,15.5)+'"><span style="display:inline-block;min-width:76px;font-weight:800;color:'+t.deep+';">'+lab2+'</span><span style="color:'+t.text+';">'+val2+'</span></p>';
+      }
       var lab=forCopy?richText(l.slice(0,i),t,true):'<span'+edAttr("info:"+li+":0",false)+'>'+richText(l.slice(0,i),t,false)+'</span>';
       var val=forCopy?richText(l.slice(i+1),t,true):'<span'+edAttr("info:"+li+":1",false)+'>'+richText(l.slice(i+1),t,false)+'</span>';
       return '<p style="margin:0 0 10px;font-size:15px;line-height:1.75;'+styleExtra(FS.info,15.5)+'"><span style="font-weight:800;color:'+t.deep+';">'+lab+'：</span><span style="color:'+t.text+';">'+val+'</span></p>';
@@ -2781,13 +2900,24 @@ function buildArticleHTML(a,forCopy){
     }else if(!forCopy&&!v57H(a,"infoTitle")){
       infoTitleHtml='<div style="margin-bottom:8px;text-align:center;"><span'+edAttr("infoTitle",false)+' class="v3-ph" data-ph="1" style="font-size:12px;color:'+t.muted+';">卡片标题已隐藏，点这里写</span></div>';
     }
-    h+=blockWrap("info",cardWrap(t,infoTitleHtml+rows,null,FS.info));
+    if(D.infoKind==="plain")
+      h+=blockWrap("info",'<section style="margin:30px 0;border-top:1px solid '+hexA(t.primary,.3)+';border-bottom:1px solid '+hexA(t.primary,.3)+';padding:18px 2px 8px;">'+infoTitleHtml+rows+'</section>');
+    else if(D.infoKind==="table")
+      h+=blockWrap("info",'<section style="margin:28px 0;border:1.5px solid '+hexA(t.primary,.35)+';border-radius:8px;padding:18px 18px 8px;background:'+t.card+';">'+infoTitleHtml+rows+'</section>');
+    else if(D.infoKind==="dashed")
+      h+=blockWrap("info",'<section style="margin:28px 0;border:1.5px dashed '+hexA(t.accent,.75)+';border-radius:18px;padding:20px 20px 10px;background:'+hexA(t.primary,.04)+';">'+infoTitleHtml+rows+'</section>');
+    else h+=blockWrap("info",cardWrap(t,infoTitleHtml+rows,null,FS.info));
   }
   a.comps.forEach(function(c,i){
     h+=blockWrap("comp:"+i,renderComponent(t,c,forCopy,i,"comp:"+i));
   });
   if((a.ending&&a.ending.trim())||!forCopy){
-    var e=(v57H(a,"dividerText")?"":dividerHTML(t,null,forCopy,"dividerText",a))+(v57H(a,"ending")?"":'<p'+edAttr("ending",forCopy)+((a.ending&&a.ending.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;text-align:center;font-family:'+f+';font-size:16px;line-height:1.9;letter-spacing:.03em;color:'+t.deep+';font-weight:700;'+styleExtra(FS.ending,16.5)+'">'+richText((a.ending&&a.ending.trim())?a.ending:"结尾句（点这里写）",t,forCopy)+'</p>');
+    var endP=(v57H(a,"ending")?"":'<p'+edAttr("ending",forCopy)+((a.ending&&a.ending.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;text-align:'+(D.endingKind==="left"?"left":"center")+';font-family:'+f+';font-size:'+(D.endingKind==="small"?"14.5px":"16px")+';line-height:1.9;letter-spacing:.03em;color:'+(D.endingKind==="pill"?"#ffffff":t.deep)+';font-weight:700;'+(D.endingKind==="pill"?styleExtra(FS.ending,16.5).replace(/color:[^;]+;/g,""):styleExtra(FS.ending,16.5))+'">'+richText((a.ending&&a.ending.trim())?a.ending:"结尾句（点这里写）",t,forCopy)+'</p>');
+    var e=(D.endingKind==="small"||v57H(a,"dividerText")?"":dividerHTML(t,null,forCopy,"dividerText",a));
+    if(D.endingKind==="pill")e+='<section style="text-align:center;margin:8px 0 4px;"><span style="display:inline-block;background:'+t.primary+';border-radius:999px;padding:13px 34px;">'+endP+'</span></section>';
+    else if(D.endingKind==="card")e+='<section style="background:'+hexA(t.primary,.06)+';border-radius:18px;padding:22px 20px;margin-top:6px;">'+endP+'</section>';
+    else if(D.endingKind==="small")e+='<div style="border-top:1px solid '+hexA(t.primary,.3)+';padding-top:18px;margin-top:30px;">'+endP+'</div>';
+    else e+=endP;
     h+=blockWrap("ending",e);
   }
   h+='</section>';
@@ -5292,10 +5422,11 @@ function applyContentVisual(a,project){
   if(g.themes[project])a.themeId=g.themes[project];
   var hadUserBg=!!(a.bg&&!(a.contentVisual&&a.contentVisual.autoBg));
   var autoBg=false;
-  if(g.pattern&&!hadUserBg){
+  /* v7.8 项目定位优先：伏那/剑龙山不用题材橙底纹理盖气质，只借装饰与配色 */
+  if(g.pattern&&!hadUserBg&&project!=="funa"&&project!=="jianlong"){
     a.bg={type:"pattern",value:g.pattern.css,color:g.pattern.color,size:g.pattern.size};
     a.bgColor=g.pattern.color;autoBg=true;
-  }else if(!g.pattern&&a.contentVisual&&a.contentVisual.autoBg){
+  }else if((!g.pattern||project==="funa"||project==="jianlong")&&a.contentVisual&&a.contentVisual.autoBg){
     a.bg=null;a.bgColor=null;
   }
   a.quoteMark=g.quoteMark;
@@ -5308,6 +5439,103 @@ function clearContentVisual(a){
   if(a.contentVisual.autoBg){a.bg=null;a.bgColor=null;}
   a.contentVisual=null;
 }
+/* v7.8 生成逻辑：项目定位（气质配色字体装饰）× 文章内容（题材/结构/长短/情绪）
+   -> 生成风格。骨架按内容打分选，轮换保证同题材多次导入不重样。 */
+function analyzeContentProfile(a){
+  function clean(x){return String(x||"").replace(/<[^>]+>/g,"").replace(/\*\*/g,"");}
+  var secs=(a&&a.sections)||[];
+  var text=clean(a&&a.title)+" "+clean(a&&a.intro)+" "
+    +secs.map(function(x){return clean(x.h)+" "+clean(x.body)}).join(" ")
+    +" "+clean(a&&a.quote)+" "+clean(a&&a.ending);
+  var chars=text.replace(/\s/g,"").length;
+  var emotions=[
+    {id:"hot",name:"热闹",words:["狂欢","热闹","开演","巡游","庆典","嘉年华","篝火","欢呼","盛大","火爆"]},
+    {id:"quiet",name:"幽静",words:["幽静","秘境","雾","溪流","静谧","清幽","慢慢","治愈","宁静"]},
+    {id:"power",name:"力量",words:["登顶","挑战","攀登","山脊","出发","冲刺","征服","力量","速度"]},
+    {id:"warm",name:"温馨",words:["亲子","家人","孩子","温暖","陪伴","周末","手工","笑容"]},
+    {id:"formal",name:"正式",words:["通知","公告","须知","调整","暂停","恢复","说明","提醒"]}
+  ];
+  var emo=null;
+  emotions.forEach(function(e){
+    var sc=0;e.words.forEach(function(w){sc+=Math.min(text.split(w).length-1,3);});
+    if(sc>0&&(!emo||sc>emo.score))emo={id:e.id,name:e.name,score:sc};
+  });
+  return {
+    chars:chars,
+    length:chars<600?"short":(chars>1800?"long":"medium"),
+    lengthName:chars<600?"短篇":(chars>1800?"长篇":"中篇"),
+    sections:secs.filter(function(x){return x.kind==="section"||!x.kind}).length,
+    hasList:secs.some(function(x){return x.compType==="checklist"||x.kind==="comp"}),
+    hasInfo:!!(a&&a.info&&a.info.trim()&&!a.infoHidden),
+    hasQuote:!!(a&&a.quote&&a.quote.trim()),
+    emotion:emo?emo.id:null,emotionName:emo?emo.name:"平和"
+  };
+}
+function pickSkeleton(a,project,styleId,genreId,profile){
+  profile=profile||analyzeContentProfile(a);
+  var score={classic:2,poster:0,magazine:0,card:0,timeline:0,minimal:0};
+  var genreScore={
+    notice:{minimal:6,classic:3,timeline:2},festival:{poster:6,card:4,classic:2},
+    show:{poster:6,card:4,classic:2},night:{poster:5,magazine:4,card:3},
+    food:{card:6,classic:3,poster:2},family:{card:6,poster:3,classic:2},
+    adventure:{magazine:5,timeline:4,classic:2},scenery:{magazine:5,classic:4,timeline:2}
+  }[genreId]||{};
+  Object.keys(genreScore).forEach(function(k){score[k]+=genreScore[k];});
+  var projScore={jianlong:{poster:3,timeline:2},dongna:{card:3,classic:2},
+    funa:{magazine:3,minimal:2},general:{classic:2,card:1}}[project]||{};
+  Object.keys(projScore).forEach(function(k){score[k]+=projScore[k];});
+  if(styleId==="magazine"){score.magazine+=3;score.minimal+=1;}
+  if(styleId==="fashion"){score.poster+=2;score.timeline+=1;}
+  if(styleId==="fresh"){score.classic+=2;score.card+=1;}
+  /* 结构与长短 */
+  if(profile.length==="long"){score.magazine+=3;score.timeline+=3;score.poster-=2;}
+  if(profile.length==="short"){score.poster+=3;score.card+=2;score.magazine-=1;}
+  if(profile.sections>=4){score.timeline+=3;score.card+=2;}
+  if(profile.sections<=1){score.poster+=2;score.minimal+=1;}
+  if(profile.hasList)score.card+=2;
+  if(profile.hasInfo){score.poster+=1;score.timeline+=1;}
+  /* 情绪 */
+  if(profile.emotion==="hot"){score.poster+=3;score.card+=2;}
+  if(profile.emotion==="quiet"){score.magazine+=3;score.minimal+=2;}
+  if(profile.emotion==="power"){score.poster+=3;score.timeline+=2;}
+  if(profile.emotion==="warm"){score.card+=3;score.classic+=1;}
+  if(profile.emotion==="formal"){score.minimal+=4;score.classic+=2;}
+  var ranked=Object.keys(score).sort(function(x,y){return score[y]-score[x];});
+  var top=ranked.slice(0,3);
+  var rot=0;
+  try{rot=parseInt(localStorage.getItem("wx-tool-skeleton-rot")||"0",10)||0;
+      localStorage.setItem("wx-tool-skeleton-rot",String(rot+1));}catch(e){}
+  var id=top[rot%top.length];
+  if(id===(a&&a.skeleton)&&top.length>1)id=top[(rot+1)%top.length];
+  return id;
+}
+function renderSkeletonLabels(){
+  var sk=skeletonById(typeof article!=="undefined"?article.skeleton:null);
+  document.querySelectorAll("[data-skeleton-name]").forEach(function(el){
+    el.textContent="当前版式："+sk.name;
+    el.title=sk.desc;
+  });
+  if(typeof article!=="undefined"){
+    var proj=article.smartProject||smartProjectNow();
+    var prof=analyzeContentProfile(article);
+    var genre=article.contentVisual?article.contentVisual.name:"未识别题材";
+    var txt="项目定位："+projectName(proj)+" × 内容："+genre+"·"+prof.lengthName
+      +"·"+prof.emotionName+" → 生成「"+sk.name+"」骨架";
+    document.querySelectorAll("[data-gen-logic]").forEach(function(el){el.textContent=txt;});
+  }
+}
+function cycleSkeleton(){
+  var cur=skeletonById(article.skeleton);
+  var idx=SKELETONS.indexOf(cur);
+  var next=SKELETONS[(idx+1)%SKELETONS.length];
+  pushArticleHistory();
+  beforeBeautify=JSON.stringify(article);
+  var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
+  article.skeleton=next.id;
+  renderSkeletonLabels();updatePreview();saveDrafts();
+  toast("已换成「"+next.name+"」版式："+next.desc+"。文字没动，再点继续换下一套。",4600);
+  return next;
+}
 function applySmartTypography(a,project,styleId,opts){
   if(!a)return null;
   project=project||((typeof globalProject!=="undefined"&&globalProject&&globalProject!=="all")
@@ -5319,6 +5547,12 @@ function applySmartTypography(a,project,styleId,opts){
   var contentVisual=null;
   if(opts&&opts.content)contentVisual=applyContentVisual(a,project);
   else if(opts&&opts.manual)clearContentVisual(a);
+  /* v7.8 智能排版自动选骨架（手动切风格保持当前骨架） */
+  var profile=analyzeContentProfile(a);
+  if(opts&&opts.content)
+    a.skeleton=pickSkeleton(a,project,style.id,contentVisual?contentVisual.genre:null,profile);
+  else if(opts&&opts.skeleton)a.skeleton=opts.skeleton;
+  if(typeof renderSkeletonLabels==="function"&&a===article)setTimeout(renderSkeletonLabels,0);
   var t=themeById(a.themeId);
   var bg=(a.bg&&a.bg.color)||a.bgColor||t.bg;
   if(!smartParseColor(bg))bg=t.bg;
@@ -5363,6 +5597,8 @@ function applySmartTypography(a,project,styleId,opts){
   return {project:project,styleId:style.id,styleName:style.name,pairing:pairing.label,titlePx:titlePx,bodyPx:bodyPx,
     genre:contentVisual?contentVisual.name:null,genreVisual:contentVisual?contentVisual.visual:null,
     genreMatched:contentVisual?contentVisual.matched:null,
+    skeleton:a.skeleton||"classic",skeletonName:skeletonById(a.skeleton).name,
+    profile:profile,projectName:projectName(project),
     deep:deep,primary:primary,accent:accent,text:text,muted:muted,bg:bg,
     bodyContrast:Math.round(smartContrast(text,bg)*10)/10,
     titleContrast:Math.round(smartContrast(deep,bg)*10)/10};
@@ -5413,8 +5649,10 @@ function bindSmartStyles(){
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-smart-style]");
     if(b)switchSmartStyle(b.dataset.smartStyle);
+    var c=e.target.closest&&e.target.closest("[data-cycle-skeleton]");
+    if(c)cycleSkeleton();
   });
-  renderSmartStyleCards();
+  renderSmartStyleCards();renderSkeletonLabels();
 }
 
 /* ================= 一键美化 + 排版体检 ================= */
@@ -5474,6 +5712,7 @@ function runBeautify(){
   if(stats.highlights)msgs.push("把 "+stats.highlights+" 处重点（价格、时间、提醒）变色加粗了");
   if(smart&&smart.genre)msgs.push("检测到「"+smart.genre+"」题材"+(smart.genreMatched&&smart.genreMatched.length?"（"+smart.genreMatched.join("、")+"）":"")+"，已用「"+smart.genreVisual+"」：配色、标题装饰、分隔和背景纹理随内容变；手动切风格可覆盖");
   if(smart)msgs.push("已按「"+smart.styleName+"」风格智能搭配（"+smart.pairing+"），大标题 "+smart.titlePx+"px、正文 "+smart.bodyPx+"px、行高段距统一；色彩按项目主题并保证对比度（正文 "+smart.bodyContrast+":1）");
+  if(smart&&smart.skeletonName)msgs.push("生成逻辑：项目定位「"+smart.projectName+"」× 内容「"+(smart.genre||"通用")+"·"+smart.profile.lengthName+"·"+smart.profile.emotionName+"」→「"+smart.skeletonName+"」骨架（6 套轮换），不满意点「换个版式」一键换");
   msgs.push("标题层级、段间距、行高、图片圆角和图注已统一");
   $("#beautifyResult").innerHTML='<div class="ok"><b>美化完成。</b><br>'+msgs.join("；")+'。<br>中间预览就是美化后的样子，不满意可以点「还原美化前」。</div>';
   toast("一键美化完成，看中间预览的效果。");
@@ -7524,7 +7763,8 @@ function bindDocxImport(){
         +r.infoLines+" 行"+(r.lists?"、清单 "+r.lists+" 组":"")+(r.quote?"、金句已挑出":"")
         +"。"+(r.smart&&r.smart.genre?"检测到「"+r.smart.genre+"」题材，已用「"+r.smart.genreVisual+"」，配色装饰背景随内容变；":"")
         +"已按「"+(r.smart?r.smart.styleName:"")+"」风格排版，字体字号色彩智能搭配"+(r.smart?"（"+r.smart.pairing+"，大标题 "+r.smart.titlePx+"px、正文 "+r.smart.bodyPx+"px）":"")
-        +"。点文字就能改，不满意按 Ctrl+Z 回到导入前；也可以再跑一遍「一键美化全文」。");
+        +"。生成逻辑：项目定位「"+(r.smart?r.smart.projectName:"")+"」× 内容「"+(r.smart&&r.smart.genre?r.smart.genre:"通用")+"·"+(r.smart?r.smart.profile.lengthName:"")+"·"+(r.smart?r.smart.profile.emotionName:"")+"」→「"+(r.smart?r.smart.skeletonName:"经典居中")+"」骨架，不满意点导入面板「换个版式」一键换文字不丢。"
+        +"点文字就能改，不满意按 Ctrl+Z 回到导入前；也可以再跑一遍「一键美化全文」。");
       toast("Word 已智能排版，点图片位插入照片。",4600);
     }catch(e){
       setStatus("导入失败："+e.message);

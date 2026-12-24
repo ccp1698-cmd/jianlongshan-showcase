@@ -1527,7 +1527,7 @@ function magFrameTopHTML(m){
 }
 /* 七套杂志编号标记各有相应表现（不全用数字） */
 var MAG_NUMS={
- coral:{name:"汉字暖圆标记"},
+ coral:{name:"珊瑚印章数字"},
  sky:{name:"瑞士方块数字"},
  berry:{name:"罗马字双圈标记"},
  mint:{name:"字母虚线药丸"},
@@ -1561,9 +1561,8 @@ function magNumHTML(m,mn,t,forCopy){
       return '<span style="display:inline-block;flex:none;width:48px;height:48px;line-height:48px;text-align:center;border-radius:50%;background:linear-gradient(145deg,'+m.accent+','+m.primary+');color:#ffffff;font-family:'+serif+';font-size:24px;line-height:48px;box-shadow:0 8px 20px '+hexA(m.primary,.32)+';">'+richText(isNum?"❀":mn,t,forCopy)+'</span>';
     case "french": /* 法式：Nº + 斜体数字，细红圈 + 粉桃下划线 */
       return '<span style="display:inline-block;flex:none;text-align:center;padding:2px 4px 5px;border-bottom:3px solid '+m.accent+';font-family:'+serif+';font-style:italic;color:'+m.primary+';line-height:1;"><span style="display:block;font-size:10px;font-style:normal;font-weight:700;letter-spacing:.22em;color:'+hexA(m.primary,.75)+';margin-bottom:3px;">Nº</span><span style="font-size:27px;font-weight:500;">'+richText(mn,t,forCopy)+'</span></span>';
-    default: /* coral 珊瑚：汉字序号 + 暖杏圆底 + 珊瑚红宋体 */
-      var _cn=["一","二","三","四","五","六","七","八","九","十","十一","十二"];
-      return '<span style="display:inline-block;flex:none;width:48px;height:48px;line-height:48px;text-align:center;border-radius:50%;background:'+hexA(m.colors[1],.55)+';border:1px solid '+hexA(m.primary,.28)+';font-family:'+song+';font-size:'+((isNum&&n>10)?17:23)+'px;font-weight:600;color:'+m.primary+';box-shadow:0 6px 16px '+hexA(m.primary,.14)+';">'+richText(isNum?(_cn[n-1]||mn):mn,t,forCopy)+'</span>';
+    default: /* coral 珊瑚：珊瑚红印章方块 + 白色衬线数字 + 暖杏小点（2026-12-25 用户令换掉中文数字） */
+      return '<span style="display:inline-block;flex:none;width:50px;height:50px;text-align:center;border-radius:14px 14px 14px 4px;background:linear-gradient(150deg,'+m.primary+','+m.accent+');color:#ffffff;font-family:'+serif+';box-shadow:0 8px 18px '+hexA(m.primary,.28)+';padding-top:7px;box-sizing:border-box;"><span style="display:block;font-size:8px;font-weight:700;letter-spacing:.28em;line-height:1;color:'+hexA("#ffffff",.82)+';">PART</span><span style="display:block;font-size:24px;font-weight:600;line-height:1.15;">'+richText(mn,t,forCopy)+'</span></span>';
   }
 }
 function magNumRuleHTML(m){

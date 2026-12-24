@@ -387,6 +387,41 @@ body.preview-mode .rail,body.preview-mode .left-panel,body.preview-mode .right-p
 body.preview-mode .workspace{flex:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* ===== v4.3 秀米式文章编辑：顶部常驻工具条 + 文字素材 + 拖拽排序 ===== */
+body.hide-left{--left:0px}body.hide-right{--right:0px}
+.v3-toolbar{top:calc(var(--topbar) + 8px);bottom:auto;
+  left:calc(var(--rail) + var(--left) + (100vw - var(--rail) - var(--left) - var(--right)) / 2);
+  width:min(780px,calc(100vw - var(--rail) - var(--left) - var(--right) - 14px));
+  max-width:none;transform:translateX(-50%) translateY(-10px)}
+.v3-toolbar.show{transform:translateX(-50%) translateY(0)}
+.v3-toolbar .v3-dd-panel{bottom:auto;top:calc(100% + 8px)}
+.v3-toolbar .v3-tbtn:disabled,.v3-toolbar input:disabled{opacity:.38;cursor:not-allowed}
+body.v3-toolbar-on .phone-screen{padding-top:176px;padding-bottom:44px}
+.text-block-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;
+  border-radius:11px;padding:12px 14px;margin:0 0 9px;cursor:pointer;color:var(--ink)}
+.text-block-btn:hover{border-color:var(--ink2);background:#f2f7f2}
+.text-block-btn .tb-name{display:block;font-size:11px;color:var(--muted);margin-top:7px}
+.text-block-btn .tb-prev{display:block;line-height:1.5;overflow:hidden}
+.comp-locate{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);
+  background:#fff;border-radius:9px;padding:9px 11px;margin:0 0 7px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink)}
+.comp-locate span{font-size:11px;color:var(--muted);font-weight:400;margin-left:auto}
+#articlePreview .v3-drag{position:absolute;left:-33px;top:4px;z-index:5;width:22px;height:34px;border-radius:7px;
+  background:rgba(20,83,45,.88);color:#fff;font-size:13px;line-height:34px;text-align:center;cursor:grab;
+  opacity:0;transition:.15s;touch-action:none;user-select:none;-webkit-user-select:none}
+#articlePreview .v3-block:hover .v3-drag,#articlePreview .v3-block.v3-selected .v3-drag{opacity:1}
+#articlePreview .v3-block.v3-dragging{opacity:.55;box-shadow:0 0 0 2px rgba(224,101,42,.9)}
+@media (max-width:1180px){
+  .v3-toolbar{left:50%;width:min(96vw,780px)}
+}
+@media (max-width:860px){
+  .v3-toolbar{top:calc(var(--topbar) + 6px);bottom:auto;width:calc(100vw - 12px)}
+  body.v3-toolbar-on .phone-screen{padding-top:132px;padding-bottom:44px}
+  .v3-toolbar .v3-trow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .v3-toolbar .v3-trow::-webkit-scrollbar{display:none}
+  .v3-toolbar .v3-dd-panel{position:fixed;left:12px;right:12px;top:calc(var(--topbar) + 122px);bottom:auto}
+  #articlePreview .v3-drag{opacity:.85;left:-25px;width:23px;height:34px;line-height:34px}
+}
 </style>
 </head>
 <body>
@@ -522,36 +557,15 @@ body.preview-mode .workspace{flex:1}
 
     <div id="leftArticle" style="display:none">
       <div class="side-page on" id="side-content">
-        <div class="panel-head"><h2>文字内容</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="panel-head"><h2>文字素材</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
         <div class="page-body">
-          <p class="hint"><b>不用在这里填：直接点中间预览里的文字就能改，点图片就能换照片。</b>这里是备用表单，改哪边都同步。带【待填】的地方记得换成真的时间和价格。</p>
-          <label class="fl" for="scenicSel" style="margin-top:0">哪个景区</label>
-          <select id="scenicSel">
-            <option value="jianlong">剑龙山</option>
-            <option value="dongna">峒那屿湾</option>
-            <option value="funa">伏那秘境</option>
-            <option value="custom">自定义（自己写）</option>
-          </select>
-          <div class="grid2">
-            <div><label class="fl" for="fEyebrow">眉题（标题上方小字）</label><input type="text" id="fEyebrow"></div>
-            <div><label class="fl" for="fSubtitle">副标题（一句话说清）</label><input type="text" id="fSubtitle"></div>
-          </div>
-          <label class="fl" for="fTitle">大标题</label>
-          <input type="text" id="fTitle">
-          <label class="fl" for="fIntro">开头（先把人留住，2–4 句）</label>
-          <textarea id="fIntro" rows="4"></textarea>
-          <div class="sec-title">正文章节</div>
-          <div id="sectionList"></div>
-          <button class="btn" id="addSection" style="width:100%">＋ 再加一节</button>
-          <p class="warn" style="margin-top:12px">图片怎么放才不会丢：正式发文前，先把照片传到公众号素材库，再把图片链接粘到「图片链接」里；或者在公众号后台粘贴完文字后，再在对应位置插入图片。直接从电脑/手机选的本地图只方便在这里预览，粘到公众号很可能不显示。</p>
-          <label class="fl" for="fQuote">金句（最想让人记住的一句，可空）</label>
-          <textarea id="fQuote" rows="2"></textarea>
-          <label class="fl" for="fInfoTitle">信息卡标题（可改、可清空隐藏，预览里点它也能改）</label>
-          <input type="text" id="fInfoTitle">
-          <label class="fl" for="fInfo">信息卡（一行一条，写法：名称：内容）</label>
-          <textarea id="fInfo" rows="5"></textarea>
-          <label class="fl" for="fEnding">结尾句</label>
-          <textarea id="fEnding" rows="2"></textarea>
+          <p class="hint">和秀米一样：<b>点一个文字样式，就插入到选中块下方</b>（没选中就加到文章后面），然后直接在中间画布点字改字。眉题、大标题、副标题、开头、金句、信息卡、结尾都在画布上点着改，不用填表。</p>
+          <div class="sec-title" style="margin-top:10px">先选项目风格</div>
+          <div class="chip-row" id="textProjects"></div>
+          <div class="project-style-note" data-style-note="textProjects"></div>
+          <div class="sec-title">点一下插入</div>
+          <div id="textBlockGrid"></div>
+          <p class="hint" style="margin-top:12px">带【待填】的地方记得换成真的时间和价格。选中一块后，顶部工具条改字体字号颜色，块边上可以拖动排序。</p>
         </div>
       </div>
       <div class="side-page" id="side-theme">
@@ -615,8 +629,8 @@ body.preview-mode .workspace{flex:1}
           <div class="sec-title">再选分类</div>
           <div class="chip-row" id="compCats"></div>
           <div class="comp-grid" id="compGrid"></div>
-          <div class="sec-title">已加进文章的组件（可改字、删除）</div>
-          <div id="compList"><p class="hint">还没有加。点上面的组件就会出现在文章末尾。</p></div>
+          <div class="sec-title">已加进文章的组件（点名字定位到画布改）</div>
+          <div id="compList"><p class="hint">还没有加。点上面的组件，就会插入到选中块下方。</p></div>
           <div class="sec-title">分割装饰（点一下插进文章）</div>
           <div class="deco-grid" id="decoGrid"></div>
         </div>
@@ -624,10 +638,17 @@ body.preview-mode .workspace{flex:1}
       <div class="side-page" id="side-image">
         <div class="panel-head"><h2>图片素材</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
         <div class="page-body">
-          <div class="sec-title">章节标题条</div>
+          <div class="sec-title" style="margin-top:0">点一下插入到文章</div>
+          <p class="hint">和秀米一样点选插入：插入到选中块下方，然后点画布上的图片换照片、加多图、粘素材库链接、写图注。</p>
+          <div class="btnrow">
+            <button class="btn primary" id="insertImageBlock" style="flex:1">＋ 图片块</button>
+            <button class="btn" id="insertGalleryBlock" style="flex:1">＋ 多图画廊</button>
+          </div>
+          <p class="warn" style="margin-top:10px">本地照片复制到公众号带不过去：正式发文先传公众号素材库，再点画布图片粘链接；或粘贴文字后在后台插图。</p>
+          <div class="sec-title">章节标题条小图</div>
           <p class="hint">做一张标题小图，下载后传到公众号素材库，插在章节前面。颜色跟着当前推文主题走。</p>
-          <label class="fl" for="titleBarText" style="margin-top:0">标题文字</label>
-          <input type="text" id="titleBarText" value="今日推荐">
+          <p class="hint" style="margin-top:0">点下面这行字直接改，生成的小图跟着变。</p>
+          <div id="titleBarText" contenteditable="true" spellcheck="false" style="border:1.5px dashed var(--line2);border-radius:9px;padding:10px 12px;text-align:center;font-size:19px;font-weight:800;color:var(--ink2);outline:none">今日推荐</div>
           <label class="check"><input type="checkbox" id="titleBarTransparent"> 透明底（没有背景色）</label>
           <canvas class="gen" id="titleBarCanvas" width="1080" height="260"></canvas>
           <div class="btnrow" style="margin-top:12px">
@@ -763,6 +784,16 @@ body.preview-mode .workspace{flex:1}
     <div id="rightArticle" style="display:none">
       <div class="panel-head"><h2>美化与发布</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
       <div class="page-body">
+        <div class="sec-title" style="margin-top:0">当前选中块</div>
+        <p class="hint" id="rightBlockInfo" style="margin-top:0">还没选中。点画布上的文字或图片，这里和顶部工具条一起改它的样式。</p>
+        <div class="btnrow">
+          <button class="btn small" data-rightblock="up">↑ 上移</button>
+          <button class="btn small" data-rightblock="down">↓ 下移</button>
+          <button class="btn small" data-rightblock="dup">复制</button>
+          <button class="btn small danger" data-rightblock="del" style="color:var(--red)">删除</button>
+        </div>
+        <p class="hint">字体、字号、颜色、底色、对齐、卡片边框底色在顶部常驻工具条改；块也可以拖左边把手排序。</p>
+        <div class="divider-line"></div>
         <button class="btn gold big-action" id="beautifyBtn">一键美化全文</button>
         <p class="hint">太长的段落自动拆开、重点句变色加粗、空行标点收拾干净。规则都在工具里，不用联网。</p>
         <div class="btnrow">
@@ -927,7 +958,7 @@ body.preview-mode .workspace{flex:1}
         <button class="v3-dd-item" data-v3add="comp"><span class="fs" style="font-size:14px">组件</span></button>
       </span>
     </span>
-    <button class="v3-tbtn" id="v3ToolbarClose">收起</button>
+    <span class="v3-tlabel" id="v3ToolbarHint">点画布文字开始改</span>
   </div>
 </div>
 <div class="v3-sheet-mask" id="v3SheetMask"></div>
@@ -3103,16 +3134,16 @@ function renderThemes(){
       '<div class="theme-meta"><b>'+t.name+'</b><span>'+projectName(t.project)+' · '+t.scene+'</span><span class="kw-line">'+esc(t.keywords||"")+'</span></div>';
     b.addEventListener("click",function(){
       if(article.themeId!==t.id)pushArticleHistory();
-      article.themeId=t.id;renderThemes();updatePreview();saveDrafts();
+      article.themeId=t.id;renderThemes();renderTextBlocks();updatePreview();saveDrafts();
       toast("已换成「"+t.name+"」：配色、字体、标题、分隔线、信息卡整套都换好了。");
     });
     grid.appendChild(b);
   });
   if(!grid.children.length)grid.innerHTML='<p class="hint">没找到这个主题，换个词搜搜，比如「节日」「清新」。</p>';
 }
-var structProject="all",structUse="全部",compProject="all",tplProject="all",themeProject="all";
+var structProject="all",structUse="全部",compProject="all",tplProject="all",themeProject="all",textProject="all";
 function renderProjectChips(){
-  [["#structProjects",structProject,"struct"],["#compProjects",compProject,"comp"],["#tplProjects",tplProject,"tpl"],["#themeProjects",themeProject,"theme"]].forEach(function(cfg){
+  [["#textProjects",textProject,"text"],["#structProjects",structProject,"struct"],["#compProjects",compProject,"comp"],["#tplProjects",tplProject,"tpl"],["#themeProjects",themeProject,"theme"]].forEach(function(cfg){
     var wrap=$(cfg[0]);if(!wrap)return;
     wrap.innerHTML=PROJECTS.map(function(pr){
       return '<button class="chip'+(pr.id===cfg[1]?" on":"")+'" data-project="'+pr.id+'" data-project-for="'+cfg[2]+'">'+pr.name+'</button>';
@@ -3130,15 +3161,14 @@ function selectProject(id,forWhat){
   if(forWhat==="comp")compProject=id;
   if(forWhat==="tpl")tplProject=id;
   if(forWhat==="theme")themeProject=id;
-  if(id!=="all"&&id!=="general"&&SCENIC[id]){
+  if(forWhat==="text")textProject=id;
+  if(forWhat!=="text"&&id!=="all"&&id!=="general"&&SCENIC[id]){
     pushArticleHistory();article.scenic=id;
     article.info=SCENIC[id].info;article.infoHidden=false;
-    var sel=$("#scenicSel");if(sel)sel.value=id;
-    var fi=$("#fInfo");if(fi)fi.value=article.info;
     updatePreview();saveDrafts();
     toast("已选"+SCENIC[id].name+"，信息卡已带该景区已确认信息，没确认的留【待填】。",4200);
   }
-  renderProjectChips();renderStructs();renderCompGrid();renderThemes();
+  renderProjectChips();renderStructs();renderCompGrid();renderThemes();renderTextBlocks();
   var curCat=document.querySelector("#tplCats .chip.on");
   renderTplGrid(curCat?curCat.dataset.tplcat:"全部");
 }
@@ -3279,64 +3309,136 @@ function bindStructConfirm(){
   });
 }
 function syncArticleForm(){
-  $("#scenicSel").value=article.scenic;
-  $("#fEyebrow").value=article.eyebrow;$("#fTitle").value=article.title;
-  $("#fSubtitle").value=article.subtitle;$("#fIntro").value=article.intro;
-  $("#fQuote").value=article.quote;$("#fInfo").value=article.info;
-  var fit=$("#fInfoTitle");if(fit)fit.value=article.infoTitle==null?"实用信息":article.infoTitle;
-  $("#fEnding").value=article.ending;
-  renderSections();renderCompList();
+  /* v4.3 秀米式：没有备用表单，画布就是编辑器；这里只同步组件定位清单 */
+  renderCompList();
 }
-function renderSections(){
-  var wrap=$("#sectionList");wrap.innerHTML="";
-  article.sections.forEach(function(sec,i){
-    var box=document.createElement("div");box.className="sec-box";
-    box.innerHTML='<div class="sec-head"><b>'+({section:'第 '+(i+1)+' 节',para:'段落',heading:'小标题',image:'图片',comp:'组件'}[sec.kind]||'第 '+(i+1)+' 节')+'</b>'+
-      '<button class="icon-btn" data-act="up">上移</button>'+
-      '<button class="icon-btn" data-act="down">下移</button>'+
-      '<button class="icon-btn danger" data-act="del">删除</button></div>'+
-      '<label class="fl">小标题</label><input type="text" data-f="h" value="'+esc(sec.h)+'">'+
-      '<label class="fl">正文（回车分段）</label><textarea data-f="body" rows="4">'+esc(sec.body)+'</textarea>'+
-      '<label class="fl">图片链接（传到公众号素材库后粘链接，正式发文用这个）</label>'+
-      '<input type="url" data-f="img" placeholder="把图片链接粘到这里" value="'+esc(sec.img.indexOf("data:")===0?"":sec.img)+'">'+
-      '<div class="btnrow" style="margin-top:8px"><label class="btn small">选本地图预览（粘到公众号可能不显示）'+
-      '<input type="file" accept="image/*" class="hidden-file" data-localimg></label>'+
-      (sec.img.indexOf("data:")===0?'<span class="hint" style="margin:0">已选本地图，仅预览</span>':"")+'</div>'+
-      '<label class="fl">图注</label><input type="text" data-f="cap" value="'+esc(sec.cap)+'">';
-    box.querySelectorAll("[data-f]").forEach(function(input){
-      input.addEventListener("input",function(){
-        pushArticleHistory("secform:"+i+":"+input.dataset.f);
-        sec[input.dataset.f]=input.value;
-        if(input.dataset.f==="img"){ensureImgs(sec);
-          if(input.value.trim()){if(sec.imgs.length)sec.imgs[0].src=input.value.trim();else sec.imgs.push({src:input.value.trim(),cap:sec.cap||""});}
-          else if(sec.imgs.length&&sec.imgs[0].src.indexOf("data:")!==0)sec.imgs.splice(0,1);
-          syncLegacyImg(sec);}
-        if(input.dataset.f==="cap"){ensureImgs(sec);if(sec.imgs.length)sec.imgs[0].cap=input.value;}
-        updatePreview();saveDrafts();
-      });
+
+/* ===== v4.3 秀米式文字素材：点选插入到选中块下方，画布直接改字 ===== */
+function insertComponentBelow(type){
+  var def=compById(type);
+  var inst=ensureCompFields({type:type,text:def.def,style:{}});
+  var bl=v3BlockList();
+  if(bl&&bl.kind==="comp"){
+    pushArticleHistory();article.comps.splice(bl.idx+1,0,inst);
+    v3AfterBlockChange("comp:"+(bl.idx+1));return;
+  }
+  if(bl&&bl.kind==="sec"){
+    v3InsertBelow({kind:"comp",compType:type,h:"",body:def.def,img:"",cap:"",
+      compTitle:inst.title,compIcon:inst.icon,compMarker:inst.marker,
+      imgs:inst.imgs||[],imgLayout:inst.imgLayout||"grid",bodyStyle:{}});
+    return;
+  }
+  pushArticleHistory();article.comps.push(inst);
+  v3AfterBlockChange("comp:"+(article.comps.length-1));
+}
+var TEXT_BLOCKS=[
+ {id:"tb-title",project:"general",name:"大标题",prev:"大标题写在这里",pv:"font-size:24px;font-weight:800;text-align:center",
+  make:function(){return{sec:{kind:"heading",h:"大标题写在这里",body:"",img:"",cap:"",hStyle:{fontPx:25,bold:true,align:"center"}}}}},
+ {id:"tb-heading",project:"general",name:"小标题",prev:"小标题",pv:"font-size:19px;font-weight:800",
+  make:function(){return{sec:{kind:"heading",h:"新小标题",body:"",img:"",cap:""}}}},
+ {id:"tb-eyebrow",project:"general",name:"眉题（标题上方小字）",prev:"眉 题 小 字",pv:"font-size:13px;letter-spacing:.34em;font-weight:700;text-align:center",
+  make:function(t){return{sec:{kind:"para",h:"",body:"眉题小字",img:"",cap:"",bodyStyle:{fontPx:13,bold:true,align:"center",color:t.accent,letterSpacing:4}}}}},
+ {id:"tb-subtitle",project:"general",name:"副标题",prev:"一句话说清这篇推文",pv:"font-size:15px;text-align:center",
+  make:function(t){return{sec:{kind:"para",h:"",body:"一句话说清这篇推文",img:"",cap:"",bodyStyle:{fontPx:15,align:"center",color:t.muted}}}}},
+ {id:"tb-para",project:"general",name:"正文段落",prev:"在这里写正文，一段话说清一件事，重点可以加粗变色。",pv:"font-size:15px;line-height:1.8",
+  make:function(){return{sec:{kind:"para",h:"",body:"在这里写新段落。",img:"",cap:""}}}},
+ {id:"tb-quote",project:"general",name:"引用 / 金句",prev:"❝ 山水有相逢，来日皆可期。",pv:"font-size:17px;font-weight:700;text-align:center",
+  make:function(){return{comp:"quotebox"}}},
+ {id:"tb-caption",project:"general",name:"注释小字",prev:"▲ 照片说明 / 备注写在这里",pv:"font-size:13px;text-align:center",
+  make:function(t){return{sec:{kind:"para",h:"",body:"▲ 注释写在这里",img:"",cap:"",bodyStyle:{fontPx:13,align:"center",color:t.muted}}}}},
+ {id:"tb-divider",project:"general",name:"分隔文字",prev:"◆ ◇ ◆",pv:"font-size:13px;letter-spacing:6px;text-align:center",
+  make:function(){return{comp:"divider"}}},
+ {id:"tb-section",project:"general",name:"图文节（小标题＋图片＋正文）",prev:"小标题 · 图片 · 正文",pv:"font-size:16px;font-weight:700",
+  make:function(){return{sec:{kind:"section",h:"新小标题",body:"在这里写正文。",img:"",cap:""}}}},
+ {id:"tb-ending",project:"general",name:"结尾句",prev:"我们在山水之间等你。",pv:"font-size:16px;font-weight:700;text-align:center",
+  make:function(){return{sec:{kind:"para",h:"",body:"我们在山水之间等你。",img:"",cap:"",bodyStyle:{fontPx:16,bold:true,align:"center"}}}}},
+ {id:"tb-jl-title",project:"jianlong",name:"剑龙山·运动大标题",prev:"晨爬追日出",pv:"font-size:26px;font-weight:800;color:#0e4d33",
+  make:function(){return{sec:{kind:"heading",h:"晨爬追日出",body:"",img:"",cap:"",hStyle:{fontPx:26,bold:true,color:"#0e4d33"}}}}},
+ {id:"tb-jl-sub",project:"jianlong",name:"剑龙山·日出橙副题",prev:"山脊云海 · 日出夕照",pv:"font-size:14px;font-weight:700;letter-spacing:.2em;color:#f2762e",
+  make:function(){return{sec:{kind:"para",h:"",body:"山脊云海 · 日出夕照",img:"",cap:"",bodyStyle:{fontPx:14,bold:true,color:"#f2762e",letterSpacing:3}}}}},
+ {id:"tb-dn-title",project:"dongna",name:"峒那·演出大标题",prev:"铜鼓声起，演出开场",pv:"font-size:23px;font-weight:800;text-align:center;color:#c0271b",
+  make:function(){return{sec:{kind:"heading",h:"铜鼓声起，演出开场",body:"",img:"",cap:"",hStyle:{fontPx:23,bold:true,align:"center",color:"#c0271b"}}}}},
+ {id:"tb-dn-sub",project:"dongna",name:"峒那·田园副题",prev:"◎ 河湾稻田 · 壮锦铜鼓 ◎",pv:"font-size:14px;text-align:center;color:#2e6b34",
+  make:function(){return{sec:{kind:"para",h:"",body:"◎ 河湾稻田 · 壮锦铜鼓 ◎",img:"",cap:"",bodyStyle:{fontPx:14,align:"center",color:"#2e6b34"}}}}},
+ {id:"tb-fn-title",project:"funa",name:"伏那·秘境大标题",prev:"进伏那，探水上森林",pv:"font-size:23px;font-weight:800;text-align:center;color:#0a2e22",
+  make:function(){return{sec:{kind:"heading",h:"进伏那，探水上森林",body:"",img:"",cap:"",hStyle:{fontPx:23,bold:true,align:"center",color:"#0a2e22"}}}}},
+ {id:"tb-fn-sub",project:"funa",name:"伏那·探险副题",prev:"秘 境 探 索 · 雾 起 林 间",pv:"font-size:13px;letter-spacing:.3em;text-align:center;color:#2e7d6b",
+  make:function(){return{sec:{kind:"para",h:"",body:"秘境探索 · 雾起林间",img:"",cap:"",bodyStyle:{fontPx:13,align:"center",color:"#2e7d6b",letterSpacing:4}}}}}
+];
+function renderTextBlocks(){
+  var grid=$("#textBlockGrid");if(!grid)return;
+  var t=themeById(article.themeId);
+  grid.innerHTML="";
+  TEXT_BLOCKS.forEach(function(b){
+    if(textProject!=="all"&&b.project!==textProject&&b.project!=="general")return;
+    var btn=document.createElement("button");btn.className="text-block-btn";
+    btn.innerHTML='<span class="tb-prev" style="'+b.pv+';color:'+(b.pv.indexOf("color:")>=0?"inherit":t.deep)+'">'+esc(b.prev)+'</span>'+
+      '<span class="tb-name">'+esc(b.name)+' · '+projectName(b.project)+' · 点一下插入到选中块下方</span>';
+    btn.addEventListener("click",function(){
+      var made=b.make(t);
+      if(made.comp)insertComponentBelow(made.comp);
+      else v3InsertBelow(made.sec);
+      toast("已插入「"+b.name+"」，直接在画布上点字改。");
+      setTimeout(function(){
+        var el=$('#articlePreview [data-block="'+v3Block+'"] [data-edit]');
+        if(el){el.focus({preventScroll:true});
+          try{document.execCommand("selectAll",false,null)}catch(e){}}
+      },80);
+      if(isMobile())closeSheets();
     });
-    box.querySelector("[data-localimg]").addEventListener("change",function(e){
-      var file=e.target.files[0];if(!file)return;
-      readImageFile(file,1200,function(url){
-        pushArticleHistory();ensureImgs(sec);
-        if(sec.imgs.length)sec.imgs[0].src=url;else sec.imgs.push({src:url,cap:sec.cap||""});
-        syncLegacyImg(sec);renderSections();updatePreview();saveDrafts();
-        toast("本地图已放进预览。提醒：正式发文请把图传到公众号素材库再粘链接，或粘贴文字后在后台插图。",4600);
-      });
+    grid.appendChild(btn);
+  });
+}
+/* 块拖拽排序把手（只在预览里，不进复制的 HTML） */
+function v3DecorateBlocks(){
+  $$("#articlePreview .v3-block").forEach(function(el){
+    var k=el.dataset.block;
+    if(!/^(sec|comp):\d+$/.test(k))return;
+    var h=document.createElement("span");
+    h.className="v3-drag";h.textContent="⠿";h.title="拖动排序";
+    h.setAttribute("aria-label","拖动排序");
+    el.appendChild(h);
+  });
+}
+function bindBlockDrag(){
+  var drag=null;
+  document.addEventListener("pointerdown",function(e){
+    var h=e.target.closest&&e.target.closest("#articlePreview .v3-drag");
+    if(!h)return;
+    var el=h.closest("[data-block]");if(!el)return;
+    var m=el.dataset.block.match(/^(sec|comp):(\d+)$/);if(!m)return;
+    e.preventDefault();
+    drag={kind:m[1],from:+m[2],to:+m[2],el:el};
+    el.classList.add("v3-dragging");
+    v3SelectBlock(el.dataset.block);v3ShowToolbar();
+  });
+  document.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var ps=$("#phoneScreen");
+    if(ps){var pr=ps.getBoundingClientRect();
+      if(e.clientY>pr.bottom-70)ps.scrollTop+=Math.min(42,(e.clientY-(pr.bottom-70))/2+8);
+      else if(e.clientY<pr.top+150)ps.scrollTop-=24;
+    }
+    var blocks=$$("#articlePreview .v3-block").filter(function(el){
+      return el.dataset.block.indexOf(drag.kind+":")===0;});
+    var to=drag.from;
+    blocks.forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(e.clientY>r.top+12)to=+el.dataset.block.slice(drag.kind.length+1);
     });
-    box.querySelectorAll("[data-act]").forEach(function(btn){
-      btn.addEventListener("click",function(){
-        var act=btn.dataset.act;
-        if(act==="del"&&article.sections.length<=1){toast("至少留一节。");return}
-        if((act==="up"&&i<=0)||(act==="down"&&i>=article.sections.length-1))return;
-        pushArticleHistory();
-        if(act==="del")article.sections.splice(i,1);
-        if(act==="up"&&i>0){article.sections.splice(i,1);article.sections.splice(i-1,0,sec)}
-        if(act==="down"&&i<article.sections.length-1){article.sections.splice(i,1);article.sections.splice(i+1,0,sec)}
-        renderSections();updatePreview();saveDrafts();
-      });
-    });
-    wrap.appendChild(box);
+    drag.to=to;
+  });
+  document.addEventListener("pointerup",function(){
+    if(!drag)return;
+    var d=drag;drag=null;
+    if(d.to===d.from){updatePreview();v3SelectBlock(d.kind+":"+d.from);return;}
+    var list=d.kind==="sec"?article.sections:article.comps;
+    if(d.from<0||d.from>=list.length)return;
+    pushArticleHistory();
+    var item=list.splice(d.from,1)[0];
+    list.splice(Math.min(d.to,list.length),0,item);
+    v3AfterBlockChange(d.kind+":"+Math.min(d.to,list.length-1));
+    toast("已拖到新位置。");
   });
 }
 function renderCompGrid(){
@@ -3347,49 +3449,28 @@ function renderCompGrid(){
     var b=document.createElement("button");b.className="comp-btn";
     b.innerHTML=esc(c.name)+"<span>"+projectName(c.project)+" · "+c.cat+(c.cat==="动效"?" · 公众号可用":"")+" · 点一下加入</span>";
     b.addEventListener("click",function(){
-      pushArticleHistory();article.comps.push(ensureCompFields({type:c.id,text:c.def,style:{}}));
-      renderCompList();updatePreview();saveDrafts();
-      toast("已把「"+c.name+"」加到文章末尾，点预览里的文字就能改。");
+      insertComponentBelow(c.id);
+      toast("已把「"+c.name+"」插入到选中块下方，点画布里的文字就能改。");
     });
     grid.appendChild(b);
   });
 }
 function renderCompList(){
-  var wrap=$("#compList");
-  if(!article.comps.length){wrap.innerHTML='<p class="hint">还没有加。点上面的组件就会出现在文章末尾。</p>';return}
+  var wrap=$("#compList");if(!wrap)return;
+  if(!article.comps.length){wrap.innerHTML='<p class="hint">还没有加。点上面的组件，就会插入到选中块下方。</p>';return}
   wrap.innerHTML="";
   article.comps.forEach(function(inst,i){
     ensureCompFields(inst);
     var name=inst.type.indexOf("deco:")===0?("分割装饰 · "+decoById(inst.type.slice(5)).name):(inst.title||compById(inst.type).name);
-    var box=document.createElement("div");box.className="sec-box";
-    box.innerHTML='<div class="sec-head"><b>'+esc(name)+'</b>'+
-      '<button class="icon-btn" data-act="up">上移</button>'+
-      '<button class="icon-btn" data-act="down">下移</button>'+
-      '<button class="icon-btn danger" data-act="del">删除</button></div>'+
-      (compById(inst.type).pattern==="gallery"
-        ?'<label class="fl">卡片标题（可改，清空隐藏）</label><input type="text" data-comptitle="title" value="'+esc(inst.title||"")+'"><p class="hint" style="margin:6px 0 0">点预览里的图片加图、选排版（双图/三图/九宫格/堆叠），现在有 '+(inst.imgs?inst.imgs.length:0)+' 张。</p>'
-        :(inst.type.indexOf("deco:")===0||inst.type==="divider"
-        ?'<label class="fl">装饰文字（可改，清空用默认）</label><input type="text" data-comptitle="deco" value="'+esc(inst.text||"")+'">'
-        :'<label class="fl">卡片标题（可改，清空隐藏）</label><input type="text" data-comptitle="title" value="'+esc(inst.title||"")+'">'+
-         '<textarea rows="3" aria-label="'+esc(name)+'内容" style="margin-top:8px">'+esc(inst.text)+'</textarea>'));
-    var ta=box.querySelector("textarea");
-    if(ta)ta.addEventListener("input",function(){pushArticleHistory("compform:"+i);inst.text=ta.value;updatePreview();saveDrafts()});
-    var ct=box.querySelector("[data-comptitle]");
-    if(ct)ct.addEventListener("input",function(){pushArticleHistory("comptitleform:"+i);
-      if(ct.dataset.comptitle==="deco")inst.text=ct.value;else inst.title=ct.value;
-      updatePreview();saveDrafts()});
-    box.querySelectorAll("[data-act]").forEach(function(btn){
-      btn.addEventListener("click",function(){
-        var act=btn.dataset.act;
-        if((act==="up"&&i<=0)||(act==="down"&&i>=article.comps.length-1))return;
-        pushArticleHistory();
-        if(act==="del")article.comps.splice(i,1);
-        if(act==="up"&&i>0){article.comps.splice(i,1);article.comps.splice(i-1,0,inst)}
-        if(act==="down"&&i<article.comps.length-1){article.comps.splice(i,1);article.comps.splice(i+1,0,inst)}
-        renderCompList();updatePreview();saveDrafts();
-      });
+    var b=document.createElement("button");b.className="comp-locate";
+    b.innerHTML=esc(name)+"<span>点我定位</span>";
+    b.addEventListener("click",function(){
+      v3SelectBlock("comp:"+i);v3ShowToolbar();
+      var el=$('#articlePreview [data-block="comp:'+i+'"]');
+      if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+      if(isMobile())closeSheets();
     });
-    wrap.appendChild(box);
+    wrap.appendChild(b);
   });
 }
 function renderDecoGrid(el,mode){
@@ -3400,9 +3481,8 @@ function renderDecoGrid(el,mode){
     b.innerHTML='<div class="dv" style="color:'+t.primary+'">'+esc(d.chars)+'</div><span>'+d.name+(mode==="insert"?" · 点一下插入":" · 点一下生成")+'</span>';
     b.addEventListener("click",function(){
       if(mode==="insert"){
-        pushArticleHistory();article.comps.push({type:"deco:"+d.id,text:"",style:{}});
-        renderCompList();updatePreview();saveDrafts();
-        toast("已插入「"+d.name+"」分割装饰，复制到公众号能直接显示。");
+        insertComponentBelow("deco:"+d.id);
+        toast("已插入「"+d.name+"」分割装饰到选中块下方，复制到公众号能直接显示。");
       }else{
         drawDecoCanvas(d);
       }
@@ -3439,6 +3519,7 @@ function updatePreview(){
   if(ps&&ps.scrollTop!==keepTop)ps.scrollTop=keepTop; /* 重渲染不许跳 */
   $("#beautifyPreview").innerHTML=html;
   renderCheckup();
+  v3DecorateBlocks();
   renderDecoGrid($("#decoGrid"),"insert");
   updateArticleStatus();
 }
@@ -3475,7 +3556,7 @@ function buildArticleUI(){
   }
   bindArticleBgControls();
   $("#comboHint").textContent=THEMES.length+" 套视觉主题 × "+STRUCTURES.length+" 种文章结构 = "+(THEMES.length*STRUCTURES.length)+" 种组合（是组合数，不是 "+(THEMES.length*STRUCTURES.length)+" 张独立设计稿）。每套主题配色、字体、标题样式、分隔线、信息卡成套换，字号都配好了，不用自己调。";
-  $("#compHint").textContent="共 "+COMPONENTS.length+" 个组件，点一下加到文章末尾，样式自动跟随当前主题配色。";
+  $("#compHint").textContent="共 "+COMPONENTS.length+" 个组件，和秀米一样点一下插入到选中块下方，样式自动跟随当前主题配色，插入后在画布上直接改字。";
   $("#themeCats").innerHTML=THEME_CATS.map(function(c,i){
     return '<button class="chip'+(i===0?" on":"")+'" data-themecat="'+c+'">'+c+'</button>'}).join("");
   $("#themeCats").addEventListener("click",function(e){
@@ -3496,22 +3577,22 @@ function buildArticleUI(){
   renderThemes();renderStructs();renderCompGrid();
   renderDecoGrid($("#decoGrid2"),"gen");
 
-  [["fEyebrow","eyebrow"],["fTitle","title"],["fSubtitle","subtitle"],["fIntro","intro"],
-   ["fQuote","quote"],["fInfo","info"],["fInfoTitle","infoTitle"],["fEnding","ending"]].forEach(function(pair){
-    document.getElementById(pair[0]).addEventListener("input",function(e){
-      pushArticleHistory("form:"+pair[1]);article[pair[1]]=e.target.value;updatePreview();saveDrafts();
+  renderTextBlocks();bindBlockDrag();
+  var iib=$("#insertImageBlock");
+  if(iib)iib.addEventListener("click",function(){
+    v3InsertBelow({kind:"image",h:"",body:"",img:"",cap:""});
+    var bl=v3BlockList();
+    setTimeout(function(){v3OpenImageSheet(bl?bl.idx:article.sections.length-1)},350);
+    toast("图片块已插入到选中块下方，点它选照片或粘素材库链接。");
+  });
+  var igb=$("#insertGalleryBlock");
+  if(igb)igb.addEventListener("click",function(){insertComponentBelow("gallery");toast("多图画廊已插入，点画布里的图片加图。");});
+  $$("[data-rightblock]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var tb=$('#v3Toolbar [data-v3block="'+b.dataset.rightblock+'"]');
+      if(tb&&!tb.disabled)tb.click();
+      else toast("先点画布选中一块，再上移、下移、复制或删除。");
     });
-  });
-  $("#scenicSel").addEventListener("change",function(e){
-    pushArticleHistory();article.scenic=e.target.value;
-    article.info=SCENIC[article.scenic].info;article.infoHidden=false;
-    $("#fInfo").value=article.info;
-    updatePreview();saveDrafts();
-    toast("已切换到"+SCENIC[article.scenic].name+"，信息卡已预填已确认的电话和票价，没确认的留了【待填】。",4200);
-  });
-  $("#addSection").addEventListener("click",function(){
-    pushArticleHistory();article.sections.push({kind:"section",h:"新小标题",body:"在这里写正文。",img:"",cap:""});
-    renderSections();updatePreview();saveDrafts();
   });
   $("#copyRich").addEventListener("click",copyRich);
   $("#copySource").addEventListener("click",function(){
@@ -3744,7 +3825,7 @@ function drawTitleBar(){
   ctx.font="800 74px "+FONTS[t.font].stack;
   ctx.textAlign="center";ctx.textBaseline="middle";
   if("letterSpacing" in ctx)try{ctx.letterSpacing="8px"}catch(e){}
-  ctx.fillText($("#titleBarText").value||"今日推荐",cv.width/2,cv.height/2+4);
+  ctx.fillText(($("#titleBarText").textContent||"").trim()||"今日推荐",cv.width/2,cv.height/2+4);
   ctx.fillStyle=t.accent;
   [-1,1].forEach(function(s){
     ctx.save();ctx.translate(cv.width/2+s*330,cv.height/2);
@@ -3878,14 +3959,14 @@ function switchTab(name){
   $("#leftArticle").style.display=(mode==="article")?"":"none";
   $("#rightCover").style.display=(mode==="cover")?"":"none";
   $("#rightArticle").style.display=(mode==="article")?"":"none";
-  if(mode==="cover"){var tb=$("#v3Toolbar");if(tb)tb.classList.remove("show");}
+  if(mode==="cover"){var tb=$("#v3Toolbar");if(tb)tb.classList.remove("show");document.body.classList.remove("v3-toolbar-on");}
   $("#undoBtn").style.display="";
   $("#redoBtn").style.display="";
   syncUndoBtns();
   $("#primaryAction").textContent=(mode==="cover")?"导出图片":"复制到公众号";
   closeSheets();if(typeof v3CloseSheets==="function")v3CloseSheets();
   if(mode==="cover")setTimeout(fitCoverCanvas,30);
-  if(mode==="article")setTimeout(function(){applyPreviewWidth();updatePreview();if(typeof v3SelectBlock==="function")v3SelectBlock(v3Block)},30);
+  if(mode==="article")setTimeout(function(){applyPreviewWidth();updatePreview();if(typeof v3SelectBlock==="function")v3SelectBlock(v3Block);if(typeof v3ShowToolbar==="function")v3ShowToolbar()},30);
 }
 function isMobile(){return window.innerWidth<=860}
 function closeSheets(){
@@ -4234,6 +4315,7 @@ function v3RefreshToolbar(){
   $("#v3BlockLabel").textContent=label;
   var canBlock=v3Block&&(v3Block.indexOf("sec:")===0||v3Block.indexOf("comp:")===0);
   $$("#v3Toolbar [data-v3block]").forEach(function(b){
+    b.disabled=!(canBlock||v3Block==="info");
     if(v3Block==="info")b.style.display=(b.dataset.v3block==="dup"||b.dataset.v3block==="del")?"":"none";
     else b.style.display=canBlock?"":"none";
   });
@@ -4250,6 +4332,17 @@ function v3RefreshToolbar(){
   v3RenderColors();
   v3RenderCardRow();
   v3UpdateSelHint();
+  /* 秀米式常驻：没选中文字/块时样式按钮置灰，在下方加仍可用 */
+  var idle=!v3Field&&!v3Block;
+  $$("#v3StyleRow button, #v3StyleRow input").forEach(function(el){el.disabled=idle;});
+  var hint=$("#v3ToolbarHint");
+  if(hint)hint.textContent=idle?"点画布文字开始改":(v3Field?"改选中文字的样式":"改这一块");
+  var rbi=$("#rightBlockInfo");
+  if(rbi)rbi.textContent=v3Block?("已选中："+label+"。字体字号颜色在顶部工具条改，卡片边框底色也在工具条。")
+    :"还没选中。点画布上的文字或图片，这里和顶部工具条一起改它的样式。";
+  $$("[data-rightblock]").forEach(function(b){
+    b.disabled=!(canBlock||v3Block==="info");
+  });
 }
 function closeDropdowns(exceptId){
   $$(".v3-dd-panel.show").forEach(function(pn){if(pn.id!==exceptId)pn.classList.remove("show")});
@@ -4286,13 +4379,18 @@ function v3ShowToolbar(){
 }
 function v3HideToolbar(){
   closeDropdowns();
+  if(currentMode==="article"){ /* 秀米式顶部常驻：没选中也不藏，只置灰 */
+    $("#v3Toolbar").classList.add("show");
+    document.body.classList.add("v3-toolbar-on");
+    v3RefreshToolbar();return;
+  }
   $("#v3Toolbar").classList.remove("show");
   document.body.classList.remove("v3-toolbar-on");
 }
 function v3Deselect(){
   v3Field=null;v3PendingTodo=null;
   v3SelectBlock(null);
-  v3HideToolbar();v3CloseSheets();
+  v3CloseSheets();v3ShowToolbar();
   var ae=document.activeElement;
   if(ae&&ae.closest&&ae.closest("#articlePreview [data-edit]"))ae.blur();
 }

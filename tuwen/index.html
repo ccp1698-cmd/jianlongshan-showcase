@@ -475,6 +475,68 @@ body.v3-toolbar-on .phone-screen{padding-top:96px}
   #articlePreview .v3-drag{opacity:0;left:3px;top:3px;width:26px;height:56px;min-height:48px}
   #articlePreview .v3-block.v3-selected .v3-drag{opacity:.92}
 }
+
+/* ===== v5.5 秀米布局对齐：左素材/中画布/右样式 + 两条贴顶工具条 =====
+   对照秀米：左竖排菜单(图文模板/文字素材/布局组件/我的图库/主题色)、
+   中间编辑区上方两条工具条(块操作条+文字条)、选中块浅蓝底+蓝框、
+   右侧样式设置(间距/内边距/边框/背景/圆角/阴影)、底部状态栏。 */
+:root{--rail:78px;--left:322px;--right:302px;--work:#e9ebe8}
+.rail-btn{font-size:12px;min-height:58px;border-radius:8px}
+#railArticle .side-tab[data-side="struct"]{order:1}
+#railArticle .side-tab[data-side="content"]{order:2}
+#railArticle .side-tab[data-side="comp"]{order:3}
+#railArticle .side-tab[data-side="image"]{order:4}
+#railArticle .side-tab[data-side="theme"]{order:5}
+#railArticle .side-tab[data-side="import"]{order:6}
+#railArticle .side-tab[data-side="settings"]{order:7}
+.rail-btn.on{background:#e8f1fb;color:#1d6fb8;box-shadow:inset 2.5px 0 0 #2b7cd3}
+.left-panel{background:#fbfbfc}
+.panel-head h2{font-size:14.5px}
+.comp-btn{text-align:left;padding:11px 12px;background:#fff}
+.comp-btn:hover{border-color:#2b7cd3;background:#f2f8fd;box-shadow:0 2px 8px rgba(43,124,211,.12)}
+.text-block-btn:hover{border-color:#2b7cd3;background:#f2f8fd}
+.struct-card:hover,.theme-card:hover{border-color:#2b7cd3}
+/* 两条工具条贴顶平铺（秀米式），不再浮卡盖画布 */
+.v3-toolbar{top:var(--topbar);bottom:auto;left:calc(var(--rail) + var(--left));
+  width:calc(100vw - var(--rail) - var(--left) - var(--right));
+  transform:none;flex-direction:column;align-items:stretch;gap:0;padding:0;
+  border:none;border-bottom:1px solid var(--line2);border-radius:0;
+  box-shadow:0 3px 10px rgba(20,40,30,.07);background:#fdfdfd}
+.v3-toolbar.show{transform:none}
+body.hide-left .v3-toolbar{left:var(--rail);width:calc(100vw - var(--rail) - var(--right))}
+body.hide-right .v3-toolbar{width:calc(100vw - var(--rail) - var(--left))}
+body.hide-left.hide-right .v3-toolbar{width:calc(100vw - var(--rail))}
+.v3-toolbar .v3-trow{display:flex;align-items:center;gap:3px;padding:4px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.v3-toolbar .v3-trow::-webkit-scrollbar{display:none}
+#v3BlockRow{order:1;flex:none;border-left:none;border-bottom:1px solid var(--line);background:#f7f9f7;min-height:37px}
+#v3StyleRow{order:2;flex:none;min-height:41px}
+#v3BlockLabel{display:inline;font-size:12px;font-weight:700;color:#1d6fb8;min-width:52px}
+#v3ToolbarHint{display:inline;font-size:11.5px;color:var(--muted);margin-left:6px}
+.v3-toolbar .v3-tbtn{min-width:30px;min-height:30px;padding:3px 7px;font-size:12.5px;border-color:transparent;background:transparent;border-radius:6px}
+.v3-toolbar .v3-tbtn:hover{background:#e8f1fb}
+.v3-toolbar .v3-tbtn.on{background:#2b7cd3;border-color:#2b7cd3;color:#fff}
+.v3-toolbar .v3-dd-btn.open{background:#e8f1fb;border-color:#bcd7f2}
+.v3-toolbar .v3-px input[type=number]{width:48px;min-height:30px;border:1px solid var(--line2);border-radius:6px}
+body.v3-toolbar-on .phone-screen{padding-top:92px}
+.phone{border-radius:6px;box-shadow:0 6px 26px rgba(20,40,30,.16)}
+.phone-bar{padding:7px 10px}
+/* 选中块：浅蓝底 + 蓝框（秀米选中态）；块内空白可点选 */
+#articlePreview .v3-block{cursor:pointer}
+#articlePreview .v3-block.v3-selected{box-shadow:0 0 0 2px #2b7cd3;background:rgba(43,124,211,.07)}
+#articlePreview [data-edit]{cursor:text}
+#articlePreview .v3-drag{background:rgba(43,124,211,.94)}
+.status-bar{background:#f7f9f7}
+@media (max-width:1180px){
+  .v3-toolbar{left:calc(var(--rail) + var(--left));width:calc(100vw - var(--rail) - var(--left) - var(--right))}
+}
+@media (max-width:860px){
+  .v3-toolbar{left:0;width:100vw;top:var(--topbar)}
+  body.v3-toolbar-on .phone-screen{padding-top:88px}
+  .v3-toolbar .v3-tbtn{min-width:36px;min-height:36px;font-size:13px}
+  #v3ToolbarHint{display:none}
+  .v3-toolbar .v3-dd-panel{top:calc(var(--topbar) + 84px)}
+}
+
 </style>
 </head>
 <body>
@@ -511,11 +573,11 @@ body.v3-toolbar-on .phone-screen{padding-top:96px}
       <button class="rail-btn tool-tab" data-tool="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>图片</button>
     </div>
     <div class="rail-group off" id="railArticle">
-      <button class="rail-btn side-tab on" data-side="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>文字</button>
-      <button class="rail-btn side-tab" data-side="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2.5a3.5 3.5 0 0 0 3.5-3.5"/></svg>主题</button>
-      <button class="rail-btn side-tab" data-side="struct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>模板</button>
-      <button class="rail-btn side-tab" data-side="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>组件</button>
-      <button class="rail-btn side-tab" data-side="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>图片</button>
+      <button class="rail-btn side-tab on" data-side="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>文字素材</button>
+      <button class="rail-btn side-tab" data-side="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2.5a3.5 3.5 0 0 0 3.5-3.5"/></svg>主题色</button>
+      <button class="rail-btn side-tab" data-side="struct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>图文模板</button>
+      <button class="rail-btn side-tab" data-side="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>布局组件</button>
+      <button class="rail-btn side-tab" data-side="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>我的图库</button>
       <button class="rail-btn side-tab" data-side="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>导入</button>
       <button class="rail-btn side-tab" data-side="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>设置</button>
     </div>
@@ -875,7 +937,7 @@ body.v3-toolbar-on .phone-screen{padding-top:96px}
       </div>
     </div>
     <div id="rightArticle" style="display:none">
-      <div class="panel-head"><h2>美化与发布</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+      <div class="panel-head"><h2>样式设置</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
       <div class="page-body">
         <div class="sec-title" style="margin-top:0">当前选中块</div>
         <p class="hint" id="rightBlockInfo" style="margin-top:0">还没选中。点画布上的文字或图片，这里和顶部工具条一起改它的样式。</p>
@@ -886,6 +948,7 @@ body.v3-toolbar-on .phone-screen{padding-top:96px}
           <button class="btn small danger" data-rightblock="del" style="color:var(--red)">删除</button>
         </div>
         <p class="hint">字体、字号、颜色、底色、对齐在顶部常驻工具条改；块也可以拖左边把手排序。下面是秀米式块样式：间距、内边距、边框、背景、圆角、阴影。</p>
+        <div class="btnrow" style="margin:2px 0 6px"><button class="btn small" id="v55BaseFormat">全文基础格式 · 主题色</button></div>
         <div id="v5BlockStyle"></div>
         <div class="btnrow" style="margin-top:8px">
           <button class="btn small" id="v5FavBlock">☆ 收藏这一块</button>
@@ -981,6 +1044,7 @@ body.v3-toolbar-on .phone-screen{padding-top:96px}
           <button class="v3-tbtn" data-v3align="left">左对齐</button>
           <button class="v3-tbtn" data-v3align="center">居中</button>
           <button class="v3-tbtn" data-v3align="right">右对齐</button>
+          <button class="v3-tbtn" data-v3align="justify">两端对齐</button>
         </span>
       </span>
     </span>
@@ -1510,7 +1574,7 @@ function sanitizeInlineStyle(style){
     var prop=part.slice(0,i).trim().toLowerCase();
     var val=part.slice(i+1).trim();
     if(!INLINE_STYLE_PROPS[prop])return;
-    if(!/^[#a-zA-Z0-9\s,.'"%()\-]+$/.test(val))return;
+    if(!/^[#a-zA-Z0-9\s,.'"%()\-\u4e00-\u9fff]+$/.test(val))return;
     if(/url|expression|javascript/i.test(val))return;
     if(prop==="font-size"){
       var px=parseFloat(val);if(isNaN(px))return;
@@ -4877,6 +4941,16 @@ function v3StyleForKey(key){
     return m[2]==="capmark"?sec3.capStyle:sec3.hStyle;}
   return null;
 }
+function v3UnscaleStyleObj(o){
+  /* 预览宽屏放大显示会把 px 放大，存回数据前除回，避免字号越调越大 */
+  var sc=(typeof previewScale==="function")?previewScale():1;
+  if(sc&&sc!==1){
+    ["font-size","letter-spacing"].forEach(function(k){
+      if(o[k]&&/^-?[\d.]+px$/.test(o[k]))o[k]=(Math.round(parseFloat(o[k])/sc*10)/10)+"px";
+    });
+  }
+  return o;
+}
 function v3Serialize(el){
   var out="";
   function walk(node,styleObj){
@@ -4902,7 +4976,7 @@ function v3Serialize(el){
       var next={};
       Object.keys(styleObj||{}).forEach(function(k){next[k]=styleObj[k]});
       if(tag==="span"&&n.getAttribute&&n.getAttribute("style")&&!n.hasAttribute("data-todo")){
-        var o=inlineStyleObj(n.getAttribute("style"));
+        var o=v3UnscaleStyleObj(inlineStyleObj(n.getAttribute("style")));
         Object.keys(o).forEach(function(k){next[k]=o[k]});
         walk(n,next);return;
       }
@@ -5092,8 +5166,10 @@ function v3RefreshToolbar(){
   });
   var px=v3CurrentPx(st);
   var num=$("#v3FontPx"),range=$("#v3FontRange");
-  if(num&&document.activeElement!==num)num.value=px;
-  if(range&&document.activeElement!==range)range.value=px;
+  if(Date.now()-v3PxInputAt>1000){
+    if(num&&document.activeElement!==num)num.value=px;
+    if(range&&document.activeElement!==range)range.value=px;
+  }
   v3RenderFonts();
   $("#v3Bold").classList.toggle("on",st.bold===true);
   $$("#v3Toolbar [data-v3align]").forEach(function(b){
@@ -5103,7 +5179,7 @@ function v3RefreshToolbar(){
     b.classList.toggle("on",(b.dataset.v3highlight||"")===highlightColor(st));
   });
   var ab=$("#v3AlignBtnName");
-  if(ab)ab.textContent="对齐"+(st.align?("·"+({left:"左",center:"中",right:"右"}[st.align]||"")):"");
+  if(ab)ab.textContent="对齐"+(st.align?("·"+({left:"左",center:"中",right:"右",justify:"两端"}[st.align]||"")):"");
   var hd=$("#v3HlDot");if(hd)hd.style.background=highlightColor(st)||"#ffffff";
   var label="这一块";
   if(v3Block){
@@ -5201,7 +5277,7 @@ function v3HideToolbar(){
   document.body.classList.remove("v3-toolbar-on");
 }
 function v3Deselect(){
-  v3Field=null;v3PendingTodo=null;
+  v3Field=null;v3PendingTodo=null;v3SavedRange=null;
   v3SelectBlock(null);
   v3CloseSheets();v3ShowToolbar();
   var ae=document.activeElement;
@@ -5223,7 +5299,17 @@ function v3RerenderKeepFocus(){
   v3SelectBlock(v3Block);
   v3ShowToolbar();
 }
-var v3SavedRange=null; /* {key,range,text} 工具条操作时保住选区 */
+var v3PxInputAt=0;
+var v3SavedRange=null; /* {key,start,end,text} 选区按字偏移保存，重渲染/失焦后也能恢复 */
+function v3SaveSelection(cur){if(!cur||!cur.text.trim())return;
+  v3SavedRange={key:cur.key,text:cur.text,
+    start:v3TextOffset(cur.el,cur.range.startContainer,cur.range.startOffset),
+    end:v3TextOffset(cur.el,cur.range.endContainer,cur.range.endOffset)};}
+function v3RestoreSavedSelection(){
+  if(!v3SavedRange||!v3SavedRange.text.trim())return null;
+  var el=$('#articlePreview [data-edit="'+v3SavedRange.key+'"]');if(!el)return null;
+  v3SelectByOffsets(el,v3SavedRange.start,v3SavedRange.end);
+  return v3CurrentSelection();}
 function v3CurrentSelection(){
   var sel=window.getSelection();
   if(!sel||sel.isCollapsed||!sel.rangeCount)return null;
@@ -5274,17 +5360,9 @@ function v3SelectByOffsets(el,start,end){
   el.focus({preventScroll:true});
   sel.removeAllRanges();sel.addRange(range);
 }
-function v3ApplyInlineStyle(props,clear){
+function v3ApplyInlineStyle(props,clear,keepFocusEl){
   var cur=v3CurrentSelection();
-  if(!cur&&v3SavedRange&&v3SavedRange.range&&v3SavedRange.text.trim()){
-    var el=$('#articlePreview [data-edit="'+v3SavedRange.key+'"]');
-    if(el){
-      el.focus({preventScroll:true});
-      var sel=window.getSelection();sel.removeAllRanges();
-      try{sel.addRange(v3SavedRange.range)}catch(e){}
-      cur=v3CurrentSelection();
-    }
-  }
+  if(!cur)cur=v3RestoreSavedSelection();
   if(!cur||!cur.text.trim())return false;
   var ed=cur.el,key=cur.key;
   var start=v3TextOffset(ed,cur.range.startContainer,cur.range.startOffset);
@@ -5296,6 +5374,16 @@ function v3ApplyInlineStyle(props,clear){
     var tmp=document.createElement("div");tmp.appendChild(frag);
     var plain=document.createTextNode(tmp.textContent);
     cur.range.insertNode(plain);
+    /* 清除样式要把字移出样式 span，否则序列化又把样式套回来 */
+    var host=plain.parentElement;
+    if(host&&host.classList&&host.classList.contains("v3-inline")){
+      var after=document.createElement("span");
+      after.className="v3-inline";after.setAttribute("style",host.getAttribute("style")||"");
+      while(plain.nextSibling)after.appendChild(plain.nextSibling);
+      host.parentNode.insertBefore(plain,host.nextSibling);
+      if(after.textContent)host.parentNode.insertBefore(after,plain.nextSibling);
+      if(!host.textContent)host.remove();
+    }
   }else{
     var span=document.createElement("span");
     span.className="v3-inline";
@@ -5303,16 +5391,14 @@ function v3ApplyInlineStyle(props,clear){
     var merged={};
     var probe=document.createElement("div");probe.appendChild(frag.cloneNode(true));
     probe.querySelectorAll("span[style]").forEach(function(sp){
-      sanitizeInlineStyle(sp.getAttribute("style")).split(";").forEach(function(part){
-        var i=part.indexOf(":");if(i>0)merged[part.slice(0,i).trim()]=part.slice(i+1).trim();
-      });
+      var so=v3UnscaleStyleObj(inlineStyleObj(sp.getAttribute("style")));
+      Object.keys(so).forEach(function(k){merged[k]=so[k]});
     });
     /* 选区本身在已有 span 内时继承父 span 样式 */
     var parentSpan=cur.range.startContainer.parentElement;
     if(parentSpan&&parentSpan.classList&&parentSpan.classList.contains("v3-inline")){
-      sanitizeInlineStyle(parentSpan.getAttribute("style")).split(";").forEach(function(part){
-        var i=part.indexOf(":");if(i>0&&!(part.slice(0,i).trim() in merged))merged[part.slice(0,i).trim()]=part.slice(i+1).trim();
-      });
+      var po=v3UnscaleStyleObj(inlineStyleObj(parentSpan.getAttribute("style")));
+      Object.keys(po).forEach(function(k){if(!(k in merged))merged[k]=po[k]});
     }
     Object.keys(props).forEach(function(k){
       if(props[k]==null||props[k]==="")delete merged[k];else merged[k]=props[k];
@@ -5330,7 +5416,13 @@ function v3ApplyInlineStyle(props,clear){
         }
       });
     })(frag);
-    span.setAttribute("style",Object.keys(merged).map(function(k){return k+":"+merged[k]}).join(";"));
+    var domMerged={};Object.keys(merged).forEach(function(k){domMerged[k]=merged[k]});
+    var psc=(typeof previewScale==="function")?previewScale():1;
+    if(psc&&psc!==1)["font-size","letter-spacing"].forEach(function(k){
+      if(domMerged[k]&&/^-?[\d.]+px$/.test(domMerged[k]))
+        domMerged[k]=(Math.round(parseFloat(domMerged[k])*psc*10)/10)+"px";
+    });
+    span.setAttribute("style",Object.keys(domMerged).map(function(k){return k+":"+domMerged[k]}).join(";"));
     span.appendChild(frag);
     cur.range.insertNode(span);
   }
@@ -5339,8 +5431,9 @@ function v3ApplyInlineStyle(props,clear){
   saveDrafts();
   updatePreview();v3SelectBlock(v3Block);v3ShowToolbar();
   var newEl=$('#articlePreview [data-edit="'+key+'"]');
-  if(newEl)v3SelectByOffsets(newEl,start,end);
-  v3SavedRange=null;
+  v3SavedRange={key:key,start:start,end:end,text:newEl?newEl.textContent.slice(start,end):""};
+  if(keepFocusEl){keepFocusEl.focus({preventScroll:true});}
+  else if(newEl)v3SelectByOffsets(newEl,start,end);
   v3UpdateSelHint();
   return true;
 }
@@ -5986,11 +6079,13 @@ function bindV3(){
   document.addEventListener("selectionchange",function(){
     var cur=v3CurrentSelection();
     if(cur&&cur.text.trim()){
-      v3SavedRange={key:cur.key,range:cur.range.cloneRange(),text:cur.text};
-      v3Field=cur.key;
+      v3SaveSelection(cur);
       var blk=cur.el.closest("[data-block]");
-      if(blk)v3SelectBlock(blk.dataset.block);
-      if(currentMode==="article")v3ShowToolbar();
+      var blkKey=blk?blk.dataset.block:null;
+      var changed=(v3Field!==cur.key||v3Block!==blkKey);
+      v3Field=cur.key;
+      if(blk)v3SelectBlock(blkKey);
+      if(currentMode==="article"&&changed)v3ShowToolbar();
     }
     v3UpdateSelHint();
   });
@@ -6060,8 +6155,16 @@ function bindV3(){
     if(ed){
       if(block)v3SelectBlock(block.dataset.block);
       if(isMobile())v3CloseSheets();v3Field=ed.dataset.edit;v3ShowToolbar();
+    }else if(block){
+      /* 点块内空白（金句框/卡片内边距、节内空白）选中整块，右栏块样式跟上 */
+      v3SelectBlock(block.dataset.block);
+      var firstEd=block.querySelector("[data-edit]");
+      v3Field=firstEd?firstEd.dataset.edit:null;
+      v3SavedRange=null;
+      if(isMobile())v3CloseSheets();
+      v3ShowToolbar();
     }else{
-      /* 点空白处（段落外、卡片外、预览背景）取消选中：绿框和工具条都收起 */
+      /* 点块外空白（预览背景）取消选中 */
       v3Deselect();
     }
   });
@@ -6131,7 +6234,8 @@ function bindV3(){
     setTimeout(function(){
       if(document.activeElement&&document.activeElement.closest
         &&(document.activeElement.closest("#v3Toolbar")||document.activeElement.closest("[data-edit]")))return;
-      updatePreview();
+      if(v3SavedRange&&v3SavedRange.text.trim())return; /* 有选中字待调参，不重渲染冲掉选区 */
+      updatePreview();v3SelectBlock(v3Block);
     },150);
   });
   preview.addEventListener("focusout",function(e){
@@ -6143,13 +6247,22 @@ function bindV3(){
         &&document.activeElement.closest("#v3Toolbar"))return;
       if(document.activeElement&&document.activeElement.closest
         &&document.activeElement.closest("[data-edit]"))return;
+      if(v3SavedRange&&v3SavedRange.text.trim())return;
       updatePreview();v3SelectBlock(v3Block);
     },120);
   });
 
   /* 工具条 */
-  $("#v3Toolbar").addEventListener("mousedown",function(e){
-    if(e.target.closest("button"))e.preventDefault(); /* 保住编辑焦点 */
+  ["pointerdown","mousedown"].forEach(function(ev){
+    $("#v3Toolbar").addEventListener(ev,function(e){
+      /* 点工具条不抢焦点、不塌选区（手机触摸同理）；输入框除外，要能打字/拖滑杆 */
+      if(e.target.closest("input,select,textarea"))return;
+      e.preventDefault();
+    });
+  });
+  var bf=$("#v55BaseFormat");
+  if(bf)bf.addEventListener("click",function(){
+    var tab=document.querySelector('.side-tab[data-side="theme"]');if(tab)tab.click();
   });
   $("#v3Toolbar").addEventListener("click",function(e){
     var b=e.target.closest("button");if(!b)return;
@@ -6317,8 +6430,9 @@ function bindV3(){
     }
   });
   function v3ApplyPx(v,keepFocusEl){
+    if(keepFocusEl)v3PxInputAt=Date.now();
     var pxSel=clamp(Math.round(v),1,100);
-    if(v3ApplyInlineStyle({"font-size":pxSel+"px"},false)){
+    if(v3ApplyInlineStyle({"font-size":pxSel+"px"},false,keepFocusEl)){
       var num0=$("#v3FontPx"),range0=$("#v3FontRange");
       if(num0&&keepFocusEl!==num0)num0.value=pxSel;
       if(range0&&keepFocusEl!==range0)range0.value=pxSel;
@@ -6337,11 +6451,12 @@ function bindV3(){
     $$("#v3Toolbar [data-v3size]").forEach(function(b){b.classList.remove("on")});
   }
   $("#v3FontRange").addEventListener("input",function(e){v3ApplyPx(+e.target.value,e.target)});
-  $("#v3FontRange").addEventListener("change",function(e){v3ApplyPx(+e.target.value,null);saveDrafts()});
+  $("#v3FontRange").addEventListener("change",function(e){if(Date.now()-v3PxInputAt<400){saveDrafts();return;}v3ApplyPx(+e.target.value,null);saveDrafts()});
   $("#v3FontPx").addEventListener("input",function(e){
     var v=parseInt(e.target.value,10);if(isNaN(v))return;v3ApplyPx(v,e.target);
   });
   $("#v3FontPx").addEventListener("change",function(e){
+    if(Date.now()-v3PxInputAt<400){saveDrafts();return;}
     var v=clamp(parseInt(e.target.value,10)||16,1,100);e.target.value=v;v3ApplyPx(v,null);saveDrafts();
   });
   $("#v3CompGrid").addEventListener("click",function(e){
@@ -6568,9 +6683,13 @@ function v5BlockStyleTarget(){
   if(!article.blockStyles[v3Block])article.blockStyles[v3Block]={};
   return article.blockStyles[v3Block];
 }
+var v5BsCache="";
 function v5RenderBlockStyle(){
   var wrap=$("#v5BlockStyle");if(!wrap)return;
   if(currentMode!=="article")return;
+  var cacheKey=v3Block+"|"+JSON.stringify((article.blockStyles||{})[v3Block]||{});
+  if(cacheKey===v5BsCache&&wrap.innerHTML)return;
+  v5BsCache=cacheKey;
   if(!v3Block){wrap.innerHTML='<p class="hint">选中画布上的一块，这里可以调它的间距、内边距、边框、背景、圆角、阴影。</p>';return}
   var bs=v5BlockStyleTarget()||{};
   function slider(label,key,min,max,def,unit){

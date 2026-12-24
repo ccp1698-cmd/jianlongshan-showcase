@@ -926,7 +926,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
         <div class="page-body">
           <div class="sec-title" style="margin-top:0">Word 文档智能排版</div>
           <p class="hint">把写好的 .docx 选进来，工具自动判断大标题、副标题、小标题、正文、清单、信息行和金句，按当前项目风格排成标准推文；需要放图的地方留好图片位并写明建议放什么图，点占位就能插入。文档里自带的图片会直接放到对应位置。</p>
-          <p class="hint" style="margin-bottom:6px">先选风格（结合当前项目配色），导入按这个风格排；已有文章点风格卡立即切换，文字不丢。</p>
+          <p class="hint" style="margin-bottom:6px">先选风格：每项目 9 套完整风格（排版骨架×装饰×背景×配色成套），导入按这个风格排；已有文章点风格卡立即切换，文字不丢；装饰和背景还能单独换。</p>
           <div id="docxStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
           <button class="btn gold" id="importDocxBtn" type="button" style="width:100%">📄 导入 Word 文档 · 智能排版</button>
           <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -1113,7 +1113,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="btn small" id="v5ExportHtml">导出 HTML 文件</button>
         </div>
         <div class="divider-line"></div>
-        <div class="sec-title">美化风格（三选一，点卡立即切换）</div>
+        <div class="sec-title">风格选择（每项目 9 套完整风格，点卡立即切换）</div>
         <div id="beautifyStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
         <button class="btn gold big-action" id="beautifyBtn">一键美化全文</button>
         <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -2157,6 +2157,12 @@ function designFor(a,t){
       sectionKind:"magazine",quoteKind:"magazine",radius:0,imgRadius:0,sectionDeco:"∿ ∿ ∿",dividerChars:"∿ ∿ ∿",
       vDeep:"#06231f",vPrimary:"#0d4f43",vAccent:"#7fb8a4",vGold:"#a8c8bc",vBg:"#eef4f0",vSoft:"#e3ede7",
       titlePx:27,titleWeight:700,titleFont:"song",motif:"∿ ∿ ∿",pageTop:46,sectionTop:44});
+    if(typeof stylePackById==="function"){
+      var _p0=a&&a.stylePack?stylePackById(a.stylePack):null;
+      if(_p0&&_p0.d)Object.assign(D,_p0.d);
+      var _d0=a&&a.decorStyle?decorStyleById(a.decorStyle):null;
+      if(_d0&&_d0.id!=="proj"){D.motif=_d0.motif;D.dividerChars=_d0.divider;D.sectionDeco=_d0.motif;}
+    }
     return D;
   }
   /* v7.6 项目专属：同一档位带该项目气质（对齐/装饰/圆角/留白） */
@@ -2226,6 +2232,16 @@ function designFor(a,t){
       vSoft:"#e3ede7",titlePx:27,titleWeight:700,titleFont:"song",motif:"∿ ∿ ∿",
       pageTop:Math.max(D.pageTop,46),sectionTop:Math.max(D.sectionTop,44)});
   }
+  /* v7.10 风格包覆盖层：完整风格（骨架/装饰/背景/配色成套）在项目压轴之后生效，
+     否则每项目换风格都长一个样；装饰样式再单独覆盖一层 */
+  if(typeof stylePackById==="function"){
+    var _pack=a&&a.stylePack?stylePackById(a.stylePack):null;
+    if(_pack&&_pack.d)Object.assign(D,_pack.d);
+    var _dec=a&&a.decorStyle?decorStyleById(a.decorStyle):null;
+    if(_dec&&_dec.id!=="proj"){
+      D.motif=_dec.motif;D.dividerChars=_dec.divider;D.sectionDeco=_dec.motif;
+    }
+  }
   return D;
 }
 function paras(s,t,align,editKey,style,forCopy){
@@ -2287,21 +2303,20 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
       +'<div style="font-size:10px;letter-spacing:.5em;color:'+hexA(t.primary,.75)+';font-weight:700;margin-bottom:8px;">'+richText(num,t,forCopy)+'</div>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';line-height:1.45;letter-spacing:.04em;'+ex20+'">'+txt+'</span>'
-      +(D.sectionDeco?'<div style="font-size:10px;letter-spacing:8px;color:'+hexA(t.accent,.8)+';margin-top:9px;">'+D.sectionDeco+'</div>':'<div style="width:28px;height:2px;border-radius:2px;background:'+hexA(t.accent,.85)+';margin:11px auto 0;"></div>')+'</div>';
+      +'<div style="width:28px;height:2px;border-radius:2px;background:'+hexA(t.accent,.85)+';margin:11px auto 0;"></div></div>';
   }
   if(D.sectionKind==="fashion"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;">'
       +'<div style="display:flex;align-items:baseline;gap:10px;">'
       +'<span'+numEd+' style="font-size:13px;font-weight:800;letter-spacing:.14em;color:'+t.accent+';'+styleExtra(sec&&sec.numStyle,13)+'">'+richText(num,t,forCopy)+'</span>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.4;letter-spacing:.01em;'+ex20+'">'+txt+'</span></div>'
-      +'<div style="border-top:1px solid '+hexA(t.primary,.18)+';margin-top:11px;"></div>'
-      +(D.sectionDeco?'<div style="font-size:10px;letter-spacing:6px;color:'+hexA(t.accent,.75)+';margin-top:7px;">'+D.sectionDeco+'</div>':'')+'</div>';
+      +'<div style="border-top:1px solid '+hexA(t.primary,.18)+';margin-top:11px;"></div></div>';
   }
   if(D.sectionKind==="magazine"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
       +'<div style="font-family:Georgia,serif;font-size:12px;letter-spacing:.42em;color:'+hexA(t.primary,.8)+';margin-bottom:9px;">'+richText(num,t,forCopy)+'</div>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';line-height:1.5;letter-spacing:.06em;'+ex20+'">'+txt+'</span>'
-      +(D.sectionDeco?'<div style="font-size:10px;letter-spacing:8px;color:'+hexA(t.accent,.75)+';margin-top:9px;">'+D.sectionDeco+'</div>':'')+'</div>';
+      +'</div>';
   }
   if(t.title==="bar")return '<div style="margin:'+mt+'px 0 '+mb+'px;border-left:3px solid '+t.primary+';padding:1px 0 1px 12px;"><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.45;'+ex20+'">'+txt+'</span></div>';
   if(t.title==="badge")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;background:'+hexA(t.primary,.1)+';color:'+t.deep+';font-family:'+f+';font-size:17px;font-weight:700;padding:7px 20px;border-radius:999px;letter-spacing:.05em;'+ex17+'">'+txt+'</span></div>';
@@ -2614,7 +2629,7 @@ function renderComponent(t,inst,forCopy,idx,prefix){
       }
       break;
     }
-    case "divider":(inst.text&&inst.text.trim())?'<div style="margin:24px 0;text-align:center;color:'+t.accent+';font-size:13px;letter-spacing:6px;">'+CR(inst.text.trim(),0,0)+'</div>':dividerHTML(t,null,forCopy,prefix+":0:0"); break;
+    case "divider":out=(inst.text&&inst.text.trim())?'<div style="margin:24px 0;text-align:center;color:'+t.accent+';font-size:13px;letter-spacing:6px;">'+CR(inst.text.trim(),0,0)+'</div>':dividerHTML(t,null,forCopy,prefix+":0:0"); break;
     case "titlebar":
       out='<div style="margin:28px 0 16px;text-align:center;"><span style="display:inline-block;background:linear-gradient(90deg,'+t.deep+','+t.primary+');color:#ffffff;font-family:'+FONTS[t.font].stack+';font-size:18px;font-weight:800;letter-spacing:.14em;padding:11px 34px;border-radius:6px;'+cardCss(inst.style)+'">'+CE(lines[0]||def.name,0,0)+'</span></div>'; break;
     case "rows":
@@ -2886,11 +2901,11 @@ function buildArticleHTML(a,forCopy){
   var head="";
   /* v7.9 开头区项目符号带 */
   if(D.visual==="jianlong")head+='<div style="margin:0 0 14px;"><div style="height:10px;background:linear-gradient(90deg,'+D.vDeep+' 0 62%,'+D.vAccent+' 62% 78%,'+D.vGold+' 78% 86%,transparent 86%);"></div>'
-    +'<div style="margin-top:9px;font-size:11px;font-weight:900;letter-spacing:7px;color:'+D.vAccent+';">▲ ▲ ▲<span style="letter-spacing:.34em;color:'+hexA(D.vPrimary,.75)+';margin-left:12px;">JIANLONGSHAN</span></div></div>';
+    +'<div style="margin-top:9px;font-size:11px;font-weight:900;letter-spacing:7px;color:'+D.vAccent+';">'+(D.motif||"▲ ▲ ▲")+'<span style="letter-spacing:.34em;color:'+hexA(D.vPrimary,.75)+';margin-left:12px;">JIANLONGSHAN</span></div></div>';
   else if(D.visual==="dongna")head+='<div style="margin:0 0 14px;text-align:center;"><div style="height:12px;border-radius:999px;background:repeating-linear-gradient(45deg,'+D.vAccent+' 0 12px,'+D.vGold+' 12px 24px,'+D.vPrimary+' 24px 36px,#1f4e79 36px 48px);opacity:.9;"></div>'
-    +'<div style="margin-top:10px;font-size:12px;letter-spacing:9px;color:'+D.vAccent+';">◆ <span style="color:'+D.vGold+'">◎</span> ◆</div></div>';
+    +'<div style="margin-top:10px;font-size:12px;letter-spacing:9px;color:'+D.vAccent+';">'+(D.motif||"◆ ◎ ◆")+'</div></div>';
   else if(D.visual==="funa")head+='<div style="margin:0 0 16px;text-align:center;"><div style="border-top:2px solid '+D.vDeep+';border-bottom:1px solid '+hexA(D.vPrimary,.4)+';height:5px;"></div>'
-    +'<div style="margin-top:12px;font-size:13px;letter-spacing:12px;color:'+hexA(D.vPrimary,.8)+';">∿ ∿ ∿</div></div>';
+    +'<div style="margin-top:12px;font-size:13px;letter-spacing:12px;color:'+hexA(D.vPrimary,.8)+';">'+(D.motif||"∿ ∿ ∿")+'</div></div>';
   var _eyeCss=D.visual==="jianlong"
     ?'display:inline-block;margin:0 0 16px;background:'+D.vAccent+';color:#ffffff;font-size:11px;letter-spacing:.34em;font-weight:900;padding:6px 14px 6px 16px;'
     :D.visual==="dongna"
@@ -2909,7 +2924,8 @@ function buildArticleHTML(a,forCopy){
     ?'margin:18px 0 0;text-align:center;font-family:'+_titleFont+';font-size:14.5px;color:'+hexA(D.vPrimary,.78)+';line-height:1.95;letter-spacing:.06em;'
     :'margin:14px 0 0;text-align:'+D.titleAlign+';font-size:14.5px;color:'+t.muted+';line-height:1.75;';
   if(a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))head+='<p'+edAttr("subtitle",forCopy)+(a.subtitle?"":' class="v3-ph" data-ph="1"')+' style="'+_subCss+styleExtra(FS.subtitle,15)+'">'+richText(a.subtitle||"副标题（点这里写）",t,forCopy)+'</p>';
-  if(D.headKind!=="minimal"&&!v57H(a,"dividerText"))head+=dividerHTML(t,null,forCopy,"dividerText",a);
+  /* v7.10 不自动塞分隔线：只有用户明确写了分割文字才显示，想加去素材加分割线 */
+  if(a.dividerText&&a.dividerText.trim()&&!v57H(a,"dividerText"))head+=dividerHTML(t,null,forCopy,"dividerText",a);
   if(a.intro&&a.intro.trim()&&!v57H(a,"intro")){
     var introHtml=paras(a.intro,t,null,"intro",FS.intro,forCopy);
     if(D.headKind==="magazine"||D.headKind==="timeline")
@@ -2935,6 +2951,17 @@ function buildArticleHTML(a,forCopy){
   a.sections.forEach(function(sec,i){
     var inner="";
     var kind=sec.kind||"section";
+    /* v7.10 空块不渲染成空框：没字没图没框内项的节/组件直接跳过 */
+    var _innerItems=(a.inner&&a.inner["sec:"+i])||[];
+    if(!_innerItems.length&&kind!=="box"){
+      var _hasText=!!((sec.h&&sec.h.trim())||(sec.body&&sec.body.trim())||(sec.cap&&sec.cap.trim()));
+      var _hasImg=!!(sec.imgs&&sec.imgs.length);
+      if(kind==="comp"){
+        var _pat=(compById(sec.compType||"checklist")||{}).pattern;
+        if(!_hasText&&!_hasImg&&["gallery","qrcode","blankline","mascot","divider"].indexOf(_pat)<0
+          &&String(_pat||"").indexOf("motion-")!==0)return;
+      }else if(!_hasText&&!_hasImg&&!sec.imgHint)return;
+    }
     if(kind==="box"){
       inner=(typeof v7BoxHTML==="function")?v7BoxHTML(sec,i,t,forCopy):"";
       h+=blockWrap("sec:"+i,inner);
@@ -3036,7 +3063,7 @@ function buildArticleHTML(a,forCopy){
   });
   if(a.ending&&a.ending.trim()&&!v57H(a,"ending")){
     var endP=(v57H(a,"ending")?"":'<p'+edAttr("ending",forCopy)+((a.ending&&a.ending.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;text-align:'+(D.endingKind==="left"?"left":"center")+';font-family:'+f+';font-size:'+(D.endingKind==="small"?"14.5px":"16px")+';line-height:1.9;letter-spacing:.03em;color:'+(D.endingKind==="pill"?"#ffffff":(D.vDeep||t.deep))+';font-weight:700;'+(D.endingKind==="pill"?styleExtra(FS.ending,16.5).replace(/color:[^;]+;/g,""):styleExtra(FS.ending,16.5))+'">'+richText((a.ending&&a.ending.trim())?a.ending:"结尾句（点这里写）",t,forCopy)+'</p>');
-    var e=(D.endingKind==="small"||v57H(a,"dividerText")?"":dividerHTML(t,null,forCopy,"dividerText",a));
+    var e=""; /* v7.10 结尾前不再自动塞分隔线 */
     if(D.visual==="jianlong")e+='<section style="margin:10px 8px 4px 0;background:'+D.vDeep+';border-left:8px solid '+D.vAccent+';border-radius:2px;box-shadow:7px 7px 0 '+hexA(D.vAccent,.85)+';padding:18px 20px;">'+endP.replace("color:"+(D.vDeep||t.deep),"color:#ffffff").replace("text-align:center","text-align:left")+'</section>';
     else if(D.visual==="dongna")e+='<section style="text-align:center;margin:10px 0 4px;"><span style="display:inline-block;background:'+D.vAccent+';border:2px solid '+D.vGold+';border-radius:999px;padding:13px 34px;box-shadow:0 8px 22px rgba(179,39,30,.22);">'+endP.replace("color:"+(D.vDeep||t.deep),"color:#ffffff")+'</span></section>';
     else if(D.visual==="funa")e+='<div style="border-top:1px solid '+hexA(D.vPrimary,.4)+';padding-top:22px;margin-top:34px;text-align:center;"><div style="font-size:12px;letter-spacing:10px;color:'+hexA(D.vPrimary,.75)+';margin-bottom:12px;">∿ ∿ ∿</div>'+endP+'</div>';
@@ -4943,7 +4970,10 @@ function doApplyStructure(s,mode){
   article.quote=fillScenic(s.quote);article.ending=""; /* v7.9 结尾句不固定带，想加去素材加结尾组件 */
   article.info="";
   article.infoTitle="实用信息";article.infoHidden=true;article.quoteMark="❝";article.dividerText=null;
-  article.comps=(s.comps||[]).map(function(id){return ensureCompFields({type:id,text:compById(id).def,style:{}})});
+  /* v7.10 模板不塞纯装饰分割线组件 */
+  article.comps=(s.comps||[]).filter(function(id){
+    var d=compById(id);return !(d.pattern==="divider"||(d.pattern==="stylepack"&&d.styleKind==="divider")||(d.pattern==="minideco"&&d.styleKind==="divider"));
+  }).map(function(id){return ensureCompFields({type:id,text:compById(id).def,style:{}})});
   article.fieldStyles={};
   ensureArticleStyles(article);
   finishStructureChange(s,"已套用「"+s.name+"」结构，点预览里的【待填】就能直接改。");
@@ -5767,25 +5797,216 @@ function smartProjectNow(){
   return (typeof globalProject!=="undefined"&&globalProject&&globalProject!=="all")
     ?globalProject:((typeof article!=="undefined"&&article.scenic)||"general");
 }
+
+/* ===== v7.10 风格扩量：每项目 9 套完整风格（排版骨架×装饰样式×背景色/纹理×配色成套）
+   点卡即换、文字不丢；按文章题材推荐置顶；装饰与背景也可单独换 ===== */
+var DECOR_STYLES=[
+ {id:"proj",name:"项目默认",motif:"",divider:""},
+ {id:"ridge",name:"山脊三角",motif:"▲ ▲ ▲",divider:"▲ ▲ ▲"},
+ {id:"drum",name:"铜鼓圆点",motif:"◎ ◉ ◎",divider:"◎ ◉ ◎ ◉ ◎"},
+ {id:"diamond",name:"壮锦菱格",motif:"◆ ◎ ◆",divider:"◆ ◎ ◆ ◎ ◆"},
+ {id:"wave",name:"溪流波纹",motif:"∿ ∿ ∿",divider:"∿ ∿ ∿"},
+ {id:"flower",name:"田园花饰",motif:"❦ ❦ ❦",divider:"❦ ❦ ❦"},
+ {id:"star",name:"星光闪烁",motif:"✦ · ✦",divider:"✦ · ✦ · ✦"},
+ {id:"dot",name:"圆点呼吸",motif:"● ● ●",divider:"● ● ●"},
+ {id:"sun",name:"日出光芒",motif:"☀ ☀ ☀",divider:"☀ ☀ ☀"},
+ {id:"line",name:"极简发丝线",motif:"— · —",divider:"— · —"},
+ {id:"none",name:"无装饰",motif:"",divider:""}
+];
+function decorStyleById(id){for(var i=0;i<DECOR_STYLES.length;i++)if(DECOR_STYLES[i].id===id)return DECOR_STYLES[i];return null}
+var BG_STYLES=[
+ {id:"proj",name:"项目默认",bg:null,sw:"linear-gradient(135deg,#eef6f1,#fdf3df)"},
+ {id:"white",name:"纯净白",bg:{type:"color",value:"#ffffff"},sw:"#ffffff"},
+ {id:"cream",name:"暖米纸",bg:{type:"color",value:"#fdf6ec"},sw:"#fdf6ec"},
+ {id:"mint",name:"薄荷雾",bg:{type:"color",value:"#eef6f3"},sw:"#eef6f3"},
+ {id:"sky",name:"云海蓝",bg:{type:"color",value:"#f0f6fb"},sw:"#f0f6fb"},
+ {id:"pink",name:"花海粉",bg:{type:"color",value:"#fdf4f6"},sw:"#fdf4f6"},
+ {id:"deepgreen",name:"深墨绿",bg:{type:"color",value:"#e9f1ec"},sw:"#dfece3"},
+ {id:"dots",name:"细圆点",bg:{type:"pattern",color:"#fbfdfc",size:"26px 26px",value:"radial-gradient(rgba(62,125,78,.14) 1.6px,transparent 1.7px)"},sw:"radial-gradient(rgba(62,125,78,.35) 1.6px,transparent 1.7px) 0 0/10px 10px,#fbfdfc"},
+ {id:"grid",name:"细方格",bg:{type:"pattern",color:"#fdfdfb",size:"24px 24px",value:"linear-gradient(rgba(90,110,95,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(90,110,95,.10) 1px,transparent 1px)"},sw:"linear-gradient(rgba(90,110,95,.25) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(90,110,95,.25) 1px,transparent 1px) 0 0/8px 8px,#fdfdfb"},
+ {id:"diag",name:"斜纹速度",bg:{type:"pattern",color:"#ffffff",size:"24px 24px",value:"repeating-linear-gradient(115deg,rgba(11,79,53,.06) 0 2px,transparent 2px 24px)"},sw:"repeating-linear-gradient(115deg,rgba(11,79,53,.25) 0 2px,transparent 2px 8px),#fff"},
+ {id:"diamondbg",name:"壮锦菱纹",bg:{type:"pattern",color:"#fffaf0",size:"32px 32px",value:"repeating-linear-gradient(45deg,rgba(179,39,30,.06) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(199,154,69,.08) 0 2px,transparent 2px 16px)"},sw:"repeating-linear-gradient(45deg,rgba(179,39,30,.25) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(199,154,69,.3) 0 2px,transparent 2px 8px),#fffaf0"},
+ {id:"wavebg",name:"溪流横纹",bg:{type:"pattern",color:"#eef6f3",size:"36px 18px",value:"repeating-linear-gradient(0deg,rgba(12,95,90,.10) 0 2px,transparent 2px 9px)"},sw:"repeating-linear-gradient(0deg,rgba(12,95,90,.3) 0 2px,transparent 2px 6px),#eef6f3"},
+ {id:"sunset",name:"夕照渐变",bg:{type:"gradient",value:"linear-gradient(180deg,#fff3e2,#fffaf3 340px,#ffffff)"},sw:"linear-gradient(180deg,#ffd9ae,#fffaf3)"},
+ {id:"mist",name:"晨雾渐变",bg:{type:"gradient",value:"linear-gradient(180deg,#e3ede7,#f4f8f5 360px,#ffffff)"},sw:"linear-gradient(180deg,#b9d2c4,#f4f8f5)"}
+];
+function bgStyleById(id){for(var i=0;i<BG_STYLES.length;i++)if(BG_STYLES[i].id===id)return BG_STYLES[i];return null}
+var STYLE_PACKS={
+ jianlong:[
+  {id:"jl-speed",name:"山脊速度",desc:"海报大字 · 深绿白橙 · 斜纹底",base:"fashion",skeleton:"poster",theme:"jinlv",bg:"diag",decor:"ridge",genres:["adventure","show"],d:{}},
+  {id:"jl-sunrise",name:"云海日出",desc:"经典居中 · 云海蓝底 · 日出光芒",base:"fresh",skeleton:"classic",theme:"yunhai",bg:"sky",decor:"sun",genres:["scenery","family"],d:{align:"center",titleAlign:"center",capAlign:"center",sectionKind:"fresh",quoteKind:"fresh",radius:14,imgRadius:14}},
+  {id:"jl-sunset",name:"夕照力量",desc:"卡片流 · 夕照渐变 · 橙金配色",base:"fashion",skeleton:"card",theme:"wanxia",bg:"sunset",decor:"ridge",genres:["night","food"],d:{vAccent:"#e85d1f",vGold:"#ffb03a",radius:10,imgRadius:10,quoteKind:"fashion"}},
+  {id:"jl-magazine",name:"峰顶杂志",desc:"杂志专栏 · 纯白大留白 · 发丝线",base:"magazine",skeleton:"magazine",theme:"shilin",bg:"white",decor:"line",genres:["scenery","notice"],d:{align:"center",titleAlign:"center",sectionKind:"magazine",quoteKind:"magazine",radius:2,imgRadius:2,sectionTop:46,pageTop:46}},
+  {id:"jl-timeline",name:"登山路线",desc:"时间线 · 路线串联 · 圆点序号",base:"fashion",skeleton:"timeline",theme:"jinlv",bg:"white",decor:"dot",genres:["adventure","notice"],d:{sectionKind:"sk-timeline",quoteKind:"fashion",radius:8,imgRadius:8}},
+  {id:"jl-minimal",name:"极简公告",desc:"极简留白 · 无装饰 · 通知专用",base:"fashion",skeleton:"minimal",theme:"shilin",bg:"white",decor:"none",genres:["notice"],d:{sectionKind:"sk-underline",quoteKind:"minimal",radius:4,imgRadius:4}},
+  {id:"jl-night",name:"夜爬星空",desc:"海报大字 · 星光装饰 · 深绿夜色",base:"fashion",skeleton:"poster",theme:"jinlv",bg:"deepgreen",decor:"star",genres:["night","festival"],d:{vDeep:"#04231a",vAccent:"#ffb03a",radius:6,imgRadius:6}},
+  {id:"jl-family",name:"亲子明快",desc:"卡片流 · 薄荷底 · 圆角亲和",base:"fresh",skeleton:"card",theme:"yunhai",bg:"mint",decor:"dot",genres:["family","food"],d:{align:"center",titleAlign:"center",sectionKind:"fresh",quoteKind:"fresh",radius:16,imgRadius:16}},
+  {id:"jl-festival",name:"节庆登高",desc:"经典居中 · 暖米纸 · 橙红热闹",base:"fresh",skeleton:"classic",theme:"wanxia",bg:"cream",decor:"sun",genres:["festival","show"],d:{align:"center",titleAlign:"center",sectionKind:"fresh",quoteKind:"fresh",radius:14,imgRadius:14,vAccent:"#d94f1e"}}
+ ],
+ dongna:[
+  {id:"dn-field",name:"河湾田园",desc:"经典居中 · 稻田花饰 · 暖米纸",base:"fresh",skeleton:"classic",theme:"tianyuan",bg:"cream",decor:"flower",genres:["scenery","family"],d:{}},
+  {id:"dn-show",name:"演出热闹",desc:"海报大字 · 铜鼓圆点 · 节庆红金",base:"fashion",skeleton:"poster",theme:"jieqing",bg:"diamondbg",decor:"drum",genres:["show","festival"],d:{sectionKind:"sk-badge",radius:14,imgRadius:14}},
+  {id:"dn-zhuangjin",name:"壮锦铜鼓",desc:"卡片流 · 菱格纹底 · 壮锦红蓝金",base:"fashion",skeleton:"card",theme:"zhuangjin",bg:"diamondbg",decor:"diamond",genres:["festival","show"],d:{radius:12,imgRadius:12}},
+  {id:"dn-rice",name:"稻田生机",desc:"卡片流 · 稻田绿 · 细圆点底",base:"fresh",skeleton:"card",theme:"daotian",bg:"dots",decor:"flower",genres:["scenery","food"],d:{vPrimary:"#5c8a3c",vAccent:"#c9a227",radius:16,imgRadius:16}},
+  {id:"dn-flower",name:"花海亲子",desc:"经典居中 · 花海粉 · 柔和圆角",base:"fresh",skeleton:"classic",theme:"yinghua",bg:"pink",decor:"flower",genres:["family","scenery"],d:{vDeep:"#7c3550",vPrimary:"#b85c7a",vAccent:"#c46a8a",vGold:"#d9a0b2",vBg:"#fdf4f6",vSoft:"#fbe9ef",radius:20,imgRadius:20}},
+  {id:"dn-autumn",name:"稻田金秋",desc:"杂志专栏 · 金秋暖棕 · 大留白",base:"magazine",skeleton:"magazine",theme:"qiuri",bg:"cream",decor:"diamond",genres:["scenery","food"],d:{vDeep:"#5f3f12",vPrimary:"#9a6b24",vAccent:"#c05a2e",vGold:"#c9a227",sectionKind:"magazine",quoteKind:"magazine",radius:8,imgRadius:8}},
+  {id:"dn-night",name:"河湾夜游",desc:"海报大字 · 星光装饰 · 暖夜氛围",base:"fashion",skeleton:"poster",theme:"jieqing",bg:"cream",decor:"star",genres:["night","show"],d:{sectionKind:"sk-badge",radius:14,imgRadius:14}},
+  {id:"dn-timeline",name:"游览路线",desc:"时间线 · 站点串联 · 铜鼓序号",base:"fresh",skeleton:"timeline",theme:"tianyuan",bg:"white",decor:"drum",genres:["notice","adventure"],d:{sectionKind:"sk-timeline",radius:14,imgRadius:14}},
+  {id:"dn-notice",name:"清新公告",desc:"极简留白 · 发丝线 · 通知克制",base:"fashion",skeleton:"minimal",theme:"tianyuan",bg:"white",decor:"line",genres:["notice"],d:{sectionKind:"sk-underline",quoteKind:"minimal",radius:8,imgRadius:8}}
+ ],
+ funa:[
+  {id:"fn-mist",name:"雾林杂志",desc:"杂志专栏 · 晨雾渐变 · 大留白",base:"magazine",skeleton:"magazine",theme:"xueshan",bg:"mist",decor:"wave",genres:["scenery","adventure"],d:{}},
+  {id:"fn-stream",name:"溪流探险",desc:"经典居中 · 溪流横纹 · 深墨绿",base:"fresh",skeleton:"classic",theme:"poshui",bg:"wavebg",decor:"wave",genres:["adventure","family"],d:{sectionKind:"fresh",quoteKind:"fresh",radius:8,imgRadius:8}},
+  {id:"fn-deep",name:"深墨秘境",desc:"极简留白 · 深墨绿底 · 无装饰",base:"magazine",skeleton:"minimal",theme:"senxi",bg:"deepgreen",decor:"none",genres:["adventure","notice"],d:{sectionKind:"sk-underline",quoteKind:"minimal",radius:0,imgRadius:0}},
+  {id:"fn-light",name:"林间光束",desc:"杂志专栏 · 薄荷雾底 · 光束金",base:"magazine",skeleton:"magazine",theme:"chaxiang",bg:"mint",decor:"line",genres:["scenery"],d:{vAccent:"#a98f4e",vGold:"#c9b37a",radius:4,imgRadius:4}},
+  {id:"fn-timeline",name:"秘境路线",desc:"时间线 · 溪流串联 · 站点序号",base:"fresh",skeleton:"timeline",theme:"poshui",bg:"white",decor:"wave",genres:["adventure","notice"],d:{sectionKind:"sk-timeline",radius:6,imgRadius:6}},
+  {id:"fn-card",name:"水上森林卡",desc:"卡片流 · 薄荷底 · 柔和卡片",base:"fresh",skeleton:"card",theme:"poshui",bg:"mint",decor:"dot",genres:["family","food"],d:{sectionKind:"fresh",quoteKind:"fresh",radius:14,imgRadius:14}},
+  {id:"fn-night",name:"秘境夜色",desc:"海报大字 · 星光装饰 · 深绿夜幕",base:"fashion",skeleton:"poster",theme:"senxi",bg:"deepgreen",decor:"star",genres:["night","festival"],d:{vDeep:"#03170f",vAccent:"#8fd0b8",sectionKind:"sk-badge",radius:4,imgRadius:4}},
+  {id:"fn-festival",name:"秘境节庆",desc:"经典居中 · 暖米纸 · 溪流点缀",base:"fresh",skeleton:"classic",theme:"poshui",bg:"cream",decor:"wave",genres:["festival","show"],d:{sectionKind:"fresh",quoteKind:"fresh",radius:10,imgRadius:10}},
+  {id:"fn-notice",name:"幽静公告",desc:"极简留白 · 纯白 · 发丝线克制",base:"magazine",skeleton:"minimal",theme:"chaxiang",bg:"white",decor:"line",genres:["notice"],d:{sectionKind:"sk-underline",quoteKind:"minimal",radius:2,imgRadius:2}}
+ ],
+ general:[
+  {id:"gn-fresh",name:"清新田园",desc:"经典居中 · 中宋标题 · 暖米纸",base:"fresh",skeleton:"classic",theme:"tianyuan",bg:"cream",decor:"flower",genres:["scenery","family"],d:{align:"center",titleAlign:"center",sectionKind:"fresh",quoteKind:"fresh",radius:16,imgRadius:14}},
+  {id:"gn-fashion",name:"时尚简约",desc:"卡片流 · 粗黑左对齐 · 纯白",base:"fashion",skeleton:"card",theme:"jijian",bg:"white",decor:"line",genres:["show","food"],d:{align:"left",titleAlign:"left",sectionKind:"fashion",quoteKind:"fashion",radius:8,imgRadius:8}},
+  {id:"gn-magazine",name:"高级杂志",desc:"杂志专栏 · 思源宋体 · 大留白",base:"magazine",skeleton:"magazine",theme:"chaxiang",bg:"white",decor:"line",genres:["scenery","adventure"],d:{align:"center",titleAlign:"center",sectionKind:"magazine",quoteKind:"magazine",radius:2,imgRadius:2}},
+  {id:"gn-festival",name:"节庆红金",desc:"海报大字 · 铜鼓圆点 · 菱纹底",base:"fashion",skeleton:"poster",theme:"jieqing",bg:"diamondbg",decor:"drum",genres:["festival","show"],d:{align:"center",titleAlign:"center",sectionKind:"sk-badge",quoteKind:"card",radius:14,imgRadius:14}},
+  {id:"gn-night",name:"星空夜游",desc:"海报大字 · 星光装饰 · 夜色",base:"fashion",skeleton:"poster",theme:"xingkong",bg:"sky",decor:"star",genres:["night"],d:{align:"center",titleAlign:"center",sectionKind:"sk-badge",quoteKind:"dark",radius:12,imgRadius:12}},
+  {id:"gn-food",name:"暖食烟火",desc:"卡片流 · 柠檬夏日 · 暖米纸",base:"fresh",skeleton:"card",theme:"ningmeng",bg:"cream",decor:"dot",genres:["food","family"],d:{align:"center",titleAlign:"center",sectionKind:"fresh",quoteKind:"fresh",radius:16,imgRadius:14}},
+  {id:"gn-family",name:"亲子明快",desc:"经典居中 · 花海粉 · 圆角",base:"fresh",skeleton:"classic",theme:"yinghua",bg:"pink",decor:"flower",genres:["family"],d:{align:"center",titleAlign:"center",sectionKind:"fresh",quoteKind:"fresh",radius:18,imgRadius:16}},
+  {id:"gn-timeline",name:"路线时间线",desc:"时间线 · 站点串联 · 纯白",base:"fashion",skeleton:"timeline",theme:"tianyuan",bg:"white",decor:"dot",genres:["adventure","notice"],d:{align:"left",titleAlign:"left",sectionKind:"sk-timeline",quoteKind:"fashion",radius:10,imgRadius:10}},
+  {id:"gn-notice",name:"克制公告",desc:"极简留白 · 无装饰 · 通知专用",base:"fashion",skeleton:"minimal",theme:"jijian",bg:"white",decor:"none",genres:["notice"],d:{align:"left",titleAlign:"left",sectionKind:"sk-underline",quoteKind:"minimal",radius:4,imgRadius:4}}
+ ]
+};
+function stylePackById(id){
+  if(!id)return null;
+  var keys=Object.keys(STYLE_PACKS);
+  for(var i=0;i<keys.length;i++){var arr=STYLE_PACKS[keys[i]];
+    for(var j=0;j<arr.length;j++)if(arr[j].id===id)return arr[j];}
+  return null;
+}
+function packsForProject(project){return STYLE_PACKS[project]||STYLE_PACKS.general}
+function applyStylePack(id){
+  var pack=stylePackById(id);if(!pack)return null;
+  var project=smartProjectNow();
+  pushArticleHistory();
+  beforeBeautify=JSON.stringify(article);
+  var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
+  try{localStorage.setItem("wx-tool-smart-style-"+project,pack.base);
+      localStorage.setItem("wx-tool-smart-style",pack.base)}catch(e){}
+  applySmartTypography(article,project,pack.base,{manual:true});
+  article.stylePack=pack.id;
+  article.skeleton=pack.skeleton;
+  article.themeId=pack.theme;
+  article.decorStyle=pack.decor;
+  var bgst=bgStyleById(pack.bg);
+  if(bgst&&bgst.bg){article.bg=JSON.parse(JSON.stringify(bgst.bg));article.bgColor=bgst.bg.color||null;}
+  else{article.bg=null;article.bgColor=null;}
+  /* 配色成套：标题/眉题/节题颜色跟风格包主题走（压过项目固定色） */
+  var t=themeById(pack.theme);
+  var bgc=(article.bg&&article.bg.color)||t.bg;
+  var deep=smartSafeColor(t.deep,bgc,4.5),primary=smartSafeColor(t.primary,bgc,4.5),
+      accent=smartSafeColor(t.accent,bgc,3.2);
+  article.fieldStyles=article.fieldStyles||{};
+  ["title","quote","ending"].forEach(function(k){
+    article.fieldStyles[k]=Object.assign({},article.fieldStyles[k],{color:deep});});
+  ["eyebrow","infoTitle"].forEach(function(k){
+    article.fieldStyles[k]=Object.assign({},article.fieldStyles[k],{color:primary});});
+  if(article.fieldStyles.quoteMark)article.fieldStyles.quoteMark.color=accent;
+  (article.sections||[]).forEach(function(sec){
+    sec.hStyle=Object.assign({},sec.hStyle,{color:deep});});
+  renderSmartStyleCards();renderThemes();syncArticleForm();updatePreview();saveDrafts();
+  if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
+  toast("已换「"+projectName(project)+"·"+pack.name+"」完整风格（"+pack.desc+"），文字没动。装饰和背景还能在下面单独换，点「还原美化前」可退回。",5200);
+  return pack;
+}
+function applyDecorStyle(id){
+  var dec=decorStyleById(id);if(!dec)return;
+  pushArticleHistory();
+  article.decorStyle=id;
+  renderSmartStyleCards();updatePreview();saveDrafts();
+  toast(id==="proj"?"装饰已恢复项目默认。":"装饰已换「"+dec.name+"」"+(dec.motif?"（"+dec.motif+"）":"")+"，只换装饰、排版不动。",3600);
+}
+function applyBgStyle(id){
+  var st=bgStyleById(id);if(!st)return;
+  pushArticleHistory();
+  if(st.bg){article.bg=JSON.parse(JSON.stringify(st.bg));article.bgColor=st.bg.color||null;}
+  else{article.bg=null;article.bgColor=null;}
+  if(article.contentVisual)article.contentVisual.autoBg=false;
+  renderSmartStyleCards();updatePreview();saveDrafts();
+  toast("文章背景已换「"+st.name+"」，只换背景、排版不动。",3600);
+}
+
 function renderSmartStyleCards(){
   var project=smartProjectNow();
-  var cur=(typeof article!=="undefined"&&article.smartStyle)||selectedSmartStyle(project);
-  var html=SMART_STYLES.map(function(baseSt){
-    var st=smartStyleById(baseSt.id,project);
-    var t=themeById(st.themes[project]||st.themes.general);
-    var on=st.id===cur;
-    return '<button type="button" data-smart-style="'+st.id+'" title="点选「'+st.name+'」风格，导入按此排、已有文章立即切换" '
+  var packs=packsForProject(project);
+  var genre=(typeof article!=="undefined"&&article)?analyzeContentGenre(article):null;
+  var gid=genre?genre.id:null;
+  var sorted=packs.slice().sort(function(x,y){
+    var rx=gid&&x.genres.indexOf(gid)>=0?0:1, ry=gid&&y.genres.indexOf(gid)>=0?0:1;
+    return rx-ry;
+  });
+  var curPack=(typeof article!=="undefined"&&article.stylePack)||null;
+  var curDecor=(typeof article!=="undefined"&&article.decorStyle)||"proj";
+  var html="";
+  html+='<div style="grid-column:1/-1;font-size:12px;line-height:1.6;color:#5a6b5f;">'
+    +(genre?("按这篇文章题材「<b>"+genre.name+"</b>」推荐的风格已置顶（带 ★ 推荐），共 "+packs.length+" 套完整风格，点卡即换、文字不丢。")
+           :("共 "+packs.length+" 套完整风格（排版骨架×装饰×背景×配色成套），点卡即换、文字不丢；导入或美化后会按文章题材推荐置顶。"))
+    +'</div>';
+  html+=sorted.map(function(pack){
+    var t=themeById(pack.theme);
+    var on=pack.id===curPack;
+    var rec=gid&&pack.genres.indexOf(gid)>=0;
+    var bgst=bgStyleById(pack.bg);
+    var cardBg=(bgst&&bgst.bg&&(bgst.bg.color||bgst.bg.value))||t.bg;
+    if(cardBg&&cardBg.indexOf("gradient")>=0)cardBg=t.bg;
+    var dec=decorStyleById(pack.decor);
+    var align=(pack.d&&pack.d.titleAlign)||(project==="jianlong"?"left":"center");
+    return '<button type="button" data-style-pack="'+pack.id+'" title="点选「'+pack.name+'」完整风格：'+pack.desc+'。文字不丢" '
       +'style="text-align:left;cursor:pointer;border:'+(on?"2.5px solid "+t.primary:"1.5px solid #e3e8e3")
-      +';border-radius:12px;padding:9px 9px 8px;background:'+t.bg+';box-shadow:'+(on?"0 4px 14px rgba(0,0,0,.12)":"0 1px 4px rgba(0,0,0,.05)")+';">'
-      +'<div style="font-size:9px;letter-spacing:3px;color:'+smartSafeColor(t.accent,t.bg,3.2)+';font-weight:700;">'+projectName(project)+' · '+(st.deco||"景区推文")+'</div>'
-      +'<div style="font-family:'+FONTS[st.titleFont].stack+';font-size:16px;font-weight:800;color:'+smartSafeColor(t.deep,t.bg,4.5)+';line-height:1.35;margin:3px 0 5px;">山水之间</div>'
-      +'<div style="height:3px;border-radius:2px;background:'+t.primary+';width:55%;margin-bottom:4px;"></div>'
-      +'<div style="height:3px;border-radius:2px;background:'+t.muted+';opacity:.55;width:88%;margin-bottom:3px;"></div>'
-      +'<div style="height:3px;border-radius:2px;background:'+t.muted+';opacity:.4;width:72%;margin-bottom:7px;"></div>'
-      +'<div style="font-size:12.5px;font-weight:800;color:'+smartSafeColor(t.deep,t.bg,4.5)+'">'+(on?"✓ ":"")+st.name+'</div>'
-      +'<div style="font-size:10.5px;color:'+smartSafeColor(t.muted,t.bg,4.5)+';line-height:1.45;">'+st.desc+'</div>'
+      +';border-radius:12px;padding:9px 9px 8px;background:'+cardBg+';box-shadow:'+(on?"0 4px 14px rgba(0,0,0,.12)":"0 1px 4px rgba(0,0,0,.05)")+';">'
+      +'<div style="font-size:9px;letter-spacing:2px;color:'+smartSafeColor(t.accent,cardBg,3.2)+';font-weight:700;text-align:'+align+';">'
+      +(rec?"★ 推荐 · ":"")+(dec&&dec.motif?dec.motif:projectName(project))+'</div>'
+      +'<div style="font-size:16px;font-weight:800;color:'+smartSafeColor(t.deep,cardBg,4.5)+';line-height:1.35;margin:3px 0 5px;text-align:'+align+';">山水之间</div>'
+      +'<div style="height:3px;border-radius:2px;background:'+t.primary+';width:55%;margin:0 '+(align==="center"?"auto":"0")+' 4px;"></div>'
+      +'<div style="height:3px;border-radius:2px;background:'+t.muted+';opacity:.55;width:88%;margin:0 '+(align==="center"?"auto":"0")+' 3px;"></div>'
+      +'<div style="height:3px;border-radius:2px;background:'+t.muted+';opacity:.4;width:72%;margin:0 '+(align==="center"?"auto":"0")+' 7px;"></div>'
+      +'<div style="font-size:12.5px;font-weight:800;color:'+smartSafeColor(t.deep,cardBg,4.5)+'">'+(on?"✓ ":"")+pack.name+'</div>'
+      +'<div style="font-size:10.5px;color:'+smartSafeColor(t.muted,cardBg,4.5)+';line-height:1.45;">'+pack.desc+'</div>'
       +'</button>';
   }).join("");
+  /* 装饰样式单独换 */
+  html+='<div style="grid-column:1/-1;margin-top:6px;">'
+    +'<div style="font-size:12px;font-weight:800;color:#33503f;margin-bottom:6px;">装饰样式（单独换，不动排版）</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px;">'
+    +DECOR_STYLES.map(function(dec){
+      var on=dec.id===curDecor;
+      return '<button type="button" data-decor-style="'+dec.id+'" title="装饰换成「'+dec.name+'」" '
+        +'style="cursor:pointer;border:'+(on?"2px solid #2f7d46":"1.5px solid #dde5dd")+';border-radius:999px;'
+        +'padding:5px 11px;background:'+(on?"#eef6f1":"#fff")+';font-size:12px;color:#33503f;">'
+        +(dec.motif?dec.motif+" ":"")+dec.name+'</button>';
+    }).join("")
+    +'</div></div>';
+  /* 背景色/纹理单独换 */
+  var curBgId="proj";
+  if(typeof article!=="undefined"&&article&&article.bg){
+    for(var i=0;i<BG_STYLES.length;i++){
+      var b=BG_STYLES[i];
+      if(b.bg&&JSON.stringify(b.bg)===JSON.stringify(article.bg)){curBgId=b.id;break;}
+    }
+    if(curBgId==="proj")curBgId="custom";
+  }
+  html+='<div style="grid-column:1/-1;margin-top:2px;">'
+    +'<div style="font-size:12px;font-weight:800;color:#33503f;margin-bottom:6px;">背景色 / 纹理（单独换，不动排版）</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px;">'
+    +BG_STYLES.map(function(st){
+      var on=st.id===curBgId;
+      return '<button type="button" data-bg-style="'+st.id+'" title="背景换成「'+st.name+'」" '
+        +'style="cursor:pointer;border:'+(on?"2px solid #2f7d46":"1.5px solid #dde5dd")+';border-radius:999px;'
+        +'padding:5px 11px 5px 6px;background:#fff;font-size:12px;color:#33503f;display:inline-flex;align-items:center;gap:6px;">'
+        +'<span style="display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #d8e0d8;background:'+st.sw+';"></span>'
+        +st.name+'</button>';
+    }).join("")
+    +'</div></div>';
   ["docxStyleCards","beautifyStyleCards"].forEach(function(id){
     var el=document.getElementById(id);if(el)el.innerHTML=html;
   });
@@ -5807,6 +6028,12 @@ function bindSmartStyles(){
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-smart-style]");
     if(b)switchSmartStyle(b.dataset.smartStyle);
+    var pk=e.target.closest&&e.target.closest("[data-style-pack]");
+    if(pk)applyStylePack(pk.dataset.stylePack);
+    var dc=e.target.closest&&e.target.closest("[data-decor-style]");
+    if(dc)applyDecorStyle(dc.dataset.decorStyle);
+    var bg2=e.target.closest&&e.target.closest("[data-bg-style]");
+    if(bg2)applyBgStyle(bg2.dataset.bgStyle);
     var c=e.target.closest&&e.target.closest("[data-cycle-skeleton]");
     if(c)cycleSkeleton();
   });
@@ -6527,8 +6754,10 @@ function v3RefreshToolbar(){
   $("#v3BlockLabel").textContent=label;
   var canBlock=v3Block&&(v3Block.indexOf("sec:")===0||v3Block.indexOf("comp:")===0);
   $$("#v3Toolbar [data-v3block]").forEach(function(b){
-    b.disabled=!(canBlock||v3Block==="info");
+    var fixedFrame=(v3Block==="top"||v3Block==="quote"||v3Block==="ending");
+    b.disabled=!(canBlock||v3Block==="info"||fixedFrame);
     if(v3Block==="info")b.style.display=(b.dataset.v3block==="dup"||b.dataset.v3block==="del")?"":"none";
+    else if(fixedFrame)b.style.display=(b.dataset.v3block==="del")?"":"none";
     else b.style.display=canBlock?"":"none";
   });
   var lineTarget=v3LineTarget();
@@ -6553,7 +6782,8 @@ function v3RefreshToolbar(){
   if(rbi)rbi.textContent=v3Block?("已选中："+label+"。字体字号颜色在顶部工具条改，卡片边框底色也在工具条。")
     :"还没选中。点画布上的文字或图片，这里和顶部工具条一起改它的样式。";
   $$("[data-rightblock]").forEach(function(b){
-    b.disabled=!(canBlock||v3Block==="info");
+    b.disabled=!(canBlock||v3Block==="info"
+      ||((v3Block==="top"||v3Block==="quote"||v3Block==="ending")&&b.dataset.rightblock==="del"));
   });
   if(typeof v5RenderBlockStyle==="function")v5RenderBlockStyle();
 }
@@ -7144,7 +7374,7 @@ function importDesignFromHTML(html,baseUrl){
     var tag=el.tagName.toLowerCase();
     var c=inherit(el,ctx);
     if(tag==="img"){pushImages([imgInfo(el)],c);return;}
-    if(tag==="hr"){sections.push({kind:"comp",compType:"divider",h:"",body:"",img:"",cap:"",imgs:[],imgLayout:"single"});return;}
+    if(tag==="hr"){if(keepDeco)sections.push({kind:"comp",compType:"divider",h:"",body:"",img:"",cap:"",imgs:[],imgLayout:"single"});else filtered++;return;}
     if(tag==="ul"||tag==="ol"){
       var items=Array.prototype.map.call(el.querySelectorAll(":scope > li"),function(li){return sanitizeImportedInline(li)}).filter(Boolean);
       if(items.length)sections.push({kind:"comp",compType:"checklist",h:"",body:items.join("\n"),img:"",cap:"",imgs:[],imgLayout:"single"});
@@ -7220,7 +7450,8 @@ function importDesignFromHTML(html,baseUrl){
     else if(n.nodeType===1)walk(n,baseCtx);
   });
   sections=sections.filter(function(sec){
-    return (sec.kind==="para"&&sec.body&&sec.body.trim())||(sec.kind==="image"&&sec.imgs&&sec.imgs.length)||(sec.kind==="comp"&&sec.body!==undefined);
+    return (sec.kind==="para"&&sec.body&&sec.body.trim())||(sec.kind==="image"&&sec.imgs&&sec.imgs.length)
+      ||(sec.kind==="comp"&&((sec.body&&sec.body.trim())||sec.compType==="divider"));
   }).slice(0,140);
   if(!sections.length)throw new Error("没找到可导入的文字内容，这个页面可能全是图片、要登录，或被微信拦下了。试试粘贴 HTML 代码导入。");
   pushArticleHistory();
@@ -7839,6 +8070,11 @@ async function importDocxArrayBuffer(buf,fileName){
       if(made.length>=2)sections.splice.apply(sections,[at,1].concat(made));
     }
   }
+  /* v7.10 孤标题节（没正文没图）去掉，不生成空框 */
+  if(sections.some(function(s){return s.kind==="section"&&((s._paras||[]).join("").trim()||s.imgs.length)}))
+    sections=sections.filter(function(s){
+      return !(s.kind==="section"&&!(s._paras||[]).join("").trim()&&!s.imgs.length);
+    });
   /* 节正文整理：拆长段、重点加粗（复用一键美化规则） */
   var stats={splits:0,highlights:0};
   sections.forEach(function(sec){
@@ -8248,6 +8484,10 @@ function bindV3(){
     v3AfterEdit();
   });
   preview.addEventListener("click",function(e){
+    /* v7.10 刚拖选好文字时 click 不抢成选中整块，选区保留给工具条调参 */
+    var _sel=window.getSelection();
+    if(_sel&&!_sel.isCollapsed&&_sel.toString().trim()
+      &&!e.target.closest("button,[data-star],[data-todo],[data-img],[data-gallery]"))return;
     var star=e.target.closest("[data-star]");
     if(star){
       var parts=star.dataset.star.split(":");
@@ -8505,6 +8745,10 @@ function bindV3(){
     if(b.id==="v3CardNoBorder"){v3ApplyCardStyle(function(st){st.cardBorderWidth="none"});toast("边框已去掉。");return;}
     if(b.id==="v3CardReset"){v3ApplyCardStyle(function(st){
       st.cardBorderColor=null;st.cardBorderWidth=null;st.cardBg=null;st.cardRadius=null;});return;}
+    if(b.dataset.v3block&&(v3Block==="top"||v3Block==="quote"||v3Block==="ending")){
+      if(b.dataset.v3block==="del")v56DeleteBlock(v3Block);
+      return;
+    }
     if(b.dataset.v3block){
       var bl=v3BlockList();if(!bl)return;
       var act=b.dataset.v3block,list=bl.list,idx=bl.idx;
@@ -12626,7 +12870,13 @@ function drawCollage(ctx,w,h,col){
   }
   window.__v77BlankAt=function(e){
     var p=pv(),t=e.target;
-    if(!p||!t||!t.closest||!p.contains(t))return false;
+    if(!p||!t||!t.closest)return false;
+    /* v7.10 文章舞台灰区（预览柱子外左右）也是空白：点了取消选中并清操作条 */
+    if(!p.contains(t)){
+      if(typeof currentMode!=="undefined"&&currentMode!=="article")return false;
+      return !!t.closest(".article-stage-scroll,.article-preview-bar")
+        &&!t.closest("button,a,input,select,textarea,.v7-bar,.v57-bar,.v3-del,.v57-subdel");
+    }
     if(typeof currentMode!=="undefined"&&currentMode!=="article")return false;
     /* 控件本身不是空白 */
     if(t.closest("button,a,input,select,textarea,.v7-bar,.v57-bar,.v3-del,.v57-subdel,.v3-drag,.v57-grip,.v7-grip,[data-star],[data-todo],[data-info-restore],[data-top-restore],#v72Guide"))return false;
@@ -12634,6 +12884,21 @@ function drawCollage(ctx,w,h,col){
     if(t.closest("img,svg,canvas,video,[data-img],[data-gallery],[data-v7img]"))return false;
     /* 盒子/框内项里面不算空白：文字居中时框里大半是空白，拦截会让拖选起不了头、光标落不下 */
     if(t.closest("[data-v7item],.v57-item,[data-v7col]"))return false;
+    /* v7.10 导入生成的大框（开头框/节卡/金句框/信息卡/组件卡）框内空白选整框，不当空白取消；
+       框外（页边/块间/无框节的空白）仍按 v7.7 取消选中 */
+    var _blk=t.closest(".v3-block");
+    if(_blk){
+      var _el=t;
+      while(_el&&_el!==_blk){
+        var _cs=getComputedStyle(_el);
+        var _bw=Math.max(parseFloat(_cs.borderTopWidth)||0,parseFloat(_cs.borderRightWidth)||0,
+          parseFloat(_cs.borderBottomWidth)||0,parseFloat(_cs.borderLeftWidth)||0);
+        var _bg=_cs.backgroundColor;
+        if((_bw>0&&_cs.borderTopStyle!=="none")||_cs.boxShadow!=="none"
+          ||(_bg&&_bg!=="transparent"&&_bg!=="rgba(0, 0, 0, 0)"))return false;
+        _el=_el.parentElement;
+      }
+    }
     var x=e.clientX,y=e.clientY;
     /* 可编辑文字：落在字上才算内容，框内右侧/上下空白算空白 */
     var ed=t.closest("[data-edit]");

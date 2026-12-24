@@ -929,7 +929,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
         <div class="page-body">
           <div class="sec-title" style="margin-top:0">Word 文档智能排版</div>
           <p class="hint">把写好的 .docx 选进来，工具自动判断大标题、副标题、小标题、正文、清单、信息行和金句，按当前项目风格排成标准推文；需要放图的地方留好图片位并写明建议放什么图，点占位就能插入。文档里自带的图片会直接放到对应位置。</p>
-          <p class="hint" style="margin-bottom:6px">先选风格：每项目 16 套完整风格（排版骨架×装饰×背景×配色成套），导入按这个风格排；已有文章点风格卡立即切换，文字不丢；装饰和背景还能单独换。</p>
+          <p class="hint" style="margin-bottom:6px">先选风格再导入：每项目 16 套完整风格，含<b>杂志七色</b>（珊瑚红/晴空蓝/莓果红/薄荷绿/钴蓝橙/薰衣草紫/法式红）。选哪套，导入的文档就按哪套排：<b>内容用你文档原文逐字，颜色固定为该套色带四色</b>，不被项目色冲掉；已有文章点风格卡立即切换，文字不丢。</p>
           <div id="docxStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
           <button class="btn gold" id="importDocxBtn" type="button" style="width:100%">📄 导入 Word 文档 · 智能排版</button>
           <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -6620,14 +6620,28 @@ function stylePackById(id){
   return null;
 }
 function packsForProject(project){return STYLE_PACKS[project]||STYLE_PACKS.general}
-function applyStylePack(id){
+/* 导入风格选择（2026-12-25 用户定）：杂志七色等风格固定，先选再导入，
+   导入的文档内容逐字、按所选风格排、颜色固定该套。选择记住，下次导入沿用。 */
+function importStylePackId(){
+  try{var v=localStorage.getItem("wx-tool-import-style-pack");
+    return (v&&stylePackById(v))?v:null;}catch(e){return null;}
+}
+function setImportStylePack(id){
+  try{if(id)localStorage.setItem("wx-tool-import-style-pack",id);
+      else localStorage.removeItem("wx-tool-import-style-pack");}catch(e){}
+}
+function applyStylePack(id,opts){
   var pack=stylePackById(id);if(!pack)return null;
-  var project=smartProjectNow();
-  pushArticleHistory();
-  beforeBeautify=JSON.stringify(article);
-  var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
+  opts=opts||{};
+  var project=opts.project||smartProjectNow();
+  if(!opts.silent){
+    pushArticleHistory();
+    beforeBeautify=JSON.stringify(article);
+    var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
+  }
   try{localStorage.setItem("wx-tool-smart-style-"+project,pack.base);
       localStorage.setItem("wx-tool-smart-style",pack.base)}catch(e){}
+  setImportStylePack(pack.id);
   applySmartTypography(article,project,pack.base,{manual:true});
   article.stylePack=pack.id;
   article.skeleton=pack.skeleton;
@@ -6663,9 +6677,13 @@ function applyStylePack(id){
       sec.hStyle=Object.assign({},sec.hStyle,{fontPx:19,weight:700,bold:true,letterSpacing:0,color:_magPack.ink});});
     if(article.baseStyle)article.baseStyle.pageMargin=22;
   }
-  renderSmartStyleCards();renderThemes();syncArticleForm();updatePreview();saveDrafts();
-  if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
-  toast("已换「"+projectName(project)+"·"+pack.name+"」完整风格（"+pack.desc+"），文字没动。装饰和背景还能在下面单独换，点「还原美化前」可退回。",5200);
+  if(!opts.silent){
+    renderSmartStyleCards();renderThemes();syncArticleForm();updatePreview();saveDrafts();
+    if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
+    var _mg=magPaletteByPack(pack.id);
+    toast(_mg?("已选「杂志·"+_mg.name+"」：颜色固定为它的色带四色。导入 Word 文档会按这套排，内容用你文档原文逐字。")
+             :("已换「"+projectName(project)+"·"+pack.name+"」完整风格（"+pack.desc+"），文字没动。导入 Word 文档也会按这套排。"),5200);
+  }
   return pack;
 }
 function applyDecorStyle(id){
@@ -6698,7 +6716,7 @@ function renderSmartStyleCards(){
     var rx=gid&&x.genres.indexOf(gid)>=0?0:1, ry=gid&&y.genres.indexOf(gid)>=0?0:1;
     return rx-ry;
   });
-  var curPack=(typeof article!=="undefined"&&article.stylePack)||null;
+  var curPack=(typeof article!=="undefined"&&article.stylePack)||(typeof importStylePackId==="function"?importStylePackId():null);
   var curDecor=(typeof article!=="undefined"&&article.decorStyle)||"proj";
   var html="";
   /* v8.3 ★ 智能推荐：恢复按题材与情绪自动选风格（解除手动锁定） */
@@ -6794,6 +6812,7 @@ function renderSmartStyleCards(){
   });
 }
 function switchSmartStyle(id){
+  setImportStylePack(null);
   var project=smartProjectNow();
   var st=smartStyleById(id,project);if(!st)return;
   try{localStorage.setItem("wx-tool-smart-style-"+project,id);
@@ -6807,6 +6826,8 @@ function switchSmartStyle(id){
   return smart;
 }
 function restoreSmartStyleAuto(){
+  setImportStylePack(null);
+  if(typeof article!=="undefined"&&article)article.stylePack=null;
   pushArticleHistory();
   beforeBeautify=JSON.stringify(article);
   var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
@@ -8873,12 +8894,18 @@ async function importDocxArrayBuffer(buf,fileName){
     ending:"",comps:[],fieldStyles:{},hiddenFields:hidden,inner:{},blockStyles:{}
   });
   var smart=applySmartTypography(article,project,selectedSmartStyle(project),{content:true});
-  syncArticleForm();renderThemes();renderStructs();updatePreview();saveDrafts();
+  /* 先选的风格（含杂志七色）套到导入文档上：内容逐字不动，颜色固定该套 */
+  var _impPackId=(typeof importStylePackId==="function")?importStylePackId():null;
+  var _impPack=_impPackId?applyStylePack(_impPackId,{silent:true,project:project}):null;
+  if(_impPack&&smart)smart.styleName=_impPack.name;
+  syncArticleForm();renderThemes();renderStructs();renderSmartStyleCards();updatePreview();saveDrafts();
+  if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
   window.scrollTo({top:0,behavior:"smooth"});
   var placeholders=sections.filter(function(s){return s.imgHint}).length;
   var images=sections.reduce(function(n,s){return n+((s.imgs||[]).length)},0);
   return {title:title,project:project,themeId:themeId,sections:sections.length,
     placeholders:placeholders,images:images,infoLines:0,lists:0,quote:false,
+    stylePack:_impPack?_impPack.id:null,
     filtered:filtered,skippedImages:parsed.skippedImages,smart:smart};
 }
 function bindDocxImport(){
@@ -8910,7 +8937,8 @@ function bindDocxImport(){
         +r.placeholders+" 个图片位已留好（点占位上传插入）。"
         +(filt.length?"明确过滤项："+filt.join("；")+"。":"没有过滤任何段落。")
         +(r.smart&&r.smart.genre?"检测到「"+r.smart.genre+"」题材，已用「"+r.smart.genreVisual+"」视觉；":"")
-        +"已按「"+(r.smart?r.smart.styleName:"")+"」风格排版（只动版式字体色彩，不改文案）。"
+        +"已按「"+(r.smart?r.smart.styleName:"")+"」风格排版（只动版式字体色彩，不改文案）"
+        +(r.stylePack&&r.stylePack.indexOf("mag-")===0?"，颜色固定为这套杂志色带四色":"")+"。"
         +"点文字就能改，不满意按 Ctrl+Z 回到导入前。");
       toast("Word 已智能排版，点图片位插入照片。",4600);
     }catch(e){

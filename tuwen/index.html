@@ -2076,6 +2076,30 @@ function ensureArticleStyles(a){
     a.inner=_remap(a.inner);a.blockStyles=_remap(a.blockStyles);a.hiddenFields=_remap(a.hiddenFields);
     a.comps=[];
   }
+  /* 2026-12-25 存量迁移：智能排版旧默认全粗黑(#111827+bold)改安藤细字重；
+     只动仍是旧默认值的字段，用户手动改过的颜色/字重不碰。 */
+  if(a.smartStyle&&!a.andoThinV1){
+    a.andoThinV1=true;
+    function thin(st,w){
+      if(st&&st.bold===true&&(!st.color||st.color==="#111827")){
+        st.bold=false;st.weight=w;delete st.color;
+      }
+    }
+    thin(a.fieldStyles.title,300);
+    thin(a.fieldStyles.quote,400);
+    thin(a.fieldStyles.ending,400);
+    (a.sections||[]).forEach(function(sec){
+      if(sec.hStyle&&sec.hStyle.bold===true&&(!sec.hStyle.color||sec.hStyle.color==="#111827")){
+        sec.hStyle.bold=false;sec.hStyle.weight=400;delete sec.hStyle.color;
+        if(sec.hStyle.fontPx===24)sec.hStyle.fontPx=18;
+      }
+    });
+    if(a.baseStyle){
+      if(a.baseStyle.lineHeight===1.75)a.baseStyle.lineHeight=1.85;
+      if(a.baseStyle.paraGap===16)a.baseStyle.paraGap=20;
+      if(a.baseStyle.color==="#111827")a.baseStyle.color="#4a4a4a";
+    }
+  }
   return a;
 }
 function edAttr(key,forCopy){
@@ -2090,8 +2114,9 @@ function styleExtra(style,baseSize){
     css+="font-size:"+(Math.round(baseSize*V3_SIZE_MUL[style.size]*10)/10)+"px;";
   if(style.font&&FONTS[style.font])css+="font-family:"+FONTS[style.font].stack+";";
   if(style.color)css+="color:"+style.color+";";
-  if(style.bold===true)css+="font-weight:800;";
-  if(style.bold===false)css+="font-weight:400;";
+  if(style.weight)css+="font-weight:"+clamp(Math.round(style.weight),100,900)+";";
+  else if(style.bold===true)css+="font-weight:800;";
+  else if(style.bold===false)css+="font-weight:400;";
   if(style.italic)css+="font-style:italic;";
   if(style.underline&&style.strike)css+="text-decoration:underline line-through;";
   else if(style.underline)css+="text-decoration:underline;";
@@ -2201,7 +2226,7 @@ var RECIPE_SLOTS=[
     pagePad:32,pageTop:32,sectionTop:32,sectionBottom:8,
     vBg:"#ffffff",vSoft:"#f1f1f1",vDeep:"#111111",bodyColor:"#111827",
     titleSpacing:".08em",subAlign:"right",secOffset:"40%",bodyOffset:"16%"}},
-  "dark":{n:"黑底表现",p:{titlePx:32,titleAlign:"left",align:"left",capAlign:"left",
+  "dark":{n:"深色表现",p:{titlePx:32,titleAlign:"left",align:"left",capAlign:"left",
     sectionKind:"ed-left",secPx:24,quotePx:24,imgPos:"before",skImgW:"full",
     pagePad:24,pageTop:32,sectionTop:24,sectionBottom:8,
     vBg:"#111111",vSoft:"#111111",vDeep:"#ffffff",bodyColor:"#f1f1f1",
@@ -2302,18 +2327,19 @@ function v712Design(D,a,project){
   /* v7.13 真按原技能：editorial 字号阶梯14/16/18/24/32/40、8pt网格、白底#111827字；
      taste-skill Finish：不用眉题/01序号/装饰线/徽章/奶油底，衬线只给项目身份（伏那），
      颜色取自素材（项目色只作一处强调），开头一个字体想法占主导、文字成组。 */
+  /* 2026-12-25 用户定：默认不全黑、按项目出色；标题安藤细字重300、节题400 */
   var P={
-    jianlong:{align:"left",vDeep:"#111827",vPrimary:"#111111",vAccent:"#111111",vGold:"#111111",
-      vBg:"#ffffff",vSoft:"#f1f1f1",titleFont:"hei",titlePx:32,titleWeight:800},
-    dongna:{align:"left",vDeep:"#111827",vPrimary:"#111111",vAccent:"#111111",vGold:"#111111",
-      vBg:"#ffffff",vSoft:"#f1f1f1",titleFont:"hei",titlePx:32,titleWeight:800},
-    funa:{align:"center",vDeep:"#111827",vPrimary:"#111111",vAccent:"#111111",vGold:"#111111",
-      vBg:"#ffffff",vSoft:"#f1f1f1",titleFont:"song",titlePx:32,titleWeight:700},
-    general:{align:"left",vDeep:"#111827",vPrimary:"#111111",vAccent:"#111111",vGold:"#111111",
-      vBg:"#ffffff",vSoft:"#f1f1f1",titleFont:"hei",titlePx:32,titleWeight:800}
+    jianlong:{align:"left",vDeep:"#0a2e1f",vPrimary:"#14532d",vAccent:"#e86a2a",vGold:"#ffb03a",
+      vBg:"#f7fbf8",vSoft:"#e8f3ec",titleFont:"hei",titlePx:32,titleWeight:300,secWeight:400,bodyColor:"#4a4a4a"},
+    dongna:{align:"left",vDeep:"#6b2f1d",vPrimary:"#b54434",vAccent:"#c79a45",vGold:"#c79a45",
+      vBg:"#fffaf0",vSoft:"#fdf3df",titleFont:"hei",titlePx:32,titleWeight:300,secWeight:400,bodyColor:"#4a4a4a"},
+    funa:{align:"center",vDeep:"#06231f",vPrimary:"#0d4f43",vAccent:"#7fb8a4",vGold:"#a8c8bc",
+      vBg:"#eef4f0",vSoft:"#e3ede7",titleFont:"song",titlePx:32,titleWeight:300,secWeight:400,bodyColor:"#4a4a4a"},
+    general:{align:"left",vDeep:"#333333",vPrimary:"#4a4a4a",vAccent:"#b08d4f",vGold:"#b08d4f",
+      vBg:"#ffffff",vSoft:"#f7f7f5",titleFont:"hei",titlePx:32,titleWeight:300,secWeight:400,bodyColor:"#4a4a4a"}
   }[project]||null;
-  if(!P)P={align:"left",vDeep:"#111827",vPrimary:"#111111",vAccent:"#111111",vGold:"#111111",
-    vBg:"#ffffff",vSoft:"#f1f1f1",titleFont:"hei",titlePx:32,titleWeight:800};
+  if(!P)P={align:"left",vDeep:"#333333",vPrimary:"#4a4a4a",vAccent:"#b08d4f",vGold:"#b08d4f",
+    vBg:"#ffffff",vSoft:"#f7f7f5",titleFont:"hei",titlePx:32,titleWeight:300,secWeight:400,bodyColor:"#4a4a4a"};
   Object.assign(D,P);
   D.visual=(project==="jianlong"||project==="dongna"||project==="funa")?project:null;
   /* v7.16 内容结构驱动：项目属性(气质/纹样/配色) × 文章内容(题材/情绪) × 结构(节数/长短/清单/信息/金句/图片位)
@@ -2332,14 +2358,14 @@ function v712Design(D,a,project){
   /* 题材改配色/背景（项目色为底，题材只调一处强调与底色温度） */
   /* v7.17 底色只用 editorial 令牌 surface#FFFFFF/secondary#f1f1f1，不自设题材底色；
      强调色取项目素材色（taste: take color from material）。夜游深色场取项目深色。 */
-  D.vBg="#ffffff";D.vSoft="#f1f1f1";
+  D.vBg=P.vBg;D.vSoft=P.vSoft;
   /* 骨架成套差异：开头/节题/金句/信息/图片位/结尾/背景/圆角一起变 */
   if(_sk==="poster"){ /* 节日/演出/短篇热闹：品牌色场大标题+图在文前+深色金句+信息表+药丸结尾 */
     D.headKind="poster";D.imgPos="before";D.skImgW="full";D.quoteKind="dark";D.infoKind="table";
     D.endingKind="pill";D.sectionTop=16;D.radius=8;D.imgRadius=8;D.secRule=6;D.titlePx=32;
   }else if(_sk==="card"){ /* 美食/亲子/清单多：每节一张卡+图在文前+信息标签 */
     D.headKind="card";D.sectionCard=true;D.imgPos="before";D.quoteKind="card";D.infoKind="chip";
-    D.endingKind="card";D.sectionTop=16;D.radius=8;D.imgRadius=8;D.vBg="#f1f1f1";
+    D.endingKind="card";D.sectionTop=16;D.radius=8;D.imgRadius=8;D.vBg=P.vSoft;
   }else if(_sk==="magazine"){ /* 山水/探险/长篇幽静：宋体居中大留白+图在文后85% */
     D.headKind="magazine";D.align="left";D.titleAlign="center";D.capAlign="center";
     D.sectionKind="ed-center";D.titleFont="song";D.imgPos="after";D.skImgW="lg";
@@ -2353,7 +2379,7 @@ function v712Design(D,a,project){
     D.headKind="minimal";D.headField=false;D.noMotif=true;D.secMark=false;D.secRule=1;
     D.align="left";D.titleAlign="center";D.capAlign="center";D.sectionKind="ed-center";
     D.imgPos="after";D.skImgW="md";D.quoteKind="minimal";D.infoKind="plain";
-    D.endingKind="small";D.pageTop=16;D.sectionTop=24;D.radius=4;D.imgRadius=4;D.vBg="#ffffff";D.titlePx=24;
+    D.endingKind="small";D.pageTop=16;D.sectionTop=24;D.radius=4;D.imgRadius=4;D.vBg=P.vBg;D.titlePx=24;
   }else{ /* classic 山水/田园中篇：项目对齐+图在文前+信息表 */
     D.headKind="classic";D.imgPos="before";D.quoteKind="editorial";D.infoKind="table";D.endingKind="small";
   }
@@ -2381,7 +2407,7 @@ function v712Design(D,a,project){
   }else if(_sk==="card"){ /* taste expressive：节日热闹，居中大节题，次级面底 */
     D.titlePx=32;D.titleAlign="center";D.align="center";D.capAlign="center";
     D.sectionKind="ed-center";D.secPx=24;D.quotePx=18;D.imgPos="before";D.skImgW="full";
-    D.pagePad=20;D.pageTop=24;D.sectionTop=24;D.sectionBottom=8;D.vBg="#f1f1f1";D.vSoft="#f1f1f1";
+    D.pagePad=20;D.pageTop=24;D.sectionTop=24;D.sectionBottom=8;D.vBg=P.vSoft;D.vSoft=P.vBg;
   }else if(_sk==="magazine"){ /* editorial 杂志：宋体居中，图在文后，节距大 */
     D.titlePx=32;D.titleFont="song";D.titleAlign="center";D.align="left";D.capAlign="center";
     D.sectionKind="ed-center";D.secPx=18;D.quotePx=18;D.imgPos="after";D.skImgW="lg";
@@ -2398,25 +2424,46 @@ function v712Design(D,a,project){
     D.titlePx=40;D.titleFont="song";D.titleAlign="left";D.align="left";D.capAlign="left";
     D.sectionKind="ed-left";D.secPx=14;D.quotePx=24;D.imgPos="after";D.skImgW="md";
     D.pagePad=32;D.pageTop=32;D.sectionTop=32;D.sectionBottom=8;
-    D.vBg="#ffffff";D.vSoft="#f1f1f1";D.vDeep="#111111";D.bodyColor="#111827";
+    D.vBg=P.vBg;D.vSoft=P.vSoft;D.vDeep=P.vDeep;D.bodyColor="#4a4a4a";
     D.titleSpacing=".08em";D.subAlign="right";D.secOffset="40%";D.bodyOffset="16%";
   }else if(_sk==="art-print"){ /* taste print 节目单+editorial宋体：大字距居中、日期场次突出 */
     D.titlePx=40;D.titleFont="song";D.titleAlign="center";D.align="left";D.capAlign="center";
     D.sectionKind="ed-center";D.secPx=24;D.quotePx=24;D.imgPos="after";D.skImgW="lg";
     D.pagePad=40;D.pageTop=32;D.sectionTop=32;D.sectionBottom=8;
-    D.vBg="#ffffff";D.vSoft="#f1f1f1";D.vDeep="#111111";D.bodyColor="#111827";
+    D.vBg=P.vBg;D.vSoft=P.vSoft;D.vDeep=P.vDeep;D.bodyColor="#4a4a4a";
     D.titleSpacing=".18em";D.subAlign="center";
   }else if(_sk==="art-dark"){ /* taste expressive+craft One dramatic move：黑底白字一个动作，其余克制 */
     D.titlePx=32;D.titleAlign="left";D.align="left";D.capAlign="left";
     D.sectionKind="ed-left";D.secPx=24;D.quotePx=24;D.imgPos="before";D.skImgW="full";
     D.pagePad=24;D.pageTop=32;D.sectionTop=24;D.sectionBottom=8;
-    D.vBg="#111111";D.vSoft="#111111";D.vDeep="#ffffff";D.bodyColor="#f1f1f1";
-    D.titleSpacing="0";D.subAlign="left";D.forceInk=true;
+    D.vBg=P.vDeep;D.vSoft=P.vPrimary;D.vDeep="#ffffff";D.bodyColor="#f1f1f1";
+    D.titleSpacing=".15em";D.subAlign="left";D.forceInk=true;
   }else{ /* classic：项目对齐，图在文前 */
     D.titlePx=32;D.secPx=24;D.quotePx=18;D.imgPos="before";D.skImgW="full";
     D.pagePad=20;D.pageTop=16;D.sectionTop=24;D.sectionBottom=8;
   }
   if(typeof recipeApply==="function")recipeApply(D,a,project);
+  /* 2026-12-25 压轴：配方里的纯黑/灰（art.mono 单色、art.dark 黑底）换回项目色，
+     默认不全黑；标题300/节题400、标题字距.15em 按安藤清水。
+     用户手动选「夜岭海报」设计语言时保留其粗黑。 */
+  var _darkBg={"#111111":1,"#111827":1};
+  var _greyBg={"#ffffff":1,"#f1f1f1":1};
+  if(D.forceInk){
+    if(_darkBg[D.vBg])D.vBg=P.vDeep;
+    if(_darkBg[D.vSoft]||_greyBg[D.vSoft])D.vSoft=P.vPrimary;
+  }else{
+    if(_darkBg[D.vBg]||_greyBg[D.vBg])D.vBg=P.vBg;
+    if(_darkBg[D.vSoft]||_greyBg[D.vSoft])D.vSoft=P.vSoft;
+    if(_darkBg[D.vDeep])D.vDeep=P.vDeep;
+    if(!D.bodyColor||_darkBg[D.bodyColor])D.bodyColor="#4a4a4a";
+  }
+  if(_darkBg[D.vPrimary])D.vPrimary=P.vPrimary;
+  if(_darkBg[D.vAccent])D.vAccent=P.vAccent;
+  if(_darkBg[D.vGold])D.vGold=P.vGold;
+  if(!(a&&a.designLang==="bold")){
+    D.titleWeight=300;D.secWeight=400;
+    if(!D.titleSpacing||D.titleSpacing==="0")D.titleSpacing=".15em";
+  }
   return D;
 }
 function designProject(a){
@@ -2666,63 +2713,63 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     if(_align==="center")
       return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
         +(_mark?'<div style="margin-bottom:8px;">'+_mark+'</div>':"")
-        +'<span'+ed+ph+' style="display:block;font-family:'+f+';font-size:'+_mainPx+'px;font-weight:800;color:'+(D.vDeep||"#111827")+';line-height:1.45;letter-spacing:.1em;">'+_main
+        +'<span'+ed+ph+' style="display:block;font-family:'+f+';font-size:'+_mainPx+'px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||"#333333")+';line-height:1.45;letter-spacing:.1em;">'+_main
         +(_sub?'<span style="display:block;margin-top:8px;font-size:16px;font-weight:400;color:#333333;line-height:1.75;">'+_sub+'</span>':"")
         +'</span>'+_rule+'</div>';
     return '<div style="margin:'+mt+'px 0 '+mb+'px;'+(D.secOffset?'margin-left:'+D.secOffset+';':'')+'">'
       +'<div style="display:flex;align-items:center;gap:10px;">'+_mark
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:'+_mainPx+'px;font-weight:800;color:'+(D.vDeep||"#111827")+';line-height:1.45;letter-spacing:.1em;">'+_main+'</span></div>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:'+_mainPx+'px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||"#333333")+';line-height:1.45;letter-spacing:.1em;">'+_main+'</span></div>'
       +(_sub?'<div style="margin:8px 0 0 '+(_mark?"38":"0")+'px;font-size:16px;color:'+(D.bodyColor||'#333333')+';line-height:1.75;">'+_sub+'</div>':"")
       +_rule+'</div>';
   }
   if(D.sectionKind==="sk-badge"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span style="display:inline-block;background:'+t.deep+';color:#ffffff;font-size:12px;font-weight:800;letter-spacing:.18em;padding:5px 12px;border-radius:999px;vertical-align:middle;">'+richText(num,t,forCopy)+'</span>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:20px;font-weight:800;color:'+t.deep+';line-height:1.4;margin-left:10px;vertical-align:middle;'+ex20+'">'+txt+'</span></div>';
+    return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span style="display:inline-block;background:'+(D.vPrimary||t.deep)+';color:#ffffff;font-size:12px;font-weight:600;letter-spacing:.18em;padding:5px 12px;border-radius:999px;vertical-align:middle;">'+richText(num,t,forCopy)+'</span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;margin-left:10px;vertical-align:middle;'+ex20+'">'+txt+'</span></div>';
   }
   if(D.sectionKind==="sk-bignum"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
-      +'<div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:'+hexA(t.accent,.9)+';line-height:1;margin-bottom:6px;">'+richText(num,t,forCopy)+'</div>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';letter-spacing:.08em;line-height:1.5;'+ex20+'">'+txt+'</span>'
-      +'<div style="width:36px;border-top:1px solid '+hexA(t.primary,.4)+';margin:12px auto 0;"></div></div>';
+      +'<div style="font-family:Georgia,serif;font-size:30px;font-weight:400;color:'+hexA(D.vAccent||t.accent,.9)+';line-height:1;margin-bottom:6px;">'+richText(num,t,forCopy)+'</div>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;line-height:1.5;'+ex20+'">'+txt+'</span>'
+      +'<div style="width:36px;border-top:1px solid '+hexA(D.vPrimary||t.primary,.4)+';margin:12px auto 0;"></div></div>';
   }
   if(D.sectionKind==="sk-bar"){
     return '<div style="margin:6px 0 '+mb+'px;display:flex;align-items:center;gap:10px;">'
-      +'<span style="display:inline-block;width:5px;height:22px;border-radius:3px;background:'+t.accent+';"></span>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.4;'+ex20+'">'+txt+'</span>'
-      +'<span style="font-size:11px;font-weight:700;letter-spacing:.2em;color:'+hexA(t.primary,.6)+';">'+richText(num,t,forCopy)+'</span></div>';
+      +'<span style="display:inline-block;width:5px;height:22px;border-radius:3px;background:'+(D.vAccent||t.accent)+';"></span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
+      +'<span style="font-size:11px;font-weight:600;letter-spacing:.2em;color:'+hexA(t.primary,.6)+';">'+richText(num,t,forCopy)+'</span></div>';
   }
   if(D.sectionKind==="sk-timeline"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;position:relative;padding-left:26px;">'
-      +'<span style="position:absolute;left:0;top:2px;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:'+t.primary+';color:#ffffff;font-size:10px;font-weight:800;">'+richText(num,t,forCopy)+'</span>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.4;'+ex20+'">'+txt+'</span></div>';
+      +'<span style="position:absolute;left:0;top:2px;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:'+(D.vPrimary||t.primary)+';color:#ffffff;font-size:10px;font-weight:600;">'+richText(num,t,forCopy)+'</span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span></div>';
   }
   if(D.sectionKind==="sk-underline"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:700;color:'+t.deep+';letter-spacing:.1em;border-bottom:1px solid '+hexA(t.primary,.45)+';padding-bottom:7px;line-height:1.75;'+ex20+'">'+txt+'</span></div>';
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;border-bottom:1px solid '+hexA(D.vPrimary||t.primary,.45)+';padding-bottom:7px;line-height:1.75;'+ex20+'">'+txt+'</span></div>';
   }
   if(D.sectionKind==="fresh"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
-      +'<div style="font-size:10px;letter-spacing:.5em;color:'+hexA(t.primary,.75)+';font-weight:700;margin-bottom:8px;">'+richText(num,t,forCopy)+'</div>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';line-height:1.45;letter-spacing:.04em;'+ex20+'">'+txt+'</span>'
-      +'<div style="width:28px;height:2px;border-radius:2px;background:'+hexA(t.accent,.85)+';margin:11px auto 0;"></div></div>';
+      +'<div style="font-size:10px;letter-spacing:.5em;color:'+hexA(D.vPrimary||t.primary,.75)+';font-weight:600;margin-bottom:8px;">'+richText(num,t,forCopy)+'</div>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
+      +'<div style="width:28px;height:2px;border-radius:2px;background:'+hexA(D.vAccent||t.accent,.85)+';margin:11px auto 0;"></div></div>';
   }
   if(D.sectionKind==="fashion"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;">'
       +'<div style="display:flex;align-items:baseline;gap:10px;">'
-      +'<span'+numEd+' style="font-size:13px;font-weight:800;letter-spacing:.14em;color:'+t.accent+';'+styleExtra(sec&&sec.numStyle,13)+'">'+richText(num,t,forCopy)+'</span>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.4;letter-spacing:.01em;'+ex20+'">'+txt+'</span></div>'
-      +'<div style="border-top:1px solid '+hexA(t.primary,.18)+';margin-top:11px;"></div></div>';
+      +'<span'+numEd+' style="font-size:13px;font-weight:600;letter-spacing:.14em;color:'+(D.vAccent||t.accent)+';'+styleExtra(sec&&sec.numStyle,13)+'">'+richText(num,t,forCopy)+'</span>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span></div>'
+      +'<div style="border-top:1px solid '+hexA(D.vPrimary||t.primary,.18)+';margin-top:11px;"></div></div>';
   }
   if(D.sectionKind==="magazine"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
-      +'<div style="font-family:Georgia,serif;font-size:12px;letter-spacing:.42em;color:'+hexA(t.primary,.8)+';margin-bottom:9px;">'+richText(num,t,forCopy)+'</div>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:700;color:'+t.deep+';line-height:1.5;letter-spacing:.06em;'+ex20+'">'+txt+'</span>'
+      +'<div style="font-family:Georgia,serif;font-size:12px;letter-spacing:.42em;color:'+hexA(D.vPrimary||t.primary,.8)+';margin-bottom:9px;">'+richText(num,t,forCopy)+'</div>'
+      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
       +'</div>';
   }
-  if(t.title==="bar")return '<div style="margin:'+mt+'px 0 '+mb+'px;border-left:3px solid '+t.primary+';padding:1px 0 1px 12px;"><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';line-height:1.45;'+ex20+'">'+txt+'</span></div>';
-  if(t.title==="badge")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;background:'+hexA(t.primary,.1)+';color:'+t.deep+';font-family:'+f+';font-size:17px;font-weight:700;padding:7px 20px;border-radius:999px;letter-spacing:.05em;'+ex17+'">'+txt+'</span></div>';
-  if(t.title==="underline")return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';border-bottom:2px solid '+hexA(t.accent,.8)+';padding-bottom:5px;line-height:1.5;'+ex20+'">'+txt+'</span></div>';
-  if(t.title==="box")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;border:1px solid '+hexA(t.primary,.45)+';color:'+t.deep+';font-family:'+f+';font-size:17px;font-weight:700;padding:8px 22px;letter-spacing:.1em;'+ex17+'">'+txt+'</span></div>';
+  if(t.title==="bar")return '<div style="margin:'+mt+'px 0 '+mb+'px;border-left:3px solid '+(D.vPrimary||t.primary)+';padding:1px 0 1px 12px;"><span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;line-height:1.45;'+ex20+'">'+txt+'</span></div>';
+  if(t.title==="badge")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;background:'+hexA(D.vPrimary||t.primary,.1)+';color:'+(D.vDeep||t.deep)+';font-family:'+f+';font-size:17px;font-weight:'+(D.secWeight||400)+';padding:7px 20px;border-radius:999px;letter-spacing:.05em;'+ex17+'">'+txt+'</span></div>';
+  if(t.title==="underline")return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;border-bottom:2px solid '+hexA(D.vAccent||t.accent,.8)+';padding-bottom:5px;line-height:1.5;'+ex20+'">'+txt+'</span></div>';
+  if(t.title==="box")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;border:1px solid '+hexA(D.vPrimary||t.primary,.45)+';color:'+(D.vDeep||t.deep)+';font-family:'+f+';font-size:17px;font-weight:'+(D.secWeight||400)+';padding:8px 22px;letter-spacing:.1em;'+ex17+'">'+txt+'</span></div>';
   if(t.title==="num")return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span'+numEd+' style="font-size:15px;font-weight:800;letter-spacing:.12em;color:'+t.accent+';font-family:Georgia,serif;'+styleExtra(sec&&sec.numStyle,15)+'">'+richText(num,t,forCopy)+'</span><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';margin-left:10px;'+ex20+'">'+txt+'</span><div style="border-top:1px solid '+hexA(t.primary,.16)+';margin-top:10px;"></div></div>';
   return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><div'+(forCopy?"":' data-edit="sec:'+idx+':titledeco" contenteditable="true" spellcheck="false" title="点这里改装饰字，可清空"')+' style="color:'+hexA(t.accent,.8)+';font-size:11px;letter-spacing:8px;margin-bottom:7px;'+styleExtra(sec&&sec.decoStyle,11)+'">'+richText(plainDecorText(sec&&sec.titleDeco!=null?sec.titleDeco:({line:"— · —",wave:"∿ ∿ ∿",drum:"◎ ◉ ◎",hill:"▲ ▲ ▲",rice:"❦ ❦ ❦"}[t.divider]||"◆ ◆ ◆")),t,forCopy)+'</div><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';letter-spacing:.06em;'+ex20+'">'+txt+'</span></div>';
 }
@@ -3302,7 +3349,7 @@ function buildArticleHTML(a,forCopy){
   var _titleFont=(D.titleFont&&FONTS[D.titleFont])?FONTS[D.titleFont].stack:f;
   var _strip=(D.headField===false)?"":motifStripSVG(D,44);
   if(_strip)head+='<section style="background:'+(D.vDeep||"#111827")+';border-radius:8px;padding:16px;margin:0 0 16px;"><div style="margin:0 0 16px;">'+_strip+'</div>';
-  if(!v57H(a,"title"))head+='<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+D.titleAlign+';font-family:'+_titleFont+';font-size:'+(D.titlePx||26)+'px;line-height:1.3;font-weight:'+(D.titleWeight||800)+';letter-spacing:'+(D.titleSpacing||".15em")+';color:'+(_strip?'#ffffff':(D.vDeep||'#111827'))+';'+((_strip||D.forceInk)?styleExtra(FS.title,25).replace(/color:[^;]+;/g,""):styleExtra(FS.title,25))+'">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';
+  if(!v57H(a,"title"))head+='<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+D.titleAlign+';font-family:'+_titleFont+';font-size:'+(D.titlePx||26)+'px;line-height:1.35;font-weight:'+(D.titleWeight||300)+';letter-spacing:'+(D.titleSpacing||".15em")+';color:'+(_strip?'#ffffff':(D.vDeep||'#333333'))+';'+((_strip||D.forceInk)?styleExtra(FS.title,25).replace(/color:[^;]+;/g,""):styleExtra(FS.title,25))+'">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';
   var _subCss='margin:8px 0 0;text-align:'+(D.subAlign||D.titleAlign)+';font-size:16px;color:'+(_strip?'rgba(255,255,255,.82)':(D.bodyColor==='#f1f1f1'?'#f1f1f1':'#6b7280'))+';line-height:1.75;';
   if(a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))head+='<p'+edAttr("subtitle",forCopy)+(a.subtitle?"":' class="v3-ph" data-ph="1"')+' style="'+_subCss+((_strip||D.forceInk)?styleExtra(FS.subtitle,15).replace(/color:[^;]+;/g,""):styleExtra(FS.subtitle,15))+'">'+richText(a.subtitle||"副标题（点这里写）",t,forCopy)+'</p>';
   if(_strip)head+='</section>'; /* v7.14 expressive brand field close */
@@ -3385,7 +3432,7 @@ function buildArticleHTML(a,forCopy){
       :D.quoteKind==="magazine"||D.quoteKind==="editorial"?('padding:8px 0;')
       :('background:'+_qBg+';border-left:4px solid '+(D.vAccent||t.accent)+';border-radius:8px;padding:16px;');
     var q='<section style="margin:24px 0;'+_qCss+'text-align:'+(D.align==="center"?"center":"left")+';'+cardCss(FS.quote)+'">'
-      +(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:'+(D.quotePx||18)+'px;line-height:1.75;color:'+(qDark?'#ffffff':(D.vDeep||'#111827'))+';font-weight:700;letter-spacing:0;'+qExtra+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')
+      +(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:'+(D.quotePx||18)+'px;line-height:1.7;color:'+(qDark?'#ffffff':(D.vDeep||'#333333'))+';font-weight:400;letter-spacing:.03em;'+qExtra+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')
       +'</section>';
     h+=blockWrap("quote",q);
   }
@@ -3399,8 +3446,8 @@ function buildArticleHTML(a,forCopy){
         var lab2=forCopy?richText(l.slice(0,i),t,true):'<span'+edAttr("info:"+li+":0",false)+'>'+richText(l.slice(0,i),t,false)+'</span>';
         var val2=forCopy?richText(l.slice(i+1),t,true):'<span'+edAttr("info:"+li+":1",false)+'>'+richText(l.slice(i+1),t,false)+'</span>';
         if(D.infoKind==="chip")
-          return '<p style="margin:0 0 11px;font-size:15px;line-height:1.75;'+styleExtra(FS.info,15.5)+'"><span style="display:inline-block;background:'+hexA(t.primary,.12)+';color:'+t.deep+';font-weight:800;font-size:13px;padding:2px 11px;border-radius:999px;margin-right:9px;">'+lab2+'</span><span style="color:'+t.text+';">'+val2+'</span></p>';
-        return '<p style="margin:0;padding:10px 2px;border-bottom:1px solid '+hexA(t.primary,.16)+';font-size:15px;line-height:1.7;'+styleExtra(FS.info,15.5)+'"><span style="display:inline-block;min-width:76px;font-weight:800;color:'+t.deep+';">'+lab2+'</span><span style="color:'+t.text+';">'+val2+'</span></p>';
+          return '<p style="margin:0 0 11px;font-size:15px;line-height:1.75;'+styleExtra(FS.info,15.5)+'"><span style="display:inline-block;background:'+hexA(D.vPrimary||t.primary,.12)+';color:'+(D.vDeep||t.deep)+';font-weight:600;font-size:13px;padding:2px 11px;border-radius:999px;margin-right:9px;">'+lab2+'</span><span style="color:'+t.text+';">'+val2+'</span></p>';
+        return '<p style="margin:0;padding:10px 2px;border-bottom:1px solid '+hexA(t.primary,.16)+';font-size:15px;line-height:1.7;'+styleExtra(FS.info,15.5)+'"><span style="display:inline-block;min-width:76px;font-weight:600;color:'+(D.vDeep||t.deep)+';">'+lab2+'</span><span style="color:'+t.text+';">'+val2+'</span></p>';
       }
       var lab=forCopy?richText(l.slice(0,i),t,true):'<span'+edAttr("info:"+li+":0",false)+'>'+richText(l.slice(0,i),t,false)+'</span>';
       var val=forCopy?richText(l.slice(i+1),t,true):'<span'+edAttr("info:"+li+":1",false)+'>'+richText(l.slice(i+1),t,false)+'</span>';
@@ -3419,9 +3466,9 @@ function buildArticleHTML(a,forCopy){
     h+=blockWrap("comp:"+i,renderComponent(t,c,forCopy,i,"comp:"+i));
   });
   if(a.ending&&a.ending.trim()&&!v57H(a,"ending")){
-    var endP=(v57H(a,"ending")?"":'<p'+edAttr("ending",forCopy)+((a.ending&&a.ending.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;text-align:'+(D.align==="center"?"center":"left")+';font-family:'+f+';font-size:18px;line-height:1.75;letter-spacing:0;color:'+(D.endingKind==="pill"?"#ffffff":(D.vDeep||"#111827"))+';font-weight:700;'+(D.endingKind==="pill"?styleExtra(FS.ending,16.5).replace(/color:[^;]+;/g,""):styleExtra(FS.ending,16.5))+'">'+richText((a.ending&&a.ending.trim())?a.ending:"结尾句（点这里写）",t,forCopy)+'</p>');
+    var endP=(v57H(a,"ending")?"":'<p'+edAttr("ending",forCopy)+((a.ending&&a.ending.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;text-align:'+(D.align==="center"?"center":"left")+';font-family:'+f+';font-size:18px;line-height:1.75;letter-spacing:0;color:'+(D.endingKind==="pill"?"#ffffff":(D.vDeep||"#333333"))+';font-weight:400;'+(D.endingKind==="pill"?styleExtra(FS.ending,16.5).replace(/color:[^;]+;/g,""):styleExtra(FS.ending,16.5))+'">'+richText((a.ending&&a.ending.trim())?a.ending:"结尾句（点这里写）",t,forCopy)+'</p>');
     var e=""; /* v7.10 结尾前不再自动塞分隔线 */
-    if(D.endingKind==="pill")e+='<section style="text-align:center;margin:8px 0 4px;"><span style="display:inline-block;background:'+t.primary+';border-radius:999px;padding:13px 34px;">'+endP+'</span></section>';
+    if(D.endingKind==="pill")e+='<section style="text-align:center;margin:8px 0 4px;"><span style="display:inline-block;background:'+(D.vPrimary||t.primary)+';border-radius:999px;padding:13px 34px;">'+endP+'</span></section>';
     else if(D.endingKind==="card")e+='<div style="border-top:1px solid '+hexA(t.primary,.25)+';padding-top:16px;margin-top:24px;">'+endP+'</div>';
     else if(D.endingKind==="small"){var _es=motifStripSVG(D,24);e+='<div style="margin-top:24px;">'+(_es?'<div style="margin-bottom:8px;">'+_es+'</div>':"")+endP+'</div>';}
     else e+=endP;
@@ -6236,9 +6283,9 @@ function applySmartTypography(a,project,styleId,opts){
   var primary=smartSafeColor(t.primary,bg,4.5);
   var accent=smartSafeColor(t.accent,bg,3.2);
   /* v7.9 项目配色压轴：题材只借骨架装饰，标题/主色跟项目走 */
-  var _pv={jianlong:{deep:"#12261c",primary:"#0e4d33",accent:"#e86a2a"},
-    dongna:{deep:"#1c2f22",primary:"#2e6b3e",accent:"#b54434"},
-    funa:{deep:"#122a24",primary:"#0d4f43",accent:"#7d9c8e"}}[project];
+  var _pv={jianlong:{deep:"#0a2e1f",primary:"#14532d",accent:"#e86a2a"},
+    dongna:{deep:"#6b2f1d",primary:"#b54434",accent:"#c79a45"},
+    funa:{deep:"#06231f",primary:"#0d4f43",accent:"#7fb8a4"}}[project];
   if(_pv){deep=smartSafeColor(_pv.deep,bg,4.5);primary=smartSafeColor(_pv.primary,bg,4.5);accent=smartSafeColor(_pv.accent,bg,3.2);}
   var text=smartSafeColor(t.text,bg,7);
   var muted=smartSafeColor(t.muted,bg,4.5);
@@ -6247,26 +6294,26 @@ function applySmartTypography(a,project,styleId,opts){
   var totalChars=((a.intro||"")+(a.sections||[]).map(function(s){return s.body||""}).join("")).length;
   var bodyPx=16; /* editorial body 16 */
   a.baseStyle=Object.assign({},a.baseStyle,{
-    fontSize:bodyPx,lineHeight:style.lineHeight,letterSpacing:style.letterSpacing,
-    paraGap:16,pageMargin:16,color:"#111827"
+    fontSize:bodyPx,lineHeight:1.85,letterSpacing:style.letterSpacing,
+    paraGap:20,pageMargin:16,color:"#4a4a4a"
   });
   a.fieldStyles=a.fieldStyles||{};
   function setField(key,style){
     a.fieldStyles[key]=Object.assign({},a.fieldStyles[key],style);
   }
   setField("eyebrow",{font:"hei",fontPx:14,bold:true,color:"#6b7280",letterSpacing:0});
-  setField("title",{font:pairing.title,fontPx:titlePx,bold:true,color:"#111827",lineHeight:1.3});
+  setField("title",{font:pairing.title,fontPx:titlePx,bold:false,weight:300,color:deep,lineHeight:1.35,letterSpacing:4.8});
   setField("subtitle",{font:"hei",fontPx:16,color:"#6b7280",lineHeight:1.75});
   setField("intro",{font:pairing.body,fontPx:bodyPx,color:text,lineHeight:style.lineHeight});
-  setField("quote",{font:pairing.quote,fontPx:18,bold:true,color:"#111827",lineHeight:1.75});
+  setField("quote",{font:pairing.quote,fontPx:18,bold:false,weight:400,color:deep,lineHeight:1.7,letterSpacing:0.54});
   setField("quoteMark",{color:accent,fontPx:16});
   setField("infoTitle",{font:"hei",fontPx:13,bold:true,color:primary});
-  setField("info",{font:"hei",fontPx:16,color:"#111827",lineHeight:1.75});
-  setField("ending",{font:pairing.quote,fontPx:18,bold:true,color:"#111827",lineHeight:1.75});
+  setField("info",{font:"hei",fontPx:16,color:"#4a4a4a",lineHeight:1.85});
+  setField("ending",{font:pairing.quote,fontPx:18,bold:false,weight:400,color:deep,lineHeight:1.7});
   (a.sections||[]).forEach(function(sec){
     if(/^\d{2}$/.test(sec.numLabel||""))sec.numLabel=""; /* taste: skip 01/02 */
-    sec.hStyle=Object.assign({},sec.hStyle,{font:pairing.title,fontPx:24,bold:true,color:"#111827"});
-    sec.bodyStyle=Object.assign({},sec.bodyStyle,{font:pairing.body,color:"#111827"});
+    sec.hStyle=Object.assign({},sec.hStyle,{font:pairing.title,fontPx:18,bold:false,weight:400,color:deep,letterSpacing:1.8,lineHeight:1.45});
+    sec.bodyStyle=Object.assign({},sec.bodyStyle,{font:pairing.body,color:"#4a4a4a"});
     if(sec.kind==="comp")sec.bodyStyle.font="hei";
     sec.capStyle=Object.assign({},sec.capStyle,{font:"hei",fontPx:14,color:"#6b7280"});
     if(sec.capMark==="▲")sec.capMark="";
@@ -9173,7 +9220,7 @@ function bindV3(){
       var ip=v3SelectionInlineProps();
       if(b.id==="v3Bold"){
         var isBold=ip?/^(700|800|bold)$/.test(ip["font-weight"]||""):false;
-        v3ApplyStyle(function(st){st.bold=st.bold===true?false:true},{"font-weight":isBold?null:"800"});
+        v3ApplyStyle(function(st){st.bold=st.bold===true?false:true;delete st.weight},{"font-weight":isBold?null:"800"});
       }else if(b.id==="v3Italic"){
         var isIt=ip?ip["font-style"]==="italic":false;
         v3ApplyStyle(function(st){st.italic=!st.italic},{"font-style":isIt?null:"italic"});
@@ -9199,7 +9246,7 @@ function bindV3(){
     if(b.id==="v3ClearHighlight"){v3ApplyStyle(function(st){st.highlight=false},{background:null});
       toast("底色已清除。");return;}
     if(b.id==="v3ClearStyle"){v3ApplyStyle(function(st){
-      st.size=null;st.fontPx=null;st.font=null;st.color=null;st.bold=null;st.align=null;st.highlight=false;
+      st.size=null;st.fontPx=null;st.font=null;st.color=null;st.bold=null;st.weight=null;st.align=null;st.highlight=false;
       st.italic=null;st.underline=null;st.strike=null;
       st.cardBorderColor=null;st.cardBorderWidth=null;st.cardBg=null;st.cardRadius=null;});return;}
     if(b.id==="v3ToolbarClose"){v3HideToolbar();

@@ -3457,18 +3457,6 @@ function magHeroHTML(a,D,forCopy,pagePad){
   var no=("0"+(D.magIndex+1)).slice(-2);
   var grad="linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 42%,"
     +hexA(m.bg,.45)+" 60%,"+hexA(m.bg,.75)+" 74%,"+hexA(m.bg,.93)+" 88%,"+m.bg+" 100%)";
-  var corner=function(pos){
-    var b="position:absolute;width:18px;height:18px;"+pos;
-    return '<span style="'+b+'"></span>';
-  };
-  var corners=
-      corner("top:12px;left:12px;border-top:1.5px solid rgba(255,255,255,.9);border-left:1.5px solid rgba(255,255,255,.9);")
-    + corner("top:12px;right:12px;border-top:1.5px solid rgba(255,255,255,.9);border-right:1.5px solid rgba(255,255,255,.9);")
-    + corner("bottom:12px;left:12px;border-bottom:1.5px solid "+hexA(m.primary,.55)+";border-left:1.5px solid "+hexA(m.primary,.55)+";")
-    + corner("bottom:12px;right:12px;border-bottom:1.5px solid "+hexA(m.primary,.55)+";border-right:1.5px solid "+hexA(m.primary,.55)+";");
-  var labels=
-      '<span style="position:absolute;top:16px;left:42px;color:'+(showSrc?'rgba(255,255,255,.95)':m.deep)+';font-size:11px;letter-spacing:.34em;font-weight:600;">'+no+' / 07</span>'
-    + '<span style="position:absolute;top:16px;right:42px;color:'+(showSrc?'rgba(255,255,255,.95)':m.deep)+';font-size:11px;letter-spacing:.34em;font-weight:600;text-align:right;">'+esc(magTitleAbbr(a&&a.title))+'</span>';
   var inner;
   if(showSrc){
     inner='<img src="'+esc(showSrc)+'" alt="" style="position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%;">'
@@ -3480,14 +3468,13 @@ function magHeroHTML(a,D,forCopy,pagePad){
       +'<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:'+grad+';"></div>'
       +'<div style="position:absolute;left:0;right:0;top:24%;text-align:center;color:'+hexA(m.deep,.72)+';">'
       +'<div style="font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:44px;line-height:1.15;font-weight:500;letter-spacing:.06em;">'+esc(m.name)+'</div>'
-      +'<div style="margin-top:10px;font-size:11px;letter-spacing:.4em;color:'+hexA(m.deep,.6)+';">'+esc(magTitleAbbr(a&&a.title))+'</div>'
       +(forCopy?"":'<div style="margin-top:20px;"><span style="display:inline-block;background:rgba(255,255,255,.82);color:'+m.deep+';font-size:13px;font-weight:700;padding:8px 20px;border-radius:999px;">点这里直接换头图照片</span></div>')
       +'</div>';
   }
   return '<section'+(forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"')
     +' style="position:relative;overflow:hidden;width:calc(100% + '+(pagePad*2)+'px);max-width:none;box-sizing:border-box;margin:-'+(D.pageTop||28)+'px -'+pagePad+'px 0;background:'+(showSrc?m.deep:m.bg)+';'
     +(forCopy?"":"cursor:pointer;")+'">'
-    +'<div style="position:relative;width:100%;padding-top:120%;">'+inner+corners+labels+'</div></section>';
+    +'<div style="position:relative;width:100%;padding-top:120%;">'+inner+'</div></section>';
 }
 function buildArticleHTML(a,forCopy){
   ensureArticleStyles(a);

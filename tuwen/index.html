@@ -3816,12 +3816,21 @@ function bindV3(){
     if(e.key!=="Escape")return;
     if(document.querySelector(".v3-dd-panel.show"))closeDropdowns();
     else if(currentMode==="article")v3Deselect();
+    else if(currentMode==="cover"&&selectedId){selectedId=null;renderCover();renderLayerList();renderSelPanel();}
   });
-  var articleStage=$("#panel-article .stage-scroll");
-  if(articleStage)articleStage.addEventListener("click",function(e){
-    if(e.target.closest("#articlePreview"))return; /* 预览内点击由上面的逻辑处理 */
-    if(e.target.closest(".pv-width-switch"))return;
-    v3Deselect();
+  /* 点预览/画布外面的空白（左右灰色舞台、上下空白、中间区背景）取消选中。
+     操作区不误伤：工具条、下拉、图片/组件面板、缩放条、尺寸行、面板收起按钮、预览宽度切换。
+     左右面板、顶栏不在 .workspace 内，点它们天然不取消。 */
+  var workspaceEl=$(".workspace");
+  if(workspaceEl)workspaceEl.addEventListener("click",function(e){
+    if(e.target.closest("#v3Toolbar,.v3-sheet,.v3-dd-panel,.zoom-bar,.size-row,.panel-collapse,.pv-width-switch"))return;
+    if(currentMode==="article"){
+      if(e.target.closest("#articlePreview"))return; /* 预览内点击由上面的逻辑处理 */
+      v3Deselect();
+    }else if(currentMode==="cover"){
+      if(e.target.closest("#coverCanvas"))return; /* 画布内点击由封面拖拽逻辑处理 */
+      if(selectedId){selectedId=null;renderCover();renderLayerList();renderSelPanel();}
+    }
   });
   function v3ApplyPx(v,keepFocusEl){
     var st=v3StyleForKey(v3Field);

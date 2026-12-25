@@ -689,6 +689,15 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
 #paraInsertMenu button:hover{background:#fff7ed;border-color:#f97316;color:#c2410c}
 </style>
 <style id="savefix-style">.manual-save-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:6px;background:#e86a2a;color:#fff;border:2px solid #c6531a;border-radius:999px;padding:8px 20px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;flex:0 0 auto;min-width:96px;min-height:40px;justify-content:center;box-shadow:0 2px 10px rgba(232,106,42,.45);position:relative;z-index:90}.manual-save-btn:hover{background:#d95d20}.manual-save-btn:active{transform:scale(.97)}.manual-save-btn svg{width:16px;height:16px;flex:none}.topbar .save-state{display:inline!important;font-size:12px;white-space:nowrap;flex:0 0 auto}.save-state.ok{color:#1e7d46;font-weight:600}.save-state.bad{color:#c0392b;font-weight:700}@media (max-width:1520px){.topbar .save-state{display:none!important}}@media (max-width:860px){.manual-save-btn{padding:7px 14px;font-size:14px;min-width:84px}}@media (max-width:640px){.topbar .save-state{display:none!important}.manual-save-btn{padding:6px 10px;font-size:13.5px;min-width:68px;min-height:38px}#previewModeBtn{display:none!important}.top-clear-btn{padding:6px 8px!important;font-size:12.5px!important}.top-import-btn{padding:6px 9px!important}.icon-tool{width:32px;height:32px}.primary-action{padding:8px 7px!important;font-size:12.5px!important}.top-right{gap:5px}}</style>
+<style id="longbtn-style">
+.top-long-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:6px;background:#6d28d9;color:#fff;border:2px solid #5b21b6;border-radius:999px;padding:8px 18px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;flex:0 0 auto;min-height:40px;justify-content:center;box-shadow:0 2px 10px rgba(109,40,217,.4);position:relative;z-index:90}
+.top-long-btn:hover{background:#5b21b6}
+.top-long-btn:active{transform:scale(.97)}
+.top-long-btn:disabled{opacity:.65!important;cursor:wait}
+.top-long-btn svg{width:16px;height:16px;flex:none}
+@media (max-width:860px){.top-long-btn{padding:7px 13px;font-size:14px}}
+@media (max-width:640px){.top-long-btn{padding:6px 10px;font-size:13.5px;min-height:38px}#undoBtn,#redoBtn{display:none!important}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -714,6 +723,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
     
     
     <button class="manual-save-btn" id="manualSaveBtn" type="button" title="保存现在的文章和封面（Ctrl+S）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>保存</button>
+    <button class="top-long-btn" id="topLongImageBtn" type="button" title="把整篇文章生成一张长图并下载"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><span>生成长图</span></button>
     <button class="primary-action" id="primaryAction">导出图片</button>
   </div>
 </header>
@@ -16493,5 +16503,35 @@ body.simple-edit.mode-article .v3-sheet{top:calc(var(--topbar) + 8px)!important;
 }
 </style>
 
+<script>
+/* ===== 顶栏「生成长图」明显入口：保存和复制到公众号之间，点它直接生成整篇长图 ===== */
+(function(){
+  function bind(){
+    var top=document.getElementById("topLongImageBtn");
+    if(!top||top.dataset.bound)return;
+    top.dataset.bound="1";
+    top.addEventListener("click",function(){
+      if(top.disabled)return;
+      var label=top.querySelector("span");
+      function go(){
+        var orig=document.getElementById("exportLongImage");
+        if(!orig){if(typeof toast==="function")toast("长图功能没找到，刷新一下再试。");return;}
+        top.disabled=true;if(label)label.textContent="正在生成…";
+        orig.click();
+        var t=setInterval(function(){
+          if(!orig.disabled){clearInterval(t);top.disabled=false;if(label)label.textContent="生成长图";}
+        },300);
+        setTimeout(function(){clearInterval(t);top.disabled=false;if(label)label.textContent="生成长图";},60000);
+      }
+      /* 在封面设计里点：先切到文章排版再生成，不用自己找 */
+      if(typeof currentMode!=="undefined"&&currentMode!=="article"&&typeof switchTab==="function"){
+        switchTab("article");setTimeout(go,120);
+      }else go();
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
+  setTimeout(bind,600);
+})();
+</script>
 </body>
 </html>

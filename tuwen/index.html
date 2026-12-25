@@ -6286,7 +6286,7 @@ function v3DecorateBlocks(){
       el.appendChild(h);
     }
     var strip=document.createElement("button");strip.type="button";strip.className="v57-addstrip";
-    strip.textContent="＋ 框内插入：图片 · 元素 · 小装饰 · 吉祥物 · 文字（插进这一框里面）";
+    strip.textContent="＋ 在这个框里加元素 / 图片 / 装饰（鼠标移到框里想加的位置，点右边橙色＋，就加在那里）";
     strip.dataset.v57Addstrip=k;el.appendChild(strip);
     if(typeof v57DecorateSub==="function")v57DecorateSub(el);
     var del=document.createElement("button");del.type="button";del.className="v3-del";del.textContent="×";
@@ -12322,7 +12322,11 @@ function v57Insert(bk,item,quiet){
   if(!bk||!item)return;
   pushArticleHistory();
   item.id=item.id||v57NewId();
-  v57Items(bk).push(item);
+  var _pos=window.__v57Pos;
+  if(_pos&&_pos.bk===bk&&typeof _pos.idx==="number"){
+    var _list=v57Items(bk),_at=Math.max(0,Math.min(_pos.idx,_list.length));
+    _list.splice(_at,0,item);_pos.idx=_at+1;
+  }else v57Items(bk).push(item);
   v57Sel={bk:bk,id:item.id};
   if(window.__v61SetPick)window.__v61SetPick({t:"inner",block:bk,id:item.id});
   v57Refresh(bk);
@@ -12380,11 +12384,12 @@ function v57BlockMoved(kind,act,idx){
   else if(act==="down")v57RemapInner(kind,idx,idx+1);
 }
 /* ---- 框内插入面板 ---- */
-function v57OpenSheet(bk,tab){
+function v57OpenSheet(bk,tab,pos){
+  window.__v57Pos=pos||null;
   v57TargetBlock=bk||v3Block||"top";
   v57Tab=tab||v57Tab||"img";
   v3SelectBlock(v57TargetBlock);v3ShowToolbar();
-  $("#v57Title").textContent="框内插入 → "+v57BlockName(v57TargetBlock);
+  $("#v57Title").textContent="框内插入 → "+v57BlockName(v57TargetBlock)+(window.__v57Pos?" · 就加在你点的位置":"");
   $$("#v57Tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v57tab===v57Tab)});
   v57RenderGrid();
   if(typeof v57RenderRestore==="function")v57RenderRestore();
@@ -12645,6 +12650,69 @@ document.addEventListener("change",function(e){
 })();
 </script>
 
+
+<style>
+#v57FloatPlus{position:fixed;z-index:9999;display:none;align-items:center;gap:4px;
+  background:#e86a2a;color:#fff;border:2px solid #fff;border-radius:999px;
+  padding:7px 14px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(232,106,42,.5);transform:translateY(-50%)}
+#v57FloatPlus:hover{background:#d95d20;transform:translateY(-50%) scale(1.06)}
+body.preview-mode #v57FloatPlus{display:none!important}
+@media (max-width:860px){#v57FloatPlus{padding:9px 16px;font-size:14px}}
+</style>
+<script>
+/* ===== 框内指定位置加元素：橙色＋跟鼠标走 ===== */
+(function(){
+  var btn=null,cur=null,hideTimer=null;
+  function ensure(){
+    if(btn&&document.body.contains(btn))return btn;
+    btn=document.createElement("button");btn.type="button";btn.id="v57FloatPlus";
+    btn.textContent="＋ 加元素";btn.title="在框里这个位置加元素/图片/装饰";
+    btn.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      if(!cur)return;
+      var bk=cur.bk,idx=cur.idx;hide();
+      if(typeof v57OpenSheet==="function")v57OpenSheet(bk,"el",{bk:bk,idx:idx});
+    });
+    document.body.appendChild(btn);return btn;
+  }
+  function hide(){if(btn)btn.style.display="none";cur=null;}
+  function posIdx(blockEl,clientY){
+    var items=blockEl.querySelectorAll(".v57-item"),idx=0;
+    items.forEach(function(it){var r=it.getBoundingClientRect();
+      if(clientY>r.top+r.height/2)idx++;});
+    return idx;
+  }
+  document.addEventListener("pointermove",function(e){
+    if(e.pointerType==="touch")return;
+    var blockEl=e.target.closest&&e.target.closest("#articlePreview .v3-block");
+    if(e.target.closest&&e.target.closest("#v57FloatPlus"))return;
+    if(!blockEl||e.target.closest(".v57-bar,.v57-addstrip,.v3-del,.v3-drag")){hide();return;}
+    var r=blockEl.getBoundingClientRect();
+    if(r.width<80){hide();return;}
+    var b=ensure();
+    cur={bk:blockEl.dataset.block,idx:posIdx(blockEl,e.clientY)};
+    b.style.display="inline-flex";
+    b.style.left=Math.max(6,Math.min(window.innerWidth-118,r.right-104))+"px";
+    b.style.top=Math.max(r.top+22,Math.min(r.bottom-22,e.clientY))+"px";
+    clearTimeout(hideTimer);
+  },true);
+  /* 手机：点框里空白处，＋出现在点的位置，再点＋选元素 */
+  document.addEventListener("pointerdown",function(e){
+    if(e.pointerType!=="touch")return;
+    var blockEl=e.target.closest&&e.target.closest("#articlePreview .v3-block");
+    if(!blockEl||e.target.closest("[data-edit],button,.v57-item"))return;
+    var r=blockEl.getBoundingClientRect(),b=ensure();
+    cur={bk:blockEl.dataset.block,idx:posIdx(blockEl,e.clientY)};
+    b.style.display="inline-flex";
+    b.style.left=Math.max(6,Math.min(window.innerWidth-118,r.right-104))+"px";
+    b.style.top=Math.max(r.top+22,Math.min(r.bottom-22,e.clientY))+"px";
+    clearTimeout(hideTimer);hideTimer=setTimeout(hide,6000);
+  },true);
+  document.addEventListener("scroll",function(){hide();},true);
+  window.addEventListener("resize",hide);
+})();
+</script>
 <style>
 /* ===== v5.7 子项 × 删除 ===== */
 #articlePreview .v57-subdel{position:absolute;z-index:8;width:20px;height:20px;border-radius:50%;

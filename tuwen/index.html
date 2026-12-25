@@ -1735,10 +1735,11 @@ function magPaletteByPack(id){
 function magCurrent(a){return (a&&typeof magPaletteByPack==="function")?magPaletteByPack(a.stylePack):null;}
 /* 模板所有元素可调（2026-12-25 用户定）：头图/渐变/标题/色带/框/标记/字号/页脚都在右栏「模板元素」调 */
 function magAdj(a){
-  var d={heroShow:1,heroH:120,heroGrad:100,heroPos:22,titleOverlap:112,titleOverlapProj:188,eyeShow:1,
+  var d={heroShow:1,heroH:120,heroGrad:100,heroPos:22,titleOverlap:112,titleOverlapProj:160,eyeShow:1,
     ribbonShow:1,ribbonLabels:1,ribbonH:14,cardPad:18,cardGap:16,markerScale:100,
     secTitlePx:19,footerShow:1};
   var v=(a&&a.magAdjust)||{};
+  if(!v._titleDown1){ if(v.titleOverlapProj===188)v.titleOverlapProj=160; v._titleDown1=1; }
   Object.keys(d).forEach(function(k){ if(v[k]==null)v[k]=d[k]; });
   if(a)a.magAdjust=v;
   return v;
@@ -3779,7 +3780,7 @@ function buildArticleHTML(a,forCopy){
   var _projMag=!!(D.mag&&D.mag.project);
   var _overlap=_madj?(_projMag?_madj.titleOverlapProj:_madj.titleOverlap):0;
   var _onImgShadow=_projMag?('text-shadow:'+(D.mag.dark?'0 1px 14px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.45)':'0 1px 14px rgba(255,255,255,.92),0 0 4px rgba(255,255,255,.95)')+';'):"";
-  if(D.mag)head+='<div style="position:relative;margin:-'+(_madj.heroShow?clamp(+_overlap,0,240):0)+'px 0 0;">'; /* 标题块压到头图上面（日常/专属默认188px），压多少右栏可调 */
+  if(D.mag)head+='<div style="position:relative;margin:-'+(_madj.heroShow?clamp(+_overlap,0,240):0)+'px 0 0;">'; /* 标题块压到头图上面（日常/专属默认160px），压多少右栏可调 */
   if(D.mag&&_madj.eyeShow){
     var _eyeTxt=magTitleAbbr(a.title);
     head+='<p style="margin:0 0 12px;text-align:'+(_projMag?D.titleAlign:"left")+';color:'+D.mag.primary+';font-size:11px;letter-spacing:.32em;font-weight:600;'+_onImgShadow+'">'

@@ -929,7 +929,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
         <div class="page-body">
           <div class="sec-title" style="margin-top:0">Word 文档智能排版</div>
           <p class="hint">把写好的 .docx 选进来，工具自动判断大标题、副标题、小标题、正文、清单、信息行和金句，按当前项目风格排成标准推文；需要放图的地方留好图片位并写明建议放什么图，点占位就能插入。文档里自带的图片会直接放到对应位置。</p>
-          <p class="hint" style="margin-bottom:6px">先选风格再导入：每项目 22 套完整风格，含<b>日常三套</b>、<b>专属三套</b>与<b>杂志七色</b>（珊瑚红/晴空蓝/莓果红/薄荷绿/钴蓝橙/薰衣草紫/法式红）。选哪套，导入的文档就按哪套排：<b>内容用你文档原文逐字，颜色固定为该套色带四色</b>，不被项目色冲掉；已有文章点风格卡立即切换，文字不丢。</p>
+          <p class="hint" style="margin-bottom:6px">先选风格再导入：每项目 22 套完整风格，含<b>日常三套</b>、<b>专属三套</b>与<b>杂志七色</b>。带<b>★ 智能推荐</b>小标志的就是日常/专属六套：点<b>★ 智能推荐</b>导入，视觉从这六套里按内容选、<b>框架（节框/图片位/金句/清单）跟内容变，不是固定套模板</b>；手动点某套卡才是固定套。内容都用你文档原文逐字，已有文章点风格卡立即切换，文字不丢。</p>
           <div id="docxStyleCards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"></div>
           <button class="btn gold" id="importDocxBtn" type="button" style="width:100%">📄 导入 Word 文档 · 智能排版</button>
           <div class="btnrow" style="margin-top:8px;align-items:center">
@@ -2659,7 +2659,11 @@ function recipeFor(a,project){
 }
 function recipeTitleFor(a){
   var _mt=(typeof magCurrent==="function")?magCurrent(a):null;
-  if(_mt)return "杂志·"+_mt.name+" · 色带谱系 · 编号卡";
+  if(_mt){
+    var _pn=_mt.packName||("杂志·"+_mt.name);
+    if(a&&a.smartAuto&&a.smartFrame)return _pn+" 视觉 + "+a.smartFrame.name+"框架";
+    return _pn+" · 色带谱系 · 编号卡";
+  }
   return recipeFor(a,(a&&typeof designProject==="function")?designProject(a):"general").label;
 }
 function recipeApply(D,a,project){
@@ -2830,7 +2834,36 @@ function v712Design(D,a,project){
     D.pagePad=22;D.pageTop=28;D.pageBottom=30;
     D.sectionTop=18;D.sectionBottom=10;
     D.secOffset=null;D.bodyOffset=null;
-    D.recipeLabel="杂志·"+_mag.name+" · 色带谱系 · "+magFrame(_mag).name+" · "+magNumName(_mag);D.magNumName=magNumName(_mag);
+    D.recipeLabel=(_mag.packName||("杂志·"+_mag.name))+" · 色带谱系 · "+magFrame(_mag).name+" · "+magNumName(_mag);D.magNumName=magNumName(_mag);
+    /* 智能推荐框架跟内容变（2026-12-25 用户定）：视觉借日常/专属（色/字体/头图/标记），
+       框架按题材×情绪×结构选——节框/节题/图片位/金句/信息/结尾成套变，不是固定套模板。
+       手动点选固定套时 smartAuto=false，不进这里，框架保持该套原样。 */
+    var _sf=(a&&a.smartAuto&&a.smartFrame&&a.smartFrame.id)||null;
+    D.smartFrame=_sf;
+    if(_sf)D.align="left"; /* 正文左对齐好读，标题/节题对齐仍跟视觉包 */
+    if(_sf){
+      D.skeleton=_sf;
+      if(_sf==="poster"){ /* 演出/节日/热闹短篇：编号卡框+图在文前+深色金句+标签信息+药丸结尾 */
+        D.sectionCard=true;D.sectionKind="mag-num";D.frameImgPos="before";D.skImgW="full";
+        D.quoteKind="dark";D.infoKind="chip";D.endingKind="pill";D.sectionTop=14;
+      }else if(_sf==="card"){ /* 美食/亲子/清单多：每节卡框+图在卡内文后+卡片金句+标签信息 */
+        D.sectionCard=true;D.sectionKind="mag-num";D.frameImgPos="after";D.skImgW="full";
+        D.quoteKind="card";D.infoKind="chip";D.endingKind="card";D.sectionTop=14;
+      }else if(_sf==="timeline"){ /* 多节/路线/场次：无卡框，左竖线时间线串节+图在文后大图+标签信息 */
+        D.sectionCard=false;D.sectionKind="sk-timeline";D.frameImgPos="after";D.skImgW="lg";
+        D.quoteKind="fashion";D.infoKind="chip";D.endingKind="small";D.sectionTop=26;D.frameRail=true;
+      }else if(_sf==="magazine"){ /* 山水/长篇幽静：无卡框，居中大序号节题+大留白+图在文后+发丝线金句 */
+        D.sectionCard=false;D.sectionKind="magazine";D.frameImgPos="after";D.skImgW="lg";
+        D.quoteKind="magazine";D.infoKind="plain";D.endingKind="small";D.sectionTop=34;
+      }else if(_sf==="minimal"){ /* 通知/正式短篇：无卡框无色带，发丝线节题+小图+极简金句+纯文字信息 */
+        D.sectionCard=false;D.sectionKind="sk-underline";D.frameImgPos="after";D.skImgW="md";
+        D.quoteKind="minimal";D.infoKind="plain";D.endingKind="small";D.sectionTop=28;
+      }else{ /* classic 田园中篇：无卡框编号节题+图在文前+信息表 */
+        D.sectionCard=false;D.sectionKind="mag-num";D.frameImgPos="before";D.skImgW="full";
+        D.quoteKind="magazine";D.infoKind="table";D.endingKind="small";D.sectionTop=22;
+      }
+      D.recipeLabel=(_mag.packName||("杂志·"+_mag.name))+" 视觉 + "+((a.smartFrame&&a.smartFrame.name)||_sf)+"框架";
+    }
   }
   return D;
 }
@@ -3869,9 +3902,10 @@ function buildArticleHTML(a,forCopy){
     ensureImgs(sec2);
     var out="";
     if(sec2.imgs.length){
+      var _fw=(D.smartFrame==="minimal")?"md":((D.smartFrame==="magazine"||D.smartFrame==="timeline")?"lg":"full");
       out+='<div style="margin:14px 0 14px;">'+galleryHTML(t,sec2.imgs,sec2.imgLayout||"single",forCopy,function(k){
         return 'data-img="'+j+'" data-imgidx="'+k+'" title="点图片加图/换排版"';
-      },"full",sec2.imgRound,sec2)+'</div>';
+      },_fw,sec2.imgRound,sec2)+'</div>';
     }else if(!forCopy&&(sec2.imgHint||sec2.kind==="image")){
       var _phBorder=(D.mag&&D.mag.id==="mint")?("1.5px dashed "+hexA(D.vPrimary,.55)):("1px solid "+hexA(D.vPrimary,.35));
       var _phRadius=(D.mag?magFrame(D.mag).imgRadius:14);
@@ -3941,7 +3975,7 @@ function buildArticleHTML(a,forCopy){
     if((kind==="section"||kind==="para")&&!v57H(a,"sec:"+i+":body")){
       bodyHtml+=paras(sec.body,t,null,"sec:"+i+":body",sec.bodyStyle,forCopy);
     }
-    inner=titleHtml+(D.mag?(bodyHtml+imgHtml):(D.imgPos==="after"?(bodyHtml+imgHtml):(imgHtml+bodyHtml)));
+    inner=titleHtml+(D.mag?((D.frameImgPos==="before")?(imgHtml+bodyHtml):(bodyHtml+imgHtml)):(D.imgPos==="after"?(bodyHtml+imgHtml):(imgHtml+bodyHtml)));
     if(D.mag&&D.sectionCard&&kind==="section"){
       for(var _mj=i+1;_mj<a.sections.length;_mj++){
         var _ms=a.sections[_mj];
@@ -3956,6 +3990,8 @@ function buildArticleHTML(a,forCopy){
     }
     else if(D.sectionCard&&kind==="section")
       inner='<section style="background:'+(D.visual==="dongna"?"rgba(255,255,255,.85)":t.card)+';border:1px solid '+hexA(D.vPrimary||t.primary,.2)+';border-radius:'+D.radius+'px;'+(D.visual==="jianlong"?"box-shadow:6px 6px 0 "+hexA(D.vAccent,.75)+";margin-right:6px;":D.visual==="funa"?"box-shadow:none;":"box-shadow:0 4px 18px rgba(0,0,0,.06);")+'padding:16px 16px 0;margin:16px 0;">'+inner+'</section>';
+    else if(D.frameRail&&kind==="section")
+      inner='<section style="border-left:2px solid '+hexA(D.vPrimary||t.primary,.35)+';padding-left:18px;margin:0 0 6px 8px;">'+inner+'</section>';
     else if(false&&D.skeleton==="timeline"&&kind==="section")
       inner='<section style="border-left:2px solid '+hexA(t.primary,.28)+';padding-left:16px;margin-left:8px;">'+inner+'</section>';
     h+=blockWrap("sec:"+i,inner);
@@ -3966,12 +4002,15 @@ function buildArticleHTML(a,forCopy){
     if(D.mag){qExtra=qExtra.replace(/color:[^;]+;/g,"");qMarkExtra=qMarkExtra.replace(/color:[^;]+;/g,"");}
     if(qDark){qExtra=qExtra.replace(/color:[^;]+;/g,"");qMarkExtra=qMarkExtra.replace(/color:[^;]+;/g,"");}
     var _qBg=qDark?(D.vDeep||"#111827"):(qMin?"transparent":(D.vSoft||'#f3f4f6'));
-    var _qCss=D.mag?('border-top:1px solid '+hexA(D.vPrimary,.3)+';border-bottom:1px solid '+hexA(D.vPrimary,.3)+';padding:20px 10px;')
+    var _qCss=(D.mag&&D.smartFrame&&qDark)?('background:'+(D.mag.deep||D.vDeep||"#111827")+';border-radius:14px;padding:22px 18px;')
+      :(D.mag&&D.smartFrame&&qCard)?('background:'+hexA(D.vPrimary,.1)+';border:1px solid '+hexA(D.vPrimary,.3)+';border-radius:16px;padding:20px 16px;')
+      :(D.mag&&D.smartFrame&&D.quoteKind==="fashion")?('border-left:4px solid '+(D.vAccent||t.accent)+';padding:6px 0 6px 16px;')
+      :D.mag?('border-top:1px solid '+hexA(D.vPrimary,.3)+';border-bottom:1px solid '+hexA(D.vPrimary,.3)+';padding:20px 10px;')
       :qDark?('background:'+_qBg+';border-radius:8px;padding:16px;')
       :qMin?('border-top:1px solid '+hexA(D.vPrimary||t.primary,.3)+';border-bottom:1px solid '+hexA(D.vPrimary||t.primary,.3)+';padding:16px 8px;')
       :D.quoteKind==="magazine"||D.quoteKind==="editorial"?('padding:8px 0;')
       :('background:'+_qBg+';border-left:4px solid '+(D.vAccent||t.accent)+';border-radius:8px;padding:16px;');
-    var q='<section style="margin:24px 0;'+_qCss+'text-align:'+((D.mag||D.align==="center")?"center":"left")+';'+cardCss(FS.quote)+'">'
+    var q='<section style="margin:24px 0;'+_qCss+'text-align:'+((D.smartFrame&&D.quoteKind==="fashion")?"left":((D.mag||D.align==="center")?"center":"left"))+';'+cardCss(FS.quote)+'">'
       +(v57H(a,"quote")?"":'<p'+edAttr("quote",forCopy)+((a.quote&&a.quote.trim())?"":' class="v3-ph" data-ph="1"')+' style="margin:0;font-family:'+f+';font-size:'+(D.quotePx||18)+'px;line-height:1.7;color:'+(qDark?'#ffffff':(D.vDeep||'#333333'))+';font-weight:400;letter-spacing:.03em;'+qExtra+'">'+richText((a.quote&&a.quote.trim())?a.quote:"金句（点这里写最想让人记住的一句）",t,forCopy)+'</p>')
       +'</section>';
     h+=blockWrap("quote",q);
@@ -3997,7 +4036,8 @@ function buildArticleHTML(a,forCopy){
     if(a.infoTitle&&a.infoTitle.trim()&&!v57H(a,"infoTitle")){
       infoTitleHtml='<div style="margin-bottom:14px;text-align:'+D.titleAlign+';"><span style="font-size:13px;font-weight:800;color:'+hexA(t.primary,.85)+';letter-spacing:.3em;'+styleExtra(FS.infoTitle,16)+'">— '+(forCopy?richText(a.infoTitle.trim(),t,true):'<span'+edAttr("infoTitle",false)+' title="点这里改卡片标题，清空可隐藏">'+richText(a.infoTitle.trim(),t,false)+'</span>')+'</span></div>';
     }
-    var _infoCss=D.mag?('margin:24px 0 0;'+magFrameCss(D.mag)+'padding:18px 18px 8px;')
+    var _infoCss=(D.mag&&D.smartFrame&&(D.infoKind==="plain"))?('margin:24px 0 0;padding:4px 2px;border-top:1px solid '+hexA(D.vPrimary,.3)+';')
+      :D.mag?('margin:24px 0 0;'+magFrameCss(D.mag)+'padding:18px 18px 8px;')
       :(D.infoKind==="plain")?('margin:16px 0 0;padding:0;'):('margin:24px 0 0;background:'+(D.vSoft||"#f1f1f1")+';border-top:4px solid '+(D.vPrimary||t.primary)+';border-radius:8px;padding:16px 16px 8px;');
     /* v8.7 信息框接入智能文本框：框色、纹理、圆角跟随风格与项目 */
     if(a.smartBox&&!a.smartBoxOff&&!D.mag)_infoCss+=cardCss(a.smartBox)+'padding:16px 18px;margin:24px 0 0;';
@@ -5778,6 +5818,11 @@ function selectProject(id,forWhat){
   if(id!=="all"&&typeof applySmartTypography==="function"&&typeof selectedSmartStyle==="function"){
     /* v7.6 切换项目：排版自动跟随该项目专属风格，文字不丢 */
     applySmartTypography(article,id,selectedSmartStyle(id),{content:true});
+    /* 智能态（或还没选过固定套）切项目：在新项目日常+专属里按内容重选视觉+框架 */
+    if(typeof applySmartPackFrame==="function"&&id!=="general"&&
+       (article.smartAuto||!article.stylePack)&&
+       !(article.smartAuto&&article.smartFrame&&article.smartFrame.project===id))
+      applySmartPackFrame(article,id);
     updatePreview();saveDrafts();
   }
   renderProjectChips();renderStructs();renderCompGrid();renderThemes();renderTextBlocks();
@@ -6673,9 +6718,16 @@ function renderSkeletonLabels(){
 }
 function cycleSkeleton(){
   var _mc=(typeof magCurrent==="function")?magCurrent(article):null;
+  if(_mc&&article.smartAuto&&typeof smartCycleFrame==="function"){
+    pushArticleHistory();beforeBeautify=JSON.stringify(article);
+    var _ub2=document.getElementById("undoBeautify");if(_ub2)_ub2.disabled=false;
+    var _fr=smartCycleFrame(article);
+    renderSmartStyleCards();renderSkeletonLabels();updatePreview();saveDrafts();
+    toast("框架已换成「"+_fr.name+"」（节框/图片位/金句/信息跟着变），视觉仍是「"+(_mc.packName||_mc.name)+"」，文字没动。",4600);
+    return _fr.name;}
   if(_mc){magLockArticle(article,_mc);renderSkeletonLabels();updatePreview();saveDrafts();
-    toast("「杂志·"+_mc.name+"」版式和颜色固定为色带四色，不随换版式变；想换样子在风格里选另一套。",4600);
-    return "杂志·"+_mc.name;}
+    toast("你手动选的「"+(_mc.packName||("杂志·"+_mc.name))+"」是固定套，框架不随换版式变；想让框架跟内容变，点「★ 智能推荐」。",4600);
+    return _mc.packName||("杂志·"+_mc.name);}
   pushArticleHistory();
   beforeBeautify=JSON.stringify(article);
   var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
@@ -6793,7 +6845,8 @@ function inkFixDom(root){
   function bgOf(el){
     for(var e=el;e&&e.nodeType===1;e=e.parentElement){
       var c=getComputedStyle(e).backgroundColor;
-      if(c&&c!=="transparent"&&!/,\s*0\)$/.test(c))return c;
+      var _am=/rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)\s*\)/.exec(c||"");
+      if(c&&c!=="transparent"&&!(_am&&parseFloat(_am[1])<0.5))return c; /* 半透明底不算底色，往上找实底 */
     }
     return "rgb(255,255,255)";
   }
@@ -7038,6 +7091,97 @@ function setImportStylePack(id){
   try{if(id)localStorage.setItem("wx-tool-import-style-pack",id);
       else localStorage.removeItem("wx-tool-import-style-pack");}catch(e){}
 }
+/* ===== 智能推荐用日常+专属（2026-12-25 用户定）=====
+   视觉：在当前项目日常三套+专属三套里按题材×情绪×结构打分选一套
+        （通用项目没有日常/专属，退到杂志七色里选）；
+   框架：不是固定套这套模板——节框/节题/图片位/金句/信息/结尾
+        按同一内容画像另选（海报卡/卡片/时间线/杂志留白/极简/经典），
+        内容变框架就变；手动点选某套才是固定套。 */
+var SMART_FRAME_NAMES={poster:"热闹海报卡",card:"卡片清单",timeline:"路线时间线",
+  magazine:"杂志留白",minimal:"极简发丝",classic:"经典田园"};
+var SMART_PACK_AFF={
+ "jl-fashion-d":{show:4,adventure:4,notice:2,power:4,hot:3},
+ "jl-ridge-d":{festival:4,night:5,show:3,hot:3},
+ "jl-cloud-d":{scenery:6,quiet:4,family:2},
+ "jl-fashion":{festival:5,show:5,power:3,hot:4},
+ "jl-ridge":{adventure:6,notice:3,power:4},
+ "jl-cloud":{scenery:4,family:4,warm:4,quiet:3},
+ "dn-field-d":{scenery:5,family:5,food:2,warm:3,quiet:2,formal:2,notice:3},
+ "dn-zhuang-d":{show:5,festival:5,hot:3,food:2},
+ "dn-rice-d":{scenery:4,food:4,quiet:3,notice:2},
+ "dn-field":{show:6,festival:6,hot:4},
+ "dn-zhuang":{family:5,scenery:4,warm:4,quiet:3},
+ "dn-rice":{scenery:5,food:3,quiet:3,family:2},
+ "fn-quiet-d":{quiet:5,scenery:4,notice:4,formal:3},
+ "fn-water-d":{scenery:5,family:4,quiet:2},
+ "fn-explore-d":{adventure:5,power:3,family:2},
+ "fn-quiet":{night:5,scenery:5,quiet:4},
+ "fn-water":{adventure:6,power:4},
+ "fn-explore":{family:4,festival:3,warm:3,scenery:3},
+ coral:{show:4,festival:4,food:3,hot:2},sky:{notice:4,scenery:3,formal:3},
+ berry:{food:4,family:3,warm:3},mint:{scenery:4,family:3,quiet:2},
+ cobalt:{adventure:4,notice:2,power:2},lavender:{night:4,family:3},
+ french:{festival:4,food:3,show:3}
+};
+function smartPackCandidates(project){
+  var packs=packsForProject(project);
+  var proj=packs.filter(function(pk){var m=magPaletteByPack(pk.id);return m&&m.project===project;});
+  if(proj.length)return proj; /* 日常三套+专属三套 */
+  return packs.filter(function(pk){var m=magPaletteByPack(pk.id);return m&&!m.project;}); /* 通用：杂志七色 */
+}
+function smartPickPack(a,project,genreId,profile){
+  var cands=smartPackCandidates(project);
+  var best=null;
+  cands.forEach(function(pk,idx){
+    var m=magPaletteByPack(pk.id),aff=SMART_PACK_AFF[m.id]||{},sc=0;
+    if(genreId&&aff[genreId])sc+=aff[genreId];
+    if(profile&&profile.emotion&&aff[profile.emotion])sc+=aff[profile.emotion];
+    var isDaily=/^日常·/.test(m.packName||""),isExcl=/^专属·/.test(m.packName||"");
+    /* 日常/专属分工：通知正式走日常，节日演出大场面走专属 */
+    if(genreId==="notice"||(profile&&profile.emotion==="formal"))sc+=isDaily?4:(isExcl?-2:0);
+    if(genreId==="festival"||genreId==="show")sc+=isExcl?3:0;
+    if(profile){
+      if(profile.length==="long"&&/杂志|游记|水彩|幽静|云海/.test(m.name))sc+=2;
+      if(profile.length==="short"&&/海报|热闹|时尚|破晓|游园/.test(m.name))sc+=2;
+      if((profile.hasList||profile.hasInfo)&&/热闹|游园|时尚|破晓|壮锦/.test(m.name))sc+=2;
+      if(profile.imgSlots>=4&&/田园|云海|河湾|水上|稻田/.test(m.name))sc+=1;
+      if(profile.sections>=5&&/杂志|游记|水彩/.test(m.name))sc+=1;
+    }
+    if(!best||sc>best.score)best={pack:pk,mag:m,score:sc,idx:idx};
+  });
+  return best;
+}
+function applySmartPackFrame(a,project){
+  a=a||article;project=project||smartProjectNow();
+  var genre=analyzeContentGenre(a);
+  var gid=genre?genre.id:((a.contentVisual&&a.contentVisual.genre)||null);
+  var profile=analyzeContentProfile(a);
+  var picked=smartPickPack(a,project,gid,profile);
+  if(!picked)return null;
+  var frameId=pickSkeleton(a,project,picked.pack.base,gid,profile);
+  if(!SMART_FRAME_NAMES[frameId])frameId="classic";
+  var gName=genre?genre.name:"日常内容";
+  var reason=gName+"·"+profile.emotionName+"·"+profile.lengthName+"·"+profile.sections+"节"
+    +" → 视觉「"+(picked.mag.packName||picked.pack.name)+"」+ 框架「"+SMART_FRAME_NAMES[frameId]+"」";
+  var pack=applyStylePack(picked.pack.id,{silent:true,project:project,smartAuto:true,
+    frameId:frameId,frameName:SMART_FRAME_NAMES[frameId],reason:reason});
+  return {pack:pack,mag:picked.mag,frameId:frameId,frameName:SMART_FRAME_NAMES[frameId],
+    genre:genre,profile:profile,reason:reason};
+}
+function smartCycleFrame(a){
+  var order=["poster","card","timeline","magazine","minimal","classic"];
+  var cur=(a.smartFrame&&a.smartFrame.id)||"classic";
+  var next=order[(order.indexOf(cur)+1)%order.length];
+  a.smartFrame=Object.assign({},a.smartFrame,{id:next,name:SMART_FRAME_NAMES[next]});
+  a.skeleton=next;
+  var adj=magAdj(a);
+  if(next==="minimal"){adj.ribbonShow=0;adj.ribbonLabels=0;}
+  else if(next==="timeline"){adj.ribbonShow=1;adj.ribbonLabels=0;}
+  else{adj.ribbonShow=1;adj.ribbonLabels=1;}
+  a.styleReason="手动换框架 → 「"+SMART_FRAME_NAMES[next]+"」框架（视觉仍是智能选的日常/专属，点★智能推荐按内容重选）";
+  return a.smartFrame;
+}
+
 function applyStylePack(id,opts){
   var pack=stylePackById(id);if(!pack)return null;
   opts=opts||{};
@@ -7049,8 +7193,22 @@ function applyStylePack(id,opts){
   }
   try{localStorage.setItem("wx-tool-smart-style-"+project,pack.base);
       localStorage.setItem("wx-tool-smart-style",pack.base)}catch(e){}
-  setImportStylePack(pack.id);
+  if(opts.smartAuto)setImportStylePack(null);else setImportStylePack(pack.id);
   applySmartTypography(article,project,pack.base,{manual:true});
+  if(opts.smartAuto){
+    article.smartAuto=true;
+    article.smartFrame={id:opts.frameId||"classic",name:opts.frameName||"经典",packId:pack.id,project:project};
+    article.skeleton=article.smartFrame.id;
+    article.styleLocked=false;
+    if(opts.reason)article.styleReason=opts.reason;
+    /* 色带显隐跟框架走（之后右栏仍可改）：极简无色带、时间线只留细色带、其余全显 */
+    var _adjS=magAdj(article);
+    if(article.smartFrame.id==="minimal"){_adjS.ribbonShow=0;_adjS.ribbonLabels=0;}
+    else if(article.smartFrame.id==="timeline"){_adjS.ribbonShow=1;_adjS.ribbonLabels=0;}
+    else{_adjS.ribbonShow=1;_adjS.ribbonLabels=1;}
+  }else{
+    article.smartAuto=false;article.smartFrame=null;
+  }
   article.stylePack=pack.id;
   article.skeleton=pack.skeleton;
   article.themeId=pack.theme;
@@ -7077,6 +7235,7 @@ function applyStylePack(id,opts){
   var _magPack=magPaletteByPack(pack.id);
   if(_magPack){
     magLockArticle(article,_magPack);
+    if(opts.smartAuto&&article.smartFrame)article.skeleton=article.smartFrame.id;
     article.fieldStyles.title=Object.assign({},article.fieldStyles.title,
       {font:_magPack.titleFont||"hei",fontPx:34,weight:_magPack.titleWeight||300,bold:(_magPack.titleWeight||300)>=700,letterSpacing:0.7,color:_magPack.ink,align:_magPack.align||"left"});
     article.fieldStyles.subtitle=Object.assign({},article.fieldStyles.subtitle,
@@ -7089,7 +7248,7 @@ function applyStylePack(id,opts){
     renderSmartStyleCards();renderThemes();syncArticleForm();updatePreview();saveDrafts();
     if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
     var _mg=magPaletteByPack(pack.id);
-    toast(_mg?("已选「杂志·"+_mg.name+"」：颜色固定为它的色带四色。导入 Word 文档会按这套排，内容用你文档原文逐字。")
+    toast(_mg?("已手动选固定套「"+(_mg.packName||("杂志·"+_mg.name))+"」：视觉和框架都固定这套，导入 Word 也按这套排，内容原文逐字。想让框架跟内容变，点「★ 智能推荐」。")
              :("已换「"+projectName(project)+"·"+pack.name+"」完整风格（"+pack.desc+"），文字没动。导入 Word 文档也会按这套排。"),5200);
   }
   return pack;
@@ -7128,13 +7287,14 @@ function renderSmartStyleCards(){
   var curDecor=(typeof article!=="undefined"&&article.decorStyle)||"proj";
   var html="";
   /* v8.3 ★ 智能推荐：恢复按题材与情绪自动选风格（解除手动锁定） */
-  var lockedNow=!!(typeof article!=="undefined"&&article&&article.styleLocked);
+  var lockedNow=!!(typeof article!=="undefined"&&article&&article.styleLocked&&!article.smartAuto);
   html+='<button type="button" data-style-auto="1" title="按题材和情绪自动推荐风格" style="grid-column:1/-1;cursor:pointer;text-align:left;border:'
     +(lockedNow?"1.5px dashed #9bb5a4":"2.5px solid #2f7d46")+';border-radius:12px;padding:10px 12px;background:'+(lockedNow?"#fff":"#eef6f1")
     +';color:#33503f;font-size:13px;line-height:1.5;">'
     +'<b>★ 智能推荐</b>'+(lockedNow?" · 点击恢复自动推荐":" · 当前生效")
     +'<div style="font-size:11px;color:#5a6b5f;margin-top:3px;">'
-    +esc((typeof article!=="undefined"&&article&&article.styleReason)||"按题材和情绪自动选风格")+'</div></button>';
+    +esc((typeof article!=="undefined"&&article&&article.styleReason)||"按内容在日常+专属里选视觉，框架跟内容变")
+    +'<br>视觉从本项目日常三套+专属三套里按内容选；框架（节框/图片位/金句/清单）跟内容变，不是固定套模板。手动点下面某套才是固定套。</div></button>';
   var _sbx=(typeof article!=="undefined"&&article&&article.smartBox)?article.smartBox:null;
   html+='<div style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:#33503f;">'
     +'<span style="display:inline-block;width:30px;height:18px;border-radius:'+(_sbx?_sbx.cardRadius:0)+'px;background:'+(_sbx?_sbx.cardBg:"#fff")+';border:'+(_sbx&&_sbx.cardBorderWidth!=="none"?_sbx.cardBorderWidth+"px solid "+_sbx.cardBorderColor:"1px dashed #ccc")+';"></span>'
@@ -7168,9 +7328,20 @@ function renderSmartStyleCards(){
     if(cardBg&&cardBg.indexOf("gradient")>=0)cardBg=t.bg;
     var dec=decorStyleById(pack.decor);
     var align=(pack.d&&pack.d.titleAlign)||(project==="jianlong"?"left":"center");
-    return '<button type="button" data-style-pack="'+pack.id+'" title="点选「'+pack.name+'」完整风格：'+pack.desc+'。文字不丢" '
-      +'style="text-align:left;cursor:pointer;border:'+(on?"2.5px solid "+t.primary:"1.5px solid #e3e8e3")
-      +';border-radius:12px;padding:9px 9px 8px;background:'+cardBg+';box-shadow:'+(on?"0 4px 14px rgba(0,0,0,.12)":"0 1px 4px rgba(0,0,0,.05)")+';">'
+    /* 日常/专属明显推荐小标志（2026-12-25 用户定）：智能推荐就从这六套选视觉 */
+    var _mp=magPaletteByPack(pack.id);
+    var _pool=(_mp&&_mp.project&&/^日常·/.test(_mp.packName||""))?"daily"
+      :((_mp&&_mp.project&&/^专属·/.test(_mp.packName||""))?"exclusive":null);
+    var _smartPicked=!!(_pool&&on&&typeof article!=="undefined"&&article&&article.smartAuto);
+    var _badge=_pool?('<span data-smart-pool-badge="'+_pool+'" style="position:absolute;top:7px;right:7px;z-index:2;'
+      +'display:inline-block;white-space:nowrap;padding:3px 8px;border-radius:999px;color:#ffffff;font-size:10.5px;font-weight:900;letter-spacing:.06em;line-height:1.3;'
+      +'background:'+(_smartPicked?"linear-gradient(135deg,#14532d,#1d7a3a)":(_pool==="exclusive"?"linear-gradient(135deg,#e85d1f,#d64516)":"linear-gradient(135deg,#1d7a3a,#2f9e57)"))+';'
+      +'box-shadow:0 3px 9px rgba(0,0,0,.28);border:1.5px solid #ffffff;">'
+      +(_smartPicked?"★ 智能已选":"★ 智能推荐")+'</span>'):"";
+    return '<button type="button" data-style-pack="'+pack.id+'"'+(_pool?' data-smart-pool="'+_pool+'"':"")+' title="点选「'+pack.name+'」完整风格：'+pack.desc+'。文字不丢'+(_pool?"。这是智能推荐的视觉池（日常/专属），点卡是手动固定套；点★智能推荐则按内容自动选、框架跟内容变":"")+'" '
+      +'style="position:relative;text-align:left;cursor:pointer;border:'+(on?"2.5px solid "+t.primary:"1.5px solid #e3e8e3")
+      +';border-radius:12px;padding:'+(_pool?"32px":"9px")+' 9px 8px;background:'+cardBg+';box-shadow:'+(on?"0 4px 14px rgba(0,0,0,.12)":"0 1px 4px rgba(0,0,0,.05)")+';">'
+      +_badge
       +'<div style="font-size:9px;letter-spacing:2px;color:'+smartSafeColor(t.accent,cardBg,3.2)+';font-weight:700;text-align:'+align+';">'
       +(rec?"★ 推荐 · ":"")+(dec&&dec.motif?dec.motif:projectName(project))+'</div>'
       +'<div style="font-size:16px;font-weight:800;color:'+smartSafeColor(t.deep,cardBg,4.5)+';line-height:1.35;margin:3px 0 5px;text-align:'+align+';">山水之间</div>'
@@ -7221,6 +7392,7 @@ function renderSmartStyleCards(){
 }
 function switchSmartStyle(id){
   setImportStylePack(null);
+  if(typeof article!=="undefined"&&article){article.smartAuto=false;article.smartFrame=null;article.stylePack=null;}
   var project=smartProjectNow();
   var st=smartStyleById(id,project);if(!st)return;
   try{localStorage.setItem("wx-tool-smart-style-"+project,id);
@@ -7241,8 +7413,11 @@ function restoreSmartStyleAuto(){
   var ub=document.getElementById("undoBeautify");if(ub)ub.disabled=false;
   article.styleLocked=false;
   applySmartTypography(article,smartProjectNow(),null,{content:true});
+  var _sp=(typeof applySmartPackFrame==="function")?applySmartPackFrame(article,smartProjectNow()):null;
   renderSmartStyleCards();renderThemes();syncArticleForm();updatePreview();saveDrafts();
-  toast("已恢复智能推荐："+(article.styleReason||"按题材和情绪选风格"),3600);
+  if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
+  toast(_sp?("智能推荐："+_sp.reason+"。内容变，视觉和框架都会跟着变。")
+           :("已恢复智能推荐："+(article.styleReason||"按题材和情绪选风格")),4600);
 }
 function bindSmartStyles(){
   document.addEventListener("click",function(e){
@@ -7326,6 +7501,12 @@ function runBeautify(){
   article.ending=beautifyText(article.ending,stats);
   article.info=(article.info||"").split(/\n+/).map(function(l){return smartHighlightPara(l.trim(),stats)}).filter(Boolean).join("\n");
   var smart=applySmartTypography(article,null,selectedSmartStyle(smartProjectNow()),{content:true});
+  var _manualPack=!!(article.stylePack&&!article.smartAuto);
+  if(!_manualPack&&typeof applySmartPackFrame==="function"){
+    var _bsp=applySmartPackFrame(article,smartProjectNow());
+    if(_bsp&&smart){smart.styleName=(_bsp.mag.packName||_bsp.pack.name)+" + "+_bsp.frameName+"框架";
+      smart.smartReason=_bsp.reason;}
+  }
   renderSmartStyleCards();
   syncArticleForm();updatePreview();saveDrafts();
   if(typeof window.__syncBaseControls==="function")window.__syncBaseControls();
@@ -7334,7 +7515,7 @@ function runBeautify(){
   if(stats.splits)msgs.push("拆开了 "+stats.splits+" 段太长的文字，手机上更好读");
   if(stats.highlights)msgs.push("把 "+stats.highlights+" 处重点（价格、时间、提醒）变色加粗了");
   if(smart&&smart.genre)msgs.push("检测到「"+smart.genre+"」题材"+(smart.genreMatched&&smart.genreMatched.length?"（"+smart.genreMatched.join("、")+"）":"")+"，已用「"+smart.genreVisual+"」：配色、标题装饰、分隔和背景纹理随内容变；手动切风格可覆盖");
-  if(smart)msgs.push("已按「"+smart.styleName+"」风格智能搭配（"+smart.pairing+"），大标题 "+smart.titlePx+"px、正文 "+smart.bodyPx+"px、行高段距统一；色彩按项目主题并保证对比度（正文 "+smart.bodyContrast+":1）");
+  if(smart)msgs.push("已按「"+smart.styleName+"」智能搭配"+(smart.smartReason?"（"+smart.smartReason+"；视觉用日常/专属，框架跟内容变，不是固定套模板）":"（"+smart.pairing+"）")+"，大标题 "+smart.titlePx+"px、正文 "+smart.bodyPx+"px、行高段距统一");
   if(smart&&smart.skeletonName)msgs.push("生成逻辑：项目定位「"+smart.projectName+"」× 内容「"+(smart.genre||"通用")+"·"+smart.profile.lengthName+"·"+smart.profile.emotionName+"」→「"+smart.skeletonName+"」骨架（6 套轮换），不满意点「换个版式」一键换");
   msgs.push("标题层级、段间距、行高、图片圆角和图注已统一");
   $("#beautifyResult").innerHTML='<div class="ok"><b>美化完成。</b><br>'+msgs.join("；")+'。<br>中间预览就是美化后的样子，不满意可以点「还原美化前」。</div>';
@@ -9311,10 +9492,15 @@ async function importDocxArrayBuffer(buf,fileName){
     ending:"",comps:[],fieldStyles:{},hiddenFields:hidden,inner:{},blockStyles:{}
   });
   var smart=applySmartTypography(article,project,selectedSmartStyle(project),{content:true});
-  /* 先选的风格（含杂志七色）套到导入文档上：内容逐字不动，颜色固定该套 */
+  /* 先选了固定套：套到导入文档上，视觉框架都固定；没选（★智能推荐）：
+     在日常+专属里按内容选视觉，框架跟内容变。内容都逐字不动。 */
   var _impPackId=(typeof importStylePackId==="function")?importStylePackId():null;
   var _impPack=_impPackId?applyStylePack(_impPackId,{silent:true,project:project}):null;
+  var _smartPick=null;
+  if(!_impPack&&typeof applySmartPackFrame==="function")_smartPick=applySmartPackFrame(article,project);
   if(_impPack&&smart)smart.styleName=_impPack.name;
+  if(_smartPick&&smart){smart.styleName=(_smartPick.mag.packName||_smartPick.pack.name)+" + "+_smartPick.frameName+"框架";
+    smart.smartReason=_smartPick.reason;smart.frameId=_smartPick.frameId;smart.frameName=_smartPick.frameName;}
   syncArticleForm();renderThemes();renderStructs();renderSmartStyleCards();updatePreview();saveDrafts();
   if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -9322,7 +9508,8 @@ async function importDocxArrayBuffer(buf,fileName){
   var images=sections.reduce(function(n,s){return n+((s.imgs||[]).length)},0);
   return {title:title,project:project,themeId:themeId,sections:sections.length,
     placeholders:placeholders,images:images,infoLines:0,lists:0,quote:false,
-    stylePack:_impPack?_impPack.id:null,
+    stylePack:_impPack?_impPack.id:(_smartPick?_smartPick.pack.id:null),
+    smartAuto:!!_smartPick,frameId:_smartPick?_smartPick.frameId:null,
     filtered:filtered,skippedImages:parsed.skippedImages,smart:smart};
 }
 function bindDocxImport(){
@@ -9354,8 +9541,9 @@ function bindDocxImport(){
         +r.placeholders+" 个图片位已留好（点占位上传插入）。"
         +(filt.length?"明确过滤项："+filt.join("；")+"。":"没有过滤任何段落。")
         +(r.smart&&r.smart.genre?"检测到「"+r.smart.genre+"」题材，已用「"+r.smart.genreVisual+"」视觉；":"")
-        +"已按「"+(r.smart?r.smart.styleName:"")+"」风格排版（只动版式字体色彩，不改文案）"
-        +(r.stylePack&&r.stylePack.indexOf("mag-")===0?"，颜色固定为这套杂志色带四色":"")+"。"
+        +"已按「"+(r.smart?r.smart.styleName:"")+"」排版（只动版式字体色彩，不改文案）"
+        +(r.smartAuto?"。这是智能推荐：视觉在日常+专属里按内容选的，框架（节框/图片位/金句/清单）跟内容变，不是固定套模板；换一篇内容不一样的文章，视觉和框架都会变"
+          :(r.stylePack?"。这是你手动选的固定套，视觉和框架都固定这套":""))+"。"
         +"点文字就能改，不满意按 Ctrl+Z 回到导入前。");
       toast("Word 已智能排版，点图片位插入照片。",4600);
     }catch(e){

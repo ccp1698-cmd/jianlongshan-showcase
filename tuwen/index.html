@@ -16536,5 +16536,20 @@ body.simple-edit.mode-article .v3-sheet{top:calc(var(--topbar) + 8px)!important;
   setTimeout(bind,600);
 })();
 </script>
+
+<style>
+/* ===== 右边设置贴顶：和顶栏之间一点空不留 ===== */
+@media(min-width:861px){
+  body.mode-article #rightPanel,body.mode-article .v3-sheet,body.simple-edit.mode-article #rightPanel,body.simple-edit.mode-article .v3-sheet{
+    top:var(--topbar)!important;right:0!important;
+    max-height:calc(100dvh - var(--topbar))!important;
+    border-top:none!important;border-right:none!important;
+    border-radius:0 0 0 14px!important}
+
+  /* 白条横向拉满到最右边，补上右边面板上方那块 */
+  body.mode-article .v3-toolbar{left:var(--rail)!important;width:calc(100vw - var(--rail))!important}
+}
+</style>
+
 </body>
 </html>

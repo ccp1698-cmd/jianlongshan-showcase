@@ -1664,6 +1664,25 @@ function magNumHTML(m,mn,t,forCopy,idx,sec){
     return forCopy?esc(v):'<span data-edit="sec:'+(idx||0)+':markertop" contenteditable="true" spellcheck="false" title="点这里改标记小字">'+esc(v)+'</span>';};
   var n=parseInt(mn,10),isNum=/^\d+$/.test(String(mn||""));
   var serif="Georgia,'Songti SC','SimSun',serif";
+  if(sec&&sec.markerCustom){
+    var mc=sec.markerCustom,mbg=mc.bg||m.primary,mfg=mc.fg||"#ffffff";
+    var micon=(mc.icon!=null&&String(mc.icon)!=="")?String(mc.icon):String(mn||"");
+    var mshape=mc.shape||"circle";
+    var mradius={circle:"50%",square:"4px",rounded:"14px",stamp:"14px 14px 14px 4px",pill:"999px",diamond:"10px",none:"0"}[mshape]||"50%";
+    if(mc.img){
+      if(forCopy&&String(mc.img).indexOf("data:")===0)return "";
+      return '<span style="display:inline-block;flex:none;width:50px;height:50px;border-radius:'+mradius+';overflow:hidden;background:'+mbg+';">'
+        +'<img src="'+esc(mc.img)+'" alt="标记图标" style="width:50px;height:50px;object-fit:cover;display:block;"></span>';
+    }
+    var mfs=micon.length<=1?24:(micon.length===2?20:15);
+    if(mshape==="none")
+      return '<span style="display:inline-block;flex:none;font-family:'+serif+';font-size:30px;font-weight:700;line-height:1;color:'+(mc.fg||mbg)+';">'+esc(micon)+'</span>';
+    if(mshape==="pill")
+      return '<span style="display:inline-block;flex:none;background:'+mbg+';color:'+mfg+';font-family:'+serif+';font-size:'+mfs+'px;font-weight:700;line-height:1;padding:11px 16px;border-radius:999px;">'+esc(micon)+'</span>';
+    if(mshape==="diamond")
+      return '<span style="display:inline-block;flex:none;width:46px;height:46px;line-height:46px;text-align:center;border-radius:10px;background:'+mbg+';color:'+mfg+';font-family:'+serif+';font-size:'+mfs+'px;font-weight:700;transform:rotate(45deg);margin:3px;"><span style="display:inline-block;transform:rotate(-45deg);">'+esc(micon)+'</span></span>';
+    return '<span style="display:inline-block;flex:none;width:50px;height:50px;line-height:50px;text-align:center;border-radius:'+mradius+';background:'+mbg+';color:'+mfg+';font-family:'+serif+';font-size:'+mfs+'px;font-weight:700;">'+esc(micon)+'</span>';
+  }
   var sans="'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif";
   var song="'Songti SC','STSong','SimSun',serif";
   switch(m.id){
@@ -2309,6 +2328,11 @@ function boxCss(bs){
   if(bs.mb!=null&&bs.mb!=="")css+="margin-bottom:"+clamp(+bs.mb||0,0,120)+"px;";
   if(bs.pad!=null&&bs.pad!=="")css+="padding:"+clamp(+bs.pad||0,0,80)+"px;";
   if(bs.borderW!=null&&+bs.borderW>0)css+="border:"+clamp(+bs.borderW,1,12)+"px "+(bs.borderStyle||"solid")+" "+(bs.borderColor||"#14532d")+";";
+  else if(bs.borderW!=null&&+bs.borderW===0)css+="border:none;"+(bs.shadow?"":"box-shadow:none;");
+  else{
+    if(bs.borderStyle)css+="border-style:"+bs.borderStyle+";";
+    if(bs.borderColor)css+="border-color:"+bs.borderColor+";";
+  }
   if(bs.bg)css+="background:"+bs.bg+";";
   if(bs.radius!=null&&bs.radius!=="")css+="border-radius:"+clamp(+bs.radius||0,0,60)+"px;";
   if(bs.shadow)css+="box-shadow:0 "+(bs.shadow==="lg"?"10px 28px":"3px 12px")+" rgba(0,0,0,"+(bs.shadow==="lg"?".18":".10")+");";
@@ -3111,7 +3135,7 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     var _secAbbr=(sec&&sec.abbrCustom!=null)?sec.abbrCustom:((h&&h.trim())?magTitleAbbr(String(h).split("\n")[0].replace(/^\s*(第?[一二三四五六七八九十\d]+[、.．:：)）]\s*)/,"")):"");
     var _markerHidden=v57H(article,"sec:"+idx+":marker"); /* numLabel空=自动序号，不能当删标记 */
     return '<div style="margin:'+(idx===0?2:6)+'px 0 10px;display:flex;align-items:flex-start;gap:14px;">'
-      +(_markerHidden?"":'<span style="display:inline-block;flex:none;transform:scale('+(clamp(+(typeof article!=="undefined"?magAdj(article).markerScale:100),40,180)/100)+');transform-origin:top left;">'+magNumHTML(D.mag,_mn,t,forCopy,idx,sec)+'</span>')
+      +(_markerHidden?"":'<span'+(forCopy?"":' data-marker="sec:'+idx+'" title="点标记换图标/形状/颜色/图片，或删除"')+' style="cursor:pointer;display:inline-block;flex:none;transform:scale('+(clamp(+(typeof article!=="undefined"?magAdj(article).markerScale:100),40,180)/100)+');transform-origin:top left;">'+magNumHTML(D.mag,_mn,t,forCopy,idx,sec)+'</span>')
       +(_markerHidden?"":magNumRuleHTML(D.mag))
       +'<span style="display:block;flex:1;min-width:0;padding-top:3px;">'
       +((_secAbbr&&!v57H(article,"sec:"+idx+":abbr"))?'<span'+(forCopy?"":' data-edit="sec:'+idx+':abbr" contenteditable="true" spellcheck="false" title="点这里改英文缩写，×删这一行"')+' style="display:block;font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:11px;font-weight:600;letter-spacing:.3em;color:'+(D.vPrimary||t.primary)+';line-height:1.4;margin-bottom:3px;">'+esc(_secAbbr)+'</span>':"")
@@ -3838,7 +3862,14 @@ function buildArticleHTML(a,forCopy){
     if(typeof v57InjectInner==="function"&&a===article)inner=v57InjectInner(key,inner,t,forCopy);
     var bs=(a.blockStyles&&a.blockStyles[key])||null;
     var bcss=boxCss(bs);
-    if(bcss)inner='<section style="'+bcss+'">'+inner+'</section>';
+    if(bcss){
+      /* 圆角/边框/背景直接改框本身：合并进最外层卡片的 style（后写覆盖模板值），
+         不再套一层外壳——套外壳时框自己的圆角边框不变，看起来像没起作用 */
+      var _clip=(bs.radius!=null&&+bs.radius>0)?"overflow:hidden;":"";
+      var _m=inner.match(/^<section style="([^"]*)">/);
+      if(_m)inner='<section style="'+_m[1]+bcss+_clip+'">'+inner.slice(_m[0].length);
+      else inner='<section style="'+bcss+_clip+'">'+inner+'</section>';
+    }
     if(forCopy)return inner;
     return '<div class="v3-block" data-block="'+key+'">'+inner+'</div>';
   }
@@ -10716,7 +10747,7 @@ function renderMagAdjust(){
   if(_cr)_cr.addEventListener("click",function(){
     pushArticleHistory();article.magCustom={};
     Object.keys(article.fieldStyles||{}).forEach(function(k){if(k.indexOf("mag:")===0)delete article.fieldStyles[k];});
-    (article.sections||[]).forEach(function(sec){delete sec.abbrCustom;delete sec.markerTop;if(sec.numLabel==="")sec.numLabel=null;});
+    (article.sections||[]).forEach(function(sec){delete sec.abbrCustom;delete sec.markerTop;delete sec.markerCustom;if(sec.numLabel==="")sec.numLabel=null;});
     _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast("组件已恢复模板默认。");
   });
   var rst=$("#magAdjReset");
@@ -10742,6 +10773,7 @@ function v5RenderBlockStyle(){
       +'<output>'+v+(unit||"px")+'</output></div>';
   }
   wrap.innerHTML='<div class="sec-title" style="margin-top:10px">块样式（秀米式）</div>'
+    +'<p class="hint" style="margin:0 0 4px">圆角、边框、背景直接改选中这个框；边框粗细拉到 0 就是去掉框边。</p>'
     +slider("上间距","mt",0,80,0)
     +slider("下间距","mb",0,80,0)
     +slider("内边距","pad",0,60,0)
@@ -14804,11 +14836,146 @@ body.mode-article #panel-article .stage-scroll{padding-top:14px}
    左 24 / 右 40（给拉条让位），把手移到卡外左侧，卡片限宽不溢出。 */
 #articlePreview section{max-width:100%;box-sizing:border-box}
 #articlePreview img{max-width:100%}
+#articlePreview [data-marker]{cursor:pointer}
+#articlePreview [data-marker] .v57-subdel{display:none!important}
 @media (max-width:860px){
   body.mode-article #panel-article .stage-scroll{padding:16px 40px 36px 24px}
   #articlePreview .v3-drag{left:-28px;width:24px}
   #articlePreview .v3-block .v3-del{right:-8px}
 }
 </style>
+<script>
+/* ===== 节标记图标面板：点标记换图标/形状/颜色/图片/删 ===== */
+(function(){
+  var markerIdx=null,markerScope="one";
+  var GLYPHS=["01","1","A","一","★","❀","✿","◆","▲","●","■","✚","⬟","◐","❧","∿","♣","♥","☀","☾","⚑","➤","✓","✦","☘","♞","✈","☕","⚽","♪"];
+  var SHAPES=[["circle","圆形"],["square","方形"],["rounded","圆角"],["stamp","印章"],["pill","药丸"],["diamond","菱形"],["none","无底"]];
+  var SW=["#ffffff","#000000","#14532d","#2e8b74","#b4232a","#d64516","#e86a2a","#c99612","#1e3a5f","#6d4c9f","#0e8a8a","#26262a"];
+  function sheet(){
+    var el=document.getElementById("markerSheet");
+    if(el)return el;
+    el=document.createElement("div");el.className="v3-sheet";el.id="markerSheet";
+    el.setAttribute("role","dialog");el.setAttribute("aria-label","节标记图标");
+    el.innerHTML='<h3>节标记图标</h3>'
+      +'<p class="hint" style="margin:0">换这个标记的图标、圆形底形状和颜色，也可以上传一张图片当图标。本地图片复制到公众号带不过去，正式发文传素材库粘链接。</p>'
+      +'<label class="fl">改哪几节</label><div class="v3-seg" id="markerScope">'
+      +'<button data-mscope="one">只这一节</button><button data-mscope="all">全部节</button></div>'
+      +'<label class="fl">图标符号（点一下就换）</label><div id="markerGlyphs" style="display:flex;flex-wrap:wrap;gap:6px"></div>'
+      +'<label class="fl">自己写图标字（数字/字母/汉字/符号）</label>'
+      +'<div style="display:flex;gap:8px"><input type="text" id="markerIconText" maxlength="4" style="flex:1;min-width:0" placeholder="比如 01、★、峒">'
+      +'<button class="btn small" id="markerIconApply">用这个字</button></div>'
+      +'<label class="fl">标记小字（PART / Nº 那行，可空）</label>'
+      +'<div style="display:flex;gap:8px"><input type="text" id="markerTopText" maxlength="8" style="flex:1;min-width:0" placeholder="PART">'
+      +'<button class="btn small" id="markerTopApply">用小字</button></div>'
+      +'<label class="fl">底的形状</label><div class="v3-seg" id="markerShapes" style="flex-wrap:wrap">'
+      +SHAPES.map(function(r){return '<button data-mshape="'+r[0]+'">'+r[1]+'</button>'}).join("")+'</div>'
+      +'<label class="fl">底色</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+      +'<input type="color" id="markerBgColor">'
+      +SW.map(function(c){return '<button class="swatch" data-mbg="'+c+'" style="background:'+c+'" title="底色 '+c+'"></button>'}).join("")+'</div>'
+      +'<label class="fl">图标字色</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+      +'<input type="color" id="markerFgColor">'
+      +SW.map(function(c){return '<button class="swatch" data-mfg="'+c+'" style="background:'+c+'" title="字色 '+c+'"></button>'}).join("")+'</div>'
+      +'<label class="fl">用图片当图标</label><div class="btnrow" style="display:flex;gap:6px;flex-wrap:wrap">'
+      +'<button class="btn small" id="markerImgPick">上传图片图标</button>'
+      +'<button class="btn small" id="markerImgUrl">粘贴图片链接</button>'
+      +'<button class="btn small" id="markerImgClear">去掉图片</button></div>'
+      +'<div class="btnrow" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">'
+      +'<button class="btn small danger" id="markerDelete" style="color:var(--red)">删除这个标记</button>'
+      +'<button class="btn small" id="markerRestore">恢复模板默认</button>'
+      +'<button class="btn small" id="markerClose">关掉</button></div>'
+      +'<input type="file" id="markerFile" accept="image/*" class="hidden-file">';
+    document.body.appendChild(el);
+    var g=el.querySelector("#markerGlyphs");
+    GLYPHS.forEach(function(ch){
+      var b=document.createElement("button");b.type="button";b.textContent=ch;
+      b.style.cssText="min-width:42px;min-height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer";
+      b.addEventListener("click",function(){apply(function(mc){mc.icon=ch;delete mc.img;},true);toast("标记图标已换成「"+ch+"」。");});
+      g.appendChild(b);
+    });
+    el.addEventListener("click",function(e){
+      var sc=e.target.closest("[data-mscope]");
+      if(sc){markerScope=sc.dataset.mscope;syncPanel();return;}
+      var sh=e.target.closest("[data-mshape]");
+      if(sh){apply(function(mc){mc.shape=sh.dataset.mshape;},true);syncPanel();return;}
+      var bg=e.target.closest("[data-mbg]");
+      if(bg){apply(function(mc){mc.bg=bg.dataset.mbg;},true);syncPanel();return;}
+      var fg=e.target.closest("[data-mfg]");
+      if(fg){apply(function(mc){mc.fg=fg.dataset.mfg;},true);syncPanel();return;}
+      if(e.target.id==="markerClose"){v3CloseSheets();return;}
+      if(e.target.id==="markerIconApply"){
+        var v=el.querySelector("#markerIconText").value.trim();
+        apply(function(mc){mc.icon=v||null;delete mc.img;},true);toast(v?"标记图标已换成「"+v+"」。":"标记图标已恢复序号。");return;}
+      if(e.target.id==="markerTopApply"){
+        var tv=el.querySelector("#markerTopText").value;
+        pushArticleHistory();
+        targets().forEach(function(sec){sec.markerTop=tv;});
+        updatePreview();saveDrafts();toast("标记小字已改。");return;}
+      if(e.target.id==="markerImgPick"){el.querySelector("#markerFile").click();return;}
+      if(e.target.id==="markerImgUrl"){
+        var u=prompt("粘贴图片链接（https://…）：","");if(!u)return;
+        apply(function(mc){mc.img=u.trim();},true);toast("已用图片当标记图标。");return;}
+      if(e.target.id==="markerImgClear"){apply(function(mc){delete mc.img;},true);toast("图片图标已去掉。");return;}
+      if(e.target.id==="markerDelete"){
+        pushArticleHistory();
+        targetIdxs().forEach(function(i){v57HideField("sec:"+i+":marker");});
+        updatePreview();saveDrafts();v3CloseSheets();
+        toast("标记已删除，右栏「恢复已删组件」可恢复。");return;}
+      if(e.target.id==="markerRestore"){
+        pushArticleHistory();
+        targetIdxs().forEach(function(i){
+          var sec=article.sections[i];if(sec){delete sec.markerCustom;delete sec.markerTop;}
+          if(article.hiddenFields)delete article.hiddenFields["sec:"+i+":marker"];
+        });
+        updatePreview();saveDrafts();syncPanel();toast("标记已恢复模板默认。");return;}
+    });
+    el.querySelector("#markerBgColor").addEventListener("input",function(e){apply(function(mc){mc.bg=e.target.value;},false);});
+    el.querySelector("#markerBgColor").addEventListener("change",function(){pushArticleHistory();saveDrafts();});
+    el.querySelector("#markerFgColor").addEventListener("input",function(e){apply(function(mc){mc.fg=e.target.value;},false);});
+    el.querySelector("#markerFgColor").addEventListener("change",function(){pushArticleHistory();saveDrafts();});
+    el.querySelector("#markerFile").addEventListener("change",function(e){
+      var f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+      readImageFile(f,400,function(url){apply(function(mc){mc.img=url;},true);toast("已用图片当标记图标。");});
+    });
+    return el;
+  }
+  function targetIdxs(){
+    if(markerScope!=="all")return markerIdx==null?[]:[markerIdx];
+    var out=[];(article.sections||[]).forEach(function(sec,i){
+      if(sec.kind==="section"||sec.kind==="heading")out.push(i);});
+    return out;
+  }
+  function targets(){return targetIdxs().map(function(i){return article.sections[i]}).filter(Boolean);}
+  function apply(mut,withHistory){
+    if(withHistory)pushArticleHistory();
+    targets().forEach(function(sec,i){
+      if(!sec.markerCustom)sec.markerCustom={};
+      mut(sec.markerCustom,sec,i);
+      /* 全部节时数字图标不写死，每节保留自己的序号 */
+      if(markerScope==="all"&&sec.markerCustom.icon&&/^\d+$/.test(String(sec.markerCustom.icon)))
+        sec.markerCustom.icon=null;
+      if(article.hiddenFields)delete article.hiddenFields["sec:"+article.sections.indexOf(sec)+":marker"];
+    });
+    updatePreview();saveDrafts();
+  }
+  function syncPanel(){
+    var el=sheet(),sec=article.sections[markerIdx]||{},mc=sec.markerCustom||{};
+    el.querySelectorAll("[data-mscope]").forEach(function(b){b.classList.toggle("on",b.dataset.mscope===markerScope);});
+    el.querySelectorAll("[data-mshape]").forEach(function(b){b.classList.toggle("on",(mc.shape||"circle")===b.dataset.mshape);});
+    var bg=el.querySelector("#markerBgColor"),fg=el.querySelector("#markerFgColor");
+    if(/^#[0-9a-fA-F]{6}$/.test(mc.bg||""))bg.value=mc.bg;
+    if(/^#[0-9a-fA-F]{6}$/.test(mc.fg||""))fg.value=mc.fg;
+    el.querySelector("#markerIconText").value=mc.icon||"";
+    el.querySelector("#markerTopText").value=sec.markerTop||"";
+  }
+  document.addEventListener("click",function(e){
+    var mk=e.target.closest&&e.target.closest("#articlePreview [data-marker]");
+    if(!mk)return;
+    e.preventDefault();e.stopPropagation();
+    markerIdx=+String(mk.dataset.marker).split(":")[1];
+    sheet();syncPanel();v3OpenSheet("markerSheet");
+  },true);
+  window.__openMarkerPanel=function(idx){markerIdx=idx;sheet();syncPanel();v3OpenSheet("markerSheet");};
+})();
+</script>
 </body>
 </html>

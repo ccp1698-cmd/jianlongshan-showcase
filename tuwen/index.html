@@ -5179,7 +5179,7 @@ function renderCover(){
   renderCoverTo(ctx,cover.w,cover.h,dpr,true);
   fitCoverCanvas();
 }
-var coverZoom=null; /* null=适应屏幕，数字=缩放倍数（相对画布原始宽） */
+var coverZoom=0.5; /* 默认50%，点适应屏幕=null */
 function fitCoverCanvas(){
   var cv=$("#coverCanvas"),scroll=$("#stageScroll");
   var availW=Math.max(240,scroll.clientWidth-56);

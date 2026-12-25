@@ -10650,7 +10650,11 @@ function renderMagAdjust(){
     b.addEventListener("click",function(){
       pushArticleHistory();
       magAdj(article)[b.dataset.magadjTog]=+b.dataset.v;
-      _magAdjCache="";updatePreview();saveDrafts();
+      /* 绿色选中态立刻跟到所点的按钮（显示/隐藏、开/关都一样） */
+      $$('#magAdjustPanel [data-magadj-tog="'+b.dataset.magadjTog+'"]').forEach(function(x){
+        x.classList.toggle("on",x===b);
+      });
+      _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();
     });
   });
   $$("#magAdjustPanel [data-mag-ribbon-color]").forEach(function(inp){
@@ -10668,19 +10672,19 @@ function renderMagAdjust(){
   var _bgr=$("#magBgReset");
   if(_bgr)_bgr.addEventListener("click",function(){pushArticleHistory();
     var c=magCustom(article);if(c.bgByTemplate)delete c.bgByTemplate[m.id];
-    _magAdjCache="";updatePreview();saveDrafts();toast("已恢复这套模板的背景。");});
+    _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast("已恢复这套模板的背景。");});
   var _bgu=$("#magBgUrlApply");
   if(_bgu)_bgu.addEventListener("click",function(){
     var u=($("#magBgUrl").value||"").trim();
     if(u&&!/^https?:\/\//i.test(u)){toast("背景图链接要以 http 开头。");return;}
     pushArticleHistory();var c=magCustom(article);c.bgByTemplate=c.bgByTemplate||{};
     c.bgByTemplate[m.id]=Object.assign({},c.bgByTemplate[m.id],{image:u||null});
-    _magAdjCache="";updatePreview();saveDrafts();toast(u?"背景图已加上。":"背景图已去掉。");});
+    _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast(u?"背景图已加上。":"背景图已去掉。");});
   var _mc=$("#magAdjustPanel [data-mag-marker-color]");
   if(_mc){_mc.addEventListener("input",function(){magCustom(article).markerColor=_mc.value;updatePreview();});
     _mc.addEventListener("change",function(){pushArticleHistory();saveDrafts();});}
   var _mcr=$("#magMarkerColorReset");
-  if(_mcr)_mcr.addEventListener("click",function(){pushArticleHistory();delete magCustom(article).markerColor;_magAdjCache="";updatePreview();saveDrafts();});
+  if(_mcr)_mcr.addEventListener("click",function(){pushArticleHistory();delete magCustom(article).markerColor;_magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();});
   var _file=$("#magElFile"),_fileKind="";
   function pickEl(kind){_fileKind=kind;if(_file)_file.click();}
   var _bp=$("#magBadgePick");if(_bp)_bp.addEventListener("click",function(){pickEl("badgeSrc");});
@@ -10706,19 +10710,19 @@ function renderMagAdjust(){
     pushArticleHistory();var hf=article.hiddenFields||{};
     Object.keys(hf).forEach(function(k){if(k.indexOf("mag:")===0||/:abbr$/.test(k)||/:frametop$/.test(k)||/:marker$/.test(k))delete hf[k];});
     (article.sections||[]).forEach(function(sec){if(sec.numLabel==="")sec.numLabel=null;});
-    _magAdjCache="";updatePreview();saveDrafts();toast("已删组件都恢复了。");
+    _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast("已删组件都恢复了。");
   });
   var _cr=$("#magCustomReset");
   if(_cr)_cr.addEventListener("click",function(){
     pushArticleHistory();article.magCustom={};
     Object.keys(article.fieldStyles||{}).forEach(function(k){if(k.indexOf("mag:")===0)delete article.fieldStyles[k];});
     (article.sections||[]).forEach(function(sec){delete sec.abbrCustom;delete sec.markerTop;if(sec.numLabel==="")sec.numLabel=null;});
-    _magAdjCache="";updatePreview();saveDrafts();toast("组件已恢复模板默认。");
+    _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast("组件已恢复模板默认。");
   });
   var rst=$("#magAdjReset");
   if(rst)rst.addEventListener("click",function(){
     pushArticleHistory();article.magAdjust={};magAdj(article);_magAdjCache="";
-    updatePreview();saveDrafts();toast("模板元素已恢复默认。");
+    updatePreview();saveDrafts();renderMagAdjust();toast("模板元素已恢复默认。");
   });
 }
 var v5BsCache="";

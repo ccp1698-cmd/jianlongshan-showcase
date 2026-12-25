@@ -6341,7 +6341,7 @@ function v3DecorateBlocks(){
     var k=el.dataset.block;
     if(/^(sec|comp):\d+$/.test(k)){
       var h=document.createElement("span");
-      h.className="v3-drag";h.textContent="⠿";h.title="拖动排序";
+      h.className="v3-drag";h.textContent="⠿";h.title="按住拖动排序";
       h.setAttribute("aria-label","拖动排序");
       el.appendChild(h);
     }
@@ -6356,59 +6356,140 @@ function v3DecorateBlocks(){
     del.title="删除这一块（可 Ctrl+Z 撤销）";del.setAttribute("aria-label","删除这一块");
     del.dataset.delBlock=k;el.appendChild(del);
   });
+  /* 配图块常显「× 删除配图」：点配图只开换图面板、不选中块，块的×不出，
+     所以配图自己带一个红×，不用先点选、不用悬停找 */
+  var seenImg={};
+  $$("#articlePreview [data-img]").forEach(function(imgEl){
+    var idx=imgEl.dataset.img;
+    if(seenImg[idx])return; seenImg[idx]=1;
+    if(imgEl.querySelector&&imgEl.querySelector(".v3-img-del"))return;
+    if(getComputedStyle(imgEl).position==="static")imgEl.style.position="relative";
+    var b=document.createElement("button");b.type="button";b.className="v3-img-del";
+    b.textContent="× 删除配图";b.title="删除这个配图块（可 Ctrl+Z 撤销）";
+    b.setAttribute("aria-label","删除这个配图块");
+    b.dataset.delImg=idx;
+    imgEl.appendChild(b);
+  });
 }
+function v3DeleteImgBlock(i){
+  var sec=article.sections[i];if(!sec)return;
+  if(sec.kind==="image"){v56DeleteBlock("sec:"+i);toast("配图块已删除，Ctrl+Z 可以恢复。");return;}
+  pushArticleHistory();
+  sec.imgs=[];sec.imgHint="";sec.cap="";
+  if(!article.hiddenFields)article.hiddenFields={};
+  article.hiddenFields["sec:"+i+":img"]=1;
+  syncArticleForm();updatePreview();saveDrafts();
+  v3SelectBlock("sec:"+i);v3ShowToolbar();
+  toast("配图已删除，文字还在。Ctrl+Z 可以恢复。");
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("#articlePreview .v3-img-del");
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  v3DeleteImgBlock(+b.dataset.delImg);
+},true);
 function bindBlockDrag(){
-  var drag=null,rafId=null;
+  var drag=null;
+  function blocksOf(kind){
+    return $$("#articlePreview .v3-block").filter(function(el){
+      return el.dataset.block.indexOf(kind+":")===0;});
+  }
   function clearMarks(){
     $$("#articlePreview .v3-block").forEach(function(el){
       el.classList.remove("v3-drop-before","v3-drop-after","v3-dragging");
     });
   }
-  function update(e){
-    if(!drag)return;
-    var ps=$("#phoneScreen");
-    if(ps){var pr=ps.getBoundingClientRect();
-      if(e.clientY>window.innerHeight-90)window.scrollBy(0,Math.min(36,(e.clientY-(window.innerHeight-90))/2+6));
-      else if(e.clientY<190)window.scrollBy(0,-Math.min(36,(190-e.clientY)/2+6));
+  function placeLine(){
+    if(!drag||!drag.active||!drag.line)return;
+    var blocks=blocksOf(drag.kind), pv=$("#articlePreview");
+    if(!blocks.length||!pv)return;
+    var pr=pv.getBoundingClientRect(), y;
+    if(drag.insertAt>=blocks.length){var lr=blocks[blocks.length-1].getBoundingClientRect();y=lr.bottom+3;}
+    else{var tr=blocks[drag.insertAt].getBoundingClientRect();y=tr.top-5;}
+    drag.line.style.left=(pr.left-6)+"px";
+    drag.line.style.width=(pr.width+12)+"px";
+    drag.line.style.top=y+"px";
+  }
+  function update(){
+    if(!drag||!drag.active)return;
+    if(drag.ghost){
+      drag.ghost.style.left=(drag.x-drag.offX)+"px";
+      drag.ghost.style.top=(drag.y-drag.offY)+"px";
     }
-    var blocks=$$("#articlePreview .v3-block").filter(function(el){
-      return el.dataset.block.indexOf(drag.kind+":")===0;});
-    /* 插入点 = 指针越过块中线的位置，指示线画在目标块上/下沿 */
-    var insertAt=blocks.length,target=null,before=false;
+    var blocks=blocksOf(drag.kind);
+    var insertAt=blocks.length;
     for(var i=0;i<blocks.length;i++){
       var r=blocks[i].getBoundingClientRect();
-      if(e.clientY<r.top+r.height/2){insertAt=i;target=blocks[i];before=true;break;}
+      if(drag.y<r.top+r.height/2){insertAt=i;break;}
     }
-    if(!target&&blocks.length){target=blocks[blocks.length-1];before=false;}
     drag.insertAt=insertAt;
-    blocks.forEach(function(el){el.classList.remove("v3-drop-before","v3-drop-after")});
-    if(target)target.classList.add(before?"v3-drop-before":"v3-drop-after");
+    placeLine();
+  }
+  function loop(){
+    if(!drag||!drag.active)return;
+    var vh=window.innerHeight, v=0;
+    if(drag.y>vh-110)v=Math.min(28,(drag.y-(vh-110))/3+4);
+    else if(drag.y<170)v=-Math.min(28,(170-drag.y)/3+4);
+    if(v){window.scrollBy(0,v);update();}
+    drag.raf=requestAnimationFrame(loop);
+  }
+  function activate(e){
+    if(!drag||drag.active)return;
+    drag.active=true;
+    var el=drag.el, r=el.getBoundingClientRect();
+    drag.offX=drag.startX-r.left; drag.offY=Math.min(drag.startY-r.top,120);
+    var ghost=el.cloneNode(true);
+    ghost.removeAttribute("data-block");
+    ghost.classList.remove("v3-selected");
+    ghost.querySelectorAll(".v3-drag,.v3-del,.v3-img-del,.v57-addstrip,.v57-bar,.v7-bar,.v57-subdel").forEach(function(n){n.remove();});
+    ghost.className+=" v3-drag-ghost";
+    ghost.style.width=r.width+"px";
+    document.body.appendChild(ghost); drag.ghost=ghost;
+    var line=document.createElement("div"); line.className="v3-drop-line";
+    line.innerHTML='<span>松手放这里</span>';
+    document.body.appendChild(line); drag.line=line;
+    el.classList.add("v3-dragging");
+    document.body.classList.add("v3-block-dragging");
+    if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}
+    update(); loop();
+  }
+  function cleanup(){
+    if(!drag)return;
+    if(drag.raf)cancelAnimationFrame(drag.raf);
+    if(drag.ghost)drag.ghost.remove();
+    if(drag.line)drag.line.remove();
+    document.body.classList.remove("v3-block-dragging");
+    clearMarks();
   }
   document.addEventListener("pointerdown",function(e){
+    if(e.button!=null&&e.button!==0)return;
     var h=e.target.closest&&e.target.closest("#articlePreview .v3-drag");
     if(!h)return;
     var el=h.closest("[data-block]");if(!el)return;
     var m=el.dataset.block.match(/^(sec|comp):(\d+)$/);if(!m)return;
-    e.preventDefault();
+    e.preventDefault();e.stopPropagation();
     try{h.setPointerCapture(e.pointerId)}catch(err){}
-    drag={kind:m[1],from:+m[2],insertAt:+m[2],el:el,lastY:e.clientY};
-    el.classList.add("v3-dragging");
+    drag={kind:m[1],from:+m[2],insertAt:+m[2],el:el,pointerId:e.pointerId,
+      startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,active:false};
     v3SelectBlock(el.dataset.block);v3ShowToolbar();
-    update(e);
-  });
+  },true);
   document.addEventListener("pointermove",function(e){
-    if(!drag)return;
-    e.preventDefault();
-    drag.lastY=e.clientY;
-    if(rafId)return;
-    rafId=requestAnimationFrame(function(){rafId=null;if(drag)update({clientY:drag.lastY})});
-  },{passive:false});
+    if(!drag||e.pointerId!==drag.pointerId)return;
+    drag.x=e.clientX;drag.y=e.clientY;
+    if(!drag.active){
+      if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4)activate(e);
+      return;
+    }
+    e.preventDefault();update();
+  },{passive:false,capture:true});
   function finish(cancel){
     if(!drag)return;
-    var d=drag;drag=null;clearMarks();
+    var d=drag, wasActive=d.active;
+    cleanup(); drag=null;
+    if(!wasActive)return;
     var list=d.kind==="sec"?article.sections:article.comps;
     var to=d.insertAt;
-    if(d.from<to)to-=1; /* 抽出后下标左移 */
+    if(d.from<to)to-=1;
     to=Math.max(0,Math.min(to,list.length-1));
     if(cancel||to===d.from){updatePreview();v3SelectBlock(d.kind+":"+d.from);v3ShowToolbar();return;}
     pushArticleHistory();
@@ -6416,10 +6497,22 @@ function bindBlockDrag(){
     list.splice(to,0,item);
     if(typeof v57RemapInner==="function")v57RemapInner(d.kind,d.from,to);
     v3AfterBlockChange(d.kind+":"+to);
+    var moved=$('#articlePreview [data-block="'+d.kind+':'+to+'"]');
+    if(moved)moved.scrollIntoView({block:"nearest",behavior:"smooth"});
     toast("已拖到新位置。");
   }
-  document.addEventListener("pointerup",function(){finish(false)});
-  document.addEventListener("pointercancel",function(){finish(true)});
+  document.addEventListener("pointerup",function(e){
+    if(drag&&e.pointerId===drag.pointerId)finish(false);
+  },true);
+  document.addEventListener("pointercancel",function(e){
+    if(drag&&e.pointerId===drag.pointerId)finish(true);
+  },true);
+  document.addEventListener("keydown",function(e){
+    if(drag&&drag.active&&e.key==="Escape"){e.preventDefault();finish(true);}
+  },true);
+  document.addEventListener("contextmenu",function(e){
+    if(drag&&drag.active)e.preventDefault();
+  },true);
 }
 function renderCompGrid(){
   var grid=$("#compGrid");grid.innerHTML="";
@@ -10396,7 +10489,7 @@ function exportArticleLongImage(){
   function cleanup(){if(box.parentNode)box.remove();}
   try{inkFixDom(box);}catch(e){}
   /* 去掉编辑痕迹：拖拽把手、×、框内插入条、操作条、本地图提醒、占位提示字 */
-  box.querySelectorAll(".v3-drag,.v3-del,.v57-addstrip,.v57-bar,button").forEach(function(e){e.remove();});
+  box.querySelectorAll(".v3-drag,.v3-del,.v3-img-del,.v57-addstrip,.v57-bar,button").forEach(function(e){e.remove();});
   box.querySelectorAll("div,p,span").forEach(function(e){
     var tx=(e.textContent||"").trim();
     if(/^(本地图复制到公众号带不过去|吉祥物是本地图|本地照片复制到公众号)/.test(tx)&&e.children.length===0)e.remove();
@@ -10608,7 +10701,11 @@ function bindV3(){
     var galEl=e.target.closest("[data-gallery]");
     if(galEl){v3OpenGallerySheet(galEl.dataset.gallery,+(galEl.dataset.imgidx||0));return;}
     var imgEl=e.target.closest("[data-img]");
-    if(imgEl){v3OpenImageSheet(+imgEl.dataset.img,+(imgEl.dataset.imgidx||0));return;}
+    if(imgEl){
+      var imgBlock=imgEl.closest("[data-block]");
+      if(imgBlock)v3SelectBlock(imgBlock.dataset.block);
+      v3OpenImageSheet(+imgEl.dataset.img,+(imgEl.dataset.imgidx||0));return;
+    }
     var block=e.target.closest("[data-block]");
     var ed=e.target.closest("[data-edit]");
     if(ed){
@@ -16340,6 +16437,61 @@ body.simple-edit.mode-article .v3-sheet{left:0;right:0;top:auto;width:auto}}
   else setTimeout(init,50);
 })();
 </script>
+
+
+<style>
+/* ===== 拖动修顺：大把手看得见、整块跟手、橙线落位 ===== */
+#articlePreview .v3-drag{left:-38px!important;width:30px!important;height:60px!important;min-height:60px!important;
+  font-size:19px!important;opacity:.55!important;background:rgba(20,83,45,.94)!important;color:#fff!important;
+  border-radius:10px!important;box-shadow:0 3px 10px rgba(20,40,30,.28);cursor:grab!important;touch-action:none!important}
+#articlePreview .v3-block:hover .v3-drag,#articlePreview .v3-block.v3-selected .v3-drag{opacity:1!important;background:#e0652a!important}
+body.simple-edit.mode-article #articlePreview .v3-drag{opacity:.55!important;width:30px!important;left:-38px!important;background:rgba(20,83,45,.94)!important}
+body.simple-edit.mode-article #articlePreview .v3-block:hover .v3-drag,
+body.simple-edit.mode-article #articlePreview .v3-block.v3-selected .v3-drag{opacity:1!important;background:#e0652a!important}
+#articlePreview .v3-block.v3-dragging{opacity:.32!important;outline:2px dashed #e0652a;outline-offset:2px}
+.v3-drag-ghost{position:fixed!important;z-index:9990!important;pointer-events:none!important;margin:0!important;
+  max-height:190px!important;overflow:hidden!important;opacity:.94!important;background:#fff;
+  box-shadow:0 18px 44px rgba(20,40,30,.35),0 0 0 2px #e0652a!important;border-radius:10px;
+  transform:rotate(-.6deg) scale(.99)}
+.v3-drop-line{position:fixed;z-index:9991;height:5px;border-radius:99px;background:#e0652a;
+  box-shadow:0 2px 10px rgba(224,101,42,.55);pointer-events:none}
+.v3-drop-line::before,.v3-drop-line::after{content:"";position:absolute;top:50%;width:13px;height:13px;
+  border-radius:50%;background:#e0652a;transform:translateY(-50%)}
+.v3-drop-line::before{left:-5px}.v3-drop-line::after{right:-5px}
+.v3-drop-line span{position:absolute;right:10px;top:-24px;background:#e0652a;color:#fff;font-size:12px;
+  font-weight:800;line-height:1;padding:5px 9px;border-radius:99px;white-space:nowrap}
+body.v3-block-dragging,body.v3-block-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+@media(max-width:860px){
+  #articlePreview .v3-drag{left:4px!important;width:34px!important;height:64px!important;min-height:64px!important;opacity:.9!important}
+  body.simple-edit.mode-article #articlePreview .v3-drag{left:4px!important;width:34px!important;opacity:.9!important}
+}
+</style>
+
+
+<style>
+/* ===== 配图块删除：常显红药丸，不用点选不用悬停 ===== */
+#articlePreview .v3-img-del{position:absolute!important;top:8px!important;right:8px!important;z-index:40!important;
+  display:inline-flex!important;align-items:center;gap:2px;opacity:1!important;pointer-events:auto!important;
+  background:#e5484d!important;color:#fff!important;border:2px solid #fff!important;border-radius:999px!important;
+  font-size:13px!important;font-weight:800!important;line-height:1!important;padding:8px 12px!important;
+  cursor:pointer!important;box-shadow:0 4px 14px rgba(229,72,77,.45)!important;font-family:inherit}
+#articlePreview .v3-img-del:hover{background:#c62f35!important;transform:scale(1.06)}
+body.preview-mode #articlePreview .v3-img-del{display:none!important}
+@media(max-width:860px){#articlePreview .v3-img-del{font-size:14px!important;padding:10px 14px!important;top:6px!important;right:6px!important}}
+</style>
+
+
+<style>
+/* ===== 右边设置/图片设置贴上：上方不留空白条 ===== */
+body.simple-edit.mode-article #rightPanel{top:calc(var(--topbar) + 8px)!important;
+  max-height:calc(100dvh - var(--topbar) - 16px)!important}
+body.simple-edit.mode-article .v3-sheet{top:calc(var(--topbar) + 8px)!important;
+  max-height:calc(100dvh - var(--topbar) - 16px)!important}
+@media(max-width:860px){
+  body.simple-edit.mode-article #rightPanel{top:auto!important}
+  body.simple-edit.mode-article .v3-sheet{top:auto!important}
+}
+</style>
 
 </body>
 </html>

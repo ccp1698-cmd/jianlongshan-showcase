@@ -6238,12 +6238,12 @@ function insertComponentBelow(type){
     v3InsertBelow({kind:"comp",compType:type,h:"",body:def.def,img:"",cap:"",
       compTitle:inst.title,compIcon:inst.icon,compMarker:inst.marker,
       imgs:inst.imgs||[],imgLayout:inst.imgLayout||"grid",bodyStyle:{}});
-    toast("组件已加好。设置在右边「这个组件的设置」，去边框点那里。",4200);
+    toast("组件已加好，设置面板在右边，去边框点那里。",4200);setTimeout(function(){showBlockSettings(true)},80);
     return;
   }
   pushArticleHistory();article.comps.push(inst);
   v3AfterBlockChange("comp:"+(article.comps.length-1));
-  toast("组件已加好。设置在右边「这个组件的设置」，去边框点那里。",4200);
+  toast("组件已加好，设置面板在右边，去边框点那里。",4200);setTimeout(function(){showBlockSettings(true)},80);
 }
 var TEXT_BLOCKS=[
  {id:"tb-title",project:"general",name:"大标题",prev:"大标题写在这里",pv:"font-size:24px;font-weight:800;text-align:center",
@@ -11306,6 +11306,28 @@ function renderMagAdjust(){
   });
 }
 var v5BsCache="";
+var _lastSettingsBlock=null;
+function showBlockSettings(force){
+  if(currentMode!=="article"||!v3Block)return;
+  if(!force&&_lastSettingsBlock===v3Block)return;
+  _lastSettingsBlock=v3Block;
+  document.body.classList.remove("hide-right");
+  try{localStorage.setItem("wx-tool-hide-right","0")}catch(e){}
+  var rb=$("#collapseRight");if(rb)rb.textContent="›";
+  if(typeof openSheet==="function")openSheet("right");
+  v5BsCache="";v5RenderBlockStyle();
+  setTimeout(function(){
+    var w=$("#v5BlockStyle");if(!w)return;
+    var sc=w.closest(".page-body")||w.closest("#rightPanel");
+    if(sc)sc.scrollTo({top:Math.max(0,w.offsetTop-70),behavior:"smooth"});
+    w.classList.add("flash");setTimeout(function(){w.classList.remove("flash")},1200);
+  },60);
+}
+document.addEventListener("click",function(e){
+  var blk=e.target.closest&&e.target.closest("#articlePreview .v3-block");
+  if(!blk||e.target.closest("button"))return;
+  setTimeout(function(){showBlockSettings(false)},30);
+},true);
 function v5RenderBlockStyle(){
   if(typeof renderMagAdjust==="function")renderMagAdjust();
   var wrap=$("#v5BlockStyle");if(!wrap)return;
@@ -12252,6 +12274,7 @@ document.addEventListener("DOMContentLoaded",init);
 #articlePreview [data-above-wrap] .v57-item{margin:0}
 #articlePreview [data-above-wrap] .v57-item>section,#articlePreview [data-above-wrap] .v57-item>p{margin-top:0!important;margin-bottom:0!important}
 #articlePreview .v3-block:has(>[data-above-wrap]) .v57-abovestrip{position:absolute;top:-36px;left:0;right:54px;width:auto;margin:0;z-index:8;box-shadow:0 4px 14px rgba(180,83,30,.18)}
+#v5BlockStyle.flash{outline:2px solid #e0652a;outline-offset:4px;border-radius:10px;transition:outline-color .8s}
 #articlePreview .v57-local-note{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap;
   background:rgba(255,248,235,.95);border:1px solid rgba(180,83,30,.35);color:#9a4a16;border-radius:999px;padding:2px 9px;
   font-size:11px;line-height:1.45;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.14)}

@@ -7586,7 +7586,7 @@ function renderSmartStyleCards(){
   html+='<button type="button" data-style-auto="1" title="按题材和情绪自动推荐风格" style="grid-column:1/-1;cursor:pointer;text-align:left;border:'
     +(lockedNow?"1.5px dashed #9bb5a4":"2.5px solid #2f7d46")+';border-radius:12px;padding:10px 12px;background:'+(lockedNow?"#fff":"#eef6f1")
     +';color:#33503f;font-size:13px;line-height:1.5;">'
-    +'<b>★ 智能推荐</b>'+(lockedNow?" · 点击恢复自动推荐":" · 当前生效")
+    +'<b>★ 智能推荐</b>'+(lockedNow?" · 已取消，再点一下选上":" · 当前生效，再点一下取消")
     +'<div style="font-size:11px;color:#5a6b5f;margin-top:3px;">'
     +esc((typeof article!=="undefined"&&article&&article.styleReason)||"按内容在日常+专属里选视觉，框架跟内容变")
     +'<br>视觉从本项目日常三套+专属三套里按内容选；框架（节框/图片位/金句/清单）跟内容变，不是固定套模板。手动点下面某套才是固定套。</div></button>';
@@ -7737,7 +7737,13 @@ function bindSmartStyles(){
       renderSmartStyleCards();updatePreview();saveDrafts();
     }
     var au=e.target.closest&&e.target.closest("[data-style-auto]");
-    if(au)restoreSmartStyleAuto();
+    if(au){
+      if(article&&article.smartAuto&&!article.styleLocked){
+        pushArticleHistory();article.smartAuto=false;article.styleLocked=true;
+        renderSmartStyleCards();updatePreview();saveDrafts();
+        toast("已取消智能推荐：现在固定用这一套，不会再跟着内容变。再点一下「★ 智能推荐」就重新选上。",4600);
+      }else restoreSmartStyleAuto();
+    }
     var pk=e.target.closest&&e.target.closest("[data-style-pack]");
     if(pk)applyStylePack(pk.dataset.stylePack);
     var dc=e.target.closest&&e.target.closest("[data-decor-style]");

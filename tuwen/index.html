@@ -1143,7 +1143,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
         <div class="divider-line"></div>
         <button class="btn gold big-action" id="copyRich">复制到公众号</button>
         <button class="btn" id="exportLongImage" style="width:100%;margin-top:10px">生成长图（整篇存成一张图）</button>
-        <p class="hint">长图适合发朋友圈/小红书或留档。本地照片在长图里能显示，外链图可能加载不到。</p>
+        <p class="hint">长图就是预览里做好的整篇原样存成一张图（头图、框、照片都在）。适合发朋友圈/小红书或留档。</p>
         <p class="hint">复制好之后：打开公众号后台 → 新建图文 → 在正文里粘贴 → 封面图单独上传 → 预览一遍再发。</p>
         <div style="display:none"><div id="beautifyPreview"></div></div>
       </div>
@@ -10058,83 +10058,121 @@ function bindV4(){
   updateArticleStatus();
 }
 function exportArticleLongImage(){
-  var t=themeById(article.themeId);
-  var W=750,PAD=48,CW=W-PAD*2;
-  var blocks=[];
+  /* 所见即所得长图：直接把预览里做好的整篇（头图、框、照片、颜色、字体）
+     原样渲染成一张图，不再另画文字版。编辑用的把手/×/提示不带进去。 */
   function clean(x){return String(x||"").replace(/<[^>]+>/g,"").replace(/\*\*/g,"")}
-  if(article.eyebrow)blocks.push({kind:"eyebrow",text:clean(article.eyebrow)});
-  blocks.push({kind:"title",text:clean(article.title)||"推文"});
-  if(article.subtitle)blocks.push({kind:"sub",text:clean(article.subtitle)});
-  clean(article.intro).split(/\n+/).filter(Boolean).forEach(function(x){blocks.push({kind:"para",text:x})});
-  (article.sections||[]).forEach(function(sec){
-    if(sec.h)blocks.push({kind:"h",text:clean(sec.h)});
-    clean(sec.body).split(/\n+/).filter(Boolean).forEach(function(x){blocks.push({kind:"para",text:x})});
-    if(sec.imgs&&sec.imgs.length)blocks.push({kind:"imgnote",text:"（此处有 "+sec.imgs.length+" 张图片，长图版请到公众号看图）"});
+  var W=375;
+  var box=document.createElement("div");
+  box.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#ffffff;"
+    +"font-family:\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",system-ui,sans-serif;color:#1a2b23;";
+  box.innerHTML=buildArticleHTML(article,false);
+  document.body.appendChild(box);
+  function cleanup(){if(box.parentNode)box.remove();}
+  try{inkFixDom(box);}catch(e){}
+  /* 去掉编辑痕迹：拖拽把手、×、框内插入条、操作条、本地图提醒、占位提示字 */
+  box.querySelectorAll(".v3-drag,.v3-del,.v57-addstrip,.v57-bar,button").forEach(function(e){e.remove();});
+  box.querySelectorAll("div,p,span").forEach(function(e){
+    var tx=(e.textContent||"").trim();
+    if(/^(本地图复制到公众号带不过去|吉祥物是本地图|本地照片复制到公众号)/.test(tx)&&e.children.length===0)e.remove();
+    if(/^(点这里上传照片|点这里直接换头图照片|点这里加照片（可多选）|点这里写图注)$/.test(tx)&&e.children.length===0)e.remove();
   });
-  if(article.quote)blocks.push({kind:"quote",text:clean(article.quote)});
-  (article.comps||[]).forEach(function(c){
-    var d=compById(c.type);
-    blocks.push({kind:"h",text:clean(c.title||d.name)});
-    clean(c.text).split(/\n+/).filter(Boolean).forEach(function(x){blocks.push({kind:"para",text:x.replace(/\|/g,"  ")})});
+  box.querySelectorAll("[data-top-restore]").forEach(function(e){e.remove();});
+  /* 拆掉编辑外壳，保留里面的框和内容原样 */
+  box.querySelectorAll(".v57-item").forEach(function(el){
+    el.removeAttribute("class");
+    el.style.cssText+=";position:relative;margin:12px 0;border-radius:10px;";
   });
-  if(!article.infoHidden&&article.info){
-    blocks.push({kind:"h",text:clean(article.infoTitle||"实用信息")});
-    clean(article.info).split(/\n+/).filter(Boolean).forEach(function(x){blocks.push({kind:"para",text:x})});
+  var guard=0;
+  while(box.querySelector(".v3-block")&&guard++<500){
+    var el=box.querySelector(".v3-block");
+    var parent=el.parentNode;
+    while(el.firstChild)parent.insertBefore(el.firstChild,el);
+    el.remove();
   }
-  if(article.ending)blocks.push({kind:"quote",text:clean(article.ending)});
-  var meas=document.createElement("canvas").getContext("2d");
-  var styles={
-    eyebrow:{font:"700 24px sans-serif",lh:36,color:t.accent,align:"center",gap:14},
-    title:{font:"800 46px sans-serif",lh:64,color:t.deep,align:"center",gap:18},
-    sub:{font:"400 28px sans-serif",lh:42,color:t.muted,align:"center",gap:30},
-    h:{font:"800 36px sans-serif",lh:50,color:t.deep,align:"left",gap:16,before:30},
-    para:{font:"400 30px sans-serif",lh:56,color:t.text,align:"left",gap:22},
-    quote:{font:"700 33px sans-serif",lh:52,color:t.deep,align:"center",gap:26,before:26},
-    imgnote:{font:"400 24px sans-serif",lh:36,color:t.muted,align:"center",gap:22}
-  };
-  function wrap(text,font){
-    meas.font=font;var lines=[],line="";
-    String(text).split("").forEach(function(ch){
-      if(meas.measureText(line+ch).width>CW&&line){lines.push(line);line=ch;}
-      else line+=ch;
+  box.querySelectorAll("*").forEach(function(e){
+    e.removeAttribute("contenteditable");e.removeAttribute("title");
+    if(e.classList){e.classList.remove("v3-selected","v57-sel","v3-ph");}
+    if(e.style){e.style.removeProperty("cursor");}
+  });
+  function inlineExternal(url){
+    return fetch(url,{mode:"cors"}).then(function(r){
+      if(!r.ok)throw new Error("http "+r.status);return r.blob();
+    }).then(function(blob){
+      return new Promise(function(res,rej){
+        var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(blob);
+      });
     });
-    if(line)lines.push(line);
-    return lines.length?lines:[""];
   }
-  var y=56;
-  blocks.forEach(function(b){
-    var st=styles[b.kind];b.lines=wrap(b.text,st.font);
-    y+=(st.before||0)+b.lines.length*st.lh+st.gap;
+  var jobs=[];
+  box.querySelectorAll("img").forEach(function(img){
+    var src=img.getAttribute("src")||"";
+    if(/^https?:\/\//i.test(src)){
+      jobs.push(inlineExternal(src).then(function(d){img.setAttribute("src",d);})
+        .catch(function(){img.removeAttribute("src");}));
+    }
   });
-  var H=Math.ceil(y+40);
-  if(H>16000)throw new Error("文章太长，长图超过浏览器上限");
-  var scale=2,canvas=document.createElement("canvas");
-  canvas.width=W*scale;canvas.height=H*scale;
-  var ctx=canvas.getContext("2d");ctx.scale(scale,scale);
-  ctx.fillStyle=(article.bg&&article.bg.color)||article.bgColor||t.bg;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=t.primary;ctx.fillRect(0,0,W,10);
-  y=56;
-  blocks.forEach(function(b){
-    var st=styles[b.kind];y+=(st.before||0);
-    ctx.font=st.font;ctx.fillStyle=st.color;ctx.textAlign=st.align;ctx.textBaseline="top";
-    if(b.kind==="h"){ctx.fillStyle=t.primary;ctx.fillRect(PAD,y+4,6,38);ctx.fillStyle=st.color;}
-    b.lines.forEach(function(line){
-      ctx.fillText(line,st.align==="center"?W/2:(b.kind==="h"?PAD+18:PAD),y);
-      y+=st.lh;
+  box.querySelectorAll("[style]").forEach(function(e){
+    var st=e.getAttribute("style")||"";
+    var m=st.match(/url\(['"]?(https?:[^'")]+)['"]?\)/i);
+    if(m){
+      jobs.push(inlineExternal(m[1]).then(function(d){
+        e.setAttribute("style",st.split(m[1]).join(d));
+      }).catch(function(){}));
+    }
+  });
+  return Promise.all(jobs).then(function(){
+    /* 等图片都加载完再量高度，不然长图会缺图/错位 */
+    var imgs=[].slice.call(box.querySelectorAll("img"));
+    return Promise.all(imgs.map(function(img){
+      if(img.complete)return Promise.resolve();
+      return new Promise(function(res){
+        var done=false;function fin(){if(!done){done=true;res();}}
+        img.addEventListener("load",fin);img.addEventListener("error",fin);
+        setTimeout(fin,8000);
+      });
+    }));
+  }).then(function(){
+    return new Promise(function(res){setTimeout(res,60);});
+  }).then(function(){
+    var H=Math.ceil(box.scrollHeight||box.getBoundingClientRect().height);
+    if(!H||H<50)throw new Error("文章是空的，先写点内容再生成长图");
+    var scale=Math.min(3,16000/H);
+    if(scale<0.5)throw new Error("文章太长，长图超过浏览器上限，可以分两篇导出");
+    var clone=box.cloneNode(true);
+    clone.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
+    clone.style.cssText="width:"+W+"px;background:#ffffff;margin:0;"
+      +"font-family:\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",system-ui,sans-serif;color:#1a2b23;";
+    var xhtml=new XMLSerializer().serializeToString(clone);
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(W*scale)+'" height="'+Math.round(H*scale)
+      +'" viewBox="0 0 '+W+' '+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'
+      +'<div xmlns="http://www.w3.org/1999/xhtml"><style>*{box-sizing:border-box}img{max-width:100%}</style>'
+      +xhtml+'</div></foreignObject></svg>';
+    var url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); /* 必须 data URL：blob URL 画进 canvas 会被浏览器拦导出 */
+    return new Promise(function(resolve,reject){
+      var im=new Image();
+      im.onload=function(){
+        try{
+          var canvas=document.createElement("canvas");
+          canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+          var ctx=canvas.getContext("2d");
+          ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(im,0,0,canvas.width,canvas.height);
+          cleanup();
+          canvas.toBlob(function(blob){
+            if(!blob){reject(new Error("图片导出被浏览器拦住了"));return;}
+            var a=document.createElement("a");
+            a.href=URL.createObjectURL(blob);
+            a.download=clean(article.title||"推文长图").slice(0,24)+"-长图.png";
+            document.body.appendChild(a);a.click();a.remove();
+            toast("长图已生成并下载，就是你预览里做好的样子。");
+            resolve(blob.size);
+          },"image/png");
+        }catch(err){cleanup();reject(err);}
+      };
+      im.onerror=function(){cleanup();reject(new Error("长图渲染失败"));};
+      im.src=url;
     });
-    y+=st.gap;
-  });
-  return new Promise(function(resolve,reject){
-    canvas.toBlob(function(blob){
-      if(!blob){reject(new Error("图片导出被浏览器拦住了"));return;}
-      var a=document.createElement("a");
-      a.href=URL.createObjectURL(blob);
-      a.download=clean(article.title||"推文长图").slice(0,24)+"-长图.png";
-      document.body.appendChild(a);a.click();a.remove();
-      toast("长图已生成并下载（文字版，图片位置有标注）。");
-      resolve(blob.size);
-    },"image/png");
-  });
+  }).catch(function(e){cleanup();throw e;});
 }
 function bindV3(){
   var preview=$("#articlePreview");

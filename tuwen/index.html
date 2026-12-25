@@ -6366,38 +6366,7 @@ function v3DecorateBlocks(){
     del.title="删除这一块（可 Ctrl+Z 撤销）";del.setAttribute("aria-label","删除这一块");
     del.dataset.delBlock=k;el.appendChild(del);
   });
-  /* 配图块常显红×（只留×，不带字）：点配图只开换图面板、不选中块，块的×不出，
-     所以配图自己带一个红×，不用先点选、不用悬停找 */
-  var seenImg={};
-  $$("#articlePreview [data-img]").forEach(function(imgEl){
-    var idx=imgEl.dataset.img;
-    if(seenImg[idx])return; seenImg[idx]=1;
-    if(imgEl.querySelector&&imgEl.querySelector(".v3-img-del"))return;
-    if(getComputedStyle(imgEl).position==="static")imgEl.style.position="relative";
-    var b=document.createElement("button");b.type="button";b.className="v3-img-del";
-    b.textContent="×";b.title="删除这个配图块（可 Ctrl+Z 撤销）";
-    b.setAttribute("aria-label","删除这个配图块");
-    b.dataset.delImg=idx;
-    imgEl.appendChild(b);
-  });
 }
-function v3DeleteImgBlock(i){
-  var sec=article.sections[i];if(!sec)return;
-  if(sec.kind==="image"){v56DeleteBlock("sec:"+i);toast("配图块已删除，Ctrl+Z 可以恢复。");return;}
-  pushArticleHistory();
-  sec.imgs=[];sec.imgHint="";sec.cap="";
-  if(!article.hiddenFields)article.hiddenFields={};
-  article.hiddenFields["sec:"+i+":img"]=1;
-  syncArticleForm();updatePreview();saveDrafts();
-  v3SelectBlock("sec:"+i);v3ShowToolbar();
-  toast("配图已删除，文字还在。Ctrl+Z 可以恢复。");
-}
-document.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("#articlePreview .v3-img-del");
-  if(!b)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  v3DeleteImgBlock(+b.dataset.delImg);
-},true);
 function bindBlockDrag(){
   var drag=null;
   function blocksOf(kind){

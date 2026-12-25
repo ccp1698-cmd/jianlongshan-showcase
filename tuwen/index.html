@@ -1182,7 +1182,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
       <span class="v3-dd-panel" id="ddColor">
         <span class="dd-title" style="display:block">文字颜色</span>
         <span class="dd-row" id="v3Colors"></span>
-        <span class="dd-title" style="display:block;margin-top:8px">自己调色（HEX 可复制粘贴）</span>
+        <span class="dd-title" style="display:block;margin-top:8px">自己调色</span>
         <span class="dd-row"><input type="color" id="v3ColorPick" value="#333333" aria-label="自己选文字颜色"></span>
       </span>
     </span>
@@ -1197,7 +1197,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="v3-hl-btn" data-v3highlight="#bfdbfe" style="background:#bfdbfe" title="蓝色底色">蓝</button>
           <button class="v3-hl-btn none" data-v3highlight="" title="不要底色">无</button>
         </span>
-        <span class="dd-title" style="display:block;margin-top:8px">自己调色（HEX 可复制粘贴）</span>
+        <span class="dd-title" style="display:block;margin-top:8px">自己调色</span>
         <span class="dd-row"><input type="color" id="v3HlPick" value="#fde68a" aria-label="自己选底色"></span>
         <span class="dd-row" style="margin-top:8px"><button class="v3-tbtn" id="v3ClearHighlight">清除底色</button></span>
       </span>
@@ -10704,7 +10704,7 @@ function renderMagAdjust(){
     +magRibbonColors(article,m).map(function(c,i){return '<input type="color" data-mag-ribbon-color="'+i+'" value="'+c+'" title="色带第'+(i+1)+'色">';}).join("")
     +'</div>'
     +'<div class="sec-title" style="margin-top:14px">节框颜色（全部节框一起改）</div>'
-    +'<p class="hint" style="margin-top:0">框框的边框色和底色在这里调，HEX 可复制粘贴；只改某一个框，点选那个框后用下方「块样式」。</p>'
+    +'<p class="hint" style="margin-top:0">框框的边框色和底色在这里调；只改某一个框，点选那个框后用下方「块样式」。</p>'
     +'<div class="v5-row"><label>框边框色</label><input type="color" data-mag-frame-border value="'+(magCustom(article).frameBorder||m.primary)+'"></div>'
     +'<div class="v5-row"><label>框底色</label><input type="color" data-mag-frame-bg value="'+(magCustom(article).frameBg||"#ffffff")+'">'
     +'<button class="btn small" id="magFrameColorReset">恢复模板框色</button></div>'
@@ -15109,87 +15109,19 @@ body.mode-article #panel-article .stage-scroll{padding-top:14px}
 </script>
 
 <script>
-/* HEX 颜色输入（2026-12-25 用户定）：每个取色器旁加 #ed3e9d 这样的 HEX 输入框+复制按钮，
-   可直接复制粘贴；粘贴 #ed3e9d/ed3e9d/#e3d/rgb(237,62,157) 都认并立刻生效。 */
+/* 工具条自己调色取色器绑定（HEX 输入框已按用户要求去掉，恢复之前取色器） */
 (function(){
-  var st=document.createElement("style");
-  st.textContent=".v5-row{flex-wrap:wrap}.hex-wrap{display:inline-flex;gap:4px;align-items:center;vertical-align:middle;margin-left:4px;flex:none}input[type=color]{flex:none}"
-    +".hex-in{flex:0 0 78px!important;width:78px!important;height:30px;padding:2px 6px;border:1px solid #d8ddd8;border-radius:7px;background:#fff;color:#222;font:12px ui-monospace,Menlo,Consolas,monospace}"
-    +".hex-in:focus{outline:2px solid #14532d33;border-color:#14532d}"
-    +".hex-copy{flex:none;height:30px;padding:0 8px;border:1px solid #d8ddd8;border-radius:7px;background:#fff;color:#14532d;font-size:12px;cursor:pointer;white-space:nowrap}"
-    +".hex-copy:active{background:#e8f3ec}";
-  document.head.appendChild(st);
-  function normHex(v){
-    v=String(v||"").trim().toLowerCase();
-    var m=v.match(/^#?([0-9a-f]{6})$/); if(m)return "#"+m[1];
-    m=v.match(/^#?([0-9a-f]{3})$/); if(m)return "#"+m[1].split("").map(function(c){return c+c}).join("");
-    m=v.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/);
-    if(m){var h=function(n){return ("0"+Math.min(255,+n).toString(16)).slice(-2)};return "#"+h(m[1])+h(m[2])+h(m[3]);}
-    return null;
-  }
-  function enhance(inp){
-    if(!inp||inp.dataset.hexDone)return;
-    if(inp.classList.contains("hidden-file"))return;
-    inp.dataset.hexDone="1";
-    var wrap=document.createElement("span");wrap.className="hex-wrap";
-    var hex=document.createElement("input");
-    hex.type="text";hex.className="hex-in";hex.value=(inp.value||"#000000").toLowerCase();
-    hex.setAttribute("aria-label","HEX 颜色值，可复制粘贴，如 #ed3e9d");
-    hex.placeholder="#ed3e9d";hex.spellcheck=false;hex.autocomplete="off";
-    var btn=document.createElement("button");
-    btn.type="button";btn.className="hex-copy";btn.textContent="复制";btn.title="复制这个 HEX 颜色值";
-    wrap.appendChild(hex);wrap.appendChild(btn);
-    if(inp.parentNode)inp.parentNode.insertBefore(wrap,inp.nextSibling);
-    inp.addEventListener("input",function(){if(document.activeElement!==hex)hex.value=(inp.value||"").toLowerCase();});
-    inp.addEventListener("change",function(){hex.value=(inp.value||"").toLowerCase();});
-    hex.addEventListener("click",function(e){e.stopPropagation();});
-    hex.addEventListener("focus",function(){hex.select();});
-    hex.addEventListener("input",function(){
-      var v=normHex(hex.value);if(!v)return;
-      if(inp.value!==v){inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));}
-    });
-    var lastCommit={v:"",t:0};
-    function commit(){
-      var v=normHex(hex.value);
-      if(!v){hex.value=(inp.value||"#000000").toLowerCase();return;}
-      hex.value=v;
-      if(inp.value!==v)inp.value=v;
-      var now=Date.now();
-      if(lastCommit.v===v&&now-lastCommit.t<800)return; /* 回车+失焦双触发只算一次，免得第二次把整段染色 */
-      lastCommit={v:v,t:now};
-      inp.dispatchEvent(new Event("change",{bubbles:true}));
-    }
-    hex.addEventListener("change",commit);
-    hex.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();commit();hex.blur();}});
-    btn.addEventListener("click",function(e){
-      e.preventDefault();e.stopPropagation();
-      var v=normHex(hex.value)||(inp.value||"").toLowerCase();hex.value=v;
-      function done(){if(typeof toast==="function")toast("已复制 "+v+"，可以粘贴到别处用。");}
-      if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(v).then(done,function(){hex.select();try{document.execCommand("copy")}catch(_){}done();});
-      }else{hex.select();try{document.execCommand("copy")}catch(_){}done();}
-    });
-  }
-  function scan(root){
-    (root||document).querySelectorAll('input[type="color"]').forEach(enhance);
-  }
   function bindToolbar(){
     var cp=document.getElementById("v3ColorPick");
-    if(cp&&!cp.dataset.hexBound){cp.dataset.hexBound="1";
+    if(cp&&!cp.dataset.pickBound){cp.dataset.pickBound="1";
       cp.addEventListener("change",function(){var col=cp.value;
-        if(typeof noteUserColor==="function")noteUserColor(col);
         if(typeof v3ApplyStyle==="function")v3ApplyStyle(function(st){st.color=col},{color:col});});}
     var hp=document.getElementById("v3HlPick");
-    if(hp&&!hp.dataset.hexBound){hp.dataset.hexBound="1";
+    if(hp&&!hp.dataset.pickBound){hp.dataset.pickBound="1";
       hp.addEventListener("change",function(){var hl=hp.value;
         if(typeof v3ApplyStyle==="function")v3ApplyStyle(function(st){st.highlight=hl},{background:hl});});}
   }
-  scan(document);bindToolbar();
-  var pending=false;
-  new MutationObserver(function(){
-    if(pending)return;pending=true;
-    setTimeout(function(){pending=false;scan(document);bindToolbar();},60);
-  }).observe(document.body,{childList:true,subtree:true});
+  bindToolbar();
 })();
 </script>
 </body>

@@ -952,6 +952,12 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="btn" id="importHtmlBtn" style="width:100%;margin-top:10px">用这段代码导入</button>
           <p class="hint">外链图片会保留原链接，复制到公众号可能失效或被防盗链拦，正式发文建议传素材库换链接。导入时会自动去掉脚本、弹窗和外部样式，只留文字、图片和配色。</p>
           <div class="divider-line"></div>
+          <div class="sec-title">粘贴好看的框 / 图标进来</div>
+          <p class="hint">在别的工具（秀米、135 等）或别人文章里选中好看的框、图标，Ctrl+C 复制，点下面虚线框 Ctrl+V 粘进来，就会原样插进你的文章（插在当前选中的块下面，没选就加到文末）。框里的文字粘进来后点着就能改，整框可拖动排序、点 × 删除。也可以直接在文章预览里 Ctrl+V 粘框。只粘自己有权用的：自己做的、买了授权的、免费的；付费模板库的框不要整库搬商用。</p>
+          <div id="pasteFrameZone" contenteditable="true" style="min-height:64px;border:1.5px dashed #9db8a6;border-radius:12px;padding:14px;text-align:center;color:#5b6b5f;font-size:14px;background:#f7faf7;outline:none">点这里，再按 Ctrl+V 粘贴框 / 图标</div>
+          <p class="hint" id="pasteFrameStatus" style="margin-top:8px"></p>
+          <p class="hint">说明：带内联样式的框、SVG 图标粘进来能保留，复制到公众号也能带走；靠外部样式表（class）撑样子的框，公众号本身会剥掉，粘进来可能变样；框里的外链图片复制到公众号可能失效，正式发文建议传素材库换链接。</p>
+          <div class="divider-line"></div>
           <div class="sec-title">存为我的模板</div>
           <input type="text" id="myTplName" placeholder="给这版起个名字，比如：节日活动版">
           <button class="btn gold" id="saveMyTpl" style="width:100%;margin-top:10px">把当前文章存为我的模板</button>
@@ -3976,11 +3982,17 @@ function buildArticleHTML(a,forCopy){
     if(!_innerItems.length&&kind!=="box"){
       var _hasText=!!((sec.h&&sec.h.trim())||(sec.body&&sec.body.trim())||(sec.cap&&sec.cap.trim()));
       var _hasImg=!!(sec.imgs&&sec.imgs.length);
-      if(kind==="comp"){
+      if(kind==="raw"){ if(!sec.rawHtml)return; }
+      else if(kind==="comp"){
         var _pat=(compById(sec.compType||"checklist")||{}).pattern;
         if(!_hasText&&!_hasImg&&["gallery","qrcode","blankline","mascot","divider"].indexOf(_pat)<0
           &&String(_pat||"").indexOf("motion-")!==0)return;
       }else if(!_hasText&&!_hasImg&&!sec.imgHint)return;
+    }
+    if(kind==="raw"){
+      inner='<section style="margin:16px 0;">'+(forCopy?sec.rawHtml:'<div data-raw-edit="'+i+'" contenteditable="true" title="外部粘贴的框：点文字直接改，整框可拖动排序、点 × 删除" style="outline:none;">'+sec.rawHtml+'</div>')+'</section>';
+      h+=blockWrap("sec:"+i,inner);
+      return;
     }
     if(kind==="box"){
       inner=(typeof v7BoxHTML==="function")?v7BoxHTML(sec,i,t,forCopy):"";
@@ -6512,6 +6524,7 @@ function allImages(){
 function localImageCount(){
   var n=allImages().filter(function(im){return (im.src||"").indexOf("data:")===0}).length;
   if(article.bg&&article.bg.type==="image"&&article.bg.value&&article.bg.value.indexOf("data:")===0)n+=1;
+  article.sections.forEach(function(sec){if(sec.kind==="raw"&&sec.rawHtml)n+=(sec.rawHtml.match(/src="data:/g)||[]).length;});
   return n;
 }
 function copyPlainText(text,msg){
@@ -9103,7 +9116,83 @@ function fetchWithTimeout(url,ms){
     return r.text();
   },function(e){if(timer)clearTimeout(timer);throw e});
 }
+
+/* ===== 外部框/图标粘贴：保留内联样式与 SVG，剥脚本/事件/外部样式 ===== */
+function sanitizePastedFrame(html){
+  if(!html)return "";
+  var doc=new DOMParser().parseFromString(html,"text/html");
+  var kill=doc.querySelectorAll("script,style,iframe,object,embed,form,input,button,select,textarea,link,meta,title,base");
+  Array.prototype.forEach.call(kill,function(el){el.remove();});
+  var keep={SECTION:1,DIV:1,P:1,SPAN:1,STRONG:1,B:1,EM:1,I:1,U:1,S:1,STRIKE:1,DEL:1,BR:1,IMG:1,SVG:1,PATH:1,CIRCLE:1,RECT:1,LINE:1,POLYLINE:1,POLYGON:1,ELLIPSE:1,G:1,DEFS:1,LINEARGRADIENT:1,RADIALGRADIENT:1,STOP:1,USE:1,TEXT:1,TSPAN:1,UL:1,OL:1,LI:1,TABLE:1,TBODY:1,THEAD:1,TR:1,TD:1,TH:1,BLOCKQUOTE:1,H1:1,H2:1,H3:1,H4:1,H5:1,H6:1,A:1,HR:1,FIGURE:1,FIGCAPTION:1,SMALL:1,SUB:1,SUP:1,FONT:1};
+  Array.prototype.slice.call(doc.body.querySelectorAll("*")).forEach(function(el){
+    if(!el.parentNode)return;
+    var tag=(el.tagName||"").toUpperCase();
+    if(!keep[tag]){ /* 不认识的标签拆壳留内容 */
+      while(el.firstChild)el.parentNode.insertBefore(el.firstChild,el);
+      el.remove();return;
+    }
+    Array.prototype.slice.call(el.attributes||[]).forEach(function(at){
+      var n=at.name.toLowerCase(),v=at.value||"";
+      if(n.indexOf("on")===0||n==="class"||n==="id"||n==="contenteditable"||n.indexOf("data-")===0){el.removeAttribute(at.name);return;}
+      if((n==="href"||n==="src"||n==="xlink:href")&&/^\s*(javascript|vbscript):/i.test(v)){el.removeAttribute(at.name);return;}
+      if(n==="style"){
+        var css=v.replace(/expression\s*\([^)]*\)/gi,"").replace(/url\s*\(\s*['"]?\s*(javascript|vbscript):[^)]*\)/gi,"")
+          .replace(/position\s*:\s*(fixed|absolute|sticky)/gi,"position:relative")
+          .replace(/width\s*:\s*(\d{3,})px/gi,function(m,w){return +w>680?"width:100%":m;});
+        el.setAttribute("style",css);
+      }
+    });
+    if(tag==="IMG"){
+      var st=el.getAttribute("style")||"";
+      if(st.indexOf("max-width")<0)el.setAttribute("style",st+";max-width:100%;height:auto;");
+    }
+    if(tag==="A"&&!el.getAttribute("href")){while(el.firstChild)el.parentNode.insertBefore(el.firstChild,el);el.remove();}
+  });
+  var out=doc.body.innerHTML.trim();
+  /* Word/网页粘贴常带一层无样式壳，剥掉只剩框本身 */
+  var probe=document.createElement("div");probe.innerHTML=out;
+  while(probe.children.length===1&&/^(DIV|SECTION)$/.test(probe.children[0].tagName)
+    &&!(probe.children[0].getAttribute("style")||"").trim()){
+    probe.innerHTML=probe.children[0].innerHTML;
+  }
+  return probe.innerHTML.trim();
+}
+function looksLikeFrame(html){
+  if(!html)return false;
+  if(/<svg[\s>]/i.test(html))return true;
+  if(/style="[^"]*(border|background|border-radius|box-shadow)/i.test(html))return true;
+  if(/<(section|div)[\s>][\s\S]*<img/i.test(html))return true;
+  return false;
+}
+function insertPastedFrame(html,source){
+  var clean=sanitizePastedFrame(html);
+  if(!clean||!clean.replace(/<[^>]+>/g,"").trim()&&clean.indexOf("<img")<0&&clean.indexOf("<svg")<0){
+    toast("没粘到框：先在别的工具里选中框 Ctrl+C，再回来 Ctrl+V。");return false;
+  }
+  v3InsertBelow({kind:"raw",h:"",body:"",img:"",cap:"",imgs:[],imgLayout:"single",rawHtml:clean});
+  var st=$("#pasteFrameStatus");
+  if(st)st.textContent="框已插进文章"+(source?"（"+source+"）":"")+"：点框里的文字就能改，整框可拖动排序、点 × 删除。复制到公众号时内联样式和 SVG 图标能带走；外链图可能失效，正式发文建议传素材库。";
+  toast("框已插进文章，点文字就能改。");
+  return true;
+}
+function bindPasteFrameZone(){
+  var zone=$("#pasteFrameZone");if(!zone||zone.dataset.bound)return;zone.dataset.bound="1";
+  zone.addEventListener("paste",function(e){
+    e.preventDefault();
+    var cd=e.clipboardData||window.clipboardData;
+    var html=cd?cd.getData("text/html"):"";
+    var text=cd?cd.getData("text/plain"):"";
+    if(!html&&text&&/^\s*</.test(text))html=text; /* 粘的是 HTML 代码文本 */
+    if(html)insertPastedFrame(html,"从虚线框粘贴");
+    else if(text)insertPastedFrame("<section style=\"border:1px solid #d8e2d8;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.8;\">"+esc(text)+"</section>","纯文字已装进框");
+    zone.innerHTML="点这里，再按 Ctrl+V 粘贴框 / 图标";
+  });
+  zone.addEventListener("input",function(){ /* 防手打内容留在虚线框里 */
+    if(zone.textContent.trim()&&zone.textContent.indexOf("点这里")!==0)zone.innerHTML="点这里，再按 Ctrl+V 粘贴框 / 图标";
+  });
+}
 function bindImportDesign(){
+  bindPasteFrameZone();
   var status=$("#importStatus");
   function setStatus(msg){if(status)status.textContent=msg;}
   function isWechat(url){return /mp\.weixin\.qq\.com/.test(url);}
@@ -10155,11 +10244,29 @@ function bindV3(){
     v3AfterEdit();
   });
   preview.addEventListener("paste",function(e){
+    var cd=e.clipboardData||window.clipboardData;
+    var html=cd?cd.getData("text/html"):"";
+    if(html&&looksLikeFrame(html)&&!e.target.closest("[data-raw-edit]")){
+      e.preventDefault();
+      var blk=e.target.closest("[data-block]");
+      if(blk)v3SelectBlock(blk.dataset.block);
+      insertPastedFrame(html,"在文章里粘贴");
+      return;
+    }
     var ed=e.target.closest("[data-edit]");
     if(!ed)return;
     e.preventDefault();
-    var text=(e.clipboardData||window.clipboardData).getData("text/plain");
+    var text=cd?cd.getData("text/plain"):"";
     document.execCommand("insertText",false,text);
+  });
+  preview.addEventListener("input",function(e){
+    var raw=e.target.closest("[data-raw-edit]");
+    if(!raw)return;
+    var sec=article.sections[+raw.dataset.rawEdit];
+    if(!sec)return;
+    pushArticleHistory("raw:"+raw.dataset.rawEdit);
+    sec.rawHtml=sanitizePastedFrame(raw.innerHTML);
+    saveDrafts();
   });
   preview.addEventListener("keydown",function(e){
     var ed=e.target.closest("[data-edit]");

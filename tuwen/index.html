@@ -11666,7 +11666,7 @@ document.addEventListener("DOMContentLoaded",init);
 </style>
 <div class="v3-sheet" id="v57Sheet" role="dialog" aria-label="框内插入">
   <h3 id="v57Title">框内插入</h3>
-  <p class="hint" style="margin:0">插进这一框里面，不写死：放下后点它就能拖动排序、调大小、× 删除。也可以把左栏素材直接拖到框上放进来，拖到框边上是插在框外。</p>
+  <p class="hint" style="margin:0">插进这一框里面，不写死：放下后点它就能拖动排序、调大小、× 删除。想在框里放多张图：选下面「多图卡」，一次多选照片就拼成一张卡（双图/三图/九宫格/堆叠），卡上还能加图、换排版、换比例。也可以把左栏素材直接拖到框上放进来，拖到框边上是插在框外。</p>
   <div class="v57-tabs" id="v57Tabs">
     <button data-v57tab="img">图片</button><button data-v57tab="text">文字行</button>
     <button data-v57tab="deco">小装饰</button><button data-v57tab="mascot">吉祥物</button>
@@ -11681,6 +11681,8 @@ document.addEventListener("DOMContentLoaded",init);
 /* ===== v5.7 框内插入：任意块内部可插图片/元素/小装饰/吉祥物/文字，顺序可调可删 ===== */
 var v57Sel=null; /* {bk,id} */
 var v57TargetBlock=null, v57Tab="img", v57ReplaceTarget=null;
+var v57PendingCard=null; /* {layout} 点多图卡入口后等选图，选完拼成一张卡 */
+var v57AddToCard=null; /* {bk,id} 给已有 多图卡加图 */
 function v57Ensure(a){a=a||article;if(!a.inner||typeof a.inner!=="object")a.inner={};return a.inner}
 function v57Items(bk){var inn=v57Ensure();if(!Array.isArray(inn[bk]))inn[bk]=[];return inn[bk]}
 function v57NewId(){return "i"+Date.now().toString(36)+Math.floor(Math.random()*9999).toString(36)}
@@ -11708,6 +11710,20 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
     body='<img src="'+esc(it.src||"")+'" alt="" style="width:'+w+'%;max-width:100%;display:block;margin:'+margin+';border-radius:'+(it.round===false?"0":"12px")+';'+(iEff?("aspect-ratio:"+iEff+";object-fit:cover;"):"height:auto;")+'">';
     if(!forCopy&&it.src&&it.src.indexOf("data:")===0)
       body+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+  }else if(it.kind==="imgs"){
+    var cardImgs=(it.imgs||[]).filter(function(im){return im&&im.src});
+    if(!cardImgs.length){
+      if(forCopy)return "";
+      body='<div style="border:2px dashed #b9c9bd;border-radius:14px;padding:26px 12px;text-align:center;color:#5b6b5f;font-size:14px;background:rgba(255,255,255,.55)">多图卡（空）<br><span style="font-size:12px">点这张卡上方「加图」，一次多选几张照片放进来</span></div>';
+    }else{
+      body=galleryHTML(t,cardImgs,it.layout||"grid",forCopy,function(j){
+        return 'title="多图卡里的第 '+(j+1)+' 张"';
+      },"full",it.round!==false,{imgRatio:it.ratio||"4/3",imgUniform:true,imgGap:6,imgRadiusPx:10});
+      if(forCopy&&!body)return "";
+      if(w<100)body='<div style="width:'+w+'%;margin:'+margin+';">'+body+'</div>';
+      if(!forCopy&&cardImgs.some(function(im){return im.src.indexOf("data:")===0}))
+        body+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+    }
   }else if(it.kind==="el"){
     if(forCopy)return "";
     var el=elById(it.elId);
@@ -11723,7 +11739,8 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
   }else return "";
   if(forCopy)return '<section style="margin:12px 0;">'+body+'</section>';
   var sel=v57Sel&&v57Sel.bk===bk&&v57Sel.id===it.id;
-  var extra=it.kind==="img"?'<button data-v57act="replace" title="换图">换图</button><button data-v57act="ratio" title="统一比例：框内图片一起换（4:3→1:1→3:2→16:9→原图）">比例</button>'
+  var extra=it.kind==="imgs"?'<button data-v57act="addimgs" title="再加几张图进这张多图卡（可多选）">加图</button><button data-v57act="layout" title="换排版：双图并排→三图并排→九宫格→上下堆叠">排版</button><button data-v57act="ratio" title="统一比例（4:3→1:1→3:2→16:9→原图）">比例</button>'
+    :it.kind==="img"?'<button data-v57act="replace" title="换图">换图</button><button data-v57act="ratio" title="统一比例：框内图片一起换（4:3→1:1→3:2→16:9→原图）">比例</button>'
     :it.kind==="comp"?'<button data-v57act="edittext" title="改里面的字">✎字</button>'
     :it.kind==="el"?'<button data-v57act="color" title="换颜色">🎨</button>':"";
   return '<div class="v57-item'+(sel?" v57-sel":"")+'" data-inner-block="'+bk+'" data-inner-id="'+it.id+'">'
@@ -11831,7 +11848,24 @@ function v57RenderGrid(){
   function btn(html,fn){var b=document.createElement("button");b.innerHTML=html;b.addEventListener("click",fn);g.appendChild(b);return b}
   g.innerHTML="";
   if(v57Tab==="img"){
-    btn('<span class="mat-preview"><span class="mat-img-placeholder">▲</span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选，插进框里</span>',function(){$("#v57File").click()});
+    btn('<span class="mat-preview"><span class="mat-img-placeholder">▲</span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选，插进框里</span>',function(){v57PendingCard=null;v57AddToCard=null;$("#v57File").click()});
+    [["double","多图卡 · 双图并排","一次多选，2 张一排",2],
+     ["triple","多图卡 · 三图并排","一次多选，3 张一排",3],
+     ["grid","多图卡 · 九宫格","一次多选，3×3 宫格",9],
+     ["stack","多图卡 · 上下堆叠","一次多选，上下排",2]].forEach(function(r){
+      var cells="";for(var ci=0;ci<r[3];ci++)cells+='<i style="display:block;background:#cfe3d4;border-radius:3px;height:'+(r[0]==="grid"?13:20)+'px"></i>';
+      var cols=r[0]==="double"?2:(r[0]==="stack"?1:3);
+      btn('<span class="mat-preview"><span style="display:grid;grid-template-columns:repeat('+cols+',1fr);gap:3px;width:64px;margin:0 auto">'+cells+'</span></span>'
+        +'<span class="mat-name">'+r[1]+'</span><span class="mat-meta">'+r[2]+'</span>',function(){
+        v57PendingCard={layout:r[0]};v57AddToCard=null;$("#v57File").click();
+      });
+    });
+    btn('<span class="mat-preview"><span style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:64px;margin:0 auto">'
+      +'<i style="display:block;border:2px dashed #9db8a6;border-radius:3px;height:16px"></i><i style="display:block;border:2px dashed #9db8a6;border-radius:3px;height:16px"></i><i style="display:block;border:2px dashed #9db8a6;border-radius:3px;height:16px"></i></span></span>'
+      +'<span class="mat-name">多图卡 · 先放空卡</span><span class="mat-meta">先占位，之后点「加图」</span>',function(){
+      v57Insert(bk,{kind:"imgs",imgs:[],layout:"grid",ratio:"4/3",w:100,align:"center"});
+      toast("空多图卡已放进框里，点卡上方「加图」一次多选照片。");
+    });
     btn('<span class="mat-preview"><span class="mat-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>粘贴链接</span></span></span><span class="mat-name">图片链接</span><span class="mat-meta">外链图复制能带走</span>',function(){
       var u=prompt("粘贴图片链接（https://…）：","");if(!u)return;
       v57Insert(bk,{kind:"img",src:u.trim(),w:90,align:"center"});
@@ -11928,6 +11962,7 @@ document.addEventListener("click",function(e){
     var act=actBtn.dataset.v57act;
     if(act==="grip")return;
     if(act==="replace"){v57ReplaceTarget={bk:bk,id:id};$("#v57ReplaceFile").click();return;}
+    if(act==="addimgs"){v57AddToCard={bk:bk,id:id};v57PendingCard=null;$("#v57File").click();return;}
     if(act==="edittext"){
       var nv=prompt("改里面的字（一行一段）：",f.item.text||"");
       if(nv==null)return;
@@ -11942,11 +11977,16 @@ document.addEventListener("click",function(e){
     else if(act==="wide")f.item.w=clamp((f.item.w||80)+10,10,100);
     else if(act==="narrow")f.item.w=clamp((f.item.w||80)-10,10,100);
     else if(act==="align"){var order=["center","left","right"];f.item.align=order[(order.indexOf(f.item.align||"center")+1)%3];}
+    else if(act==="layout"){var lorder=["double","triple","grid","stack"];
+      var lname={double:"双图并排",triple:"三图并排",grid:"九宫格",stack:"上下堆叠"};
+      f.item.layout=lorder[(lorder.indexOf(f.item.layout||"grid")+1)%lorder.length];
+      toast("多图卡已换成「"+lname[f.item.layout]+"」。");}
     else if(act==="ratio"){var rorder=["4/3","1/1","3/2","16/9","auto"];
       var curR=(f.item.ratio&&rorder.indexOf(f.item.ratio)>=0)?f.item.ratio:"4/3";
       var nextR=rorder[(rorder.indexOf(curR)+1)%rorder.length];
-      f.list.forEach(function(x){if(x.kind==="img")x.ratio=nextR;});
-      toast(nextR==="auto"?"框内图片已改回原图比例。":"框内图片已统一成 "+nextR.replace("/",":")+"。");}
+      if(f.item.kind==="imgs")f.item.ratio=nextR;
+      else f.list.forEach(function(x){if(x.kind==="img")x.ratio=nextR;});
+      toast(nextR==="auto"?"图片已改回原图比例。":"图片已统一成 "+nextR.replace("/",":")+"。");}
     else if(act==="color"){var pal=["#ffffff","#000000","#14532d","#e0652a","#c0271b","#2b6cb0","#c9a227","#0e8a8a","#26262a"];
       f.item.color=pal[(pal.indexOf(f.item.color)+1)%pal.length];}
     if(act!=="del")v57Sel={bk:bk,id:id};
@@ -11963,7 +12003,33 @@ document.addEventListener("change",function(e){
   if(e.target.id==="v57File"){
     var files=Array.prototype.slice.call(e.target.files||[]),bk=v57TargetBlock||v3Block||"top";
     e.target.value="";
-    if(!files.length)return;
+    if(!files.length){v57PendingCard=null;v57AddToCard=null;return;}
+    if(v57PendingCard||v57AddToCard){
+      var pend=v57PendingCard,addTo=v57AddToCard;
+      v57PendingCard=null;v57AddToCard=null;
+      var urls=new Array(files.length),left=files.length;
+      files.forEach(function(file,fi){
+        readImageFile(file,1200,function(url){
+          urls[fi]=url;
+          if(--left>0)return;
+          var imgs=urls.filter(Boolean).map(function(u){return{src:u,cap:""}});
+          if(!imgs.length)return;
+          if(addTo){
+            var found=v57Find(addTo.bk,addTo.id);
+            if(found&&found.item.kind==="imgs"){
+              pushArticleHistory();
+              found.item.imgs=(found.item.imgs||[]).concat(imgs);
+              v57Sel={bk:addTo.bk,id:addTo.id};v57Refresh(addTo.bk);
+              toast("已往多图卡里加了 "+imgs.length+" 张，现在共 "+found.item.imgs.length+" 张。点卡上「排版/比例」可换样子。");
+              return;
+            }
+          }
+          v57Insert(bk,{kind:"imgs",imgs:imgs,layout:(pend&&pend.layout)||"grid",ratio:"4/3",w:100,align:"center"},true);
+          toast("多图卡已放进「"+v57BlockName(bk)+"」里面（"+imgs.length+" 张）。点卡上「加图」继续加，「排版」换双图/三图/九宫格/堆叠，「比例」统一裁切。",5200);
+        });
+      });
+      return;
+    }
     var done=0;
     files.forEach(function(file){
       readImageFile(file,1200,function(url){

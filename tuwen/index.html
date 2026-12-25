@@ -12232,7 +12232,7 @@ document.addEventListener("DOMContentLoaded",init);
 #articlePreview [data-above-wrap]{margin:0;padding:0}
 #articlePreview [data-above-wrap] .v57-item{margin:0}
 #articlePreview [data-above-wrap] .v57-item>section,#articlePreview [data-above-wrap] .v57-item>p{margin-top:0!important;margin-bottom:0!important}
-#articlePreview .v3-block:has(>[data-above-wrap]) .v57-abovestrip{position:absolute;top:-36px;left:0;right:0;margin:0;z-index:8;box-shadow:0 4px 14px rgba(180,83,30,.18)}
+#articlePreview .v3-block:has(>[data-above-wrap]) .v57-abovestrip{position:absolute;top:-36px;left:0;right:54px;width:auto;margin:0;z-index:8;box-shadow:0 4px 14px rgba(180,83,30,.18)}
 #articlePreview .v57-local-note{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap;
   background:rgba(255,248,235,.95);border:1px solid rgba(180,83,30,.35);color:#9a4a16;border-radius:999px;padding:2px 9px;
   font-size:11px;line-height:1.45;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.14)}
@@ -12796,6 +12796,7 @@ body.preview-mode #v57FloatPlus{display:none!important}
     if(e.target.closest(".v57-addstrip")&&!e.target.closest("[data-v57-above-strip]")){hide();return;}
     var r=blockEl.getBoundingClientRect();
     if(r.width<80){hide();return;}
+    if(e.clientY<r.top+46&&e.clientX>r.right-58){hide();return;} /* 右上角是 ×，＋不许挡 */
     var b=ensure();
     var sec=blockEl.querySelector(":scope > section");
     var fTop=sec?sec.getBoundingClientRect().top:r.top;
@@ -12805,7 +12806,7 @@ body.preview-mode #v57FloatPlus{display:none!important}
     b.title=above?"在框的上方（框顶外面）加装饰图/元素":"在框里这个位置加元素/图片/装饰";
     b.style.display="inline-flex";
     b.style.left=Math.max(6,Math.min(window.innerWidth-150,r.right-(above?148:104)))+"px";
-    b.style.top=Math.max(r.top+22,Math.min(r.bottom-22,e.clientY))+"px";
+    b.style.top=Math.max(r.top+48,Math.min(r.bottom-22,e.clientY))+"px";
     clearTimeout(hideTimer);
   },true);
   /* 手机：点框里空白处，＋出现在点的位置，再点＋选元素 */
@@ -15469,7 +15470,7 @@ function drawCollage(ctx,w,h,col){
 #articlePreview .v3-block.v3-selected .v7-add{visibility:visible}
 #articlePreview .v3-block .v57-addstrip{display:block!important;visibility:hidden}
 #articlePreview .v3-block.v3-selected .v57-addstrip{visibility:visible}
-#articlePreview .v3-block.v3-selected .v3-del{opacity:1!important;pointer-events:auto!important}
+#articlePreview .v3-block.v3-selected .v3-del{opacity:1!important;pointer-events:auto!important;z-index:12!important}
 #articlePreview .v3-block.v3-selected .v3-drag{opacity:1!important}
 #articlePreview [data-edit],#articlePreview .v57-item,#articlePreview .v3-block{scroll-margin-top:calc(var(--topbar) + var(--article-toolbar-h) + var(--article-preview-bar-h) + 14px)}
 @media (max-width:1240px){

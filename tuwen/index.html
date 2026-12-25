@@ -6346,7 +6346,7 @@ function v3DecorateBlocks(){
     astrip.textContent="＋ 在这个框上方加装饰图 / 元素（加在框顶外面）";
     astrip.dataset.v57AboveStrip=k;el.insertBefore(astrip,el.firstChild);
     var strip=document.createElement("button");strip.type="button";strip.className="v57-addstrip";
-    strip.textContent="＋ 在这个框里加元素 / 图片 / 装饰（鼠标移到框里想加的位置，点右边橙色＋，就加在那里）";
+    strip.textContent="＋ 在这个框里加元素 / 图片 / 装饰（点这条，或点框右下角橙色＋）";
     strip.dataset.v57Addstrip=k;el.appendChild(strip);
     if(typeof v57DecorateSub==="function")v57DecorateSub(el);
     var del=document.createElement("button");del.type="button";del.className="v3-del";del.textContent="×";
@@ -12947,7 +12947,7 @@ body.preview-mode #v57FloatPlus{display:none!important}
 @media (max-width:860px){#v57FloatPlus{padding:9px 16px;font-size:14px}}
 </style>
 <script>
-/* ===== 框内指定位置加元素：橙色＋跟鼠标走 ===== */
+/* ===== 框内加元素：橙色＋固定在框右下角，不跟鼠标走 ===== */
 (function(){
   var btn=null,cur=null,hideTimer=null;
   function ensure(){
@@ -12977,17 +12977,14 @@ body.preview-mode #v57FloatPlus{display:none!important}
     if(e.target.closest(".v57-addstrip")&&!e.target.closest("[data-v57-above-strip]")){hide();return;}
     var r=blockEl.getBoundingClientRect();
     if(r.width<80){hide();return;}
-    if(e.clientY<r.top+46&&e.clientX>r.right-58){hide();return;} /* 右上角是 ×，＋不许挡 */
     var b=ensure();
-    var sec=blockEl.querySelector(":scope > section");
-    var fTop=sec?sec.getBoundingClientRect().top:r.top;
-    var above=e.clientY<fTop+16||!!e.target.closest("[data-v57-above-strip]");
-    cur={bk:blockEl.dataset.block,idx:posIdx(blockEl,e.clientY),above:above};
-    b.textContent=above?"＋ 框上方加装饰":"＋ 加元素";
-    b.title=above?"在框的上方（框顶外面）加装饰图/元素":"在框里这个位置加元素/图片/装饰";
+    cur={bk:blockEl.dataset.block,idx:blockEl.querySelectorAll(".v57-item").length,above:false};
+    b.textContent="＋ 加元素";
+    b.title="在这个框里加元素/图片/装饰（加在框内末尾；插两段中间用段间＋线）";
     b.style.display="inline-flex";
-    b.style.left=Math.max(6,Math.min(window.innerWidth-150,r.right-(above?148:104)))+"px";
-    b.style.top=Math.max(r.top+48,Math.min(r.bottom-22,e.clientY))+"px";
+    /* 固定钉在框右下角：鼠标在框里怎么移都不跟；换个框才换到那个框的右下角 */
+    b.style.left=Math.max(6,Math.min(window.innerWidth-118,r.right-104))+"px";
+    b.style.top=Math.max(r.top+22,r.bottom-22)+"px";
     clearTimeout(hideTimer);
   },true);
   /* 手机：点框里空白处，＋出现在点的位置，再点＋选元素 */
@@ -12996,10 +12993,11 @@ body.preview-mode #v57FloatPlus{display:none!important}
     var blockEl=e.target.closest&&e.target.closest("#articlePreview .v3-block");
     if(!blockEl||e.target.closest("[data-edit],button,.v57-item"))return;
     var r=blockEl.getBoundingClientRect(),b=ensure();
-    cur={bk:blockEl.dataset.block,idx:posIdx(blockEl,e.clientY)};
+    cur={bk:blockEl.dataset.block,idx:blockEl.querySelectorAll(".v57-item").length,above:false};
+    b.textContent="＋ 加元素";
     b.style.display="inline-flex";
     b.style.left=Math.max(6,Math.min(window.innerWidth-118,r.right-104))+"px";
-    b.style.top=Math.max(r.top+22,Math.min(r.bottom-22,e.clientY))+"px";
+    b.style.top=Math.max(r.top+22,r.bottom-22)+"px";
     clearTimeout(hideTimer);hideTimer=setTimeout(hide,6000);
   },true);
   document.addEventListener("scroll",function(){hide();},true);

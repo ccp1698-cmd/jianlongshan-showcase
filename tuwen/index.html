@@ -1469,6 +1469,9 @@ var FONTS={
   siyuanhei:{name:"思源黑体",cat:"黑体",desc:"思源黑体 · 安卓常见",stack:"'Source Han Sans SC','思源黑体','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"},
   dengxian:{name:"等线",cat:"黑体",desc:"细黑体 · 轻盈现代",stack:"'DengXian','等线','PingFang SC','Microsoft YaHei',sans-serif"},
   heiti:{name:"华文黑体",cat:"黑体",desc:"华文黑体 · 苹果常见",stack:"'STHeiti','华文黑体','PingFang SC','Microsoft YaHei',sans-serif"},
+  qingyasong:{name:"清雅宋体",cat:"宋体",desc:"图里同款 · 清雅书卷",stack:"'FZShuSong-Z01S','方正书宋简体','Source Han Serif SC','思源宋体','Noto Serif SC','Songti SC','STSong','华文宋体','SimSun','宋体',serif"},
+  qingkebensong:{name:"清刻本悦宋",cat:"宋体",desc:"清刻本 · 古籍雅致",stack:"'FZQingKeBenYueSongS-R-GB','方正清刻本悦宋简体','FZSongKeBenXiuKaiS-R-GB','Source Han Serif SC','思源宋体','Songti SC','STSong','SimSun',serif"},
+  xiulisong:{name:"秀丽宋体",cat:"宋体",desc:"细秀宋体 · 轻盈",stack:"'Songti SC','STSong','华文宋体','Source Han Serif SC','思源宋体','Noto Serif SC','SimSun','宋体',serif"},
   song:{name:"宋体",cat:"宋体",desc:"宋体雅致",stack:"'SimSun','宋体','Songti SC','STSong','Source Han Serif SC','Noto Serif SC',serif"},
   songti:{name:"华文宋体",cat:"宋体",desc:"华文宋体 · 苹果常见",stack:"'STSong','华文宋体','Songti SC','SimSun','宋体',serif"},
   siyuan:{name:"思源宋体",cat:"宋体",desc:"思源宋体 · 书卷气",stack:"'Source Han Serif SC','思源宋体','Noto Serif SC','Songti SC','SimSun',serif"},
@@ -11459,7 +11462,8 @@ function v5RenderBlockStyle(){
   var wrap=$("#v5BlockStyle");if(!wrap)return;
   if(currentMode!=="article")return;
   var _gapSel=(typeof v57Sel!=="undefined"&&v57Sel&&v57Sel.bk===v3Block&&typeof v57Find==="function")?v57Find(v57Sel.bk,v57Sel.id):null;
-  var cacheKey=v3Block+"|"+JSON.stringify((article.blockStyles||{})[v3Block]||{})+"|"+(_gapSel?(_gapSel.item.id+":"+JSON.stringify(v57Gap(_gapSel.item))):"");
+  var _gi=_gapSel?_gapSel.item:null;
+  var cacheKey=v3Block+"|"+JSON.stringify((article.blockStyles||{})[v3Block]||{})+"|"+(_gi?[_gi.id,_gi.kind,_gi.w,_gi.align,_gi.dx,_gi.dy,_gi.ratio,_gi.layout,_gi.color,JSON.stringify(v57Gap(_gi))].join(":"):"");
   if(cacheKey===v5BsCache&&wrap.innerHTML)return;
   v5BsCache=cacheKey;
   if(!v3Block){wrap.innerHTML='<p class="hint">选中画布上的一块，这里可以调它的间距、内边距、边框、背景、圆角、阴影。</p>';return}
@@ -11473,14 +11477,40 @@ function v5RenderBlockStyle(){
   var _isComp=/^(comp|sec):/.test(v3Block);
   var _gapHTML="";
   if(_gapSel){
-    var _gg=v57Gap(_gapSel.item);
-    _gapHTML='<div class="sec-title" style="margin-top:10px">这个装饰的上下间距</div>'
-      +'<p class="hint" style="margin:0 0 6px">拖滑杆调它和上面、下面之间的空；0 就是贴紧。点装饰图上的「上距＋/下距＋」也能调。</p>'
+    var _it=_gapSel.item,_gg=v57Gap(_it);
+    var _kindName=_it.above?"这个装饰的设置":({img:"这张图片的设置",imgs:"这张多图卡的设置",el:"这个元素的设置",comp:"这个组件的设置",text:"这行文字的设置"}[_it.kind]||"这个元素的设置");
+    var _actBtn=function(act,label,extra){return '<button class="btn small" data-v57act="'+act+'"'+(extra||"")+'>'+label+'</button>'};
+    var _kindBtns=_it.kind==="imgs"?_actBtn("addimgs","加图")+_actBtn("layout","换排版")+_actBtn("ratio","换比例")
+      :_it.kind==="img"?_actBtn("replace","换图")+_actBtn("ratio","换比例")
+      :_it.kind==="comp"?_actBtn("edittext","改里面的字")
+      :_it.kind==="el"?_actBtn("color","换颜色"):"";
+    var _alignBtn=function(v,label){var on=(_it.align||"center")===v;return '<button class="btn small" data-v57align="'+v+'" style="'+(on?"background:#14532d;color:#fff;border-color:#14532d;font-weight:800":"")+'">'+label+'</button>'};
+    _gapHTML='<div class="sec-title" style="margin-top:10px">'+_kindName+'</div>'
+      +'<p class="hint" style="margin:0 0 6px">点中它，设置都在右边这里，和别的设置面板一样。大小、间距、位置拖滑杆，点完立刻生效。</p>'
+      +'<div class="btnrow" style="margin:0 0 8px">'+_actBtn("up","↑ 上移")+_actBtn("down","↓ 下移")+_kindBtns
+      +'<button class="btn small danger" data-v57act="del" style="color:var(--red)">删除</button></div>'
+      +'<div class="v5-row"><label>大小</label><input type="range" min="10" max="100" step="1" value="'+clamp(_it.w||80,10,100)+'" data-v57size="w"><output>'+clamp(_it.w||80,10,100)+'%</output></div>'
+      +'<div class="v5-row"><label>对齐</label><span class="btnrow" style="margin:0">'+_alignBtn("left","靠左")+_alignBtn("center","居中")+_alignBtn("right","靠右")+'</span></div>'
       +'<div class="v5-row"><label>上间距</label><input type="range" min="0" max="120" value="'+_gg.mt+'" data-v57gap="mt"><output>'+_gg.mt+'px</output></div>'
       +'<div class="v5-row"><label>下间距</label><input type="range" min="0" max="120" value="'+_gg.mb+'" data-v57gap="mb"><output>'+_gg.mb+'px</output></div>'
-      +'<div class="btnrow" style="margin:0 0 8px"><button class="btn small" id="v57GapFlush">贴紧（上下归零）</button></div>';
+      +'<div class="btnrow" style="margin:0 0 8px"><button class="btn small" id="v57GapFlush">贴紧（上下归零）</button></div>'
+      +(_it.above?'<div class="v5-row"><label>左右位置</label><input type="range" min="-160" max="160" step="1" value="'+clamp(_it.dx||0,-160,160)+'" data-v57pos="dx"><output>'+clamp(_it.dx||0,-160,160)+'px</output></div>'
+        +'<div class="v5-row"><label>上下位置</label><input type="range" min="-100" max="100" step="1" value="'+clamp(_it.dy||0,-100,100)+'" data-v57pos="dy"><output>'+clamp(_it.dy||0,-100,100)+'px</output></div>'
+        +'<div class="btnrow" style="margin:0 0 8px">'+_actBtn("posleft","← 左移")+_actBtn("posright","右移 →")+_actBtn("posup","↑ 上移一点")+_actBtn("posdown","↓ 下移一点")+_actBtn("posreset","归位")+'</div>':"");
   }
-  wrap.innerHTML=_gapHTML+'<div class="sec-title" style="margin-top:10px">'+(_isComp?"这个组件的设置":"这一块的设置")+'</div>'
+  var _rs=document.getElementById("v57RightSettings");
+  if(!_rs){_rs=document.createElement("div");_rs.id="v57RightSettings";document.body.appendChild(_rs);}
+  if(_gapHTML){
+    _rs.innerHTML='<div class="v57-rs-head"><span></span><button class="v57-rs-close" id="v57RsClose" title="关闭设置">×</button></div>'+_gapHTML;
+    _rs.classList.add("show");_rs.scrollTop=0;
+    var _rc=document.getElementById("v57RsClose");
+    if(_rc)_rc.addEventListener("click",function(){
+      if(typeof v57Sel!=="undefined")v57Sel=null;
+      $$("#articlePreview .v57-item").forEach(function(x){x.classList.remove("v57-sel")});
+      _rs.classList.remove("show");v5BsCache="";v5RenderBlockStyle();
+    });
+  }else{_rs.classList.remove("show");_rs.innerHTML="";}
+  wrap.innerHTML='<div class="sec-title" style="margin-top:10px">'+(_isComp?"这个组件的设置":"这一块的设置")+'</div>'
     +'<p class="hint" style="margin:0 0 6px">这个框就在这里设置：去边线点「去边框」，换底色点下面「背景色」，圆角间距都在下面，点完立刻生效。</p>'
     +'<div class="btnrow" style="margin:0 0 8px">'
     +'<button class="btn small" id="v5QuickNoBorder" style="border-color:#e0652a;color:#b3541e;font-weight:800">去边框</button>'
@@ -11514,7 +11544,7 @@ function v5RenderBlockStyle(){
       pushArticleHistory();q[1](t);updatePreview();v3SelectBlock(v3Block);saveDrafts();
       v5BsCache="";v5RenderBlockStyle();toast(q[2]);});
   });
-  $$("#v5BlockStyle [data-v57gap]").forEach(function(input){
+  $$("#v57RightSettings [data-v57gap]").forEach(function(input){
     input.addEventListener("input",function(){
       var f=(typeof v57Sel!=="undefined"&&v57Sel)?v57Find(v57Sel.bk,v57Sel.id):null;if(!f)return;
       f.item[input.dataset.v57gap]=clamp(+input.value||0,0,120);
@@ -11522,6 +11552,24 @@ function v5RenderBlockStyle(){
       updatePreview();v3SelectBlock(v3Block);
     });
     input.addEventListener("change",function(){pushArticleHistory();saveDrafts();});
+  });
+  $$("#v57RightSettings [data-v57size],#v57RightSettings [data-v57pos]").forEach(function(input){
+    input.addEventListener("input",function(){
+      var f=(typeof v57Sel!=="undefined"&&v57Sel)?v57Find(v57Sel.bk,v57Sel.id):null;if(!f)return;
+      var key=input.dataset.v57size||input.dataset.v57pos;
+      f.item[key]=key==="w"?clamp(+input.value||80,10,100):clamp(+input.value||0,key==="dx"?-160:-100,key==="dx"?160:100);
+      input.nextElementSibling.textContent=input.value+(key==="w"?"%":"px");
+      updatePreview();v3SelectBlock(v3Block);
+    });
+    input.addEventListener("change",function(){pushArticleHistory();saveDrafts();v5BsCache="";v5RenderBlockStyle();});
+  });
+  $$("#v57RightSettings [data-v57align]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var f=(typeof v57Sel!=="undefined"&&v57Sel)?v57Find(v57Sel.bk,v57Sel.id):null;if(!f)return;
+      pushArticleHistory();f.item.align=b.dataset.v57align;
+      updatePreview();v3SelectBlock(v3Block);saveDrafts();
+      v5BsCache="";v5RenderBlockStyle();
+    });
   });
   var _gf=document.getElementById("v57GapFlush");
   if(_gf)_gf.addEventListener("click",function(){
@@ -12443,7 +12491,13 @@ document.addEventListener("DOMContentLoaded",init);
   font-size:11px;line-height:1.45;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.14)}
 #articlePreview .v57-item.v57-sel{box-shadow:0 0 0 2px #e0652a;background:rgba(224,101,42,.06)}
 #articlePreview .v57-bar{position:absolute;top:-14px;right:2px;z-index:6;display:none;gap:2px;background:#263238;border-radius:8px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-#articlePreview .v57-item:hover .v57-bar,#articlePreview .v57-item.v57-sel .v57-bar{display:flex}
+#articlePreview .v57-bar{display:none!important}/* 装饰/框内元素设置在右边面板，不再浮黑条 */
+#v57RightSettings{position:fixed;right:14px;top:calc(var(--topbar) + 8px);width:302px;max-height:calc(100dvh - var(--topbar) - 16px);overflow-y:auto;background:#fff;border:1px solid #e7e7e7;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.16);z-index:260;padding:6px 14px 14px;display:none}
+#v57RightSettings.show{display:block}
+#v57RightSettings .v57-rs-head{display:flex;align-items:center;justify-content:space-between}
+#v57RightSettings .v57-rs-close{width:30px;height:30px;border:0;background:#f2f3f5;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}
+@media (min-width:1850px){body:not(.simple-edit) #v57RightSettings{right:calc(var(--right) + 14px)}}
+@media (max-width:860px){#v57RightSettings{left:0;right:0;top:auto;bottom:0;width:auto;border-radius:16px 16px 0 0}}
 #articlePreview .v57-bar button{border:0;background:transparent;color:#fff;font-size:12px;min-width:26px;height:24px;border-radius:6px;cursor:pointer;padding:0 4px}
 #articlePreview .v57-bar button:hover{background:rgba(255,255,255,.18)}
 #articlePreview .v57-bar .v57-grip{cursor:grab;touch-action:none}
@@ -12465,7 +12519,7 @@ document.addEventListener("DOMContentLoaded",init);
 </style>
 <div class="v3-sheet" id="v57Sheet" role="dialog" aria-label="框内插入">
   <h3 id="v57Title">框内插入</h3>
-  <p class="hint" style="margin:0">插进这一框里面，不写死：放下后点它就能拖动排序、调大小、× 删除。想在框里放多张图：选下面「多图卡」，一次多选照片就拼成一张卡（双图/三图/九宫格/堆叠），卡上还能加图、换排版、换比例。也可以把左栏素材直接拖到框上放进来，拖到框边上是插在框外。</p>
+  <p class="hint" style="margin:0">插进这一框里面，不写死：放下后点它，右边出设置。想在框里放多张图：选下面「多图卡」，一次多选照片就拼成一张卡（双图/三图/九宫格/堆叠），卡上还能加图、换排版、换比例。也可以把左栏素材直接拖到框上放进来，拖到框边上是插在框外。</p>
   <div class="v57-tabs" id="v57Tabs">
     <button data-v57tab="img">图片</button><button data-v57tab="text">文字行</button>
     <button data-v57tab="deco">小装饰</button><button data-v57tab="mascot">吉祥物</button>
@@ -12561,25 +12615,8 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
   }
   if(forCopy)return '<section style="margin:'+_gap.mt+'px 0 '+_gap.mb+'px;">'+body+'</section>';
   var sel=v57Sel&&v57Sel.bk===bk&&v57Sel.id===it.id;
-  var extra=it.kind==="imgs"?'<button data-v57act="addimgs" title="再加几张图进这张多图卡（可多选）">加图</button><button data-v57act="layout" title="换排版：双图并排→三图并排→九宫格→上下堆叠">排版</button><button data-v57act="ratio" title="统一比例（4:3→1:1→3:2→16:9→原图）">比例</button>'
-    :it.kind==="img"?'<button data-v57act="replace" title="换图">换图</button><button data-v57act="ratio" title="统一比例：框内图片一起换（4:3→1:1→3:2→16:9→原图）">比例</button>'
-    :it.kind==="comp"?'<button data-v57act="edittext" title="改里面的字">✎字</button>'
-    :it.kind==="el"?'<button data-v57act="color" title="换颜色">🎨</button>':"";
-  extra+='<button data-v57act="mtminus" title="上间距减少（现在 '+_gap.mt+'px，按住 Shift 一次多些）">上距－</button>'
-    +'<button data-v57act="mtplus" title="上间距加大（现在 '+_gap.mt+'px，按住 Shift 一次多些）">上距＋</button>'
-    +'<button data-v57act="mbminus" title="下间距减少（现在 '+_gap.mb+'px，按住 Shift 一次多些）">下距－</button>'
-    +'<button data-v57act="mbplus" title="下间距加大（现在 '+_gap.mb+'px，按住 Shift 一次多些）">下距＋</button>';
-  if(it.above)extra+='<button data-v57act="posleft" title="装饰往左挪（按住 Shift 一次挪多些）">←</button>'
-    +'<button data-v57act="posright" title="装饰往右挪（按住 Shift 一次挪多些）">→</button>'
-    +'<button data-v57act="posup" title="装饰往上挪（按住 Shift 一次挪多些）">↑位</button>'
-    +'<button data-v57act="posdown" title="装饰往下挪（按住 Shift 一次挪多些）">↓位</button>'
-    +'<button data-v57act="posreset" title="装饰位置回到贴框正中">归位</button>';
-  return '<div class="v57-item'+(sel?" v57-sel":"")+'" style="margin:'+_gap.mt+'px 0 '+_gap.mb+'px" data-inner-block="'+bk+'" data-inner-id="'+it.id+'">'
-    +'<div class="v57-bar"><button class="v57-grip" data-v57act="grip" title="拖动排序">⠿</button>'
-    +'<button data-v57act="up" title="上移">↑</button><button data-v57act="down" title="下移">↓</button>'
-    +'<button data-v57act="narrow" title="调小">－</button><button data-v57act="wide" title="调大">＋</button>'
-    +'<button data-v57act="align" title="左/中/右对齐">⇄</button>'+extra
-    +'<button class="v57-del" data-v57act="del" title="删除（可 Ctrl+Z 撤销）">×</button></div>'
+  /* 设置面板在右边（点中它右边就出），画布上不再浮一排黑按钮 */
+  return '<div class="v57-item'+(sel?" v57-sel":"")+'" style="margin:'+_gap.mt+'px 0 '+_gap.mb+'px" data-inner-block="'+bk+'" data-inner-id="'+it.id+'" title="点它，右边出设置">'
     +body+'</div>';
 }
 function v57InnerHTML(bk,t,forCopy,part){
@@ -12641,10 +12678,12 @@ function v57Insert(bk,item,quiet){
   }else v57Items(bk).push(item);
   v57Sel={bk:bk,id:item.id};
   if(window.__v61SetPick)window.__v61SetPick({t:"inner",block:bk,id:item.id});
+  if(typeof v3CloseSheets==="function")v3CloseSheets();
   v57Refresh(bk);
+  setTimeout(function(){if(typeof showBlockSettings==="function")showBlockSettings(true)},80);
   var el=document.querySelector('#articlePreview [data-inner-id="'+item.id+'"]');
   if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
-  if(!quiet)toast(item.above?"已加在「"+v57BlockName(bk)+"」框的上方，和框贴在一起中间没空，点它可调大小、× 删除。":"已插进「"+v57BlockName(bk)+"」里面，点它可拖动排序、调大小、× 删除。");
+  if(!quiet)toast(item.above?"已加在「"+v57BlockName(bk)+"」框的上方，和框贴在一起中间没空，设置在右边面板。":"已插进「"+v57BlockName(bk)+"」里面，点它，右边出设置。");
 }
 function v57ShiftInner(stream,from,delta){
   if(article.hiddenFields){var hf={},hfo={};
@@ -12804,7 +12843,7 @@ function v57DropInner(spec,bk){
   if(item.kind==="__upload"){v57OpenSheet(bk,"img");$("#v57File").click();return true}
   var name=item.name;delete item.name;
   v57Insert(bk,item,true);
-  toast("已把「"+name+"」放进「"+v57BlockName(bk)+"」里面，点它可拖动排序、调大小、× 删除。");
+  toast("已把「"+name+"」放进「"+v57BlockName(bk)+"」里面，点它，右边出设置。");
   if(isMobile())closeSheets();
   return true;
 }
@@ -12821,9 +12860,9 @@ document.addEventListener("click",function(e){
   if(dd){closeDropdowns();v57OpenSheet(v3Block||"top",dd.dataset.v57dd);return;}
   var actBtn=e.target.closest&&e.target.closest("[data-v57act]");
   var itemEl=e.target.closest&&e.target.closest("#articlePreview .v57-item");
-  if(actBtn&&itemEl){
+  if(actBtn&&(itemEl||actBtn.closest("#v5BlockStyle,#v57RightSettings"))){
     e.preventDefault();e.stopPropagation();
-    var bk=itemEl.dataset.innerBlock,id=itemEl.dataset.innerId,f=v57Find(bk,id);
+    var bk=itemEl?itemEl.dataset.innerBlock:(v57Sel&&v57Sel.bk),id=itemEl?itemEl.dataset.innerId:(v57Sel&&v57Sel.id),f=(bk&&id)?v57Find(bk,id):null;
     if(!f)return;
     var act=actBtn.dataset.v57act;
     if(act==="grip")return;
@@ -12847,7 +12886,7 @@ document.addEventListener("click",function(e){
       else if(act==="mbminus")f.item.mb=clamp(_g0.mb-_gs,0,120);
       else f.item.mb=clamp(_g0.mb+_gs,0,120);
       var _g1=v57Gap(f.item);
-      toast("上下间距：上 "+_g1.mt+"px · 下 "+_g1.mb+"px（右边设置里也能拖滑杆）",2200);
+      toast("上下间距：上 "+_g1.mt+"px · 下 "+_g1.mb+"px",2200);
     }
     else if(act.indexOf("pos")===0){var _step=e.shiftKey?16:4;
       if(act==="posleft")f.item.dx=clamp((f.item.dx||0)-_step,-160,160);
@@ -12872,7 +12911,7 @@ document.addEventListener("click",function(e){
       f.item.color=pal[(pal.indexOf(f.item.color)+1)%pal.length];}
     if(act!=="del")v57Sel={bk:bk,id:id};
     v57Refresh(bk);
-    if(act.indexOf("mt")===0||act.indexOf("mb")===0){v5BsCache="";if(typeof v5RenderBlockStyle==="function")v5RenderBlockStyle();}
+    v5BsCache="";if(typeof v5RenderBlockStyle==="function")v5RenderBlockStyle();
     return;
   }
   if(itemEl&&e.target.closest("[data-edit]")){
@@ -12887,6 +12926,8 @@ document.addEventListener("click",function(e){
     v57Sel={bk:itemEl.dataset.innerBlock,id:itemEl.dataset.innerId};
     $$("#articlePreview .v57-item").forEach(function(x){x.classList.toggle("v57-sel",x===itemEl)});
     v3SelectBlock(itemEl.dataset.innerBlock);v3ShowToolbar();
+    if(typeof v3CloseSheets==="function")v3CloseSheets();
+    setTimeout(function(){if(typeof showBlockSettings==="function")showBlockSettings(true)},30);
   }
 },true);
 document.addEventListener("change",function(e){
@@ -12910,12 +12951,12 @@ document.addEventListener("change",function(e){
               pushArticleHistory();
               found.item.imgs=(found.item.imgs||[]).concat(imgs);
               v57Sel={bk:addTo.bk,id:addTo.id};v57Refresh(addTo.bk);
-              toast("已往多图卡里加了 "+imgs.length+" 张，现在共 "+found.item.imgs.length+" 张。点卡上「排版/比例」可换样子。");
+              toast("已往多图卡里加了 "+imgs.length+" 张，现在共 "+found.item.imgs.length+" 张。右边设置里可换排版/比例。");
               return;
             }
           }
           v57Insert(bk,{kind:"imgs",imgs:imgs,layout:(pend&&pend.layout)||"grid",ratio:"4/3",w:100,align:"center"},true);
-          toast("多图卡已放进「"+v57BlockName(bk)+"」里面（"+imgs.length+" 张）。点卡上「加图」继续加，「排版」换双图/三图/九宫格/堆叠，「比例」统一裁切。",5200);
+          toast("多图卡已放进「"+v57BlockName(bk)+"」里面（"+imgs.length+" 张）。右边设置里点「加图」继续加，「换排版」换双图/三图/九宫格/堆叠，「换比例」统一裁切。",5200);
         });
       });
       return;
@@ -15659,6 +15700,7 @@ function drawCollage(ctx,w,h,col){
   function deselectAll(){
     if(window.__v72ClearPin)window.__v72ClearPin();
     if(typeof v57Sel!=="undefined")v57Sel=null;
+    var _rsp=document.getElementById("v57RightSettings");if(_rsp)_rsp.classList.remove("show");
     if(typeof v7Sel!=="undefined")v7Sel=null;
     if(typeof v7ColSel!=="undefined")v7ColSel=null;
     document.querySelectorAll("#articlePreview .v57-sel,#articlePreview .v7-sel,#articlePreview .v7-col-sel")

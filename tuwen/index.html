@@ -4087,7 +4087,7 @@ var BG_PRESETS=[
 {id:"bg-jieqing",name:"节庆红金",c1:"#a81c10",c2:"#6e0d06",deco:"rays",ink:"#fdf3e3",accent:"#e7c65a"}
 ];
 function bgById(id){for(var i=0;i<BG_PRESETS.length;i++)if(BG_PRESETS[i].id===id)return BG_PRESETS[i];return BG_PRESETS[0]}
-var BG_COLORS=["#14532d","#0b3d2e","#c0271b","#2b6cb0","#e0652a","#0e8a8a","#26262a","#ffffff","#fdf3e3","#7a5aa8","#d96a8c","#f2b84b"];
+var BG_COLORS=["#ffffff","#000000","#14532d","#0b3d2e","#c0271b","#2b6cb0","#e0652a","#0e8a8a","#26262a","#fdf3e3","#7a5aa8","#d96a8c","#f2b84b"];
 
 /* ================= 封面：元素库（83 个，全部程序绘制；含三项目风格元素包各12个） ================= */
 var ELEMENTS=[
@@ -5070,7 +5070,7 @@ var PRESET_TEXTS=[
 {name:"印章字",make:function(w,h){return textLayer("峒\n那",w*.9,h*.28,Math.round(34*w/900),"#ffffff",{font:"hei"})}},
 {name:"价格大字",make:function(w,h){return textLayer("35 元起",w*.5,h*.7,Math.round(52*w/900),"#e7c65a",{})}}
 ];
-var SWATCHES=["#ffffff","#fdf3e3","#e7c65a","#c9a227","#c8402a","#14532d","#0b3d2e","#2b6cb0","#e0652a","#26262a","#d96a8c","#53c8d8"];
+var SWATCHES=["#ffffff","#000000","#fdf3e3","#e7c65a","#c9a227","#c8402a","#14532d","#0b3d2e","#2b6cb0","#e0652a","#26262a","#d96a8c","#53c8d8"];
 
 function buildCoverUI(){
   var sr=$("#sizeRow");
@@ -5670,7 +5670,7 @@ var themeCat="全部",compCat="全部";
 function renderArticleBgControls(){
   var wrap=$("#articleBgColors");if(!wrap)return;
   var t=themeById(article.themeId);
-  var colors=[t.bg,t.card,"#ffffff","#fdf3e3","#fff8e6","#e9f4e4","#e8f3f1","#fdeef4","#eaf1fb","#f3f0e8","#ececec"];
+  var colors=["#ffffff","#000000",t.bg,t.card,"#fdf3e3","#fff8e6","#e9f4e4","#e8f3f1","#fdeef4","#eaf1fb","#f3f0e8","#ececec"];
   var seen={},list=[];
   colors.forEach(function(c){if(!seen[c]){seen[c]=1;list.push(c)}});
   var cur=article.bgColor||t.bg;
@@ -7699,7 +7699,7 @@ var v3ImgTarget=null; /* {type:sec/comp/seccomp, idx} */
 var v3ImgIdx=0;
 var v3SyncTimer=null;
 var v3PendingTodo=null;
-var V3_COMMON_COLORS=["#24352b","#c0271b","#e0652a","#b5791f","#14532d","#0e8a8a","#2b6cb0","#7a5aa8","#d96a8c","#666666"];
+var V3_COMMON_COLORS=["#ffffff","#000000","#24352b","#c0271b","#e0652a","#b5791f","#14532d","#0e8a8a","#2b6cb0","#7a5aa8","#d96a8c","#666666"];
 function v3StyleForKey(key){
   ensureArticleStyles(article);
   if(!key)return null;
@@ -7939,13 +7939,13 @@ function v3RenderCardRow(){
   var bd=$("#v3CardBorderDot");if(bd)bd.style.background=st.cardBorderWidth==="none"?"#ffffff":(st.cardBorderColor||themeById(article.themeId).primary);
   var gd=$("#v3CardBgDot");if(gd)gd.style.background=(st.cardBg&&st.cardBg!=="transparent")?st.cardBg:"#ffffff";
   var t=themeById(article.themeId);
-  var borderColors=[t.primary,t.accent,t.deep,"#c0271b","#e0652a","#b5791f","#0e8a8a","#2b6cb0","#d96a8c","#666666"];
+  var borderColors=["#ffffff","#000000",t.primary,t.accent,t.deep,"#c0271b","#e0652a","#b5791f","#0e8a8a","#2b6cb0","#d96a8c","#666666"];
   var seen={},bl=[];
   borderColors.forEach(function(c){if(!seen[c]){seen[c]=1;bl.push(c)}});
   $("#v3CardBorderColors").innerHTML=bl.map(function(c){
     return '<button class="v3-swatch'+(st.cardBorderColor===c&&st.cardBorderWidth!=="none"?" on":"")+'" data-cardborder="'+c+'" style="background:'+c+'" title="边框颜色 '+c+'" aria-label="边框颜色"></button>';
   }).join("");
-  var bgColors=[t.card,t.bg,"#ffffff","#fdf3e3","#fde68a","#bbf7d0","#bfdbfe","#fbcfe8"];
+  var bgColors=["#ffffff","#000000",t.card,t.bg,"#fdf3e3","#fde68a","#bbf7d0","#bfdbfe","#fbcfe8"];
   seen={};var gl=[];
   bgColors.forEach(function(c){if(!seen[c]){seen[c]=1;gl.push(c)}});
   $("#v3CardBgColors").innerHTML=gl.map(function(c){
@@ -11672,7 +11672,7 @@ document.addEventListener("click",function(e){
       var nextR=rorder[(rorder.indexOf(curR)+1)%rorder.length];
       f.list.forEach(function(x){if(x.kind==="img")x.ratio=nextR;});
       toast(nextR==="auto"?"框内图片已改回原图比例。":"框内图片已统一成 "+nextR.replace("/",":")+"。");}
-    else if(act==="color"){var pal=["#14532d","#e0652a","#c0271b","#2b6cb0","#c9a227","#0e8a8a","#26262a"];
+    else if(act==="color"){var pal=["#ffffff","#000000","#14532d","#e0652a","#c0271b","#2b6cb0","#c9a227","#0e8a8a","#26262a"];
       f.item.color=pal[(pal.indexOf(f.item.color)+1)%pal.length];}
     if(act!=="del")v57Sel={bk:bk,id:id};
     v57Refresh(bk);
@@ -13055,7 +13055,7 @@ function v7ItemAction(secIdx,path,act){
   }
   else if(act==="replace"){v7Target={sec:secIdx,colPath:path.slice(0,-1)};
     $("#v7File").dataset.replace=v7PathStr(secIdx,path);$("#v7File").click();return;}
-  else if(act==="color"){var cols=["#e0652a","#14532d","#c0271b","#2b6cb0","#b5791f","#0e8a8a"];
+  else if(act==="color"){var cols=["#ffffff","#000000","#e0652a","#14532d","#c0271b","#2b6cb0","#b5791f","#0e8a8a"];
     r.item.color=cols[(cols.indexOf(r.item.color)+1)%cols.length];}
   else if(act==="edittext"){
     var txt=prompt("改里面的字（一行一条）：",r.item.text||"");
@@ -13904,7 +13904,7 @@ body.mode-article .article-stage-scroll{padding-right:36px;box-sizing:border-box
   setTimeout(updateRail,300);
 
   /* ---- 文章背景面板 ---- */
-  var BG_SOLIDS=["#ffffff","#fdf6ec","#f6faf0","#eef6f3","#f7f3fc","#fdf4f6","#fffaf3","#101c36","#0e231a","#26262a"];
+  var BG_SOLIDS=["#ffffff","#000000","#fdf6ec","#f6faf0","#eef6f3","#f7f3fc","#fdf4f6","#fffaf3","#101c36","#0e231a","#26262a"];
   var BG_GRADS=[
     {name:"云海日出",css:"linear-gradient(180deg,#fdf3e3 0%,#ffffff 55%)",color:"#fdf3e3"},
     {name:"山脊深绿",css:"linear-gradient(180deg,#e7f0e8 0%,#ffffff 60%)",color:"#e7f0e8"},
@@ -14142,7 +14142,7 @@ function drawCollage(ctx,w,h,col){
         '<select data-cell-corner="'+i+'" title="大字位置">'+
           [["tl","左上"],["tr","右上"],["bl","左下"],["br","右下"]].map(function(o){
             return '<option value="'+o[0]+'"'+(cell.corner===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select>'+
-        COLLAGE_COLORS.slice(0,6).map(function(c){
+        ["#ffffff","#000000"].concat(COLLAGE_COLORS.slice(0,6)).map(function(c){
           return '<button class="v73-lab-sw'+(cell.color===c?" on":"")+'" data-cell-color="'+i+'" data-c="'+c+'" style="background:'+c+'" title="方块颜色"></button>';}).join("")+
         (cell.src?'<button class="btn small" data-cell-clear="'+i+'">删照片</button>':"")+
         '</div>';

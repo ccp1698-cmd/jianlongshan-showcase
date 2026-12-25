@@ -1752,6 +1752,10 @@ function magCustom(a){if(!a||typeof a!=="object")return {};if(!a.magCustom||type
 function magTxt(a,key,def){var c=magCustom(a);return c[key]!=null?c[key]:def;}
 function magEd(key,forCopy){return forCopy?"":' data-edit="mag:'+key+'" contenteditable="true" spellcheck="false" title="点这里改字；选中后用上方工具条换字体/字号/颜色"';}
 function magElCss(a,key,base){if(!a)return "";a.fieldStyles=a.fieldStyles||{};var k="mag:"+key;if(!a.fieldStyles[k])a.fieldStyles[k]={};return styleExtra(a.fieldStyles[k],base);}
+/* 每套模板背景色可换、可加背景图（2026-12-25 用户定）：按模板 id 分开存，换模板不串；
+   没改过用模板固定色，改了以用户为准；本地背景图复制带不过去只留底色（微信限制）。 */
+function magBg(a,m){var c=magCustom(a);return (c.bgByTemplate&&m&&c.bgByTemplate[m.id])||{};}
+function magBgColor(a,m){return magBg(a,m).color||(m&&m.bg)||"#ffffff";}
 function magRibbonColors(a,m){var c=magCustom(a).ribbonColors;return (m.colors||[]).map(function(col,i){return (c&&c[i])||col;});}
 function magAdj(a){
   var d={heroShow:1,heroH:120,heroGrad:100,heroPos:22,titleOverlap:112,titleOverlapProj:160,eyeShow:1,
@@ -3690,8 +3694,14 @@ function themePreviewHTML(t){
 }
 function v57H(a,k){return !!(a&&a.hiddenFields&&a.hiddenFields[k])}
 function articleBgCss(a,t,forCopy){
-  if(typeof ACTIVE_DESIGN!=="undefined"&&ACTIVE_DESIGN&&ACTIVE_DESIGN.mag)
-    return "background:"+ACTIVE_DESIGN.mag.bg+";";
+  if(typeof ACTIVE_DESIGN!=="undefined"&&ACTIVE_DESIGN&&ACTIVE_DESIGN.mag){
+    var _mb=magBg(a,ACTIVE_DESIGN.mag),_mbc=magBgColor(a,ACTIVE_DESIGN.mag);
+    if(_mb.image&&!(forCopy&&_mb.image.indexOf("data:")===0)){
+      var _fade=( _mb.fade==null?78:clamp(+_mb.fade,0,96))/100;
+      return "background-color:"+_mbc+";background-image:linear-gradient("+hexA(_mbc,_fade)+","+hexA(_mbc,_fade)+"),url('"+_mb.image.replace(/'/g,"%27")+"');background-size:cover;background-position:center top;";
+    }
+    return "background:"+_mbc+";";
+  }
   var bg=a&&a.bg;
   var _vis=(typeof ACTIVE_DESIGN!=="undefined"&&ACTIVE_DESIGN&&ACTIVE_DESIGN.visual)||null;
   var _autoBg=!!(a&&a.contentVisual&&a.contentVisual.autoBg);
@@ -3749,12 +3759,12 @@ function magHeroHTML(a,D,forCopy,pagePad){
   var _defSrc=(!src&&PROJECT_HERO_REF[_heroProj])?PROJECT_HERO_REF[_heroProj]:"";
   var showSrc=_defSrc||(src&&!(forCopy&&src.indexOf("data:")===0)?src:"");
   var no=("0"+(D.magIndex+1)).slice(-2);
-  var _adj=magAdj(a),_g=clamp(+_adj.heroGrad,0,100)/100;
+  var _adj=magAdj(a),_g=clamp(+_adj.heroGrad,0,100)/100,_bgc=magBgColor(a,m);
   var grad=m.project
     ?"linear-gradient(180deg,rgba(0,0,0,"+(.14*_g)+") 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 50%,"
-      +hexA(m.bg,.34*_g)+" 66%,"+hexA(m.bg,.62*_g)+" 80%,"+hexA(m.bg,Math.min(1,.88*_g+.12))+" 92%,"+m.bg+" 100%)"
+      +hexA(_bgc,.34*_g)+" 66%,"+hexA(_bgc,.62*_g)+" 80%,"+hexA(_bgc,Math.min(1,.88*_g+.12))+" 92%,"+_bgc+" 100%)"
     :"linear-gradient(180deg,rgba(0,0,0,"+(.18*_g)+") 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 42%,"
-      +hexA(m.bg,.45*_g)+" 60%,"+hexA(m.bg,.75*_g)+" 74%,"+hexA(m.bg,Math.min(1,.93*_g+.07))+" 88%,"+m.bg+" 100%)";
+      +hexA(_bgc,.45*_g)+" 60%,"+hexA(_bgc,.75*_g)+" 74%,"+hexA(_bgc,Math.min(1,.93*_g+.07))+" 88%,"+_bgc+" 100%)";
   var inner;
   if(showSrc){
     inner='<img src="'+esc(showSrc)+'" alt="" style="position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center '+clamp(+_adj.heroPos,0,100)+'%;">'
@@ -8727,7 +8737,8 @@ function importDesignFromHTML(html,baseUrl){
     eyebrow:"",title:title,subtitle:"",
     intro:"",sections:sections,quote:"",quoteMark:"❝",dividerText:null,
     infoTitle:"实用信息",infoHidden:true,info:"",
-    ending:"",comps:[],fieldStyles:{},hiddenFields:hidden,inner:{},blockStyles:{}
+    ending:"",comps:[],fieldStyles:{},hiddenFields:hidden,inner:{},blockStyles:{},
+    magCustom:article.magCustom||{} /* 导入不丢已设的模板背景/组件 */
   });
   syncArticleForm();renderThemes();renderStructs();updatePreview();saveDrafts();
   return {sections:sections.length,comps:sections.filter(function(x){return x.kind==="comp"}).length,
@@ -10328,6 +10339,14 @@ function renderMagAdjust(){
     +'<div class="v5-row"><label>色带四色</label>'
     +magRibbonColors(article,m).map(function(c,i){return '<input type="color" data-mag-ribbon-color="'+i+'" value="'+c+'" title="色带第'+(i+1)+'色">';}).join("")
     +'</div>'
+    +'<div class="sec-title" style="margin-top:14px">模板背景（每套单独记）</div>'
+    +'<p class="hint" style="margin-top:0">这套模板的背景色可以换，也可以加背景图；换别的模板不串。本地背景图复制到公众号带不过去，只留底色，要带图请用图片链接。</p>'
+    +'<div class="v5-row"><label>背景色</label><input type="color" data-mag-bg-color value="'+magBgColor(article,m)+'">'
+    +'<button class="btn small" id="magBgPick">加背景图</button>'
+    +'<button class="btn small" id="magBgReset">恢复模板背景</button></div>'
+    +slider("背景图淡化","bgFade",0,96,magBg(article,m).fade==null?78:magBg(article,m).fade,"%")
+    +'<div class="v5-row"><label>背景图链接</label><input type="text" id="magBgUrl" placeholder="粘贴 https 图片链接" style="flex:1;min-width:0;height:30px" value="'+esc((magBg(article,m).image&&magBg(article,m).image.indexOf("data:")!==0)?magBg(article,m).image:"")+'">'
+    +'<button class="btn small" id="magBgUrlApply">用链接</button></div>'
     +'<div class="v5-row"><label>标记主色</label><input type="color" data-mag-marker-color value="'+(magCustom(article).markerColor||m.primary)+'">'
     +'<button class="btn small" id="magMarkerColorReset">恢复</button></div>'
     +'<div class="btnrow" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'
@@ -10340,13 +10359,14 @@ function renderMagAdjust(){
   $$("#magAdjustPanel [data-magadj]").forEach(function(input){
     input.addEventListener("input",function(){
       var k=input.dataset.magadj,v=+input.value;
-      input.nextElementSibling.textContent=v+((k==="heroH"||k==="heroGrad"||k==="heroPos"||k==="markerScale"||k==="bodyLH")?"%":"px");
+      input.nextElementSibling.textContent=v+((k==="heroH"||k==="heroGrad"||k==="heroPos"||k==="markerScale"||k==="bodyLH"||k==="bgFade")?"%":"px");
       var a2=magAdj(article);ensureArticleStyles(article);
       if(k==="titlePx"){article.fieldStyles.title=Object.assign({},article.fieldStyles.title,{fontPx:v});}
       else if(k==="bodyPx"){article.baseStyle=Object.assign({},article.baseStyle,{fontSize:v});}
       else if(k==="bodyLH"){article.baseStyle=Object.assign({},article.baseStyle,{lineHeight:v/100});}
       else if(k==="paraGap"){article.baseStyle=Object.assign({},article.baseStyle,{paraGap:v});}
       else if(k==="pageMargin"){article.baseStyle=Object.assign({},article.baseStyle,{pageMargin:v});}
+      else if(k==="bgFade"){var _c=magCustom(article);_c.bgByTemplate=_c.bgByTemplate||{};_c.bgByTemplate[m.id]=Object.assign({},_c.bgByTemplate[m.id],{fade:v});}
       else a2[k]=v;
       updatePreview();
     });
@@ -10366,6 +10386,22 @@ function renderMagAdjust(){
     });
     inp.addEventListener("change",function(){pushArticleHistory();saveDrafts();_magAdjCache="";renderMagAdjust();});
   });
+  var _bgcInp=$("#magAdjustPanel [data-mag-bg-color]");
+  if(_bgcInp){_bgcInp.addEventListener("input",function(){
+      var c=magCustom(article);c.bgByTemplate=c.bgByTemplate||{};
+      c.bgByTemplate[m.id]=Object.assign({},c.bgByTemplate[m.id],{color:_bgcInp.value});updatePreview();});
+    _bgcInp.addEventListener("change",function(){pushArticleHistory();saveDrafts();});}
+  var _bgr=$("#magBgReset");
+  if(_bgr)_bgr.addEventListener("click",function(){pushArticleHistory();
+    var c=magCustom(article);if(c.bgByTemplate)delete c.bgByTemplate[m.id];
+    _magAdjCache="";updatePreview();saveDrafts();toast("已恢复这套模板的背景。");});
+  var _bgu=$("#magBgUrlApply");
+  if(_bgu)_bgu.addEventListener("click",function(){
+    var u=($("#magBgUrl").value||"").trim();
+    if(u&&!/^https?:\/\//i.test(u)){toast("背景图链接要以 http 开头。");return;}
+    pushArticleHistory();var c=magCustom(article);c.bgByTemplate=c.bgByTemplate||{};
+    c.bgByTemplate[m.id]=Object.assign({},c.bgByTemplate[m.id],{image:u||null});
+    _magAdjCache="";updatePreview();saveDrafts();toast(u?"背景图已加上。":"背景图已去掉。");});
   var _mc=$("#magAdjustPanel [data-mag-marker-color]");
   if(_mc){_mc.addEventListener("input",function(){magCustom(article).markerColor=_mc.value;updatePreview();});
     _mc.addEventListener("change",function(){pushArticleHistory();saveDrafts();});}
@@ -10375,14 +10411,18 @@ function renderMagAdjust(){
   function pickEl(kind){_fileKind=kind;if(_file)_file.click();}
   var _bp=$("#magBadgePick");if(_bp)_bp.addEventListener("click",function(){pickEl("badgeSrc");});
   var _dp=$("#magDividerPick");if(_dp)_dp.addEventListener("click",function(){pickEl("dividerSrc");});
+  var _bgp=$("#magBgPick");if(_bgp)_bgp.addEventListener("click",function(){pickEl("bgImage");});
   if(_file)_file.addEventListener("change",function(){
     var f=_file.files&&_file.files[0];_file.value="";if(!f)return;
     var rd=new FileReader();rd.onload=function(){
       var img=new Image();img.onload=function(){
-        var sc=Math.min(1,700/Math.max(img.width,img.height));
+        var sc=Math.min(1,(_fileKind==="bgImage"?900:700)/Math.max(img.width,img.height));
         var cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
         cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-        pushArticleHistory();magCustom(article)[_fileKind]=cv.toDataURL("image/png");
+        pushArticleHistory();
+        if(_fileKind==="bgImage"){var c2=magCustom(article);c2.bgByTemplate=c2.bgByTemplate||{};
+          c2.bgByTemplate[m.id]=Object.assign({},c2.bgByTemplate[m.id],{image:cv.toDataURL("image/jpeg",.82)});}
+        else magCustom(article)[_fileKind]=cv.toDataURL("image/png");
         _magAdjCache="";updatePreview();saveDrafts();toast("已换图，复制到公众号前记得传素材库。");
       };img.src=rd.result;
     };rd.readAsDataURL(f);

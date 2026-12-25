@@ -3934,7 +3934,6 @@ function buildArticleHTML(a,forCopy){
   var D=designFor(a,t);ACTIVE_DESIGN=D;
   var h="";
   function blockWrap(key,inner){
-    if(typeof v57InjectInner==="function"&&a===article)inner=v57InjectInner(key,inner,t,forCopy);
     var bs=(a.blockStyles&&a.blockStyles[key])||null;
     var bcss=boxCss(bs);
     if(bcss){
@@ -3945,6 +3944,7 @@ function buildArticleHTML(a,forCopy){
       if(_m)inner='<section style="'+_m[1]+bcss+_clip+'">'+inner.slice(_m[0].length);
       else inner='<section style="'+bcss+_clip+'">'+inner+'</section>';
     }
+    if(typeof v57InjectInner==="function"&&a===article)inner=v57InjectInner(key,inner,t,forCopy);
     if(forCopy)return inner;
     return '<div class="v3-block" data-block="'+key+'">'+inner+'</div>';
   }
@@ -6285,6 +6285,9 @@ function v3DecorateBlocks(){
       h.setAttribute("aria-label","拖动排序");
       el.appendChild(h);
     }
+    var astrip=document.createElement("button");astrip.type="button";astrip.className="v57-addstrip v57-abovestrip";
+    astrip.textContent="＋ 在这个框上方加装饰图 / 元素（加在框顶外面）";
+    astrip.dataset.v57AboveStrip=k;el.insertBefore(astrip,el.firstChild);
     var strip=document.createElement("button");strip.type="button";strip.className="v57-addstrip";
     strip.textContent="＋ 在这个框里加元素 / 图片 / 装饰（鼠标移到框里想加的位置，点右边橙色＋，就加在那里）";
     strip.dataset.v57Addstrip=k;el.appendChild(strip);
@@ -12199,6 +12202,7 @@ document.addEventListener("DOMContentLoaded",init);
 #articlePreview .v57-bar .v57-del{color:#ffb4a2;font-weight:800}
 #articlePreview .v57-item.v57-drop-before{box-shadow:0 -4px 0 0 #e0652a}
 #articlePreview .v57-item.v57-drop-after{box-shadow:0 4px 0 0 #e0652a}
+#articlePreview .v3-block .v57-abovestrip{margin:2px 0 8px}
 #articlePreview .v3-block .v57-addstrip{display:none;width:100%;margin:8px 0 2px;padding:7px;border:1.5px dashed #e0652a;border-radius:9px;background:rgba(224,101,42,.07);color:#b3541e;font-size:12.5px;font-weight:700;cursor:pointer}
 #articlePreview .v3-block.v3-selected .v57-addstrip{display:block}
 #articlePreview .v3-block.v57-drop-inner{box-shadow:0 0 0 3px #e0652a inset,0 0 0 2px #e0652a;background:rgba(224,101,42,.10)}
@@ -12298,21 +12302,28 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
     +'<button class="v57-del" data-v57act="del" title="删除（可 Ctrl+Z 撤销）">×</button></div>'
     +body+'</div>';
 }
-function v57InnerHTML(bk,t,forCopy){
+function v57InnerHTML(bk,t,forCopy,part){
   var l=(article.inner&&article.inner[bk])||[];
+  if(part==="above")l=l.filter(function(it){return it.above});
+  else if(part==="in")l=l.filter(function(it){return !it.above});
   if(!l.length)return "";
   var imgN=l.filter(function(it){return it.kind==="img"}).length;
   return l.map(function(it){return v57ItemHTML(bk,it,t,forCopy,imgN)}).join("");
 }
 function v57InjectInner(key,inner,t,forCopy){
-  var h=v57InnerHTML(key,t,forCopy);
-  if(!h)return inner;
-  var trimmed=inner.replace(/\s+$/,"");
-  if(/<\/section>$/.test(trimmed)){
-    var i=trimmed.lastIndexOf("</section>");
-    return trimmed.slice(0,i)+h+"</section>";
+  var above=v57InnerHTML(key,t,forCopy,"above");
+  var h=v57InnerHTML(key,t,forCopy,"in");
+  var out=inner;
+  if(h){
+    var trimmed=inner.replace(/\s+$/,"");
+    if(/<\/section>$/.test(trimmed)){
+      var i=trimmed.lastIndexOf("</section>");
+      out=trimmed.slice(0,i)+h+"</section>";
+    }else out=inner+h;
   }
-  return inner+h;
+  if(above)out=(forCopy?'<section style="margin:0 0 6px;">'+above+"</section>"
+    :'<div data-above-wrap="1" title="框上方装饰：点它调大小，× 删除">'+above+"</div>")+out;
+  return out;
 }
 function v57Refresh(bk){
   updatePreview();saveDrafts();
@@ -12323,7 +12334,13 @@ function v57Insert(bk,item,quiet){
   pushArticleHistory();
   item.id=item.id||v57NewId();
   var _pos=window.__v57Pos;
-  if(_pos&&_pos.bk===bk&&typeof _pos.idx==="number"){
+  if(_pos&&_pos.bk===bk&&_pos.above){
+    item.above=1;
+    var _l2=v57Items(bk),_n=0;
+    while(_n<_l2.length&&_l2[_n].above)_n++;
+    _l2.splice(_n,0,item);
+  }else if(_pos&&_pos.bk===bk&&typeof _pos.idx==="number"){
+    delete item.above;
     var _list=v57Items(bk),_at=Math.max(0,Math.min(_pos.idx,_list.length));
     _list.splice(_at,0,item);_pos.idx=_at+1;
   }else v57Items(bk).push(item);
@@ -12332,7 +12349,7 @@ function v57Insert(bk,item,quiet){
   v57Refresh(bk);
   var el=document.querySelector('#articlePreview [data-inner-id="'+item.id+'"]');
   if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
-  if(!quiet)toast("已插进「"+v57BlockName(bk)+"」里面，点它可拖动排序、调大小、× 删除。");
+  if(!quiet)toast(item.above?"已加在「"+v57BlockName(bk)+"」框的上方，点它可调大小、× 删除。":"已插进「"+v57BlockName(bk)+"」里面，点它可拖动排序、调大小、× 删除。");
 }
 function v57ShiftInner(stream,from,delta){
   if(article.hiddenFields){var hf={},hfo={};
@@ -12389,7 +12406,7 @@ function v57OpenSheet(bk,tab,pos){
   v57TargetBlock=bk||v3Block||"top";
   v57Tab=tab||v57Tab||"img";
   v3SelectBlock(v57TargetBlock);v3ShowToolbar();
-  $("#v57Title").textContent="框内插入 → "+v57BlockName(v57TargetBlock)+(window.__v57Pos?" · 就加在你点的位置":"");
+  $("#v57Title").textContent=(window.__v57Pos&&window.__v57Pos.above)?("框上方加装饰 → "+v57BlockName(v57TargetBlock)+" · 就加在框顶外面"):("框内插入 → "+v57BlockName(v57TargetBlock)+(window.__v57Pos?" · 就加在你点的位置":""));
   $$("#v57Tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v57tab===v57Tab)});
   v57RenderGrid();
   if(typeof v57RenderRestore==="function")v57RenderRestore();
@@ -12498,6 +12515,8 @@ function v57DropInner(spec,bk){
 }
 /* ---- 事件 ---- */
 document.addEventListener("click",function(e){
+  var astrip=e.target.closest&&e.target.closest("[data-v57-above-strip]");
+  if(astrip){e.preventDefault();e.stopPropagation();v57OpenSheet(astrip.dataset.v57AboveStrip,"deco",{bk:astrip.dataset.v57AboveStrip,above:1});return;}
   var strip=e.target.closest&&e.target.closest("[data-v57-addstrip]");
   if(strip){e.preventDefault();e.stopPropagation();v57OpenSheet(strip.dataset.v57Addstrip,"img");return;}
   var tab=e.target.closest&&e.target.closest("[data-v57tab]");
@@ -12671,8 +12690,8 @@ body.preview-mode #v57FloatPlus{display:none!important}
     btn.addEventListener("click",function(e){
       e.preventDefault();e.stopPropagation();
       if(!cur)return;
-      var bk=cur.bk,idx=cur.idx;hide();
-      if(typeof v57OpenSheet==="function")v57OpenSheet(bk,"el",{bk:bk,idx:idx});
+      var bk=cur.bk,idx=cur.idx,above=cur.above;hide();
+      if(typeof v57OpenSheet==="function")v57OpenSheet(bk,above?"deco":"el",above?{bk:bk,above:1}:{bk:bk,idx:idx});
     });
     document.body.appendChild(btn);return btn;
   }
@@ -12687,13 +12706,19 @@ body.preview-mode #v57FloatPlus{display:none!important}
     if(e.pointerType==="touch")return;
     var blockEl=e.target.closest&&e.target.closest("#articlePreview .v3-block");
     if(e.target.closest&&e.target.closest("#v57FloatPlus"))return;
-    if(!blockEl||e.target.closest(".v57-bar,.v57-addstrip,.v3-del,.v3-drag")){hide();return;}
+    if(!blockEl||e.target.closest(".v57-bar,.v3-del,.v3-drag")){hide();return;}
+    if(e.target.closest(".v57-addstrip")&&!e.target.closest("[data-v57-above-strip]")){hide();return;}
     var r=blockEl.getBoundingClientRect();
     if(r.width<80){hide();return;}
     var b=ensure();
-    cur={bk:blockEl.dataset.block,idx:posIdx(blockEl,e.clientY)};
+    var sec=blockEl.querySelector(":scope > section");
+    var fTop=sec?sec.getBoundingClientRect().top:r.top;
+    var above=e.clientY<fTop+16||!!e.target.closest("[data-v57-above-strip]");
+    cur={bk:blockEl.dataset.block,idx:posIdx(blockEl,e.clientY),above:above};
+    b.textContent=above?"＋ 框上方加装饰":"＋ 加元素";
+    b.title=above?"在框的上方（框顶外面）加装饰图/元素":"在框里这个位置加元素/图片/装饰";
     b.style.display="inline-flex";
-    b.style.left=Math.max(6,Math.min(window.innerWidth-118,r.right-104))+"px";
+    b.style.left=Math.max(6,Math.min(window.innerWidth-150,r.right-(above?148:104)))+"px";
     b.style.top=Math.max(r.top+22,Math.min(r.bottom-22,e.clientY))+"px";
     clearTimeout(hideTimer);
   },true);

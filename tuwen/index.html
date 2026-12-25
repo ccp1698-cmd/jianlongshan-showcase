@@ -1034,7 +1034,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
             <span class="hint" style="margin:0">选图放进背景之上，可拖位置、调大小、圆角、透明度、层级；也能一键设为背景图。拼贴：多图格子+彩色方块大字。</span>
           </div>
           <canvas id="coverCanvas" width="900" height="383" aria-label="封面编辑区，可以拖动里面的元素和文字"></canvas>
-          <div class="stage-meta" id="stageMeta">点背景换背景，点文字或元素选中，拖动换位置，拖右下角小方块改大小。</div>
+          <div class="stage-meta" id="stageMeta">点背景换背景，点文字或元素选中，拖动换位置，拖右下角小方块改大小，点右上角 × 直接删除。</div>
         </div>
       </div>
       <div class="zoom-bar" aria-label="画布缩放">
@@ -4926,6 +4926,45 @@ function drawLayer(ctx,L){
   }
   ctx.restore();
 }
+var coverHoverId=null;
+function coverDelRadius(){
+  var cv=document.querySelector("#coverCanvas");
+  var ds=(cv&&cv.clientWidth&&cover.w)?cv.clientWidth/cover.w:0.6;
+  return Math.max(18,Math.min(54,16/Math.max(0.25,ds)));
+}
+function coverDelCenter(ctx,L){
+  var b=layerBox(ctx,L);
+  var lx=b.w/2+6,ly=-b.h/2-6;
+  var a=(L.rot||0)*Math.PI/180;
+  return {x:L.x+lx*Math.cos(a)-ly*Math.sin(a),y:L.y+lx*Math.sin(a)+ly*Math.cos(a),r:coverDelRadius()};
+}
+function drawCoverDelX(ctx,L){
+  var b=layerBox(ctx,L),r=coverDelRadius();
+  ctx.save();ctx.translate(L.x,L.y);ctx.rotate((L.rot||0)*Math.PI/180);
+  ctx.translate(b.w/2+6,-b.h/2-6);
+  ctx.setLineDash([]);
+  ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+  ctx.fillStyle="#e5484d";ctx.fill();
+  ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  ctx.lineWidth=Math.max(2,r*0.14);ctx.strokeStyle="#ffffff";ctx.stroke();
+  var k=r*0.42;ctx.lineCap="round";ctx.lineWidth=Math.max(2.5,r*0.18);
+  ctx.beginPath();
+  ctx.moveTo(-k,-k);ctx.lineTo(k,k);
+  ctx.moveTo(k,-k);ctx.lineTo(-k,k);
+  ctx.stroke();
+  ctx.restore();
+}
+function deleteCoverLayerById(id){
+  var L=findLayer(id);if(!L)return false;
+  pushHistory();
+  cover.layers=cover.layers.filter(function(x){return x.id!==L.id});
+  if(selectedId===L.id)selectedId=null;
+  if(coverHoverId===L.id)coverHoverId=null;
+  renderCover();renderLayerList();renderSelPanel();saveDrafts();
+  toast("已删除封面这一项，Ctrl+Z 可以恢复。");
+  return true;
+}
 function renderCoverTo(ctx,w,h,scale,withSelection){
   ctx.save();ctx.scale(scale,scale);
   if(cover.collage&&typeof drawCollage==="function")drawCollage(ctx,w,h,cover.collage);
@@ -4934,6 +4973,17 @@ function renderCoverTo(ctx,w,h,scale,withSelection){
   if(withSelection&&selectedId===BG_SELECTED_ID){
     ctx.save();ctx.strokeStyle="#e7c65a";ctx.lineWidth=3/scale+1;ctx.setLineDash([10,7]);
     ctx.strokeRect(4,4,w-8,h-8);ctx.restore();
+  }
+  if(withSelection&&coverHoverId&&coverHoverId!==selectedId){
+    var HL=findLayer(coverHoverId);
+    if(HL){
+      var hb=layerBox(ctx,HL);
+      ctx.save();ctx.translate(HL.x,HL.y);ctx.rotate((HL.rot||0)*Math.PI/180);
+      ctx.strokeStyle="rgba(231,198,90,.85)";ctx.lineWidth=2/scale+1;ctx.setLineDash([8,6]);
+      ctx.strokeRect(-hb.w/2-6,-hb.h/2-6,hb.w+12,hb.h+12);
+      ctx.restore();
+      drawCoverDelX(ctx,HL);
+    }
   }
   if(withSelection&&selectedId){
     var L=findLayer(selectedId);
@@ -4946,6 +4996,7 @@ function renderCoverTo(ctx,w,h,scale,withSelection){
       var hs=Math.max(16,20/scale);
       ctx.fillRect(b.w/2+6-hs/2,b.h/2+6-hs/2,hs,hs);ctx.strokeRect(b.w/2+6-hs/2,b.h/2+6-hs/2,hs,hs);
       ctx.restore();
+      drawCoverDelX(ctx,L);
     }
   }
   ctx.restore();
@@ -4971,7 +5022,7 @@ function fitCoverCanvas(){
   cv.style.width=Math.round(cover.w*scale)+"px";
   cv.style.height=Math.round(cover.h*scale)+"px";
   var zl=$("#zoomLabel");if(zl)zl.textContent=(coverZoom==null?"适应 ":"")+Math.round(scale*100)+"%";
-  $("#stageMeta").textContent="当前尺寸 "+cover.w+"×"+cover.h+"（导出为 2 倍高清 "+(cover.w*2)+"×"+(cover.h*2)+"）。点背景换背景，点文字或元素选中，拖动换位置，拖右下角小方块改大小。";
+  $("#stageMeta").textContent="当前尺寸 "+cover.w+"×"+cover.h+"（导出为 2 倍高清 "+(cover.w*2)+"×"+(cover.h*2)+"）。点背景换背景，点文字或元素选中，拖动换位置，拖右下角小方块改大小，点右上角 × 直接删除。";
 }
 function snapshotState(mode){
   var obj=(mode==="cover")?cover:article;
@@ -5601,11 +5652,7 @@ function renderSelPanel(){
     cover.layers.push(c);selectedId=c.id;
     renderCover();renderLayerList();renderSelPanel();saveDrafts();
   });
-  $("#selDel").addEventListener("click",function(){
-    pushHistory();
-    cover.layers=cover.layers.filter(function(x){return x.id!==L.id});
-    selectedId=null;renderCover();renderLayerList();renderSelPanel();saveDrafts();
-  });
+  $("#selDel").addEventListener("click",function(){deleteCoverLayerById(L.id)});
 }
 function initCoverPointer(){
   var cv=$("#coverCanvas"),drag=null;
@@ -5627,6 +5674,19 @@ function initCoverPointer(){
   cv.addEventListener("pointerdown",function(e){
     coverDragMoved=false;
     var p=toDesign(e);
+    /* 点右上角 × 直接删除（选中或悬停的那一项；没显示 × 的不删，防误删） */
+    var delCands=[];
+    if(coverHoverId&&coverHoverId!==selectedId)delCands.push(findLayer(coverHoverId));
+    if(selectedId&&selectedId!==BG_SELECTED_ID)delCands.push(findLayer(selectedId));
+    for(var di=0;di<delCands.length;di++){
+      var delCand=delCands[di];if(!delCand)continue;
+      var dc=coverDelCenter(cv.getContext("2d"),delCand);
+      if(Math.hypot(p.x-dc.x,p.y-dc.y)<=dc.r+12){
+        e.preventDefault();e.stopPropagation();
+        deleteCoverLayerById(delCand.id);
+        return;
+      }
+    }
     var sel=findLayer(selectedId);
     if(sel){
       var b=layerBox(cv.getContext("2d"),sel);
@@ -5656,7 +5716,26 @@ function initCoverPointer(){
     cv.setPointerCapture(e.pointerId);e.preventDefault();renderCover();
   });
   cv.addEventListener("pointermove",function(e){
-    if(!drag)return;
+    if(!drag){
+      if(e.pointerType&&e.pointerType!=="mouse"&&e.pointerType!=="pen")return;
+      var hp=toDesign(e),hL=hitLayer(hp);
+      var hid=hL?hL.id:null;
+      /* 悬停在 × 上时保持显示（× 在框外右上角） */
+      if(!hid&&coverHoverId){
+        var cur=findLayer(coverHoverId);
+        if(cur){var cc=coverDelCenter(cv.getContext("2d"),cur);
+          if(Math.hypot(hp.x-cc.x,hp.y-cc.y)<=cc.r+12)hid=coverHoverId;}
+      }
+      var overX=false;
+      [hid,(selectedId&&selectedId!==BG_SELECTED_ID)?selectedId:null].forEach(function(cid){
+        var cand=cid?findLayer(cid):null;
+        if(cand){var dc2=coverDelCenter(cv.getContext("2d"),cand);
+          if(Math.hypot(hp.x-dc2.x,hp.y-dc2.y)<=dc2.r+12)overX=true;}
+      });
+      cv.style.cursor=overX?"pointer":(hL?"move":"default");
+      if(hid!==coverHoverId){coverHoverId=hid;renderCover();}
+      return;
+    }
     var p=toDesign(e);
     if(drag.startClientX==null){drag.startClientX=e.clientX;drag.startClientY=e.clientY}
     if(Math.hypot(e.clientX-drag.startClientX,e.clientY-drag.startClientY)>6)coverDragMoved=true;
@@ -5699,6 +5778,10 @@ function initCoverPointer(){
   }
   cv.addEventListener("pointerup",endDrag);
   cv.addEventListener("pointercancel",endDrag);
+  cv.addEventListener("pointerleave",function(){
+    if(coverHoverId){coverHoverId=null;renderCover();}
+    cv.style.cursor="default";
+  });
   cv.addEventListener("dblclick",function(){
     var L=findLayer(selectedId);
     if(L&&L.kind==="text"){var ta=$("#selText");if(ta){ta.focus();ta.select()}}

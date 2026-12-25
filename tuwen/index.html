@@ -11428,7 +11428,7 @@ var _lastSettingsBlock=null;
 function showBlockSettings(force){
   if(v3Block)v3Block=normalizeCompBlockKey(v3Block);
   if(currentMode!=="article"||!v3Block)return;
-  if(!force&&_lastSettingsBlock===v3Block)return;
+  if(!force&&_lastSettingsBlock===v3Block&&!document.body.classList.contains("hide-right"))return;
   _lastSettingsBlock=v3Block;
   document.body.classList.remove("hide-right");
   try{localStorage.setItem("wx-tool-hide-right","0")}catch(e){}
@@ -11452,7 +11452,8 @@ function v5RenderBlockStyle(){
   if(typeof renderMagAdjust==="function")renderMagAdjust();
   var wrap=$("#v5BlockStyle");if(!wrap)return;
   if(currentMode!=="article")return;
-  var cacheKey=v3Block+"|"+JSON.stringify((article.blockStyles||{})[v3Block]||{});
+  var _gapSel=(typeof v57Sel!=="undefined"&&v57Sel&&v57Sel.bk===v3Block&&typeof v57Find==="function")?v57Find(v57Sel.bk,v57Sel.id):null;
+  var cacheKey=v3Block+"|"+JSON.stringify((article.blockStyles||{})[v3Block]||{})+"|"+(_gapSel?(_gapSel.item.id+":"+JSON.stringify(v57Gap(_gapSel.item))):"");
   if(cacheKey===v5BsCache&&wrap.innerHTML)return;
   v5BsCache=cacheKey;
   if(!v3Block){wrap.innerHTML='<p class="hint">选中画布上的一块，这里可以调它的间距、内边距、边框、背景、圆角、阴影。</p>';return}
@@ -11464,15 +11465,24 @@ function v5RenderBlockStyle(){
       +'<output>'+v+(unit||"px")+'</output></div>';
   }
   var _isComp=/^(comp|sec):/.test(v3Block);
-  wrap.innerHTML='<div class="sec-title" style="margin-top:10px">'+(_isComp?"这个组件的设置":"这一块的设置")+'</div>'
+  var _gapHTML="";
+  if(_gapSel){
+    var _gg=v57Gap(_gapSel.item);
+    _gapHTML='<div class="sec-title" style="margin-top:10px">这个装饰的上下间距</div>'
+      +'<p class="hint" style="margin:0 0 6px">拖滑杆调它和上面、下面之间的空；0 就是贴紧。点装饰图上的「上距＋/下距＋」也能调。</p>'
+      +'<div class="v5-row"><label>上间距</label><input type="range" min="0" max="120" value="'+_gg.mt+'" data-v57gap="mt"><output>'+_gg.mt+'px</output></div>'
+      +'<div class="v5-row"><label>下间距</label><input type="range" min="0" max="120" value="'+_gg.mb+'" data-v57gap="mb"><output>'+_gg.mb+'px</output></div>'
+      +'<div class="btnrow" style="margin:0 0 8px"><button class="btn small" id="v57GapFlush">贴紧（上下归零）</button></div>';
+  }
+  wrap.innerHTML=_gapHTML+'<div class="sec-title" style="margin-top:10px">'+(_isComp?"这个组件的设置":"这一块的设置")+'</div>'
     +'<p class="hint" style="margin:0 0 6px">这个框就在这里设置：去边线点「去边框」，换底色点下面「背景色」，圆角间距都在下面，点完立刻生效。</p>'
     +'<div class="btnrow" style="margin:0 0 8px">'
     +'<button class="btn small" id="v5QuickNoBorder" style="border-color:#e0652a;color:#b3541e;font-weight:800">去边框</button>'
     +'<button class="btn small" id="v5QuickBorder">恢复边框</button>'
     +'<button class="btn small" id="v5QuickNoBg">无背景</button>'
     +'<button class="btn small" id="v5QuickNoShadow">无阴影</button></div>'
-    +slider("上间距","mt",0,80,0)
-    +slider("下间距","mb",0,80,0)
+    +slider("框上间距","mt",0,80,0)
+    +slider("框下间距","mb",0,80,0)
     +slider("内边距","pad",0,60,0)
     +slider("圆角","radius",0,40,0)
     +slider("边框粗细","borderW",0,8,0)
@@ -11497,6 +11507,22 @@ function v5RenderBlockStyle(){
     b.addEventListener("click",function(){var t=v5BlockStyleTarget();if(!t)return;
       pushArticleHistory();q[1](t);updatePreview();v3SelectBlock(v3Block);saveDrafts();
       v5BsCache="";v5RenderBlockStyle();toast(q[2]);});
+  });
+  $$("#v5BlockStyle [data-v57gap]").forEach(function(input){
+    input.addEventListener("input",function(){
+      var f=(typeof v57Sel!=="undefined"&&v57Sel)?v57Find(v57Sel.bk,v57Sel.id):null;if(!f)return;
+      f.item[input.dataset.v57gap]=clamp(+input.value||0,0,120);
+      input.nextElementSibling.textContent=input.value+"px";
+      updatePreview();v3SelectBlock(v3Block);
+    });
+    input.addEventListener("change",function(){pushArticleHistory();saveDrafts();});
+  });
+  var _gf=document.getElementById("v57GapFlush");
+  if(_gf)_gf.addEventListener("click",function(){
+    var f=(typeof v57Sel!=="undefined"&&v57Sel)?v57Find(v57Sel.bk,v57Sel.id):null;if(!f)return;
+    pushArticleHistory();f.item.mt=0;f.item.mb=0;
+    updatePreview();v3SelectBlock(v3Block);saveDrafts();
+    v5BsCache="";v5RenderBlockStyle();toast("已贴紧，上下间距归零。");
   });
   $$("#v5BlockStyle [data-v5bs]").forEach(function(input){
     input.addEventListener("input",function(){
@@ -12454,9 +12480,10 @@ function v57Ensure(a){a=a||article;if(!a.inner||typeof a.inner!=="object")a.inne
 function v57Items(bk){var inn=v57Ensure();if(!Array.isArray(inn[bk]))inn[bk]=[];return inn[bk]}
 function v57NewId(){return "i"+Date.now().toString(36)+Math.floor(Math.random()*9999).toString(36)}
 function v57Find(bk,id){var l=v57Items(bk);for(var i=0;i<l.length;i++)if(l[i].id===id)return{list:l,idx:i,item:l[i]};return null}
+function secDisplayNo(idx){var n=0;for(var i=0;i<=idx&&i<(article.sections||[]).length;i++){var k=article.sections[i].kind;if(!k||k==="section")n++}return n||idx+1}
 function v57BlockName(bk){
   if(bk==="top")return "开头框";if(bk==="quote")return "金句框";if(bk==="info")return "信息卡";if(bk==="ending")return "结尾框";
-  var m=bk.match(/^sec:(\d+)$/);if(m)return "第"+(+m[1]+1)+"节";
+  var m=bk.match(/^sec:(\d+)$/);if(m){var _s=article.sections[+m[1]];if(_s&&_s.kind==="image")return "配图位";return "第"+secDisplayNo(+m[1])+"节"}
   m=bk.match(/^comp:(\d+)$/);if(m){var c=article.comps[+m[1]];return c?compById(c.type).name:"组件框"}
   return "这一框";
 }
@@ -12466,8 +12493,13 @@ function v57ElDataURL(elId,color){
   drawElementShape(ctx,elId,color||"#14532d");
   return cv.toDataURL("image/png");
 }
+function v57Gap(it){
+  var d=it.above?0:12;
+  return {mt:clamp(it.mt!=null?+it.mt||0:d,0,120),mb:clamp(it.mb!=null?+it.mb||0:d,0,120)};
+}
 function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
   var w=clamp(it.w||80,10,100), align=it.align||"center";
+  var _gap=v57Gap(it);
   var margin=align==="left"?"0 auto 0 0":align==="right"?"0 0 0 auto":"0 auto";
   var body="";var pendingNote=0;
   if(it.kind==="img"){
@@ -12521,18 +12553,22 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
     });
     if(pendingNote&&!forCopy)body+='<div class="v57-local-note" title="本地图复制到公众号带不过去，正式发文传素材库后在后台插入">本地图复制带不过去 · 传素材库</div>';
   }
-  if(forCopy)return '<section style="margin:'+(it.above?"0":"12px 0")+';">'+body+'</section>';
+  if(forCopy)return '<section style="margin:'+_gap.mt+'px 0 '+_gap.mb+'px;">'+body+'</section>';
   var sel=v57Sel&&v57Sel.bk===bk&&v57Sel.id===it.id;
   var extra=it.kind==="imgs"?'<button data-v57act="addimgs" title="再加几张图进这张多图卡（可多选）">加图</button><button data-v57act="layout" title="换排版：双图并排→三图并排→九宫格→上下堆叠">排版</button><button data-v57act="ratio" title="统一比例（4:3→1:1→3:2→16:9→原图）">比例</button>'
     :it.kind==="img"?'<button data-v57act="replace" title="换图">换图</button><button data-v57act="ratio" title="统一比例：框内图片一起换（4:3→1:1→3:2→16:9→原图）">比例</button>'
     :it.kind==="comp"?'<button data-v57act="edittext" title="改里面的字">✎字</button>'
     :it.kind==="el"?'<button data-v57act="color" title="换颜色">🎨</button>':"";
+  extra+='<button data-v57act="mtminus" title="上间距减少（现在 '+_gap.mt+'px，按住 Shift 一次多些）">上距－</button>'
+    +'<button data-v57act="mtplus" title="上间距加大（现在 '+_gap.mt+'px，按住 Shift 一次多些）">上距＋</button>'
+    +'<button data-v57act="mbminus" title="下间距减少（现在 '+_gap.mb+'px，按住 Shift 一次多些）">下距－</button>'
+    +'<button data-v57act="mbplus" title="下间距加大（现在 '+_gap.mb+'px，按住 Shift 一次多些）">下距＋</button>';
   if(it.above)extra+='<button data-v57act="posleft" title="装饰往左挪（按住 Shift 一次挪多些）">←</button>'
     +'<button data-v57act="posright" title="装饰往右挪（按住 Shift 一次挪多些）">→</button>'
     +'<button data-v57act="posup" title="装饰往上挪（按住 Shift 一次挪多些）">↑位</button>'
     +'<button data-v57act="posdown" title="装饰往下挪（按住 Shift 一次挪多些）">↓位</button>'
     +'<button data-v57act="posreset" title="装饰位置回到贴框正中">归位</button>';
-  return '<div class="v57-item'+(sel?" v57-sel":"")+'"'+(it.above?' style="margin:0"':"")+' data-inner-block="'+bk+'" data-inner-id="'+it.id+'">'
+  return '<div class="v57-item'+(sel?" v57-sel":"")+'" style="margin:'+_gap.mt+'px 0 '+_gap.mb+'px" data-inner-block="'+bk+'" data-inner-id="'+it.id+'">'
     +'<div class="v57-bar"><button class="v57-grip" data-v57act="grip" title="拖动排序">⠿</button>'
     +'<button data-v57act="up" title="上移">↑</button><button data-v57act="down" title="下移">↓</button>'
     +'<button data-v57act="narrow" title="调小">－</button><button data-v57act="wide" title="调大">＋</button>'
@@ -12798,6 +12834,15 @@ document.addEventListener("click",function(e){
     if(act==="del"){f.list.splice(f.idx,1);v57Sel=null;toast("已删掉框内这一项，Ctrl+Z 可以恢复。");}
     else if(act==="up"&&f.idx>0){f.list.splice(f.idx,1);f.list.splice(f.idx-1,0,f.item);v57Sel={bk:bk,id:id};}
     else if(act==="down"&&f.idx<f.list.length-1){f.list.splice(f.idx,1);f.list.splice(f.idx+1,0,f.item);v57Sel={bk:bk,id:id};}
+    else if(act==="mtminus"||act==="mtplus"||act==="mbminus"||act==="mbplus"){
+      var _gs=e.shiftKey?16:4,_g0=v57Gap(f.item);
+      if(act==="mtminus")f.item.mt=clamp(_g0.mt-_gs,0,120);
+      else if(act==="mtplus")f.item.mt=clamp(_g0.mt+_gs,0,120);
+      else if(act==="mbminus")f.item.mb=clamp(_g0.mb-_gs,0,120);
+      else f.item.mb=clamp(_g0.mb+_gs,0,120);
+      var _g1=v57Gap(f.item);
+      toast("上下间距：上 "+_g1.mt+"px · 下 "+_g1.mb+"px（右边设置里也能拖滑杆）",2200);
+    }
     else if(act.indexOf("pos")===0){var _step=e.shiftKey?16:4;
       if(act==="posleft")f.item.dx=clamp((f.item.dx||0)-_step,-160,160);
       else if(act==="posright")f.item.dx=clamp((f.item.dx||0)+_step,-160,160);
@@ -12821,6 +12866,7 @@ document.addEventListener("click",function(e){
       f.item.color=pal[(pal.indexOf(f.item.color)+1)%pal.length];}
     if(act!=="del")v57Sel={bk:bk,id:id};
     v57Refresh(bk);
+    if(act.indexOf("mt")===0||act.indexOf("mb")===0){v5BsCache="";if(typeof v5RenderBlockStyle==="function")v5RenderBlockStyle();}
     return;
   }
   if(itemEl&&e.target.closest("[data-edit]")){
@@ -13022,7 +13068,7 @@ function v57HiddenLabel(k){
     quote:"金句文字",quoteMark:"金句符号",infoTitle:"信息卡标题",ending:"结尾句"};
   if(map[k])return map[k];
   var m=k.match(/^sec:(\d+):(h|body|cap|img|abbr|frametop|marker)$/);
-  if(m)return "第"+(+m[1]+1)+"节"+({h:"标题",body:"正文",cap:"图注",img:"图片区",abbr:"英文缩写",frametop:"框顶装饰",marker:"标记"})[m[2]];
+  if(m)return "第"+secDisplayNo(+m[1])+"节"+({h:"标题",body:"正文",cap:"图注",img:"图片区",abbr:"英文缩写",frametop:"框顶装饰",marker:"标记"})[m[2]];
   var mm={ "mag:eye":"英文眉题","mag:ribbon":"色带谱系","mag:ribbonTitle":"色带标题","mag:ribbonEn":"色带英文",
     "mag:footer":"杂志页脚","mag:footerLeft":"页脚左字","mag:footerRight":"页脚右字","mag:footerDots":"页脚圆点",
     "mag:slogan":"口号框","mag:sloganEn":"口号英文","mag:badge":"徽章图","mag:badgeLabel":"徽章字"};
@@ -14429,8 +14475,8 @@ function v7BlockLabel(key){
   if(m){var s=article.sections[+m[1]];if(!s)return"第"+(+m[1]+1)+"块";
     if(s.kind==="box")return v7BoxType(s.boxType).name;
     if(s.kind==="comp")return compById(s.compType||"checklist").name;
-    if(s.kind==="image")return"图片块";if(s.kind==="heading")return"标题";if(s.kind==="para")return"段落";
-    return"第"+(+m[1]+1)+"节";}
+    if(s.kind==="image")return"配图位（不占节号）";if(s.kind==="heading")return"标题";if(s.kind==="para")return"段落";
+    return"第"+secDisplayNo(+m[1])+"节";}
   m=key.match(/^comp:(\d+)$/);
   if(m){var c=article.comps[+m[1]];return c?compById(c.type).name:"组件";}
   return key;
@@ -15297,8 +15343,8 @@ body.mode-article .article-stage-scroll{padding-right:36px;box-sizing:border-box
 </script>
 <style>
 /* v7.3 拼贴封面 */
-#v73CollageSheet{position:fixed;z-index:291;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,560px);
-  max-height:88dvh;overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 22px 60px rgba(20,40,30,.35);
+#v73CollageSheet{position:fixed;z-index:291;right:14px;top:72px;left:auto;transform:none;width:min(94vw,380px);
+  max-height:calc(100dvh - 90px);overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 22px 60px rgba(20,40,30,.35);
   padding:18px 18px calc(16px + env(safe-area-inset-bottom,0px));display:none}
 #v73CollageSheet.show{display:block}
 #v73CollageSheet h3{margin:0 0 4px;font-size:18px}

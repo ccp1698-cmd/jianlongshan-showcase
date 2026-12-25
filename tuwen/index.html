@@ -1808,7 +1808,53 @@ function magAdj(a){
   if(a)a.magAdjust=v;
   return v;
 }
+
+/* 草稿样式持久化（2026-12-25 用户报：改好字体字号颜色，关了再打开又回模板样式）
+   根因三处：①再选同项目 applySmartTypography+magLock 整套刷回模板；
+   ②取色器改色没记用户色，自动对比把颜色强制改回深色；
+   ③保存防抖 350ms，关太快最后一步没存上。
+   修法：手动改过的样式打标记，模板重刷时快照恢复；同项目不重刷；保存立即落盘。 */
+function markUserStyle(key){
+  try{
+    if(!key||typeof article==="undefined"||!article)return;
+    article.userStyleKeys=article.userStyleKeys||{};
+    article.userStyleKeys[key]=1;
+  }catch(e){}
+}
+function snapshotUserStyles(a){
+  var keys=(a&&a.userStyleKeys)||{},snap={};
+  Object.keys(keys).forEach(function(k){
+    try{
+      if(k==="base"){snap[k]=JSON.parse(JSON.stringify(a.baseStyle||{}));return;}
+      var m=k.match(/^sec:(\d+):(h|body|cap)$/);
+      if(m){var sec=(a.sections||[])[+m[1]];if(sec)snap[k]=JSON.parse(JSON.stringify(
+        m[2]==="h"?sec.hStyle:(m[2]==="body"?sec.bodyStyle:sec.capStyle)||{}));return;}
+      m=k.match(/^seccomp:(\d+)$/);
+      if(m){var s2=(a.sections||[])[+m[1]];if(s2)snap[k]=JSON.parse(JSON.stringify(s2.bodyStyle||{}));return;}
+      if(a.fieldStyles&&a.fieldStyles[k])snap[k]=JSON.parse(JSON.stringify(a.fieldStyles[k]));
+    }catch(e){}
+  });
+  return snap;
+}
+function restoreUserStyles(a,snap){
+  if(!a||!snap)return;
+  Object.keys(snap).forEach(function(k){
+    try{
+      if(k==="base"){a.baseStyle=Object.assign({},a.baseStyle,snap[k]);return;}
+      var m=k.match(/^sec:(\d+):(h|body|cap)$/);
+      if(m){var sec=(a.sections||[])[+m[1]];if(sec){
+        if(m[2]==="h")sec.hStyle=Object.assign({},sec.hStyle,snap[k]);
+        else if(m[2]==="body")sec.bodyStyle=Object.assign({},sec.bodyStyle,snap[k]);
+        else sec.capStyle=Object.assign({},sec.capStyle,snap[k]);}return;}
+      m=k.match(/^seccomp:(\d+)$/);
+      if(m){var s2=(a.sections||[])[+m[1]];if(s2)s2.bodyStyle=Object.assign({},s2.bodyStyle,snap[k]);return;}
+      a.fieldStyles=a.fieldStyles||{};
+      a.fieldStyles[k]=Object.assign({},a.fieldStyles[k],snap[k]);
+    }catch(e){}
+  });
+}
 function magLockArticle(a,m){
+  var _snapUser=snapshotUserStyles(a);
   m=m||magCurrent(a); if(!a||!m)return null;
   a.stylePack="mag-"+m.id; a.themeId="mag-"+m.id; a.smartStyle="magazine";
   a.skeleton="magazine"; a.decorStyle="line"; a.designLang=null;
@@ -1835,6 +1881,7 @@ function magLockArticle(a,m){
     sec.bodyStyle=Object.assign({},sec.bodyStyle,{color:m.body||"#4a4a4a"});
     sec.capStyle=Object.assign({},sec.capStyle,{color:m.muted});
   });
+  restoreUserStyles(a,_snapUser); /* 手动改过的字体/字号/颜色不被模板刷掉 */
   return m;
 }
 var THEMES=[
@@ -5957,11 +6004,12 @@ function selectProject(id,forWhat){
     toast("已选"+SCENIC[id].name+"，封面、模板、素材、组件全部跟随，不用再逐个面板选。");
   }
   if(article&&id!=="all"){article.styleLocked=false;article.smartBoxManual=false;}
-  if(id!=="all"&&typeof applySmartTypography==="function"&&typeof selectedSmartStyle==="function"){
-    /* v7.6 切换项目：排版自动跟随该项目专属风格，文字不丢 */
+  var _sameProj=(id!=="all"&&id!=="general"&&article&&(article.scenic===id||article.smartProject===id)&&article.stylePack);
+  if(id!=="all"&&!_sameProj&&typeof applySmartTypography==="function"&&typeof selectedSmartStyle==="function"){
+    /* v7.6 切换项目：排版自动跟随该项目专属风格，文字不丢；再选同项目不重刷，手动样式保留 */
     applySmartTypography(article,id,selectedSmartStyle(id),{content:true});
     /* 智能态（或还没选过固定套）切项目：在新项目日常+专属里按内容重选视觉+框架 */
-    if(typeof applySmartPackFrame==="function"&&id!=="general"&&
+    if(typeof applySmartPackFrame==="function"&&id!=="general"&&!_sameProj&&
        (article.smartAuto||!article.stylePack)&&
        !(article.smartAuto&&article.smartFrame&&article.smartFrame.project===id))
       applySmartPackFrame(article,id);
@@ -7013,7 +7061,16 @@ function inkFixDom(root){
   function ratio(a,b){var x=lum(rgbOf(a)),y=lum(rgbOf(b));return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
   var userRgbs={};
   try{
-    ((typeof article!=="undefined"&&article&&article.userColors)||[]).forEach(function(c){
+    var _explicit=[];
+    try{
+      var _a=(typeof article!=="undefined")?article:null;
+      if(_a){
+        Object.keys(_a.fieldStyles||{}).forEach(function(k){var st=_a.fieldStyles[k];if(st&&st.color)_explicit.push(st.color);});
+        (_a.sections||[]).forEach(function(sec){[sec.hStyle,sec.bodyStyle,sec.capStyle].forEach(function(st){if(st&&st.color)_explicit.push(st.color);});});
+        if(_a.baseStyle&&_a.baseStyle.color)_explicit.push(_a.baseStyle.color);
+      }
+    }catch(e){}
+    ((typeof article!=="undefined"&&article&&article.userColors)||[]).concat(_explicit).forEach(function(c){
       var m=String(c).match(/^#([0-9a-f]{6})$/i);
       if(m){var n=parseInt(m[1],16);userRgbs[((n>>16)&255)+","+((n>>8)&255)+","+(n&255)]=1;}
     });
@@ -7041,6 +7098,7 @@ function inkFixedArticleHTML(forCopy){
 }
 function applySmartTypography(a,project,styleId,opts){
   if(!a)return null;
+  var _snapUser=(opts&&opts.content)?snapshotUserStyles(a):null;
   project=project||((typeof globalProject!=="undefined"&&globalProject&&globalProject!=="all")
     ?globalProject:(a.scenic||"general"));
   /* v9.0 先识别内容题材，再推荐风格（原来先推荐，新文章题材为空，推荐全部落到同一套） */
@@ -7109,6 +7167,7 @@ function applySmartTypography(a,project,styleId,opts){
     if(sec.capMark==="▲")sec.capMark="";
   });
   if(typeof magCurrent==="function"&&magCurrent(a))magLockArticle(a);
+  restoreUserStyles(a,_snapUser);
   return {project:project,styleId:style.id,styleName:style.name,pairing:pairing.label,titlePx:titlePx,bodyPx:bodyPx,
     genre:contentVisual?contentVisual.name:null,genreVisual:contentVisual?contentVisual.visual:null,
     genreMatched:contentVisual?contentVisual.matched:null,
@@ -7360,7 +7419,8 @@ function applyStylePack(id,opts){
   }
   try{localStorage.setItem("wx-tool-smart-style-"+project,pack.base);
       localStorage.setItem("wx-tool-smart-style",pack.base)}catch(e){}
-  if(opts.smartAuto)setImportStylePack(null);else setImportStylePack(pack.id);
+  if(opts.smartAuto)setImportStylePack(null);
+  else{setImportStylePack(pack.id);article.userStyleKeys={};article.userColors=[];}
   applySmartTypography(article,project,pack.base,{manual:true});
   if(opts.smartAuto){
     article.smartAuto=true;
@@ -7889,8 +7949,10 @@ function saveDrafts(immediate){
       if(typeof v5MaybeSnapshot==="function")v5MaybeSnapshot();
     }catch(e){if(ss)ss.textContent="本地保存不可用，请导出草稿"}
   };
-  if(immediate)write();else saveTimer=setTimeout(write,350);
+  write(); /* 立即落盘：防抖曾让关太快时最后一步样式没存上、重开回模板 */
 }
+window.addEventListener("pagehide",function(){try{saveDrafts(true)}catch(e){}});
+window.addEventListener("beforeunload",function(){try{saveDrafts(true)}catch(e){}});
 function loadDrafts(){
   try{
     var a=localStorage.getItem("wx-tool-article");
@@ -8663,11 +8725,13 @@ function v3ApplyInlineStyle(props,clear,keepFocusEl){
   return true;
 }
 function v3ApplyStyle(mut,inlineProps){
-  if(inlineProps&&v3ApplyInlineStyle(inlineProps,false))return;
+  if(inlineProps&&v3ApplyInlineStyle(inlineProps,false)){markUserStyle(v3Field);saveDrafts(true);return;}
   var st=v3StyleForKey(v3Field);
   if(!st){toast("先点一下要改样式的文字。");return;}
   pushArticleHistory();mut(st);
-  saveDrafts();
+  markUserStyle(v3Field);
+  if(st.color&&typeof noteUserColor==="function")noteUserColor(st.color);
+  saveDrafts(true);
   v3RerenderKeepFocus();
 }
 function v3BlockList(){
@@ -10511,7 +10575,8 @@ function bindV3(){
     if(st.fontPx===px&&!st.size)return;
     pushArticleHistory("px:"+v3Field);
     st.fontPx=px;st.size=null;
-    saveDrafts();updatePreview();v3SelectBlock(v3Block);
+    markUserStyle(v3Field);
+    saveDrafts(true);updatePreview();v3SelectBlock(v3Block);
     var num=$("#v3FontPx"),range=$("#v3FontRange");
     if(num&&keepFocusEl!==num)num.value=st.fontPx;
     if(range&&keepFocusEl!==range)range.value=st.fontPx;

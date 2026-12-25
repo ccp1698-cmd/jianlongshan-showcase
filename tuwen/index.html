@@ -16494,17 +16494,6 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 </style>
 
 
-<style>
-/* ===== 右边设置/图片设置贴上：上方不留空白条 ===== */
-body.simple-edit.mode-article #rightPanel{top:calc(var(--topbar) + 8px)!important;
-  max-height:calc(100dvh - var(--topbar) - 16px)!important}
-body.simple-edit.mode-article .v3-sheet{top:calc(var(--topbar) + 8px)!important;
-  max-height:calc(100dvh - var(--topbar) - 16px)!important}
-@media(max-width:860px){
-  body.simple-edit.mode-article #rightPanel{top:auto!important}
-  body.simple-edit.mode-article .v3-sheet{top:auto!important}
-}
-</style>
 
 <script>
 /* ===== 顶栏「生成长图」明显入口：保存和复制到公众号之间，点它直接生成整篇长图 ===== */
@@ -16538,16 +16527,11 @@ body.simple-edit.mode-article .v3-sheet{top:calc(var(--topbar) + 8px)!important;
 </script>
 
 <style>
-/* ===== 右边设置贴顶：和顶栏之间一点空不留 ===== */
-@media(min-width:861px){
-  body.mode-article #rightPanel,body.mode-article .v3-sheet,body.simple-edit.mode-article #rightPanel,body.simple-edit.mode-article .v3-sheet{
-    top:var(--topbar)!important;right:0!important;
-    max-height:calc(100dvh - var(--topbar))!important;
-    border-top:none!important;border-right:none!important;
-    border-radius:0 0 0 14px!important}
+/* ===== 白条拉满补空：右边面板回原位不动 ===== */
 
   /* 白条横向拉满到最右边，补上右边面板上方那块 */
   body.mode-article .v3-toolbar{left:var(--rail)!important;width:calc(100vw - var(--rail))!important}
+  body.simple-edit.mode-article .v3-toolbar{height:54px!important;box-sizing:border-box!important;background:#fff!important}
 }
 </style>
 

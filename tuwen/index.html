@@ -6366,7 +6366,7 @@ function v3DecorateBlocks(){
     del.title="删除这一块（可 Ctrl+Z 撤销）";del.setAttribute("aria-label","删除这一块");
     del.dataset.delBlock=k;el.appendChild(del);
   });
-  /* 配图块常显「× 删除配图」：点配图只开换图面板、不选中块，块的×不出，
+  /* 配图块常显红×（只留×，不带字）：点配图只开换图面板、不选中块，块的×不出，
      所以配图自己带一个红×，不用先点选、不用悬停找 */
   var seenImg={};
   $$("#articlePreview [data-img]").forEach(function(imgEl){
@@ -6375,7 +6375,7 @@ function v3DecorateBlocks(){
     if(imgEl.querySelector&&imgEl.querySelector(".v3-img-del"))return;
     if(getComputedStyle(imgEl).position==="static")imgEl.style.position="relative";
     var b=document.createElement("button");b.type="button";b.className="v3-img-del";
-    b.textContent="× 删除配图";b.title="删除这个配图块（可 Ctrl+Z 撤销）";
+    b.textContent="×";b.title="删除这个配图块（可 Ctrl+Z 撤销）";
     b.setAttribute("aria-label","删除这个配图块");
     b.dataset.delImg=idx;
     imgEl.appendChild(b);
@@ -16527,12 +16527,26 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 </script>
 
 <style>
-/* ===== 白条拉满补空：右边面板回原位不动 ===== */
-
-  /* 白条横向拉满到最右边，补上右边面板上方那块 */
-  body.mode-article .v3-toolbar{left:var(--rail)!important;width:calc(100vw - var(--rail))!important}
-  body.simple-edit.mode-article .v3-toolbar{height:54px!important;box-sizing:border-box!important;background:#fff!important}
+/* ===== 白条拉满补空（只简洁版）：右边面板回原位不动 =====
+   完整版右边面板从顶栏下就开始，工具条拉满会盖住面板名字「当前选中块」，
+   所以完整版工具条只占中间，不压左右面板。 */
+@media(min-width:861px){
+  body.simple-edit.mode-article .v3-toolbar{left:var(--rail)!important;width:calc(100vw - var(--rail))!important;
+    height:54px!important;box-sizing:border-box!important;background:#fff!important}
+  body.mode-article:not(.simple-edit):not(.preview-mode) .v3-toolbar{
+    left:calc(var(--rail) + var(--left))!important;
+    width:calc(100vw - var(--rail) - var(--left) - var(--right))!important}
+  body.mode-article:not(.simple-edit):not(.preview-mode).hide-left .v3-toolbar{
+    left:var(--rail)!important;width:calc(100vw - var(--rail) - var(--right))!important}
+  body.mode-article:not(.simple-edit):not(.preview-mode).hide-right .v3-toolbar{
+    width:calc(100vw - var(--rail) - var(--left))!important}
+  body.mode-article:not(.simple-edit):not(.preview-mode).hide-left.hide-right .v3-toolbar{
+    left:var(--rail)!important;width:calc(100vw - var(--rail))!important}
 }
+/* 配图删除只留圆× */
+#articlePreview .v3-img-del{width:32px!important;height:32px!important;padding:0!important;
+  border-radius:50%!important;font-size:18px!important;justify-content:center!important}
+@media(max-width:860px){#articlePreview .v3-img-del{width:36px!important;height:36px!important;padding:0!important;font-size:19px!important}}
 </style>
 
 </body>

@@ -627,12 +627,18 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
 .mat-skeleton{position:absolute;left:14px;right:14px;bottom:9px;pointer-events:none}
 .mat-skeleton i{display:block;height:5px;border-radius:3px;background:#d8e2d8;margin-top:5px}
 .mat-skeleton i:nth-child(2){width:68%}
-.mat-img-placeholder{height:100%;display:flex;align-items:center;justify-content:center;gap:7px;
-  background:linear-gradient(150deg,#14532d,#2e7d6b 58%,#f2762e);color:rgba(255,255,255,.95);font-size:24px;letter-spacing:5px}
-.mat-gallery-preview{height:100%;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:5px;box-sizing:border-box;background:#eef4ee}
-.mat-gallery-preview i{display:flex;align-items:center;justify-content:center;border-radius:6px;color:#fff;font-style:normal;font-size:18px;background:linear-gradient(150deg,#14532d,#2e7d6b)}
-.mat-gallery-preview i:first-child{grid-row:1/3;background:linear-gradient(160deg,#0e4d33,#67a98a 65%,#f2b04e)}
-.mat-gallery-preview i:last-child{background:linear-gradient(150deg,#2e7d6b,#f2762e)}
+.mat-img-placeholder{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;box-sizing:border-box;overflow:hidden;
+  background:#eaf6f4 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20340%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23dff3f7%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23fff3d6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3bd%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22far%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237fb8a4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d8b74%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22near%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2317624a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230a3d2c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22340%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22462%22%20cy%3D%2278%22%20r%3D%2234%22%20fill%3D%22%23ffb43a%22%2F%3E%3Ccircle%20cx%3D%22462%22%20cy%3D%2278%22%20r%3D%2252%22%20fill%3D%22%23ffb43a%22%20opacity%3D%22.18%22%2F%3E%3Cg%20fill%3D%22%23ffffff%22%20opacity%3D%22.82%22%3E%3Cellipse%20cx%3D%22128%22%20cy%3D%2270%22%20rx%3D%2258%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%2258%22%20rx%3D%2242%22%20ry%3D%2215%22%2F%3E%3Cellipse%20cx%3D%22338%22%20cy%3D%2248%22%20rx%3D%2246%22%20ry%3D%2213%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20226%20L92%20132%20L160%20196%20L238%20104%20L330%20210%20L412%20126%20L502%20214%20L600%20140%20L600%20340%20L0%20340Z%22%20fill%3D%22url%28%23far%29%22%20opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M0%20340%20L0%20262%20L118%20176%20L206%20252%20L318%20158%20L430%20264%20L512%20202%20L600%20268%20L600%20340Z%22%20fill%3D%22url%28%23near%29%22%2F%3E%3Cpath%20d%3D%22M286%20340%20C318%20296%20292%20276%20330%20244%20C356%20222%20344%20206%20366%20188%20L386%20202%20C362%20226%20382%20244%20354%20272%20C326%20300%20344%20318%20330%20340Z%22%20fill%3D%22%23eafaf4%22%20opacity%3D%22.82%22%2F%3E%3Cpath%20d%3D%22M0%20340%20C120%20306%20220%20330%20340%20314%20C450%20300%20530%20322%20600%20306%20L600%20340Z%22%20fill%3D%22%23083426%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E") center/cover no-repeat;color:#0a3d2c;font-size:0}
+.mat-ph-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.94);color:#0a3d2c;border:1px solid rgba(10,61,44,.14);
+  border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1.35;box-shadow:0 3px 10px rgba(10,61,44,.16)}
+.mat-ph-tag svg{width:13px;height:13px;flex:none}
+.mat-gallery-preview{width:100%;height:100%;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:5px;box-sizing:border-box;background:#eef4ee}
+.mat-gallery-preview{position:relative}
+.mat-gallery-preview i{display:block;border-radius:6px;font-style:normal;font-size:0;background:#eaf6f4 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20340%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23dff3f7%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23fff3d6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3bd%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22far%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237fb8a4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d8b74%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22near%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2317624a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230a3d2c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22340%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22462%22%20cy%3D%2278%22%20r%3D%2234%22%20fill%3D%22%23ffb43a%22%2F%3E%3Ccircle%20cx%3D%22462%22%20cy%3D%2278%22%20r%3D%2252%22%20fill%3D%22%23ffb43a%22%20opacity%3D%22.18%22%2F%3E%3Cg%20fill%3D%22%23ffffff%22%20opacity%3D%22.82%22%3E%3Cellipse%20cx%3D%22128%22%20cy%3D%2270%22%20rx%3D%2258%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%2258%22%20rx%3D%2242%22%20ry%3D%2215%22%2F%3E%3Cellipse%20cx%3D%22338%22%20cy%3D%2248%22%20rx%3D%2246%22%20ry%3D%2213%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20226%20L92%20132%20L160%20196%20L238%20104%20L330%20210%20L412%20126%20L502%20214%20L600%20140%20L600%20340%20L0%20340Z%22%20fill%3D%22url%28%23far%29%22%20opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M0%20340%20L0%20262%20L118%20176%20L206%20252%20L318%20158%20L430%20264%20L512%20202%20L600%20268%20L600%20340Z%22%20fill%3D%22url%28%23near%29%22%2F%3E%3Cpath%20d%3D%22M286%20340%20C318%20296%20292%20276%20330%20244%20C356%20222%20344%20206%20366%20188%20L386%20202%20C362%20226%20382%20244%20354%20272%20C326%20300%20344%20318%20330%20340Z%22%20fill%3D%22%23eafaf4%22%20opacity%3D%22.82%22%2F%3E%3Cpath%20d%3D%22M0%20340%20C120%20306%20220%20330%20340%20314%20C450%20300%20530%20322%20600%20306%20L600%20340Z%22%20fill%3D%22%23083426%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E") center/cover no-repeat}
+.mat-gallery-preview i:nth-child(2){filter:hue-rotate(18deg) saturate(1.08)}
+.mat-gallery-preview i:first-child{grid-row:1/3}
+.mat-gallery-preview i:last-child{filter:hue-rotate(-16deg) saturate(1.12)}
+.mat-gallery-preview .mat-ph-tag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2}
 .mat-qr-preview{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink2);font-size:11px;font-weight:700}
 .mat-qr-grid{width:46px;height:46px;border:2px solid var(--ink2);border-radius:5px;background:
   linear-gradient(90deg,#173d2a 18%,transparent 18% 36%,#173d2a 36% 54%,transparent 54% 72%,#173d2a 72%),
@@ -646,8 +652,10 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
 .preset-text-btn.is-seal .mat-preview{background:#fff7ed;border-color:#e8c9b8}
 .preset-text-btn.is-seal .preset-sample{width:48px;height:48px;border-radius:50%;background:#c8402a;color:#fff!important;
   display:flex;align-items:center;justify-content:center;text-shadow:none}
-.img-action-btn{padding:7px!important;text-align:left}
-.img-action-btn .mat-preview{height:72px;margin-bottom:6px}
+.img-action-btn{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:7px!important;text-align:left}
+#v57Grid .mat-preview{display:block;width:100%}
+.img-action-btn .mat-preview{display:block;width:100%;height:72px;margin-bottom:6px}
+.mat-ph-tag{white-space:nowrap}
 .v5-list-item .mat-preview{width:94px;height:60px;flex:none;margin-bottom:0}
 .v5-list-item .mat-preview-inner{transform:scale(.405)}
 .v5-list-item .mat-preview .struct-thumb,.v5-list-item .mat-preview .theme-mini{height:100%;box-sizing:border-box;margin:0}
@@ -903,8 +911,8 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <div class="sec-title" style="margin-top:0">点一下插入到文章</div>
           <p class="hint">和秀米一样点选插入：插入到选中块下方，然后点画布上的图片换照片、加多图、粘素材库链接、写图注。</p>
           <div class="btnrow">
-            <button class="btn img-action-btn" id="insertImageBlock" style="flex:1"><span class="mat-preview"><span class="mat-img-placeholder">▲</span></span><span class="mat-name">图片块</span><span class="mat-meta">点选或拖到文章里</span></button>
-            <button class="btn img-action-btn" id="insertGalleryBlock" style="flex:1"><span class="mat-preview"><span class="mat-gallery-preview"><i>▲</i><i>▲</i><i>▲</i></span></span><span class="mat-name">多图画廊</span><span class="mat-meta">点选或拖到文章里</span></button>
+            <button class="btn img-action-btn" id="insertImageBlock" style="flex:1"><span class="mat-preview"><span class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>照片</span></span></span><span class="mat-name">图片块</span><span class="mat-meta">点选或拖到文章里</span></button>
+            <button class="btn img-action-btn" id="insertGalleryBlock" style="flex:1"><span class="mat-preview"><span class="mat-gallery-preview"><i></i><i></i><i></i><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>多图</span></span><span class="mat-name">多图画廊</span><span class="mat-meta">点选或拖到文章里</span></button>
           </div>
           <div class="sec-title">我的图库（本机保存，点图插入）</div>
           <label class="btn small" style="display:inline-block">＋ 上传图片到图库
@@ -2285,6 +2293,7 @@ function richPlain(s,t,forCopy){
   var h=esc(String(s==null?"":s).replace(/&#42;/g,"\uE000").replace(/&#60;/g,"\uE001").replace(/&#62;/g,"\uE002"));
   h=h.replace(/\*\*([^*]+)\*\*/g,'<strong style="color:'+t.primary+';font-weight:700;">$1</strong>');
   h=h.replace(/\uE000/g,"*").replace(/\uE001/g,"&lt;").replace(/\uE002/g,"&gt;");
+  h=h.replace(/\r?\n/g,"<br>");
   h=h.replace(/【待填[^】]*】/g,function(m){
     if(forCopy)return todoWarnOn?'<span style="background:#fde68a;color:#7c4a03;padding:0 3px;border-radius:3px;">'+m+'</span>':m;
     return '<span data-todo="1" title="点这里改成真内容"'+(todoWarnOn?' style="background:#fde68a;color:#7c4a03;padding:0 3px;border-radius:3px;"':'')+'>'+m+'</span>';
@@ -3588,7 +3597,7 @@ function renderComponent(t,inst,forCopy,idx,prefix){
           return 'data-gallery="'+prefix+'" data-imgidx="'+j+'" title="点图片加图/换排版"';
         },inst.imgW,inst.imgRound,inst);
       }else if(!forCopy){
-        out='<div data-gallery="'+prefix+'" data-imgidx="0" title="点这里加照片，可多选" style="margin:0 auto 8px;height:168px;border-radius:12px;background:linear-gradient(150deg,'+t.deep+','+t.primary+' 60%,'+t.accent+');color:rgba(255,255,255,.92);text-align:center;padding-top:52px;box-sizing:border-box;"><div style="font-size:30px;letter-spacing:6px;">'+(D.motif||"▲ ▲ ▲")+'</div><div style="font-size:13px;margin-top:10px;letter-spacing:.14em;">点这里加照片（可多选）</div></div>';
+        out='<div data-gallery="'+prefix+'" data-imgidx="0" title="点这里加照片，可多选" style="position:relative;overflow:hidden;margin:0 auto 8px;height:190px;border-radius:14px;background:#eaf6f4;text-align:center;box-sizing:border-box;cursor:pointer;">'+scenicPlaceholderSVG(t.deep,t.primary,t.accent)+'<div style="position:absolute;left:0;right:0;bottom:16px;">'+scenicPlaceholderPill("点这里加照片（可多选）",t.deep)+'</div></div>';
       }
       break;
     }
@@ -3743,11 +3752,26 @@ function stripPreviewHTML(html){
     .replace(/<a /g,"<span ").replace(/<\/a>/g,"</span>")
     .replace(/ href="[^"]*"/g,"");
 }
+
+function scenicPlaceholderSVG(deep,primary,accent){
+  return '<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block">'
+    +'<rect width="600" height="340" fill="#e6f4f6"/><rect y="150" width="600" height="190" fill="#fff0d2"/>'
+    +'<circle cx="462" cy="78" r="52" fill="'+accent+'" opacity=".18"/><circle cx="462" cy="78" r="34" fill="'+accent+'"/>'
+    +'<g fill="#ffffff" opacity=".85"><ellipse cx="128" cy="70" rx="58" ry="17"/><ellipse cx="168" cy="58" rx="42" ry="15"/><ellipse cx="338" cy="48" rx="46" ry="13"/></g>'
+    +'<path d="M0 226 L92 132 L160 196 L238 104 L330 210 L412 126 L502 214 L600 140 L600 340 L0 340Z" fill="'+primary+'" opacity=".58"/>'
+    +'<path d="M0 340 L0 262 L118 176 L206 252 L318 158 L430 264 L512 202 L600 268 L600 340Z" fill="'+deep+'"/>'
+    +'<path d="M286 340 C318 296 292 276 330 244 C356 222 344 206 366 188 L386 202 C362 226 382 244 354 272 C326 300 344 318 330 340Z" fill="#eafaf4" opacity=".85"/>'
+    +'<path d="M0 340 C120 306 220 330 340 314 C450 300 530 322 600 306 L600 340Z" fill="#000000" opacity=".18"/></svg>';
+}
+function scenicPlaceholderPill(text,deep){
+  return '<span style="position:relative;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.95);color:'+deep+';border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:800;letter-spacing:.06em;box-shadow:0 6px 18px rgba(0,0,0,.18)">'
+    +'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>'+text+'</span>';
+}
 function matPreviewWrap(inner,cls){
   return '<div class="mat-preview '+(cls||"")+'" aria-hidden="true">'+inner+'</div>';
 }
 function compPreviewHTML(c,cls){
-  if(!c)return matPreviewWrap('<div class="mat-img-placeholder">▲</div>',cls);
+  if(!c)return matPreviewWrap('<div class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>照片</span></div>',cls);
   var t=themeById(article.themeId);
   var key=c.id+"|"+t.id+"|"+(cls||"");
   if(MAT_PREVIEW_CACHE[key])return MAT_PREVIEW_CACHE[key];
@@ -3756,7 +3780,7 @@ function compPreviewHTML(c,cls){
     var mm=mascotById(c.mascotId);
     html=matPreviewWrap('<img class="mat-mascot" src="'+mm.img+'" alt="">',cls);
   }else if(c.pattern==="gallery"){
-    html=matPreviewWrap('<div class="mat-gallery-preview"><i>▲</i><i>▲</i><i>▲</i></div>',cls);
+    html=matPreviewWrap('<div class="mat-gallery-preview"><i></i><i></i><i></i><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>多图</span></div>',cls);
   }else if(c.pattern==="qrcode"){
     html=matPreviewWrap('<div class="mat-qr-preview"><div class="mat-qr-grid"></div><span>'+esc(String(c.def||"长按识别二维码").split(/\n+/)[0])+'</span></div>',cls);
   }else if(c.pattern==="blankline"){
@@ -3781,7 +3805,7 @@ function decoPreviewHTML(d,cls){
 }
 function blockPreviewHTML(wrap,cls){
   var t=themeById(article.themeId);
-  if(!wrap)return matPreviewWrap('<div class="mat-img-placeholder">◆</div>',cls);
+  if(!wrap)return matPreviewWrap('<div class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>素材</span></div>',cls);
   var data=wrap.data||wrap;
   if(wrap.kind==="comp"&&data&&data.type)return compPreviewHTML(compById(data.type),cls);
   if(data&&data.kind==="comp"&&data.compType){
@@ -3795,7 +3819,7 @@ function blockPreviewHTML(wrap,cls){
   var imgs=(data&&data.imgs)||[];
   var src=(imgs[0]&&imgs[0].src)||(data&&data.img)||"";
   if(src)return matPreviewWrap('<img class="mat-mascot" src="'+esc(src)+'" alt="" style="object-fit:cover;padding:0">',cls);
-  if(data&&(data.kind==="image"||data.kind==="gallery"))return matPreviewWrap('<div class="mat-gallery-preview"><i>▲</i><i>▲</i><i>▲</i></div>',cls);
+  if(data&&(data.kind==="image"||data.kind==="gallery"))return matPreviewWrap('<div class="mat-gallery-preview"><i></i><i></i><i></i><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>多图</span></div>',cls);
   var title=String((data&&(data.h||data.title))||"").replace(/<[^>]+>/g,"").trim();
   var body=String((data&&data.body)||"").replace(/<[^>]+>/g,"").trim();
   return matPreviewWrap('<div style="padding:12px 14px;text-align:center">'
@@ -10541,11 +10565,7 @@ function bindV3(){
         var tmp=document.createElement("div");tmp.innerHTML=html;
         text=tmp.innerText||tmp.textContent||"";
       }
-      if(ed&&(/^(eyebrow|title|subtitle|quote|ending|infoTitle|quoteMark|dividerText)$/.test(ed.dataset.edit)
-        ||/:h$|:cap$|:num$|:titledeco$|:capmark$|:ctitle$|:cicon$|:marker$|:step:\d+$/.test(ed.dataset.edit)
-        ||/^(comp|seccomp|info):/.test(ed.dataset.edit))){
-        text=text.replace(/\s*\r?\n\s*/g," ").trim();
-      }
+      text=text.replace(/\r\n/g,"\n");
       var done=false;
       try{done=document.execCommand("insertText",false,text);}catch(err){done=false;}
       if(!done&&sel.rangeCount){
@@ -10594,9 +10614,20 @@ function bindV3(){
   preview.addEventListener("keydown",function(e){
     var ed=e.target.closest("[data-edit]");
     if(!ed)return;
-    var single=/^(eyebrow|title|subtitle|quote|ending|infoTitle|quoteMark|dividerText)$/.test(ed.dataset.edit)
-      ||/:h$|:cap$|:num$|:titledeco$|:capmark$|:ctitle$|:cicon$|:marker$|:step:\d+$/.test(ed.dataset.edit)||/^(comp|seccomp|info):/.test(ed.dataset.edit);
-    if(e.key==="Enter"&&single){e.preventDefault();ed.blur();}
+    if(e.key==="Enter"&&!e.isComposing){
+      /* 像别的编辑器一样：标题/正文回车就是换行，不失焦、不跳走 */
+      e.preventDefault();
+      var done=false;
+      try{done=document.execCommand("insertLineBreak");}catch(err){done=false;}
+      if(!done){try{done=document.execCommand("insertText",false,"\n");}catch(err){done=false;}}
+      if(!done){
+        var sel=window.getSelection();
+        if(sel&&sel.rangeCount){var r=sel.getRangeAt(0);r.deleteContents();
+          var br=document.createElement("br");r.insertNode(br);
+          r.setStartAfter(br);r.collapse(true);sel.removeAllRanges();sel.addRange(r);
+          ed.dispatchEvent(new Event("input",{bubbles:true}));}
+      }
+    }
   });
   document.addEventListener("focusout",function(e){
     if(!e.target.closest||!e.target.closest("#articlePreview [data-edit]"))return;
@@ -11010,10 +11041,10 @@ function v5ToggleFav(kind,id,name){
 }
 function v5FavPreviewHTML(f){
   if(f.kind==="comp")return compPreviewHTML(compById(f.id));
-  if(f.kind==="struct"){var st=structureById(f.id);return st?matPreviewWrap(structThumbHTML(st)):matPreviewWrap('<div class="mat-img-placeholder">◆</div>');}
+  if(f.kind==="struct"){var st=structureById(f.id);return st?matPreviewWrap(structThumbHTML(st)):matPreviewWrap('<div class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>模板</span></div>');}
   if(f.kind==="theme")return themePreviewHTML(themeById(f.id));
   if(f.kind==="block"&&f.data)return blockPreviewHTML(f.data);
-  return matPreviewWrap('<div class="mat-img-placeholder">★</div>');
+  return matPreviewWrap('<div class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>收藏</span></div>');
 }
 function v5RenderFavs(){
   var wrap=$("#v5FavList");if(!wrap)return;
@@ -12201,7 +12232,10 @@ document.addEventListener("DOMContentLoaded",init);
 #articlePreview [data-above-wrap]{margin:0;padding:0}
 #articlePreview [data-above-wrap] .v57-item{margin:0}
 #articlePreview [data-above-wrap] .v57-item>section,#articlePreview [data-above-wrap] .v57-item>p{margin-top:0!important;margin-bottom:0!important}
-#articlePreview .v3-block:has(>[data-above-wrap]) .v57-abovestrip{margin-bottom:0}
+#articlePreview .v3-block:has(>[data-above-wrap]) .v57-abovestrip{position:absolute;top:-36px;left:0;right:0;margin:0;z-index:8;box-shadow:0 4px 14px rgba(180,83,30,.18)}
+#articlePreview .v57-local-note{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap;
+  background:rgba(255,248,235,.95);border:1px solid rgba(180,83,30,.35);color:#9a4a16;border-radius:999px;padding:2px 9px;
+  font-size:11px;line-height:1.45;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.14)}
 #articlePreview .v57-item.v57-sel{box-shadow:0 0 0 2px #e0652a;background:rgba(224,101,42,.06)}
 #articlePreview .v57-bar{position:absolute;top:-14px;right:2px;z-index:6;display:none;gap:2px;background:#263238;border-radius:8px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #articlePreview .v57-item:hover .v57-bar,#articlePreview .v57-item.v57-sel .v57-bar{display:flex}
@@ -12262,14 +12296,14 @@ function v57ElDataURL(elId,color){
 function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
   var w=clamp(it.w||80,10,100), align=it.align||"center";
   var margin=align==="left"?"0 auto 0 0":align==="right"?"0 0 0 auto":"0 auto";
-  var body="";
+  var body="";var pendingNote=0;
   if(it.kind==="img"){
     if(forCopy&&(!it.src||it.src.indexOf("data:")===0))return "";
     var iRatioOk={"1/1":1,"4/3":1,"3/2":1,"16/9":1,"3/4":1};
     var iEff=(innerImgCount>=2&&it.ratio!=="auto")?(iRatioOk[it.ratio]?it.ratio:"4/3"):(iRatioOk[it.ratio]?it.ratio:null);
     body='<img src="'+esc(it.src||"")+'" alt="" style="width:'+w+'%;max-width:100%;display:block;margin:'+margin+';border-radius:'+(it.round===false?"0":it.above?"12px 12px 0 0":"12px")+';'+(iEff?("aspect-ratio:"+iEff+";object-fit:cover;"):"height:auto;")+'">';
     if(!forCopy&&it.src&&it.src.indexOf("data:")===0)
-      body=it.above?('<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>'+body):(body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>');
+      if(it.above)pendingNote=1;else body=body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
   }else if(it.kind==="imgs"){
     var cardImgs=(it.imgs||[]).filter(function(im){return im&&im.src});
     if(!cardImgs.length){
@@ -12282,14 +12316,14 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
       if(forCopy&&!body)return "";
       if(w<100)body='<div style="width:'+w+'%;margin:'+margin+';">'+body+'</div>';
       if(!forCopy&&cardImgs.some(function(im){return im.src.indexOf("data:")===0}))
-        body=it.above?('<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>'+body):(body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>');
+        if(it.above)pendingNote=1;else body=body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
     }
   }else if(it.kind==="el"){
     if(forCopy)return "";
     var el=elById(it.elId);
     body='<img src="'+v57ElDataURL(it.elId,it.color)+'" alt="'+esc(el.name)+'" style="width:'+w+'%;max-width:100%;height:auto;display:block;margin:'+margin+';">'
       ;
-    if(it.above)body='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">元素图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>'+body;else body+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">元素图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+    if(it.above)pendingNote=1;else body+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">元素图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
   }else if(it.kind==="text"){
     var st=it.style||{};
     body='<p'+(forCopy?"":edAttr("inner:"+bk+":"+it.id,false))+' style="margin:0;text-align:'+align+';font-size:16px;line-height:1.85;color:'+t.text+';'+styleExtra(st,16)+'">'+richText(it.text||"点这里写一行字",t,forCopy)+'</p>';
@@ -12299,7 +12333,8 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
     if(w<100)body='<div style="width:'+w+'%;margin:'+margin+';">'+body+'</div>';
   }else return "";
   if(it.above&&body){
-    /* 装饰根节点上下空归零，复制/预览都和框连在一起 */
+    /* 装饰根节点上下空归零，复制/预览都和框连在一起；dx/dy 是用户自己调的上下左右位置 */
+    var _dx=clamp(it.dx||0,-160,160),_dy=clamp(it.dy||0,-100,100);
     body=body.replace(/^(<\w+[^>]*style=")([^"]*)(")/,function(m,a,st,b){
       st=st.replace(/margin-top\s*:[^;]+;?/g,"").replace(/margin-bottom\s*:[^;]+;?/g,"");
       st=st.replace(/margin\s*:\s*([^;]+);?/,function(mm,v){
@@ -12309,8 +12344,9 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
         if(vs.length===3)return "margin:0 "+vs[1]+" 0;";
         return "margin:0 "+vs[1]+" 0 "+vs[3]+";";
       });
-      return a+st+b;
+      return a+st+"position:relative;left:"+_dx+"px;top:"+_dy+"px;z-index:2;"+b;
     });
+    if(pendingNote&&!forCopy)body+='<div class="v57-local-note" title="本地图复制到公众号带不过去，正式发文传素材库后在后台插入">本地图复制带不过去 · 传素材库</div>';
   }
   if(forCopy)return '<section style="margin:'+(it.above?"0":"12px 0")+';">'+body+'</section>';
   var sel=v57Sel&&v57Sel.bk===bk&&v57Sel.id===it.id;
@@ -12318,6 +12354,11 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
     :it.kind==="img"?'<button data-v57act="replace" title="换图">换图</button><button data-v57act="ratio" title="统一比例：框内图片一起换（4:3→1:1→3:2→16:9→原图）">比例</button>'
     :it.kind==="comp"?'<button data-v57act="edittext" title="改里面的字">✎字</button>'
     :it.kind==="el"?'<button data-v57act="color" title="换颜色">🎨</button>':"";
+  if(it.above)extra+='<button data-v57act="posleft" title="装饰往左挪（按住 Shift 一次挪多些）">←</button>'
+    +'<button data-v57act="posright" title="装饰往右挪（按住 Shift 一次挪多些）">→</button>'
+    +'<button data-v57act="posup" title="装饰往上挪（按住 Shift 一次挪多些）">↑位</button>'
+    +'<button data-v57act="posdown" title="装饰往下挪（按住 Shift 一次挪多些）">↓位</button>'
+    +'<button data-v57act="posreset" title="装饰位置回到贴框正中">归位</button>';
   return '<div class="v57-item'+(sel?" v57-sel":"")+'"'+(it.above?' style="margin:0"':"")+' data-inner-block="'+bk+'" data-inner-id="'+it.id+'">'
     +'<div class="v57-bar"><button class="v57-grip" data-v57act="grip" title="拖动排序">⠿</button>'
     +'<button data-v57act="up" title="上移">↑</button><button data-v57act="down" title="下移">↓</button>'
@@ -12347,7 +12388,7 @@ function v57InjectInner(key,inner,t,forCopy){
   }
   if(above){
     /* 贴框：框本身的顶间距归零，装饰和框之间不留空 */
-    out=out.replace(/^(<section[^>]*style=")([^"]*)(")/,function(m,a,st,b){
+    out=out.replace(/^(<(?:section|div)[^>]*style=")([^"]*)(")/,function(m,a,st,b){
       st=st.replace(/margin-top\s*:[^;]+;?/g,"");
       st=st.replace(/margin\s*:\s*([^;]+);?/,function(mm,v){
         var vs=v.trim().split(/\s+/);
@@ -12456,7 +12497,7 @@ function v57RenderGrid(){
   function btn(html,fn){var b=document.createElement("button");b.innerHTML=html;b.addEventListener("click",fn);g.appendChild(b);return b}
   g.innerHTML="";
   if(v57Tab==="img"){
-    btn('<span class="mat-preview"><span class="mat-img-placeholder">▲</span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选，插进框里</span>',function(){v57PendingCard=null;v57AddToCard=null;$("#v57File").click()});
+    btn('<span class="mat-preview"><span class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>上传照片</span></span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选，插进框里</span>',function(){v57PendingCard=null;v57AddToCard=null;$("#v57File").click()});
     [["double","多图卡 · 双图并排","一次多选，2 张一排",2],
      ["triple","多图卡 · 三图并排","一次多选，3 张一排",3],
      ["grid","多图卡 · 九宫格","一次多选，3×3 宫格",9],
@@ -12584,6 +12625,12 @@ document.addEventListener("click",function(e){
     if(act==="del"){f.list.splice(f.idx,1);v57Sel=null;toast("已删掉框内这一项，Ctrl+Z 可以恢复。");}
     else if(act==="up"&&f.idx>0){f.list.splice(f.idx,1);f.list.splice(f.idx-1,0,f.item);v57Sel={bk:bk,id:id};}
     else if(act==="down"&&f.idx<f.list.length-1){f.list.splice(f.idx,1);f.list.splice(f.idx+1,0,f.item);v57Sel={bk:bk,id:id};}
+    else if(act.indexOf("pos")===0){var _step=e.shiftKey?16:4;
+      if(act==="posleft")f.item.dx=clamp((f.item.dx||0)-_step,-160,160);
+      else if(act==="posright")f.item.dx=clamp((f.item.dx||0)+_step,-160,160);
+      else if(act==="posup")f.item.dy=clamp((f.item.dy||0)-_step,-100,100);
+      else if(act==="posdown")f.item.dy=clamp((f.item.dy||0)+_step,-100,100);
+      else if(act==="posreset"){f.item.dx=0;f.item.dy=0;}}
     else if(act==="wide")f.item.w=clamp((f.item.w||80)+10,10,100);
     else if(act==="narrow")f.item.w=clamp((f.item.w||80)-10,10,100);
     else if(act==="align"){var order=["center","left","right"];f.item.align=order[(order.indexOf(f.item.align||"center")+1)%3];}
@@ -13773,11 +13820,10 @@ function v7ItemBodyHTML(secIdx,path,it,t,forCopy,depth){
   if(it.kind==="img"){
     if(!it.src){
       if(forCopy)return "";
-      return '<div data-v7img="'+v7PathStr(secIdx,path)+'" title="点这里放照片" style="width:100%;min-height:110px;'+
-        'border-radius:12px;background:linear-gradient(150deg,'+t.deep+','+t.primary+' 60%,'+t.accent+');color:rgba(255,255,255,.94);'+
-        'text-align:center;padding:34px 8px;box-sizing:border-box;cursor:pointer">'+
-        '<div style="font-size:26px;letter-spacing:6px;">▲ ▲ ▲</div>'+
-        '<div style="font-size:12.5px;margin-top:8px;letter-spacing:.12em;">点这里放照片</div></div>';
+      return '<div data-v7img="'+v7PathStr(secIdx,path)+'" title="点这里放照片" style="position:relative;overflow:hidden;width:100%;min-height:150px;'+
+        'border-radius:14px;background:#eaf6f4;text-align:center;box-sizing:border-box;cursor:pointer">'+
+        scenicPlaceholderSVG(t.deep,t.primary,t.accent)+
+        '<div style="position:absolute;left:0;right:0;bottom:14px;">'+scenicPlaceholderPill("点这里放照片",t.deep)+'</div></div>';
     }
     if(forCopy&&it.src.indexOf("data:")===0)return "";
     var ratioOk={"1/1":1,"4/3":1,"3/2":1,"16/9":1,"3/4":1};
@@ -13915,7 +13961,7 @@ function v7RenderGrid(){
       });
     });
   }else if(v7Tab==="img"){
-    v7GridBtn('<span class="mat-preview"><span class="mat-img-placeholder">＋</span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选</span>',
+    v7GridBtn('<span class="mat-preview"><span class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>上传照片</span></span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选</span>',
       function(){$("#v7File").click()});
     v7GridBtn('<span class="mat-preview"><span style="display:block;padding:20px 6px;text-align:center;color:'+t.primary+';font-weight:700">素材库链接</span></span><span class="mat-name">粘图片链接</span>',
       function(){

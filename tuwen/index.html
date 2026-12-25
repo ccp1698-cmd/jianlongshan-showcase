@@ -1383,12 +1383,11 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
     <button class="btn small" id="v3ImgMoveR">右移这张 →</button>
     <button class="btn small danger" id="v3ImgDelete" style="color:var(--red)">删除这张</button>
   </div>
-  <label class="fl">排版方式（多图）</label>
-  <div class="v3-seg" id="v3ImgLayout" style="flex-wrap:wrap">
-    <button data-imglayout="single">单图大图</button><button data-imglayout="double">双图并排</button>
-    <button data-imglayout="triple">三图并排</button><button data-imglayout="grid">九宫格</button>
-    <button data-imglayout="stack">上下堆叠</button>
+  <label class="fl">多图版式</label>
+  <div class="v3-seg" id="v3ImgLayoutFx">
+    <button data-imgfx="auto">自动排</button><button data-imgfx="stackfx">叠加效果多图版</button>
   </div>
+  <p class="hint" style="margin:8px 0 0">不用选几格：加多少张自动排好——1张大图、2张并排、3张一排、4张四宫格、5–9张三列、10张以上（30多张也行）自动叠加；想几张就叠放，点上面「叠加效果多图版」。</p>
   <label class="fl" for="v3ImgUrl">或填图片链接（传到公众号素材库后的链接）</label>
   <div style="display:flex;gap:8px">
     <input type="url" id="v3ImgUrl" placeholder="把图片链接粘到这里" style="flex:1">
@@ -1415,7 +1414,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
     <button data-imgratio="4/3">4:3</button><button data-imgratio="3/2">3:2</button>
     <button data-imgratio="16/9">16:9</button><button data-imgratio="21/9">21:9更矮</button><button data-imgratio="2/1">2:1矮</button><button data-imgratio="3/4">3:4</button>
   </div>
-  <p class="hint" style="margin:4px 0 0">杂志框内图默认 16:9 压低高度，不再被竖图撑高；可改单张/双图/三图/九宫格/堆叠，比例和高度都能自己调，选「原图」恢复原比例。</p>
+  <p class="hint" style="margin:4px 0 0">杂志框内图默认 16:9 压低高度，不再被竖图撑高；多图自动排好，比例和高度都能自己调，选「原图」恢复原比例。</p>
   <div id="v5ImgStyle"></div>
   <div class="btnrow"><button class="btn" id="v3ImageClose" style="flex:1">好了</button></div>
 </div>
@@ -3347,7 +3346,7 @@ function compStyleTransform(html,t,style){
 function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
   var list=(imgs||[]).filter(function(im){return im&&im.src&&!(forCopy&&im.src.indexOf("data:")===0)});
   if(!list.length)return "";
-  var cols={single:1,stack:1,double:2,triple:3,grid:3}[layout]||1;
+  var cols=list.length<=1?1:(list.length===2?2:(list.length===4?2:3)); /* 自动排:不用选几格,加多少张按张数排 */
   var cellW=cols===1?"100%":(cols===2?"50%":"33.333%");
   var radius=(holder&&holder.imgRadiusPx!=null)?clamp(+holder.imgRadiusPx,0,60)+"px":(round===false?"0":((ACTIVE_DESIGN?ACTIVE_DESIGN.imgRadius:10)+"px"));
   var imgBorder=(holder&&+holder.imgBorderW>0)?("border:"+clamp(+holder.imgBorderW,1,10)+"px solid "+(holder.imgBorderColor||t.primary)+";box-sizing:border-box;"):""; /* v7.13 taste: no glow/shadow frames */
@@ -3359,16 +3358,32 @@ function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
   if(chosenRatio)effRatio=chosenRatio;
   else if(holder&&holder.imgRatio==="auto")effRatio=null;
   else if(ACTIVE_DESIGN&&ACTIVE_DESIGN.mag)effRatio=(cols>1?"4/3":"16/9"); /* 杂志框内图默认压低，竖图不再撑高整框 */
-  else if(!holder||holder.imgUniform!==false){
-    if(cols>1)effRatio="4/3";
-    else if(holder&&holder.imgUniform===true)effRatio="4/3";
-  }
+  else if(cols>1)effRatio="4/3"; /* 多图比例大小自动统一,不用选 */
+  else if(holder&&holder.imgUniform===true)effRatio="4/3";
   var imgH=(holder&&+holder.imgHeightPx>0)?clamp(+holder.imgHeightPx,80,640):0;
   var imgRatio=imgH?("height:"+imgH+"px;object-fit:cover;"):(effRatio?("aspect-ratio:"+effRatio+";object-fit:cover;"):"height:auto;");
   var imgGap=(holder&&holder.imgGap!=null)?clamp(+holder.imgGap,0,40):null;
   var wmap={full:"100%",lg:"85%",md:"65%",sm:"45%"};
+  if(list.length>=10||(layout==="stackfx"&&list.length>=2)){
+    /* 多图叠加:照片叠放(白边+微转+压住上一张);10张以上自动,选了叠加版几张都叠,30多张也只占几行 */
+    var _rows=list.length<=6?1:(list.length<=9?2:(list.length<=16?3:(list.length<=36?4:5)));
+    var _per=Math.ceil(list.length/_rows);
+    var _w=_per<=3?46:(_per===4?40:(_per===5?36:(_per===6?32:(_per<=7?27:24)))); /* 每张宽% */
+    var _step=_per>1?(96-_w)/(_per-1):0;
+    var _ml=-(_w-_step), _mt=-(_w*0.24);
+    var _rot=[-4,-2,3,-3,2,4,-2,3];
+    var _cells=list.map(function(im,j){
+      var _col=j%_per,_row=Math.floor(j/_per);
+      return '<span '+(forCopy?"":attrFn(j))+' style="display:inline-block;width:'+_w+'%;box-sizing:border-box;vertical-align:top;position:relative;z-index:'+(j+1)
+        +';margin:'+(_row>0?_mt.toFixed(1)+"%":"0")+' 0 0 '+(_col>0?_ml.toFixed(1)+"%":"0")
+        +';transform:rotate('+_rot[j%8]+'deg);">'
+        +'<img src="'+esc(im.src)+'" alt="'+esc(im.cap||"配图")+'" style="width:100%;border-radius:6px;display:block;margin:0 auto;border:3px solid #ffffff;box-sizing:border-box;box-shadow:0 3px 10px rgba(0,0,0,.28);'+imgOpacity
+        +(imgH?("height:"+imgH+"px;object-fit:cover;"):("aspect-ratio:"+(chosenRatio||"4/3")+";object-fit:cover;"))+'"></span>';
+    }).join("");
+    return '<p style="margin:16px auto;width:'+(wmap[imgW]||"100%")+';font-size:0;text-align:center;padding:12px 0 16px;">'+_cells+'</p>';
+  }
   var cells=list.map(function(im,j){
-    var pad=cols===1?(layout==="stack"&&j<list.length-1?"0 0 "+(imgGap==null?10:imgGap)+"px":"0"):((imgGap==null?3:Math.round(imgGap/2))+"px");
+    var pad=cols===1?"0":((imgGap==null?3:Math.round(imgGap/2))+"px");
     var cap=im.cap?'<p style="margin:8px 0 0;font-size:14px;color:#333333;text-align:left;line-height:1.75;">'+richText(im.cap,t,forCopy)+'</p>':"";
     return '<span '+(forCopy?"":attrFn(j))+' style="display:inline-block;width:'+cellW+';box-sizing:border-box;vertical-align:top;padding:'+pad+';">'
       +'<img src="'+esc(im.src)+'" alt="'+esc(im.cap||"配图")+'" style="width:100%;border-radius:'+radius+';display:block;margin:0 auto;'+imgBorder+imgOpacity+imgRatio+'">'+cap+'</span>';
@@ -3616,7 +3631,7 @@ function renderComponent(t,inst,forCopy,idx,prefix){
       ensureImgs(inst);
       if(inst.imgs.length){
         out=galleryHTML(t,inst.imgs,inst.imgLayout||"grid",forCopy,function(j){
-          return 'data-gallery="'+prefix+'" data-imgidx="'+j+'" title="点图片加图/换排版"';
+          return 'data-gallery="'+prefix+'" data-imgidx="'+j+'" title="点图片加图"';
         },inst.imgW,inst.imgRound,inst);
       }else if(!forCopy){
         out='<div data-gallery="'+prefix+'" data-imgidx="0" title="点这里加照片，可多选" style="position:relative;overflow:hidden;margin:0 auto 8px;height:190px;border-radius:14px;background:#eaf6f4;text-align:center;box-sizing:border-box;cursor:pointer;">'+scenicPlaceholderSVG(t.deep,t.primary,t.accent)+'<div style="position:absolute;left:0;right:0;bottom:16px;">'+scenicPlaceholderPill("点这里加照片（可多选）",t.deep)+'</div></div>';
@@ -4078,7 +4093,7 @@ function buildArticleHTML(a,forCopy){
     if(sec2.imgs.length){
       var _fw=(D.smartFrame==="minimal")?"md":((D.smartFrame==="magazine"||D.smartFrame==="timeline")?"lg":"full");
       out+='<div style="margin:14px 0 14px;">'+galleryHTML(t,sec2.imgs,sec2.imgLayout||"single",forCopy,function(k){
-        return 'data-img="'+j+'" data-imgidx="'+k+'" title="点图片加图/换排版"';
+        return 'data-img="'+j+'" data-imgidx="'+k+'" title="点图片加图"';
       },_fw,sec2.imgRound,sec2)+'</div>';
     }else if(!forCopy&&(sec2.imgHint||sec2.kind==="image")){
       var _phBorder=(D.mag&&D.mag.id==="mint")?("1.5px dashed "+hexA(D.vPrimary,.55)):("1px solid "+hexA(D.vPrimary,.35));
@@ -4137,7 +4152,7 @@ function buildArticleHTML(a,forCopy){
       var radius=sec.imgRound===false?"0":((D.imgRadius!=null?D.imgRadius:12)+"px");
       if(sec.imgs.length){
         imgHtml+=galleryHTML(t,sec.imgs,sec.imgLayout||"single",forCopy,function(j){
-          return 'data-img="'+i+'" data-imgidx="'+j+'" title="点图片加图/换排版"';
+          return 'data-img="'+i+'" data-imgidx="'+j+'" title="点图片加图"';
         },effImgW,sec.imgRound,sec);
       }else if(D.mag&&!forCopy&&(sec.imgHint||kind==="image")){
         imgHtml+=magCardImgHTML(sec,i);
@@ -9201,7 +9216,7 @@ function v3RefreshImageSheet(){
   $("#v3ImgThumbs").innerHTML=h.imgs.map(function(im,j){
     return '<button type="button" data-imgthumb="'+j+'" class="'+(j===v3ImgIdx?"on":"")+'" title="选第 '+(j+1)+' 张"><img src="'+esc(im.src)+'" alt=""><span class="n">'+(j+1)+'</span></button>';
   }).join("");
-  $$("#v3ImgLayout button").forEach(function(b){b.classList.toggle("on",(h.imgLayout||"single")===b.dataset.imglayout)});
+  $$("#v3ImgLayoutFx button").forEach(function(b){b.classList.toggle("on",((h.imgLayout==="stackfx")?"stackfx":"auto")===b.dataset.imgfx)});
   $$("#v3ImgWidth button").forEach(function(b){b.classList.toggle("on",(h.imgW||"full")===b.dataset.imgw)});
   $$("#v3ImgRound button").forEach(function(b){b.classList.toggle("on",(h.imgRound!==false)===(b.dataset.imground==="1"))});
   if(typeof v5RenderImgStyle==="function")v5RenderImgStyle();
@@ -11115,8 +11130,7 @@ function bindV3(){
           urls.forEach(function(u){h.imgs.push({src:u,cap:""})});
           if(prevCount===0)v3ImgIdx=0;
         }
-        if(prevCount<=1&&h.imgs.length>=3)h.imgLayout="grid";
-        else if(prevCount<=1&&h.imgs.length===2)h.imgLayout="double";
+        if(h.imgLayout!=="stackfx")h.imgLayout="auto"; /* 加多少张自动排;叠加版保持叠放 */
         v3AfterImgChange();
         toast("已放进 "+urls.length+" 张照片（已自动压缩），现在共 "+h.imgs.length+" 张。提醒：本地照片复制到公众号带不过去，正式发文请传素材库粘链接，或粘贴后在后台插图。",5600);
         return;
@@ -11148,15 +11162,6 @@ function bindV3(){
     var t=h.imgs[v3ImgIdx+1];h.imgs[v3ImgIdx+1]=h.imgs[v3ImgIdx];h.imgs[v3ImgIdx]=t;v3ImgIdx++;
     v3AfterImgChange();
   });
-  $$("#v3ImgLayout button").forEach(function(b){
-    b.addEventListener("click",function(){
-      var h=v3ImgHolder();if(!h)return;
-      if(h.imgLayout!==b.dataset.imglayout)pushArticleHistory();
-      h.imgLayout=b.dataset.imglayout;v3AfterImgChange();
-      if(["double","triple","grid"].indexOf(h.imgLayout)>=0&&h.imgUniform!==false)
-        toast("多图已自动统一比例对齐（默认 4:3），点图片可在面板里改比例或关掉。");
-    });
-  });
   $("#v3ImgUrlApply").addEventListener("click",function(){
     var h=v3ImgHolder();if(!h)return;ensureImgs(h);
     var url=$("#v3ImgUrl").value.trim();
@@ -11182,6 +11187,12 @@ function bindV3(){
     saveDrafts();
     clearTimeout(v3SyncTimer);
     v3SyncTimer=setTimeout(function(){updatePreview();v3SelectBlock(v3ImgBlockKey())},600);
+  });
+  $("#v3ImgLayoutFx").addEventListener("click",function(e){
+    var b=e.target.closest("[data-imgfx]");var h=v3ImgHolder();if(!b||!h)return;
+    if(h.imgLayout!==b.dataset.imgfx)pushArticleHistory();
+    h.imgLayout=b.dataset.imgfx;v3AfterImgChange();
+    toast(b.dataset.imgfx==="stackfx"?"已换成叠加效果多图版，照片叠放。":"已换回自动排，加多少张自动排好。");
   });
   $("#v3ImgWidth").addEventListener("click",function(e){
     var b=e.target.closest("[data-imgw]");var h=v3ImgHolder();if(!b||!h)return;
@@ -11557,7 +11568,7 @@ function v5RenderBlockStyle(){
     var _it=_gapSel.item,_gg=v57Gap(_it);
     var _kindName=_it.above?"这个装饰的设置":({img:"这张图片的设置",imgs:"这张多图卡的设置",el:"这个元素的设置",comp:"这个组件的设置",text:"这行文字的设置"}[_it.kind]||"这个元素的设置");
     var _actBtn=function(act,label,extra){return '<button class="btn small" data-v57act="'+act+'"'+(extra||"")+'>'+label+'</button>'};
-    var _kindBtns=_it.kind==="imgs"?_actBtn("addimgs","加图")+_actBtn("layout","换排版")+_actBtn("ratio","换比例")
+    var _kindBtns=_it.kind==="imgs"?_actBtn("addimgs","加图")+_actBtn("layout",_it.layout==="stackfx"?"自动排":"叠加效果")+_actBtn("ratio","换比例")
       :_it.kind==="img"?_actBtn("replace","换图")+_actBtn("ratio","换比例")
       :_it.kind==="comp"?_actBtn("edittext","改里面的字")
       :_it.kind==="el"?_actBtn("color","换颜色"):"";
@@ -11798,7 +11809,7 @@ function v5InsertLibraryImage(src){
     toast("已把图库图片加进这一节。");
   }else{
     v3InsertBelow({kind:"image",h:"",body:"",img:src,cap:"",imgs:[{src:src,cap:""}],imgLayout:"single"});
-    toast("已插入图库图片，点图片可以换排版。");
+    toast("已插入图库图片。");
   }
   if(isMobile())closeSheets();
 }
@@ -11822,8 +11833,8 @@ function v5RenderImgStyle(){
     +slider("图片间距","imgGap",0,40,6)
     +slider("不透明度","imgOpacity",10,100,100,"%")
     +'<div class="btnrow" style="margin-top:8px"><button class="btn small" id="v5ImgApplyAll" style="flex:1">把这组设置应用到全部框内图</button></div>'
-    +'<p class="hint" style="margin:4px 0 0">排版方式、比例、高度、宽度、圆角、间距一次套到每个框；每框仍可单独再调。</p>';
-  var multi=["double","triple","grid"].indexOf(h.imgLayout||"single")>=0;
+    +'<p class="hint" style="margin:4px 0 0">比例、高度、宽度、圆角、间距一次套到每个框；每框仍可单独再调。</p>';
+  var multi=(h.imgs||[]).length>1;
   var effR=(h.imgRatio&&h.imgRatio!=="auto")?h.imgRatio:(h.imgRatio==="auto"?"auto":((typeof ACTIVE_DESIGN!=="undefined"&&ACTIVE_DESIGN&&ACTIVE_DESIGN.mag)?(multi?"4/3":"16/9"):(h.imgUniform===false?"auto":(multi?"4/3":"auto"))));
   $$("#v5ImgRatio button").forEach(function(b){
     b.classList.toggle("on",effR===b.dataset.imgratio);
@@ -12596,7 +12607,7 @@ document.addEventListener("DOMContentLoaded",init);
 </style>
 <div class="v3-sheet" id="v57Sheet" role="dialog" aria-label="框内插入">
   <h3 id="v57Title">框内插入</h3>
-  <p class="hint" style="margin:0">插进这一框里面，不写死：放下后点它，右边出设置。想在框里放多张图：选下面「多图卡」，一次多选照片就拼成一张卡（双图/三图/九宫格/堆叠），卡上还能加图、换排版、换比例。也可以把左栏素材直接拖到框上放进来，拖到框边上是插在框外。</p>
+  <p class="hint" style="margin:0">插进这一框里面，不写死：放下后点它，右边出设置。想在框里放多张图：选下面「多图卡」，一次多选照片就拼成一张卡，加多少张自动排好比例大小，卡上还能加图、换比例。也可以把左栏素材直接拖到框上放进来，拖到框边上是插在框外。</p>
   <div class="v57-tabs" id="v57Tabs">
     <button data-v57tab="img">图片</button><button data-v57tab="text">文字行</button>
     <button data-v57tab="deco">小装饰</button><button data-v57tab="mascot">吉祥物</button>
@@ -12829,21 +12840,23 @@ function v57RenderGrid(){
   g.innerHTML="";
   if(v57Tab==="img"){
     btn('<span class="mat-preview"><span class="mat-img-placeholder"><span class="mat-ph-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>上传照片</span></span></span><span class="mat-name">上传图片</span><span class="mat-meta">可多选，插进框里</span>',function(){v57PendingCard=null;v57AddToCard=null;$("#v57File").click()});
-    [["double","多图卡 · 双图并排","一次多选，2 张一排",2],
-     ["triple","多图卡 · 三图并排","一次多选，3 张一排",3],
-     ["grid","多图卡 · 九宫格","一次多选，3×3 宫格",9],
-     ["stack","多图卡 · 上下堆叠","一次多选，上下排",2]].forEach(function(r){
-      var cells="";for(var ci=0;ci<r[3];ci++)cells+='<i style="display:block;background:#cfe3d4;border-radius:3px;height:'+(r[0]==="grid"?13:20)+'px"></i>';
-      var cols=r[0]==="double"?2:(r[0]==="stack"?1:3);
-      btn('<span class="mat-preview"><span style="display:grid;grid-template-columns:repeat('+cols+',1fr);gap:3px;width:64px;margin:0 auto">'+cells+'</span></span>'
-        +'<span class="mat-name">'+r[1]+'</span><span class="mat-meta">'+r[2]+'</span>',function(){
-        v57PendingCard={layout:r[0]};v57AddToCard=null;$("#v57File").click();
-      });
+    btn('<span class="mat-preview"><span style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:64px;margin:0 auto">'
+      +'<i style="display:block;background:#cfe3d4;border-radius:3px;height:13px"></i><i style="display:block;background:#cfe3d4;border-radius:3px;height:13px"></i><i style="display:block;background:#cfe3d4;border-radius:3px;height:13px"></i>'
+      +'<i style="display:block;background:#cfe3d4;border-radius:3px;height:13px"></i><i style="display:block;background:#cfe3d4;border-radius:3px;height:13px"></i><i style="display:block;background:#cfe3d4;border-radius:3px;height:13px"></i></span></span>'
+      +'<span class="mat-name">多图卡 · 自动排</span><span class="mat-meta">一次多选，加多少张自动排好，10张以上自动叠加</span>',function(){
+      v57PendingCard={layout:"auto"};v57AddToCard=null;$("#v57File").click();
+    });
+    btn('<span class="mat-preview"><span style="position:relative;display:block;width:64px;height:34px;margin:0 auto">'
+      +'<i style="position:absolute;left:0;top:4px;width:30px;height:24px;background:#8fc15a;border:2px solid #fff;border-radius:3px;transform:rotate(-6deg)"></i>'
+      +'<i style="position:absolute;left:17px;top:2px;width:30px;height:24px;background:#e07a8b;border:2px solid #fff;border-radius:3px;transform:rotate(3deg)"></i>'
+      +'<i style="position:absolute;left:34px;top:5px;width:30px;height:24px;background:#d9a441;border:2px solid #fff;border-radius:3px;transform:rotate(-3deg)"></i></span></span>'
+      +'<span class="mat-name">叠加效果多图版</span><span class="mat-meta">一次多选，照片叠放，几张都行</span>',function(){
+      v57PendingCard={layout:"stackfx"};v57AddToCard=null;$("#v57File").click();
     });
     btn('<span class="mat-preview"><span style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:64px;margin:0 auto">'
       +'<i style="display:block;border:2px dashed #9db8a6;border-radius:3px;height:16px"></i><i style="display:block;border:2px dashed #9db8a6;border-radius:3px;height:16px"></i><i style="display:block;border:2px dashed #9db8a6;border-radius:3px;height:16px"></i></span></span>'
       +'<span class="mat-name">多图卡 · 先放空卡</span><span class="mat-meta">先占位，之后点「加图」</span>',function(){
-      v57Insert(bk,{kind:"imgs",imgs:[],layout:"grid",ratio:"4/3",w:100,align:"center"});
+      v57Insert(bk,{kind:"imgs",imgs:[],layout:"auto",ratio:"4/3",w:100,align:"center"});
       toast("空多图卡已放进框里，点卡上方「加图」一次多选照片。");
     });
     btn('<span class="mat-preview"><span class="mat-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>粘贴链接</span></span></span><span class="mat-name">图片链接</span><span class="mat-meta">外链图复制能带走</span>',function(){
@@ -12974,10 +12987,9 @@ document.addEventListener("click",function(e){
     else if(act==="wide")f.item.w=clamp((f.item.w||80)+10,10,100);
     else if(act==="narrow")f.item.w=clamp((f.item.w||80)-10,10,100);
     else if(act==="align"){var order=["center","left","right"];f.item.align=order[(order.indexOf(f.item.align||"center")+1)%3];}
-    else if(act==="layout"){var lorder=["double","triple","grid","stack"];
-      var lname={double:"双图并排",triple:"三图并排",grid:"九宫格",stack:"上下堆叠"};
-      f.item.layout=lorder[(lorder.indexOf(f.item.layout||"grid")+1)%lorder.length];
-      toast("多图卡已换成「"+lname[f.item.layout]+"」。");}
+    else if(act==="layout"){
+      f.item.layout=f.item.layout==="stackfx"?"auto":"stackfx";
+      toast(f.item.layout==="stackfx"?"已换成叠加效果多图版，照片叠放。":"已换回自动排，加多少张自动排好。");}
     else if(act==="ratio"){var rorder=["4/3","1/1","3/2","16/9","auto"];
       var curR=(f.item.ratio&&rorder.indexOf(f.item.ratio)>=0)?f.item.ratio:"4/3";
       var nextR=rorder[(rorder.indexOf(curR)+1)%rorder.length];
@@ -13028,12 +13040,12 @@ document.addEventListener("change",function(e){
               pushArticleHistory();
               found.item.imgs=(found.item.imgs||[]).concat(imgs);
               v57Sel={bk:addTo.bk,id:addTo.id};v57Refresh(addTo.bk);
-              toast("已往多图卡里加了 "+imgs.length+" 张，现在共 "+found.item.imgs.length+" 张。右边设置里可换排版/比例。");
+              toast("已往多图卡里加了 "+imgs.length+" 张，现在共 "+found.item.imgs.length+" 张，已自动排好。");
               return;
             }
           }
-          v57Insert(bk,{kind:"imgs",imgs:imgs,layout:(pend&&pend.layout)||"grid",ratio:"4/3",w:100,align:"center"},true);
-          toast("多图卡已放进「"+v57BlockName(bk)+"」里面（"+imgs.length+" 张）。右边设置里点「加图」继续加，「换排版」换双图/三图/九宫格/堆叠，「换比例」统一裁切。",5200);
+          v57Insert(bk,{kind:"imgs",imgs:imgs,layout:(pend&&pend.layout)||"auto",ratio:"4/3",w:100,align:"center"},true);
+          toast("多图卡已放进「"+v57BlockName(bk)+"」里面（"+imgs.length+" 张），已自动排好比例大小。右边设置里点「加图」继续加。",5200);
         });
       });
       return;

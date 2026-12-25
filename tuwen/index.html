@@ -1182,6 +1182,8 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
       <span class="v3-dd-panel" id="ddColor">
         <span class="dd-title" style="display:block">文字颜色</span>
         <span class="dd-row" id="v3Colors"></span>
+        <span class="dd-title" style="display:block;margin-top:8px">自己调色（HEX 可复制粘贴）</span>
+        <span class="dd-row"><input type="color" id="v3ColorPick" value="#333333" aria-label="自己选文字颜色"></span>
       </span>
     </span>
     <span class="v3-dd">
@@ -1195,6 +1197,8 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="v3-hl-btn" data-v3highlight="#bfdbfe" style="background:#bfdbfe" title="蓝色底色">蓝</button>
           <button class="v3-hl-btn none" data-v3highlight="" title="不要底色">无</button>
         </span>
+        <span class="dd-title" style="display:block;margin-top:8px">自己调色（HEX 可复制粘贴）</span>
+        <span class="dd-row"><input type="color" id="v3HlPick" value="#fde68a" aria-label="自己选底色"></span>
         <span class="dd-row" style="margin-top:8px"><button class="v3-tbtn" id="v3ClearHighlight">清除底色</button></span>
       </span>
     </span>
@@ -3759,7 +3763,7 @@ function articleBgCss(a,t,forCopy){
     var _mb=magBg(a,ACTIVE_DESIGN.mag),_mbc=magBgColor(a,ACTIVE_DESIGN.mag);
     if(_mb.image&&!(forCopy&&_mb.image.indexOf("data:")===0)){
       var _fade=( _mb.fade==null?78:clamp(+_mb.fade,0,96))/100;
-      return "background-color:"+_mbc+";background-image:linear-gradient("+hexA(_mbc,_fade)+","+hexA(_mbc,_fade)+"),url('"+_mb.image.replace(/'/g,"%27")+"');background-size:cover;background-position:center top;";
+      return "background-color:"+_mbc+";background-image:linear-gradient("+hexA(_mbc,_fade)+","+hexA(_mbc,_fade)+"),url('"+_mb.image.replace(/'/g,"%27")+"');background-size:100% auto;background-repeat:repeat-y;background-position:center top;";
     }
     return "background:"+_mbc+";";
   }
@@ -3776,7 +3780,7 @@ function articleBgCss(a,t,forCopy){
   if(bg&&bg.type==="image"&&bg.value){
     if(forCopy&&bg.value.indexOf("data:")===0)return "background:"+(bg.color||"#ffffff")+";";
     var fade=(bg.fade==null?82:clamp(+bg.fade,0,96))/100;
-    return "background-color:"+(bg.color||"#ffffff")+";background-image:linear-gradient(rgba(255,255,255,"+fade+"),rgba(255,255,255,"+fade+")),url('"+bg.value.replace(/'/g,"%27")+"');background-size:cover;background-position:center top;";
+    return "background-color:"+(bg.color||"#ffffff")+";background-image:linear-gradient(rgba(255,255,255,"+fade+"),rgba(255,255,255,"+fade+")),url('"+bg.value.replace(/'/g,"%27")+"');background-size:100% auto;background-repeat:repeat-y;background-position:center top;";
   }
   if(bg&&bg.type==="color"&&bg.value)return "background:"+bg.value+";";
   if(_vis&&ACTIVE_DESIGN.vBg)return "background:"+ACTIVE_DESIGN.vBg+";";
@@ -6343,7 +6347,10 @@ function previewScale(){
 function scalePreviewHTML(html,scale){
   if(!scale||scale===1)return html;
   return html.replace(/style="([^"]*)"/g,function(m,css){
-    return 'style="'+css.replace(/([\d.]+)px/g,function(mm,n){
+    /* 只缩放样式数值，url(...) 里的数据不动——背景图 data 里也有「数字+px」，
+       一起缩放会把图片数据改坏，背景图在宽屏预览里直接消失、淡化拖了没反应 */
+    return 'style="'+css.replace(/url\('[^']*'\)|url\("[^"]*"\)|url\([^)]*\)|([\d.]+)px/g,function(mm,n){
+      if(n==null)return mm;
       return (Math.round(parseFloat(n)*scale*10)/10)+"px";
     })+'"';
   });
@@ -10623,11 +10630,12 @@ function renderMagAdjust(){
   var adj=magAdj(article);
   ensureArticleStyles(article);
   var bs=article.baseStyle||{};
-  function slider(label,key,min,max,val,unit){
-    return '<div class="v5-row"><label>'+label+'</label>'
-      +'<input type="range" min="'+min+'" max="'+max+'" value="'+val+'" data-magadj="'+key+'">'
+  function slider(label,key,min,max,val,unit,disabled){
+    return '<div class="v5-row"'+(disabled?' style="opacity:.45"':'')+'><label>'+label+'</label>'
+      +'<input type="range" min="'+min+'" max="'+max+'" value="'+val+'" data-magadj="'+key+'"'+(disabled?' disabled':'')+'>'
       +'<output>'+val+(unit||"px")+'</output></div>';
   }
+  var _bgNow=magBg(article,m),_hasBgImg=!!_bgNow.image;
   function toggle(label,key,val){
     return '<div class="v5-row"><label>'+label+'</label><div class="v3-seg" style="flex:1">'
       +'<button data-magadj-tog="'+key+'" data-v="1" class="'+(val?"on":"")+'">显示</button>'
@@ -10665,9 +10673,14 @@ function renderMagAdjust(){
     +'<div class="sec-title" style="margin-top:14px">模板背景（每套单独记）</div>'
     +'<p class="hint" style="margin-top:0">这套模板的背景色可以换，也可以加背景图；换别的模板不串。本地背景图复制到公众号带不过去，只留底色，要带图请用图片链接。</p>'
     +'<div class="v5-row"><label>背景色</label><input type="color" data-mag-bg-color value="'+magBgColor(article,m)+'">'
-    +'<button class="btn small" id="magBgPick">加背景图</button>'
+    +'<button class="btn small" id="magBgPick">'+(_hasBgImg?"换背景图":"加背景图")+'</button>'
     +'<button class="btn small" id="magBgReset">恢复模板背景</button></div>'
-    +slider("背景图淡化","bgFade",0,96,magBg(article,m).fade==null?78:magBg(article,m).fade,"%")
+    +(_hasBgImg
+      ?'<div class="v5-row" style="align-items:center"><img src="'+esc(_bgNow.image)+'" alt="" style="width:46px;height:34px;object-fit:cover;border-radius:6px;border:1px solid #d8ddd8;flex:none">'
+        +'<span style="flex:1;font-size:12px;line-height:1.5;color:#3f6212">已加背景图，拖下面「背景图淡化」立刻生效：0% 最浓，96% 几乎只剩底色。</span>'
+        +'<button class="btn small" id="magBgRemove">去掉背景图</button></div>'
+      :'<p class="hint" style="margin:2px 0 4px;color:#b42318;font-weight:700">还没加背景图——先点上面「加背景图」选一张图，背景图淡化才会生效。</p>')
+    +slider("背景图淡化","bgFade",0,96,magBg(article,m).fade==null?78:magBg(article,m).fade,"%",!_hasBgImg)
     +'<div class="v5-row"><label>背景图链接</label><input type="text" id="magBgUrl" placeholder="粘贴 https 图片链接" style="flex:1;min-width:0;height:30px" value="'+esc((magBg(article,m).image&&magBg(article,m).image.indexOf("data:")!==0)?magBg(article,m).image:"")+'">'
     +'<button class="btn small" id="magBgUrlApply">用链接</button></div>'
     +'<div class="v5-row"><label>标记主色</label><input type="color" data-mag-marker-color value="'+(magCustom(article).markerColor||m.primary)+'">'
@@ -10722,13 +10735,17 @@ function renderMagAdjust(){
   if(_bgr)_bgr.addEventListener("click",function(){pushArticleHistory();
     var c=magCustom(article);if(c.bgByTemplate)delete c.bgByTemplate[m.id];
     _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast("已恢复这套模板的背景。");});
+  var _bgrm=$("#magBgRemove");
+  if(_bgrm)_bgrm.addEventListener("click",function(){pushArticleHistory();
+    var c=magCustom(article);if(c.bgByTemplate&&c.bgByTemplate[m.id])delete c.bgByTemplate[m.id].image;
+    _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast("背景图已去掉，背景色保留。");});
   var _bgu=$("#magBgUrlApply");
   if(_bgu)_bgu.addEventListener("click",function(){
     var u=($("#magBgUrl").value||"").trim();
     if(u&&!/^https?:\/\//i.test(u)){toast("背景图链接要以 http 开头。");return;}
     pushArticleHistory();var c=magCustom(article);c.bgByTemplate=c.bgByTemplate||{};
     c.bgByTemplate[m.id]=Object.assign({},c.bgByTemplate[m.id],{image:u||null});
-    _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast(u?"背景图已加上。":"背景图已去掉。");});
+    _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast(u?"背景图已加上，拖「背景图淡化」调浓淡。":"背景图已去掉。");});
   var _mc=$("#magAdjustPanel [data-mag-marker-color]");
   if(_mc){_mc.addEventListener("input",function(){magCustom(article).markerColor=_mc.value;updatePreview();});
     _mc.addEventListener("change",function(){pushArticleHistory();saveDrafts();});}
@@ -10750,7 +10767,7 @@ function renderMagAdjust(){
         if(_fileKind==="bgImage"){var c2=magCustom(article);c2.bgByTemplate=c2.bgByTemplate||{};
           c2.bgByTemplate[m.id]=Object.assign({},c2.bgByTemplate[m.id],{image:cv.toDataURL("image/jpeg",.82)});}
         else magCustom(article)[_fileKind]=cv.toDataURL("image/png");
-        _magAdjCache="";updatePreview();saveDrafts();toast("已换图，复制到公众号前记得传素材库。");
+        _magAdjCache="";updatePreview();saveDrafts();renderMagAdjust();toast(_fileKind==="bgImage"?"背景图已加上，拖「背景图淡化」调浓淡（0%最浓）。":"已换图，复制到公众号前记得传素材库。");
       };img.src=rd.result;
     };rd.readAsDataURL(f);
   });
@@ -15027,6 +15044,86 @@ body.mode-article #panel-article .stage-scroll{padding-top:14px}
   var st=document.createElement("style");
   st.textContent="#leftPanel,#rightPanel,.rail{pointer-events:auto!important}";
   document.head.appendChild(st);
+})();
+</script>
+
+<script>
+/* HEX 颜色输入（2026-12-25 用户定）：每个取色器旁加 #ed3e9d 这样的 HEX 输入框+复制按钮，
+   可直接复制粘贴；粘贴 #ed3e9d/ed3e9d/#e3d/rgb(237,62,157) 都认并立刻生效。 */
+(function(){
+  var st=document.createElement("style");
+  st.textContent=".v5-row{flex-wrap:wrap}.hex-wrap{display:inline-flex;gap:4px;align-items:center;vertical-align:middle;margin-left:4px;flex:none}input[type=color]{flex:none}"
+    +".hex-in{flex:0 0 78px!important;width:78px!important;height:30px;padding:2px 6px;border:1px solid #d8ddd8;border-radius:7px;background:#fff;color:#222;font:12px ui-monospace,Menlo,Consolas,monospace}"
+    +".hex-in:focus{outline:2px solid #14532d33;border-color:#14532d}"
+    +".hex-copy{flex:none;height:30px;padding:0 8px;border:1px solid #d8ddd8;border-radius:7px;background:#fff;color:#14532d;font-size:12px;cursor:pointer;white-space:nowrap}"
+    +".hex-copy:active{background:#e8f3ec}";
+  document.head.appendChild(st);
+  function normHex(v){
+    v=String(v||"").trim().toLowerCase();
+    var m=v.match(/^#?([0-9a-f]{6})$/); if(m)return "#"+m[1];
+    m=v.match(/^#?([0-9a-f]{3})$/); if(m)return "#"+m[1].split("").map(function(c){return c+c}).join("");
+    m=v.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/);
+    if(m){var h=function(n){return ("0"+Math.min(255,+n).toString(16)).slice(-2)};return "#"+h(m[1])+h(m[2])+h(m[3]);}
+    return null;
+  }
+  function enhance(inp){
+    if(!inp||inp.dataset.hexDone)return;
+    if(inp.classList.contains("hidden-file"))return;
+    inp.dataset.hexDone="1";
+    var wrap=document.createElement("span");wrap.className="hex-wrap";
+    var hex=document.createElement("input");
+    hex.type="text";hex.className="hex-in";hex.value=(inp.value||"#000000").toLowerCase();
+    hex.setAttribute("aria-label","HEX 颜色值，可复制粘贴，如 #ed3e9d");
+    hex.placeholder="#ed3e9d";hex.spellcheck=false;hex.autocomplete="off";
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="hex-copy";btn.textContent="复制";btn.title="复制这个 HEX 颜色值";
+    wrap.appendChild(hex);wrap.appendChild(btn);
+    if(inp.parentNode)inp.parentNode.insertBefore(wrap,inp.nextSibling);
+    inp.addEventListener("input",function(){if(document.activeElement!==hex)hex.value=(inp.value||"").toLowerCase();});
+    inp.addEventListener("change",function(){hex.value=(inp.value||"").toLowerCase();});
+    hex.addEventListener("click",function(e){e.stopPropagation();});
+    hex.addEventListener("focus",function(){hex.select();});
+    hex.addEventListener("input",function(){
+      var v=normHex(hex.value);if(!v)return;
+      if(inp.value!==v){inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));}
+    });
+    function commit(){
+      var v=normHex(hex.value);
+      if(!v){hex.value=(inp.value||"#000000").toLowerCase();return;}
+      hex.value=v;
+      if(inp.value!==v)inp.value=v;
+      inp.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    hex.addEventListener("change",commit);
+    hex.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();commit();hex.blur();}});
+    btn.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      var v=normHex(hex.value)||(inp.value||"").toLowerCase();hex.value=v;
+      function done(){if(typeof toast==="function")toast("已复制 "+v+"，可以粘贴到别处用。");}
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(v).then(done,function(){hex.select();try{document.execCommand("copy")}catch(_){}done();});
+      }else{hex.select();try{document.execCommand("copy")}catch(_){}done();}
+    });
+  }
+  function scan(root){
+    (root||document).querySelectorAll('input[type="color"]').forEach(enhance);
+  }
+  function bindToolbar(){
+    var cp=document.getElementById("v3ColorPick");
+    if(cp&&!cp.dataset.hexBound){cp.dataset.hexBound="1";
+      cp.addEventListener("change",function(){var col=cp.value;
+        if(typeof v3ApplyStyle==="function")v3ApplyStyle(function(st){st.color=col},{color:col});});}
+    var hp=document.getElementById("v3HlPick");
+    if(hp&&!hp.dataset.hexBound){hp.dataset.hexBound="1";
+      hp.addEventListener("change",function(){var hl=hp.value;
+        if(typeof v3ApplyStyle==="function")v3ApplyStyle(function(st){st.highlight=hl},{background:hl});});}
+  }
+  scan(document);bindToolbar();
+  var pending=false;
+  new MutationObserver(function(){
+    if(pending)return;pending=true;
+    setTimeout(function(){pending=false;scan(document);bindToolbar();},60);
+  }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>

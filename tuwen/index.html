@@ -670,6 +670,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
   #v57Grid .mat-preview-inner{transform:scale(.375)}
 }
 </style>
+<style id="savefix-style">.manual-save-btn{display:inline-flex;align-items:center;gap:5px;background:#1e7d46;color:#fff;border:0;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(30,125,70,.35)}.manual-save-btn:hover{background:#17663a}.manual-save-btn:active{transform:scale(.97)}.manual-save-btn svg{width:15px;height:15px}.topbar .save-state{display:inline!important;font-size:12px;white-space:nowrap;flex:0 0 auto}.save-state.ok{color:#1e7d46;font-weight:600}.save-state.bad{color:#c0392b;font-weight:700}@media (max-width:1520px){.topbar .save-state{display:none!important}}@media (max-width:640px){.topbar .save-state{display:none!important}.manual-save-btn{padding:6px 12px;font-size:13px}}</style>
 </head>
 <body>
 <header class="topbar">
@@ -686,7 +687,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
   </nav>
   <div class="top-right">
     <span class="counts" id="topCounts"></span>
-    <span class="save-state" id="saveState">草稿自动保存</span>
+    <span class="save-state" id="saveState">草稿自动保存</span><button class="manual-save-btn" id="manualSaveBtn" type="button" title="保存现在的文章和封面（Ctrl+S）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>保存</button>
     <button class="top-import-btn" id="topImportBtn" type="button" title="导入设计、草稿或模板" aria-label="打开导入面板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>导入</button>
     <button class="icon-tool" id="undoBtn" title="撤销（Ctrl+Z）" aria-label="撤销" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="icon-tool" id="redoBtn" title="重做（Ctrl+Shift+Z / Ctrl+Y）" aria-label="重做" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -1001,7 +1002,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <button class="btn small" id="v5SaveVersion2">保存一个历史版本</button>
           <div id="v5HistoryList" style="margin-top:8px"></div>
           <div class="sec-title">快捷键</div>
-          <p class="hint">Ctrl+Z 撤销 · Ctrl+Shift+Z 重做 · Ctrl+D 复制这一块 · Ctrl+↑/↓ 上下移块 · Ctrl+F 查找替换 · Ctrl+S 保存版本 · Ctrl+B/I/U 加粗斜体下划线（选中文字时）</p>
+          <p class="hint">Ctrl+Z 撤销 · Ctrl+Shift+Z 重做 · Ctrl+D 复制这一块 · Ctrl+↑/↓ 上下移块 · Ctrl+F 查找替换 · Ctrl+S 保存 · Ctrl+B/I/U 加粗斜体下划线（选中文字时）</p>
           <div class="sec-title">草稿</div>
           <p class="hint">草稿会自动存在这台设备的浏览器里，刷新不丢。换电脑做，就先导出草稿把文件带过去。</p>
           <div class="btnrow">
@@ -7934,23 +7935,180 @@ function buildAssetsUI(){
 
 /* ================= 草稿存储 / 页签 / 初始化 ================= */
 var saveTimer=null;
-function saveDrafts(immediate){
-  var ss=$("#saveState");if(ss)ss.textContent="保存中…";
-  clearTimeout(saveTimer);
-  var write=function(){
-    try{
-      localStorage.setItem("wx-tool-article",JSON.stringify(article));
-      localStorage.setItem("wx-tool-cover",JSON.stringify(cover));
-      localStorage.setItem("wx-tool-todo-warn",todoWarnOn?"1":"0");
-      var d=new Date(),p=function(n){return (n<10?"0":"")+n};
-      if(ss)ss.textContent="已保存 "+p(d.getHours())+":"+p(d.getMinutes());
-      if(typeof v5MaybeSnapshot==="function")v5MaybeSnapshot();
-    }catch(e){if(ss)ss.textContent="本地保存不可用，请导出草稿"}
-  };
-  write(); /* 立即落盘：防抖曾让关太快时最后一步样式没存上、重开回模板 */
+/* ===== 保存按键 + 自动保存（2026-12-25 修）=====
+   根因：历史版本存太多整篇带图，本地空间满后自动保存悄悄失败，重开回旧版。
+   修法：失败自动清旧历史重试；另存 IndexedDB 备用；没存的改动每4秒自动补存。 */
+var _saveFailToastAt=0,_lastSavedHash="",_idbTimer=null,_idbPending=null;
+function _saveHash(a,c){var t=a+"|"+c,h=0;for(var i=0;i<t.length;i+=97)h=(h*31+t.charCodeAt(i))>>>0;return t.length+":"+h}
+function _saveClock(){var d=new Date(),p=function(n){return (n<10?"0":"")+n};
+  return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+function _setSaveState(txt,cls){var ss=$("#saveState");
+  if(ss){ss.textContent=txt;ss.classList.remove("ok","bad");if(cls)ss.classList.add(cls)}
+  var btn=$("#manualSaveBtn");
+  if(btn){
+    if(cls==="ok")btn.textContent="\u2713 "+txt;
+    else if(cls==="bad")btn.textContent="保存失败，点我重试";
+    else btn.textContent="保存";
+    btn.style.background=(cls==="bad")?"#c0392b":"";
+  }}
+function _flushDomEdits(){
+  try{var ae=document.activeElement;
+    if(ae&&ae.closest){var ed=ae.closest("#articlePreview [data-edit]");
+      if(ed&&typeof v3Serialize==="function"&&typeof v3SetField==="function")
+        v3SetField(ed.dataset.edit,v3Serialize(ed));
+      var raw=ae.closest("#articlePreview [data-raw-edit]");
+      if(raw){var sec=article.sections&&article.sections[+raw.dataset.rawEdit];
+        if(sec&&typeof sanitizePastedFrame==="function")sec.rawHtml=sanitizePastedFrame(raw.innerHTML);}}
+  }catch(e){}
 }
+function _pruneForSpace(){
+  /* 空间不够先清最占地方又可丢的：旧历史版本、剪贴板。我的文章/图库/收藏不动。 */
+  var keys=["wx-tool-history-versions-v1","wx-tool-clipboard-v1"];
+  for(var i=0;i<keys.length;i++){
+    try{var list=JSON.parse(localStorage.getItem(keys[i])||"[]");
+      if(Array.isArray(list)&&list.length){
+        list=list.slice(0,Math.floor(list.length/2));
+        if(list.length)localStorage.setItem(keys[i],JSON.stringify(list));
+        else localStorage.removeItem(keys[i]);
+        return true;}
+    }catch(e){try{localStorage.removeItem(keys[i]);return true}catch(e2){}}
+  }
+  return false;
+}
+function _setLocal(key,val){
+  for(var t=0;t<8;t++){
+    try{localStorage.setItem(key,val);return true}
+    catch(e){if(!_pruneForSpace())return false}
+  }
+  return false;
+}
+function _idbOpen(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB)return rej(new Error("no idb"));
+    var rq=indexedDB.open("wx-tool-db",1);
+    rq.onupgradeneeded=function(){rq.result.createObjectStore("kv")};
+    rq.onsuccess=function(){res(rq.result)};
+    rq.onerror=function(){rej(rq.error)};
+  });
+}
+function _idbPut(rec){
+  return _idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var tx=db.transaction("kv","readwrite");
+      tx.objectStore("kv").put(rec,"draft");
+      tx.oncomplete=function(){db.close();res(true)};
+      tx.onerror=function(){db.close();rej(tx.error)};
+    });
+  });
+}
+function _idbGet(){
+  return _idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var rq=db.transaction("kv","readonly").objectStore("kv").get("draft");
+      rq.onsuccess=function(){db.close();res(rq.result||null)};
+      rq.onerror=function(){db.close();rej(rq.error)};
+    });
+  });
+}
+function _idbSaveSoon(rec){
+  _idbPending=rec;clearTimeout(_idbTimer);
+  _idbTimer=setTimeout(function(){
+    var r=_idbPending;_idbPending=null;
+    if(r)_idbPut(r).catch(function(){});
+  },800);
+}
+function saveDrafts(immediate,manual){
+  _flushDomEdits();
+  clearTimeout(saveTimer);
+  var aJson,cJson;
+  try{aJson=JSON.stringify(article);cJson=JSON.stringify(cover)}
+  catch(e){_setSaveState("保存失败，点保存重试","bad");return Promise.resolve(false)}
+  var at=Date.now();
+  var okA=_setLocal("wx-tool-article",aJson);
+  var okC=_setLocal("wx-tool-cover",cJson);
+  try{localStorage.setItem("wx-tool-todo-warn",todoWarnOn?"1":"0")}catch(e){}
+  if(okA){try{localStorage.setItem("wx-tool-saved-at",String(at))}catch(e){}}
+  var rec={at:at,article:aJson,cover:cJson};
+  var finish=function(idbOk){
+    var ok=okA||idbOk;
+    if(ok){
+      _lastSavedHash=_saveHash(aJson,cJson);
+      _setSaveState("已保存 "+_saveClock().slice(0,5),"ok");
+      if(manual)toast("已保存 "+_saveClock()+"，关了重开还是这一版。");
+      if(typeof v5MaybeSnapshot==="function"){try{v5MaybeSnapshot()}catch(e){}}
+    }else{
+      _setSaveState("保存失败！空间不够","bad");
+      if(manual||Date.now()-_saveFailToastAt>15000){
+        _saveFailToastAt=Date.now();
+        toast("保存失败：浏览器空间不够。先删一些历史版本/图库，或导出草稿备份。",5200);
+      }
+    }
+    return ok;
+  };
+  if(manual){
+    clearTimeout(_idbTimer);_idbPending=null;
+    return _idbPut(rec).then(function(){return finish(true)},
+      function(){return finish(false)});
+  }
+  if(okA){_idbSaveSoon(rec);return Promise.resolve(finish(false))}
+  _setSaveState("保存中…","");
+  return _idbPut(rec).then(function(){return finish(true)},
+    function(){return finish(false)});
+}
+function manualSave(){return saveDrafts(true,true)}
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("#manualSaveBtn"))manualSave();
+});
+document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key||"").toLowerCase()==="s"){
+    e.preventDefault();manualSave();
+  }
+},true);
+/* 自动保存补漏：任何改动没走保存的，每4秒查一次自动存；切后台也存 */
+setInterval(function(){
+  try{
+    if(document.hidden)return;
+    var h=_saveHash(JSON.stringify(article),JSON.stringify(cover));
+    if(!_lastSavedHash){
+      var la="",lc="";
+      try{la=localStorage.getItem("wx-tool-article")||"";lc=localStorage.getItem("wx-tool-cover")||""}catch(e){}
+      _lastSavedHash=(la||lc)?_saveHash(la,lc):h;
+    }
+    if(h!==_lastSavedHash)saveDrafts();
+  }catch(e){}
+},4000);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){try{saveDrafts(true)}catch(e){}}
+});
 window.addEventListener("pagehide",function(){try{saveDrafts(true)}catch(e){}});
 window.addEventListener("beforeunload",function(){try{saveDrafts(true)}catch(e){}});
+/* 重开恢复：本地草稿没了/比备用旧时，从 IndexedDB 恢复（没动过才恢复，不冲新改动） */
+setTimeout(function(){
+  _idbGet().then(function(rec){
+    if(!rec||!rec.article)return;
+    var localAt=0;try{localAt=+localStorage.getItem("wx-tool-saved-at")||0}catch(e){}
+    var localA=null;try{localA=localStorage.getItem("wx-tool-article")}catch(e){}
+    if(rec.at<=localAt&&localA)return;
+    var curA="";try{curA=JSON.stringify(article)}catch(e){}
+    if(localA&&curA!==localA)return; /* 打开后已经改过，不覆盖 */
+    if(rec.article===curA)return;
+    try{
+      var pa=JSON.parse(rec.article);
+      if(!pa||!Array.isArray(pa.sections))return;
+      article=ensureArticleStyles(pa);
+      var pc=JSON.parse(rec.cover||"null");
+      if(pc&&Array.isArray(pc.layers))cover=pc;
+    }catch(e){return}
+    [function(){syncArticleForm()},function(){renderThemes()},
+     function(){renderStructs()},function(){if(typeof renderSmartStyleCards==="function")renderSmartStyleCards()},
+     function(){updatePreview()},
+     function(){loadCoverPhoto(function(){syncBgControls();renderCover();renderLayerList();renderSelPanel()})}
+    ].forEach(function(fn){try{fn()}catch(e){}});
+    _setSaveState("已恢复上次保存","ok");
+    toast("已恢复上次保存的文章和封面。");
+    saveDrafts(true);
+  }).catch(function(){});
+},600);
 function loadDrafts(){
   try{
     var a=localStorage.getItem("wx-tool-article");
@@ -11211,7 +11369,8 @@ function v5SaveVersion(manual){
     name:(article.title||"未命名").replace(/<[^>]+>/g,"").slice(0,20),
     time:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()),
     snap:snap});
-  list=list.slice(0,20);
+  list=list.slice(0,8);
+  while(list.length>1&&JSON.stringify(list).length>1200000)list.pop(); /* 历史版本封顶，别吃满保存空间 */
   if(v5Save(V5_HIST_KEY,list)){v5RenderHistory();if(manual)toast("历史版本已保存，在设置里可以恢复。");return true;}
   return false;
 }

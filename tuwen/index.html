@@ -10310,17 +10310,57 @@ function bindV3(){
   preview.addEventListener("paste",function(e){
     var cd=e.clipboardData||window.clipboardData;
     var html=cd?cd.getData("text/html"):"";
-    if(html&&looksLikeFrame(html)&&!e.target.closest("[data-raw-edit]")){
+    var text=cd?cd.getData("text/plain"):"";
+    var ed=e.target.closest("[data-edit]");
+    var raw=e.target.closest("[data-raw-edit]");
+    var sel=window.getSelection();
+    var hasSel=!!(sel&&!sel.isCollapsed&&sel.rangeCount&&sel.toString().length);
+    /* 选中了文字再粘贴：必须覆盖选中字，不能被“粘贴外部框”截走插到下面 */
+    if((ed||raw)&&hasSel){
+      e.preventDefault();
+      if(!text&&html){
+        var tmp=document.createElement("div");tmp.innerHTML=html;
+        text=tmp.innerText||tmp.textContent||"";
+      }
+      if(ed&&(/^(eyebrow|title|subtitle|quote|ending|infoTitle|quoteMark|dividerText)$/.test(ed.dataset.edit)
+        ||/:h$|:cap$|:num$|:titledeco$|:capmark$|:ctitle$|:cicon$|:marker$|:step:\d+$/.test(ed.dataset.edit)
+        ||/^(comp|seccomp|info):/.test(ed.dataset.edit))){
+        text=text.replace(/\s*\r?\n\s*/g," ").trim();
+      }
+      var done=false;
+      try{done=document.execCommand("insertText",false,text);}catch(err){done=false;}
+      if(!done&&sel.rangeCount){
+        var range=sel.getRangeAt(0);
+        range.deleteContents();
+        var node=document.createTextNode(text);
+        range.insertNode(node);
+        range.setStartAfter(node);range.collapse(true);
+        sel.removeAllRanges();sel.addRange(range);
+        (ed||raw).dispatchEvent(new Event("input",{bubbles:true}));
+      }
+      v3SavedRange=null;
+      return;
+    }
+    /* 光标在文字里、粘的只是带样式的文字（不是整框）：按文字插入，不变成框 */
+    var structuralFrame=html&&(/<svg[\s>]/i.test(html)||/<(section|div|table)[\s>]/i.test(html));
+    if(ed&&html&&!structuralFrame){
+      e.preventDefault();
+      if(!text){
+        var tmp2=document.createElement("div");tmp2.innerHTML=html;
+        text=tmp2.innerText||tmp2.textContent||"";
+      }
+      document.execCommand("insertText",false,text);
+      return;
+    }
+    if(html&&looksLikeFrame(html)&&!raw){
       e.preventDefault();
       var blk=e.target.closest("[data-block]");
       if(blk)v3SelectBlock(blk.dataset.block);
       insertPastedFrame(html,"在文章里粘贴");
       return;
     }
-    var ed=e.target.closest("[data-edit]");
     if(!ed)return;
     e.preventDefault();
-    var text=cd?cd.getData("text/plain"):"";
     document.execCommand("insertText",false,text);
   });
   preview.addEventListener("input",function(e){

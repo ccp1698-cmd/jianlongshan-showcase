@@ -8841,6 +8841,7 @@ function v3RefreshToolbar(){
   /* 秀米式常驻：没选中文字/块时样式按钮置灰，在下方加仍可用 */
   var idle=!v3Field&&!v3Block;
   $$("#v3StyleRow button, #v3StyleRow input").forEach(function(el){el.disabled=idle;});
+  ["simpleModeBtn","simpleInsertBtn","simpleSettingsBtn"].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=false;});
   var hint=$("#v3ToolbarHint");
   if(hint)hint.textContent=idle?"点画布文字开始改":(v3Field?"改选中文字的样式":"改这一块");
   var rbi=$("#rightBlockInfo");
@@ -16389,6 +16390,8 @@ body.simple-edit.mode-article .v3-sheet{left:0;right:0;top:auto;width:auto}}
       try{localStorage.setItem("wx-tool-hide-left","1");localStorage.setItem("wx-tool-hide-right","1")}catch(e){}
     }
     if(!simple){
+      document.body.classList.remove("preview-mode");
+      var pvb=document.getElementById("previewModeBtn");if(pvb)pvb.textContent="预览";
       document.body.classList.remove("hide-left","hide-right");
       try{localStorage.setItem("wx-tool-hide-left","0");localStorage.setItem("wx-tool-hide-right","0")}catch(e){}
     }

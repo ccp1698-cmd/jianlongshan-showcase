@@ -3959,6 +3959,8 @@ function buildArticleHTML(a,forCopy){
   var h="";
   function blockWrap(key,inner){
     var bs=(a.blockStyles&&a.blockStyles[key])||null;
+    if(bs&&bs.borderW===0)inner=inner.replace(/border(?:-top|-bottom|-left|-right)?:[^;"]+;/g,"border:none;");
+    if(bs&&bs.noBg)inner=inner.replace(/background:[^;"]+;/g,"background:transparent;");
     var bcss=boxCss(bs);
     if(bcss){
       /* 圆角/边框/背景直接改框本身：合并进最外层卡片的 style（后写覆盖模板值），
@@ -6236,10 +6238,12 @@ function insertComponentBelow(type){
     v3InsertBelow({kind:"comp",compType:type,h:"",body:def.def,img:"",cap:"",
       compTitle:inst.title,compIcon:inst.icon,compMarker:inst.marker,
       imgs:inst.imgs||[],imgLayout:inst.imgLayout||"grid",bodyStyle:{}});
+    toast("组件已加好。设置在右边「这个组件的设置」，去边框点那里。",4200);
     return;
   }
   pushArticleHistory();article.comps.push(inst);
   v3AfterBlockChange("comp:"+(article.comps.length-1));
+  toast("组件已加好。设置在右边「这个组件的设置」，去边框点那里。",4200);
 }
 var TEXT_BLOCKS=[
  {id:"tb-title",project:"general",name:"大标题",prev:"大标题写在这里",pv:"font-size:24px;font-weight:800;text-align:center",
@@ -11317,8 +11321,14 @@ function v5RenderBlockStyle(){
       +'<input type="range" min="'+min+'" max="'+max+'" value="'+v+'" data-v5bs="'+key+'">'
       +'<output>'+v+(unit||"px")+'</output></div>';
   }
-  wrap.innerHTML='<div class="sec-title" style="margin-top:10px">块样式（秀米式）</div>'
-    +'<p class="hint" style="margin:0 0 4px">圆角、边框、背景直接改选中这个框；边框粗细拉到 0 就是去掉框边。</p>'
+  var _isComp=/^(comp|sec):/.test(v3Block);
+  wrap.innerHTML='<div class="sec-title" style="margin-top:10px">'+(_isComp?"这个组件的设置":"这一块的设置")+'</div>'
+    +'<p class="hint" style="margin:0 0 6px">新加的组件就在这里设置：边框、背景、圆角、间距都在下面，点按钮立刻生效。</p>'
+    +'<div class="btnrow" style="margin:0 0 8px">'
+    +'<button class="btn small" id="v5QuickNoBorder" style="border-color:#e0652a;color:#b3541e;font-weight:800">去边框</button>'
+    +'<button class="btn small" id="v5QuickBorder">恢复边框</button>'
+    +'<button class="btn small" id="v5QuickNoBg">无背景</button>'
+    +'<button class="btn small" id="v5QuickNoShadow">无阴影</button></div>'
     +slider("上间距","mt",0,80,0)
     +slider("下间距","mb",0,80,0)
     +slider("内边距","pad",0,60,0)
@@ -11337,6 +11347,15 @@ function v5RenderBlockStyle(){
     +'<option value="lg"'+(bs.shadow==="lg"?" selected":"")+'>明显悬浮</option></select></div>'
     +slider("不透明度","opacity",10,100,100,"%")
     +'<button class="btn small" id="v5BsReset">清除块样式</button>';
+  [["v5QuickNoBorder",function(t){t.borderW=0;var c=(typeof v3CardTarget==="function")?v3CardTarget():null;if(c)c.cardBorderWidth="none";},"边框已去掉。"],
+   ["v5QuickBorder",function(t){delete t.borderW;var c=(typeof v3CardTarget==="function")?v3CardTarget():null;if(c&&c.cardBorderWidth==="none")c.cardBorderWidth=null;},"边框已恢复。"],
+   ["v5QuickNoBg",function(t){t.noBg=1;delete t.bg;var c=(typeof v3CardTarget==="function")?v3CardTarget():null;if(c)c.cardBg="transparent";},"背景已去掉。"],
+   ["v5QuickNoShadow",function(t){t.shadow="";},"阴影已去掉。"]].forEach(function(q){
+    var b=document.getElementById(q[0]);if(!b)return;
+    b.addEventListener("click",function(){var t=v5BlockStyleTarget();if(!t)return;
+      pushArticleHistory();q[1](t);updatePreview();v3SelectBlock(v3Block);saveDrafts();
+      v5BsCache="";v5RenderBlockStyle();toast(q[2]);});
+  });
   $$("#v5BlockStyle [data-v5bs]").forEach(function(input){
     input.addEventListener("input",function(){
       var t=v5BlockStyleTarget();if(!t)return;

@@ -15953,5 +15953,237 @@ document.addEventListener("DOMContentLoaded",function(){setTimeout(paraGapBind,6
 setTimeout(paraGapBind,1200);
 
 </script>
+
+<style id="simpleedit-style">
+/* ===== 简洁编辑（像公众号后台）：单行工具条、文章居中、面板按需开 ===== */
+body.simple-edit.mode-article{--article-preview-bar-h:0px;background:#f5f5f5}
+body.simple-edit.mode-article .workspace{background:#f5f5f5}
+body.simple-edit.mode-article #panel-article .stage-scroll{padding:18px 88px 44px 24px}
+body.simple-edit.mode-article .phone{box-shadow:0 1px 4px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.06);border-radius:2px}
+/* 顶栏只留常用：导入/撤销/重做/保存/复制 */
+body.simple-edit.mode-article #topCounts,
+body.simple-edit.mode-article .top-clear-btn,
+body.simple-edit.mode-article .top-clear-box-btn,
+body.simple-edit.mode-article #previewModeBtn{display:none!important}
+body.simple-edit.mode-article .save-state{font-size:12px;color:#9aa0a6}
+/* 预览提示条、面板收起小箭头藏起来 */
+body.simple-edit.mode-article #articlePreviewBar,
+body.simple-edit.mode-article .panel-collapse{display:none!important}
+/* 工具条只剩一行，像公众号后台 */
+body.simple-edit.mode-article .v3-toolbar{background:#fff;border-bottom:1px solid #e7e7e7;box-shadow:none}
+body.simple-edit.mode-article #v3BlockRow{display:none!important}
+body.simple-edit.mode-article #v3StyleRow{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;scrollbar-width:none;min-height:42px;align-items:center}
+body.simple-edit.mode-article #v3StyleRow::-webkit-scrollbar{display:none}
+body.simple-edit.mode-article .tb-extra{display:none!important}
+body.simple-edit.mode-article .tb-extra.simple-keep{display:inline-block!important}
+body.simple-edit.mode-article .tb-more{display:inline-block!important}
+body.simple-edit.mode-article #v3ToolbarHint{display:none!important}
+/* 画布里不堆按钮：加条/橙色＋/盒子加条全藏，插入走工具条「插入」和段间小＋ */
+body.simple-edit.mode-article #articlePreview .v57-addstrip,
+body.simple-edit.mode-article #articlePreview .v7-add,
+body.simple-edit #v57FloatPlus{display:none!important}
+/* 拖把手/×/子项条：平时看不见，鼠标移上去或选中才出，小而淡 */
+body.simple-edit.mode-article #articlePreview .v3-drag{opacity:0!important;background:rgba(120,130,140,.85);width:20px;left:-24px}
+body.simple-edit.mode-article #articlePreview .v3-block:hover .v3-drag{opacity:.85!important}
+body.simple-edit.mode-article #articlePreview .v3-del{opacity:0!important;pointer-events:none!important;width:22px;height:22px;font-size:13px;background:#9aa0a6;top:-9px;right:-9px}
+body.simple-edit.mode-article #articlePreview .v3-block:hover .v3-del,
+body.simple-edit.mode-article #articlePreview .v3-block.v3-selected .v3-del{opacity:1!important;pointer-events:auto!important}
+body.simple-edit.mode-article #articlePreview .v57-subdel{opacity:0!important}
+body.simple-edit.mode-article #articlePreview .v57-item:hover .v57-subdel{opacity:1!important}
+/* 选中只留一圈淡灰，不蓝框不浅蓝底 */
+body.simple-edit.mode-article #articlePreview .v3-block:hover{box-shadow:0 0 0 1px #e3e6e8}
+body.simple-edit.mode-article #articlePreview .v3-block.v3-selected{box-shadow:0 0 0 1px #c9ced3;background:transparent}
+/* 段间插入小＋：细灰线+小圆钮，不抢眼 */
+body.simple-edit #paraGapPlus .pg-line{background:#d8dde2;opacity:1;height:1px}
+body.simple-edit #paraGapPlus .pg-btn{width:22px;height:22px;line-height:20px;font-size:15px;background:#fff;color:#07c160;border:1px solid #d8dde2;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* 左面板打开时：长说明藏起来，只看素材 */
+body.simple-edit.mode-article #leftPanel .hint{display:none!important}
+body.simple-edit.mode-article #leftPanel .warn{display:block!important}
+/* 右设置打开时：只看当前块设置，长尾巴藏起来（完整模式全回来） */
+body.simple-edit.mode-article #rightArticle .simple-hide{display:none!important}
+body.simple-edit.mode-article #rightArticle .hint{display:none!important}
+body.simple-edit.mode-article #v7Tree{display:none!important}
+body.simple-edit.mode-article #rightArticle .btnrow:has(#v55BaseFormat){display:none!important}
+body.simple-edit.mode-article #v5BlockStyle.flash{outline:none}
+/* 右边上下文设置：点什么出什么，浮在右边不挤文章 */
+body.simple-edit.mode-article #rightPanel{position:fixed;right:14px;top:calc(var(--topbar) + 54px);width:302px;max-height:calc(100dvh - var(--topbar) - 72px);height:auto;border:1px solid #e7e7e7;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.16);z-index:120;background:#fff}
+body.simple-edit.mode-article #leftPanel{position:fixed;left:var(--rail);top:var(--topbar);height:calc(100dvh - var(--topbar));max-height:calc(100dvh - var(--topbar));z-index:110;box-shadow:10px 0 32px rgba(0,0,0,.10)}
+body.simple-edit.mode-article .v3-sheet{left:auto;right:14px;top:calc(var(--topbar) + 54px);bottom:auto;width:320px;max-height:calc(100dvh - var(--topbar) - 72px);overflow-y:auto}
+#simpleRightClose{margin-left:auto;width:30px;height:30px;border:0;background:#f2f3f5;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}
+@media (max-width:860px){body.simple-edit.mode-article #rightPanel{left:0;right:0;top:auto;width:auto;border-radius:16px 16px 0 0}
+body.simple-edit.mode-article #leftPanel{left:0;top:auto;height:auto}
+body.simple-edit.mode-article .v3-sheet{left:0;right:0;top:auto;width:auto}}
+/* 工具条新按钮 */
+#simpleInsertWrap{position:relative;display:inline-block}
+#simpleInsertMenu{display:none;position:fixed;z-index:400;background:#fff;border:1px solid #e7e7e7;border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.16);padding:6px;min-width:168px}
+#simpleInsertMenu.show{display:block}
+#simpleInsertMenu button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:9px 10px;border-radius:7px;font-size:13.5px;cursor:pointer;font-family:inherit;color:#24292f;text-align:left}
+#simpleInsertMenu button:hover{background:#f2f7f3}
+#simpleModeBtn{color:#07c160;font-weight:700}
+@media (max-width:860px){
+  body.simple-edit.mode-article #panel-article .stage-scroll{padding:10px 6px 40px}
+  body.simple-edit.mode-article #v3StyleRow{min-height:40px;flex-wrap:nowrap!important;overflow-x:auto!important}
+  body.simple-edit.mode-article .v3-toolbar{flex-direction:row!important;align-items:center}
+}
+</style>
+<script>
+/* ===== 简洁编辑开关：默认开，像公众号后台；点「完整功能」全回来 ===== */
+(function(){
+  var KEY="wx-tool-simple-edit";
+  function isSimple(){try{return localStorage.getItem(KEY)!=="0"}catch(e){return true}}
+  function $(s){return document.querySelector(s)}
+  var explicitSettings=false;
+
+  /* 段落下拉保留在单行里，其余 tb-extra 进「更多」 */
+  function markKeep(){
+    var para=document.querySelector('[data-dd-btn="ddPara"]');
+    if(para&&para.parentElement)para.parentElement.classList.add("simple-keep");
+  }
+  /* 右栏长尾巴打标记：查找/风格/体检/导出那几段简洁时藏 */
+  function markRightTail(){
+    var body=document.querySelector("#rightArticle .page-body");if(!body)return;
+    var kids=[].slice.call(body.children),hide=false;
+    kids.forEach(function(el){
+      var t=(el.textContent||"").trim();
+      if(el.classList.contains("sec-title")&&/查找|风格选择|排版体检|层级结构/.test(t))hide=true;
+      if(hide)el.classList.add("simple-hide");
+    });
+    var fav=document.getElementById("v5FavBlock"),clip=document.getElementById("v5ClipBlock");
+    [fav,clip].forEach(function(b){if(b&&b.parentElement)b.parentElement.classList.add("simple-hide")});
+    var base=document.getElementById("v5BaseFormat");
+    if(base&&base.parentElement)base.parentElement.classList.add("simple-hide");
+  }
+
+  function buildButtons(){
+    var row=document.getElementById("v3StyleRow");if(!row||document.getElementById("simpleInsertBtn"))return;
+    var wrap=document.createElement("span");wrap.id="simpleInsertWrap";
+    wrap.innerHTML='<button class="v3-tbtn" id="simpleInsertBtn" type="button" title="在光标/选中块下面插入">＋插入▾</button>';
+    var menu=document.createElement("div");menu.id="simpleInsertMenu";
+    menu.innerHTML=
+      '<button type="button" data-simple-ins="image">🖼 图片</button>'+
+      '<button type="button" data-simple-ins="heading">小标题</button>'+
+      '<button type="button" data-simple-ins="para">段落</button>'+
+      '<button type="button" data-simple-ins="comp">组件 / 框</button>'+
+      '<button type="button" data-simple-ins="deco">装饰 / 分割线</button>'+
+      '<button type="button" data-simple-ins="inner">往框里加…</button>';
+    document.body.appendChild(menu);
+    row.appendChild(wrap);
+    var setBtn=document.createElement("button");setBtn.className="v3-tbtn";setBtn.type="button";setBtn.id="simpleSettingsBtn";
+    setBtn.textContent="设置";setBtn.title="当前块的边框、背景、间距";
+    row.appendChild(setBtn);
+    var modeBtn=document.createElement("button");modeBtn.className="v3-tbtn";modeBtn.type="button";modeBtn.id="simpleModeBtn";
+    row.appendChild(modeBtn);
+
+    wrap.querySelector("#simpleInsertBtn").addEventListener("click",function(e){
+      e.stopPropagation();
+      var r=e.currentTarget.getBoundingClientRect();
+      menu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-190))+"px";
+      menu.style.top=(r.bottom+6)+"px";
+      menu.classList.toggle("show");
+    });
+    document.addEventListener("mousedown",function(e){
+      if(!e.target.closest("#simpleInsertMenu,#simpleInsertWrap"))menu.classList.remove("show");
+    },true);
+    menu.addEventListener("click",function(e){
+      var b=e.target.closest("[data-simple-ins]");if(!b)return;
+      menu.classList.remove("show");
+      var k=b.dataset.simpleIns;
+      if(k==="deco"){openLeft("comp");setTimeout(function(){var d=document.getElementById("decoGrid");if(d)d.scrollIntoView({block:"center"})},80);return;}
+      if(k==="inner"){var t=document.querySelector('[data-dd-btn="ddInner"]');if(t)t.click();return;}
+      var t2=document.querySelector('[data-v3add="'+k+'"]');if(t2)t2.click();
+    });
+    setBtn.addEventListener("click",function(){
+      explicitSettings=true;
+      document.body.classList.remove("hide-right");
+      try{localStorage.setItem("wx-tool-hide-right","0")}catch(e){}
+      if(typeof showBlockSettings==="function")showBlockSettings(true);
+      if(typeof openSheet==="function")openSheet("right");
+      setTimeout(function(){explicitSettings=false},400);
+    });
+    modeBtn.addEventListener("click",function(){
+      var next=!isSimple();
+      try{localStorage.setItem(KEY,next?"1":"0")}catch(e){}
+      apply(next,true);
+      if(typeof toast==="function")toast(next?"简洁模式：像公众号后台一样，点字改字、回车换行、工具条插入。":"完整功能全回来了，左右面板和全部入口都在。",3200);
+    });
+  }
+
+  function openLeft(side){
+    document.body.classList.remove("hide-left");
+    try{localStorage.setItem("wx-tool-hide-left","0")}catch(e){}
+    var tab=document.querySelector('.side-tab[data-side="'+side+'"]');if(tab)tab.click();
+  }
+
+  function apply(simple,announce){
+    document.body.classList.toggle("simple-edit",!!simple);
+    var mb=document.getElementById("simpleModeBtn");
+    if(mb)mb.textContent=simple?"完整功能":"简洁模式";
+    var ins=document.getElementById("simpleInsertWrap"),set=document.getElementById("simpleSettingsBtn");
+    if(ins)ins.style.display=simple?"":"none";
+    if(set)set.style.display=simple?"":"none";
+    if(simple&&document.body.classList.contains("mode-article")){
+      document.body.classList.add("hide-left","hide-right");
+      try{localStorage.setItem("wx-tool-hide-left","1");localStorage.setItem("wx-tool-hide-right","1")}catch(e){}
+    }
+    if(!simple){
+      document.body.classList.remove("hide-left","hide-right");
+      try{localStorage.setItem("wx-tool-hide-left","0");localStorage.setItem("wx-tool-hide-right","0")}catch(e){}
+    }
+    var cl=document.getElementById("collapseLeft"),cr=document.getElementById("collapseRight");
+    if(cl)cl.textContent=document.body.classList.contains("hide-left")?"›":"‹";
+    if(cr)cr.textContent=document.body.classList.contains("hide-right")?"‹":"›";
+    if(typeof applyPreviewWidth==="function")setTimeout(applyPreviewWidth,30);
+  }
+
+  function init(){
+    markKeep();markRightTail();buildButtons();
+    /* 点什么右边出什么的设置（showBlockSettings 原逻辑），简洁时只藏长尾巴 */
+    /* 左边图标点开左面板（导入/素材/模板都在那），不点就收着 */
+    document.querySelectorAll("#railArticle .side-tab").forEach(function(tab){
+      tab.addEventListener("click",function(){
+        if(!isSimple())return;
+        document.body.classList.remove("hide-left");
+        try{localStorage.setItem("wx-tool-hide-left","0")}catch(e){}
+        if(typeof applyPreviewWidth==="function")setTimeout(applyPreviewWidth,30);
+      });
+    });
+    /* 切到文章排版时按简洁收面板；封面不动 */
+    document.querySelectorAll(".mode-tab").forEach(function(tab){
+      tab.addEventListener("click",function(){
+        setTimeout(function(){apply(isSimple())},60);
+      });
+    });
+    /* 右栏标题跟点中的东西走 */
+    var head=document.querySelector("#rightArticle .panel-head");
+    if(head&&!document.getElementById("simpleRightClose")){
+      var x=document.createElement("button");x.id="simpleRightClose";x.type="button";x.textContent="×";x.title="关掉设置";
+      head.appendChild(x);
+      x.addEventListener("click",function(){document.body.classList.add("hide-right");try{localStorage.setItem("wx-tool-hide-right","1")}catch(e){}});
+    }
+    document.addEventListener("click",function(e){
+      if(!isSimple()||!document.body.classList.contains("mode-article"))return;
+      var pv=document.getElementById("articlePreview");if(!pv||!pv.contains(e.target))return;
+      var t=e.target, name="这一块的设置";
+      if(t.closest("[data-img],[data-gallery],[data-v7img]"))name="图片设置";
+      else if(t.closest("[data-marker],[data-v57act]"))name="这个元素的设置";
+      else if(t.closest(".v57-item"))name="这个元素的设置";
+      else{
+        var ed=t.closest("[data-edit]");
+        if(ed){var k=ed.dataset.edit;
+          if(k==="title")name="大标题设置";else if(k==="subtitle")name="副标题设置";
+          else if(/:h$/.test(k))name="小标题设置";else if(/:body$/.test(k))name="正文设置";
+          else if(/inner:/.test(k))name="这个元素的设置";}
+        else if(t.closest(".v3-block"))name="这个框的设置";
+      }
+      var h=document.querySelector("#rightArticle .panel-head h2");if(h)h.textContent=name;
+      var info=document.getElementById("rightBlockInfo");if(info)info.textContent="正在设置："+name.replace("设置","")+"。边框、背景、间距都在下面。";
+    },true);
+    apply(isSimple());
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,50)});
+  else setTimeout(init,50);
+})();
+</script>
+
 </body>
 </html>

@@ -10500,10 +10500,10 @@ function exportArticleLongImage(){
   function cleanup(){if(box.parentNode)box.remove();}
   try{inkFixDom(box);}catch(e){}
   /* 去掉编辑痕迹：拖拽把手、×、框内插入条、操作条、本地图提醒、占位提示字 */
-  box.querySelectorAll(".v3-drag,.v3-del,.v3-img-del,.v57-addstrip,.v57-bar,button").forEach(function(e){e.remove();});
+  box.querySelectorAll(".v3-drag,.v3-del,.v3-img-del,.v57-addstrip,.v57-bar,.v57-local-note,button").forEach(function(e){e.remove();});
   box.querySelectorAll("div,p,span").forEach(function(e){
     var tx=(e.textContent||"").trim();
-    if(/^(本地图复制到公众号带不过去|吉祥物是本地图|本地照片复制到公众号)/.test(tx)&&e.children.length===0)e.remove();
+    if(/^(本地图复制|元素图复制|吉祥物是本地图|本地照片复制|本地图片复制)/.test(tx)&&e.children.length===0)e.remove();
     if(/^(点这里上传照片|点这里直接换头图照片|点这里加照片（可多选）|点这里写图注)$/.test(tx)&&e.children.length===0)e.remove();
   });
   box.querySelectorAll("[data-top-restore]").forEach(function(e){e.remove();});

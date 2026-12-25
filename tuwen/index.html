@@ -7845,10 +7845,22 @@ function saveDrafts(immediate){
 function loadDrafts(){
   try{
     var a=localStorage.getItem("wx-tool-article");
-    if(a){var pa=JSON.parse(a);if(pa&&pa.sections)article=ensureArticleStyles(pa)}
+    if(a){var pa=JSON.parse(a);
+      if(pa&&Array.isArray(pa.sections)){
+        pa.sections=pa.sections.filter(function(x){return x&&typeof x==="object"});
+        ["fieldStyles","hiddenFields","magCustom","magAdjust","compOverrides"].forEach(function(k){
+          if(pa[k]!=null&&(typeof pa[k]!=="object"||Array.isArray(pa[k])))delete pa[k];
+        });
+        article=ensureArticleStyles(pa);
+      }}
     todoWarnOn=localStorage.getItem("wx-tool-todo-warn")!=="0";
     var c=localStorage.getItem("wx-tool-cover");
-    if(c){var pc=JSON.parse(c);if(pc&&pc.layers)cover=pc}
+    if(c){var pc=JSON.parse(c);
+      if(pc&&Array.isArray(pc.layers)){
+        pc.layers=pc.layers.filter(function(x){return x&&typeof x==="object"&&typeof x.x==="number"});
+        if(!pc.bg||typeof pc.bg!=="object")pc.bg={type:"preset",presetId:""};
+        cover=pc;
+      }}
     return !!(a||c);
   }catch(e){return false}
 }
@@ -11322,7 +11334,13 @@ function init(){
   $("#footerNote").innerHTML="全部模板、元素、背景均为原创程序绘制，没有版权问题，可放心商用。<br>"+
     "封面 "+COVER_TEMPLATES.length+" 套 · 背景预设 "+BG_PRESETS.length+" 种 · 元素 "+ELEMENTS.length+" 个 · 推文主题 "+THEMES.length+" 套 × 结构 "+STRUCTURES.length+" 种 = "+(THEMES.length*STRUCTURES.length)+" 种组合 · 组件 "+COMPONENTS.length+" 个 · 分割装饰 "+DECOS.length+" 种。<br>"+
     "草稿存在这台设备的浏览器里；换设备请用「导出草稿 / 导出封面工程」。";
-  buildCoverUI();buildArticleUI();buildBeautifyUI();buildAssetsUI();bindV2();bindV3();bindImportDesign();bindDocxImport();bindSmartStyles();bindV4();bindStructConfirm();bindHistoryKeys();bindV5();switchTab("cover");syncUndoBtns();
+  /* 急修：初始化每步隔离，草稿里某个字段异常时只跳过那一步，
+     左右面板的绑定不能被前面一步抛错拖死（曾出现左右点都没反应、只有背景色能变） */
+  [buildCoverUI,buildArticleUI,buildBeautifyUI,buildAssetsUI,bindV2,bindV3,bindImportDesign,bindDocxImport,bindSmartStyles,bindV4,bindStructConfirm,bindHistoryKeys,bindV5].forEach(function(fn){
+    try{fn()}catch(e){console.error("[init]",fn.name,e)}
+  });
+  try{switchTab("cover")}catch(e){console.error("[init] switchTab",e)}
+  try{syncUndoBtns()}catch(e){}
   $$(".tab").forEach(function(tab){
     tab.addEventListener("click",function(){switchTab(tab.dataset.tab)});
   });
@@ -11333,7 +11351,9 @@ function init(){
   loadCoverPhoto(function(){
     syncSizeRow();syncBgControls();renderCover();renderLayerList();renderSelPanel();
   });
-  syncArticleForm();renderThemes();renderStructs();updatePreview();
+  [syncArticleForm,renderThemes,renderStructs,updatePreview].forEach(function(fn){
+    try{fn()}catch(e){console.error("[init]",fn.name,e)}
+  });
   window.addEventListener("resize",fitCoverCanvas);
   demoModes();
 }
@@ -13594,9 +13614,9 @@ function v7RenderTree(){
   }
   var keys=[];
   keys.push("top");
-  article.sections.forEach(function(s,i){keys.push("sec:"+i)});
+  (article.sections||[]).forEach(function(s,i){keys.push("sec:"+i)});
   keys.push("quote","info");
-  article.comps.forEach(function(c,i){keys.push("comp:"+i)});
+  (article.comps||[]).forEach(function(c,i){keys.push("comp:"+i)});
   keys.push("ending");
   keys.forEach(function(k){
     var on=v3Block===k&&!v7Sel&&!v7ColSel;
@@ -14862,7 +14882,7 @@ body.mode-article #panel-article .stage-scroll{padding-top:14px}
     if(el)return el;
     el=document.createElement("div");el.className="v3-sheet";el.id="markerSheet";
     el.setAttribute("role","dialog");el.setAttribute("aria-label","节标记图标");
-    el.innerHTML='<h3>节标记图标</h3>'
+    el.innerHTML='<button type="button" id="markerCloseTop" title="关掉这个面板" style="float:right;width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:18px;font-weight:700;cursor:pointer;line-height:1">×</button><h3>节标记图标</h3>'
       +'<p class="hint" style="margin:0">换这个标记的图标、圆形底形状和颜色，也可以上传一张图片当图标。本地图片复制到公众号带不过去，正式发文传素材库粘链接。</p>'
       +'<label class="fl">改哪几节</label><div class="v3-seg" id="markerScope">'
       +'<button data-mscope="one">只这一节</button><button data-mscope="all">全部节</button></div>'
@@ -14907,7 +14927,7 @@ body.mode-article #panel-article .stage-scroll{padding-top:14px}
       if(bg){apply(function(mc){mc.bg=bg.dataset.mbg;},true);syncPanel();return;}
       var fg=e.target.closest("[data-mfg]");
       if(fg){apply(function(mc){mc.fg=fg.dataset.mfg;},true);syncPanel();return;}
-      if(e.target.id==="markerClose"){v3CloseSheets();return;}
+      if(e.target.id==="markerClose"||e.target.id==="markerCloseTop"){v3CloseSheets();return;}
       if(e.target.id==="markerIconApply"){
         var v=el.querySelector("#markerIconText").value.trim();
         apply(function(mc){mc.icon=v||null;delete mc.img;},true);toast(v?"标记图标已换成「"+v+"」。":"标记图标已恢复序号。");return;}
@@ -14981,6 +15001,32 @@ body.mode-article #panel-article .stage-scroll{padding-top:14px}
     sheet();syncPanel();v3OpenSheet("markerSheet");
   },true);
   window.__openMarkerPanel=function(idx){markerIdx=idx;sheet();syncPanel();v3OpenSheet("markerSheet");};
+})();
+</script>
+<script>
+/* 左右面板失效急修：抽屉面板（标记/图片/组件等）打开时盖住右栏，
+   点左栏或右栏任意处先关抽屉，右栏立刻恢复可点；
+   残留遮罩（弹窗已关遮罩还在）点面板时自动清掉，不再挡点击。 */
+(function(){
+  document.addEventListener("pointerdown",function(e){
+    var t=e.target;
+    if(!t||!t.closest)return;
+    if(t.closest(".v3-sheet"))return;
+    if(t.closest("#leftPanel,#rightPanel,.rail,.topbar")){
+      if(typeof v3CloseSheets==="function")v3CloseSheets();
+      document.querySelectorAll(".struct-confirm-mask.show").forEach(function(m){
+        var dlg=document.querySelector(".struct-confirm.show");
+        if(!dlg)m.classList.remove("show");
+      });
+      document.querySelectorAll("#v73BgMask.show").forEach(function(m){
+        if(!document.querySelector("#v73BgSheet.show,#v73CollageSheet.show"))m.classList.remove("show");
+      });
+    }
+  },true);
+  /* 面板永远可点：防某层样式把 pointer-events 关掉后回不来 */
+  var st=document.createElement("style");
+  st.textContent="#leftPanel,#rightPanel,.rail{pointer-events:auto!important}";
+  document.head.appendChild(st);
 })();
 </script>
 </body>

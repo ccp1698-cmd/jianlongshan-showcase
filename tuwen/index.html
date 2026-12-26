@@ -1793,8 +1793,7 @@ function magNumHTML(m,mn,t,forCopy,idx,sec){
     var micon=(mc.icon!=null&&String(mc.icon)!=="")?String(mc.icon):String(mn||"");
     var mshape=mc.shape||"circle";
     var mradius={circle:"50%",square:"4px",rounded:"14px",stamp:"14px 14px 14px 4px",pill:"999px",diamond:"10px",none:"0"}[mshape]||"50%";
-    if(mc.img){
-      if(forCopy&&String(mc.img).indexOf("data:")===0)return "";
+    if(mc.img&&!(forCopy&&String(mc.img).indexOf("data:")===0)){
       return '<span style="display:inline-block;flex:none;width:50px;height:50px;border-radius:'+mradius+';overflow:hidden;background:'+mbg+';">'
         +'<img src="'+esc(mc.img)+'" alt="标记图标" style="width:50px;height:50px;object-fit:cover;display:block;"></span>';
     }
@@ -3307,6 +3306,7 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
       _mn=("0"+Math.max(_c,1)).slice(-2);}
     /* 每个副标题（节题）上方加按节题意思生成的英文简意，颜色跟模板主色 */
     var _secAbbr=(sec&&sec.abbrCustom!=null)?sec.abbrCustom:((h&&h.trim())?magTitleAbbr(String(h).split("\n")[0].replace(/^\s*(第?[一二三四五六七八九十\d]+[、.．:：)）]\s*)/,"")):"");
+    if(isOldPinyinAbbr(_secAbbr))_secAbbr=(h&&h.trim())?magTitleAbbr(String(h).split("\n")[0].replace(/^\s*(第?[一二三四五六七八九十\d]+[、.．:：)）]\s*)/,"")):"";
     var _markerHidden=v57H(article,"sec:"+idx+":marker"); /* numLabel空=自动序号，不能当删标记 */
     return '<div style="margin:'+(idx===0?2:6)+'px 0 10px;display:flex;align-items:flex-start;gap:14px;">'
       +(_markerHidden?"":'<span'+(forCopy?"":' data-marker="sec:'+idx+'" title="点标记换图标/形状/颜色/图片，或删除"')+' style="cursor:pointer;display:inline-block;flex:none;transform:scale('+(clamp(+(typeof article!=="undefined"?magAdj(article).markerScale:100),40,180)/100)+');transform-origin:top left;">'+magNumHTML(D.mag,_mn,t,forCopy,idx,sec)+'</span>')
@@ -3412,7 +3412,68 @@ function compStyleTransform(html,t,style){
   if(highlightColor(style))wrap+="background:"+highlightColor(style)+";border-radius:8px;";
   return '<section style="'+wrap+'">'+out+'</section>';
 }
+/* ===== 复制到公众号不变样(2026-12-26 用户报导入公众号完全变了) =====
+   微信不收本地图(data:粘过去裂图),以前复制时直接过滤掉,照片全没、头图还变成
+   编辑器占位字「法式红」一起过去。现在本地图在复制版留橙色编号位置框,
+   粘贴后按顺序在框的位置插入图片、插好删框;位置和顺序都不丢。
+   absolute/负边距/transform/aspect-ratio 公众号会剥,复制时先降级成它能吃的样子。 */
+var _wxPhN=0;
+function wxPhNext(){return ++_wxPhN;}
+function wxImgPlaceholder(label){
+  return '<section style="margin:14px 0;border:1.5px dashed #d97706;background:#fff7ed;color:#9a3412;'
+    +'font-size:13px;line-height:1.7;text-align:center;padding:24px 12px;border-radius:10px;">'
+    +esc(label)+'<br><span style="font-size:12px;">粘贴到公众号后，把光标放到这里插入图片，插好删掉这一框</span></section>';
+}
+function wxImgPlaceholderSmall(n){
+  return '<span style="display:block;border:1.5px dashed #d97706;background:#fff7ed;color:#9a3412;'
+    +'font-size:12px;line-height:1.6;text-align:center;padding:26px 2px;border-radius:8px;box-sizing:border-box;">'
+    +'【图 '+n+'】<br>后台插入此图</span>';
+}
+/* 存量草稿旧拼音首字母英文(DNYW · BNGQYS 这种无元音字母串)自动换简意;
+   用户自己改的英文带元音词,不误伤 */
+function isOldPinyinAbbr(v){
+  var toks=String(v||"").trim().split(/[\s·]+/).filter(Boolean);
+  if(!toks.length)return false;
+  return toks.every(function(t){return /^[A-Z]{2,}$/.test(t)&&!/[AEIOU]/.test(t);});
+}
+function wxSafeCopyHTML(html){
+  return String(html||"")
+    .replace(/<img\b[^>]*\bsrc="data:[^"]*"[^>]*>/gi,function(tag){
+      var hm=tag.match(/height:\s*(\d+)px/);
+      if(hm&&+hm[1]<=90)return ""; /* 分割线/徽章/小标记等装饰小图直接去掉,不留框 */
+      return wxImgPlaceholder("【图片位置 "+wxPhNext()+"】在这里插入这张图片");
+    })
+    .replace(/style="([^"]*)"/gi,function(m,st){
+      st=st.replace(/position:\s*(absolute|fixed)\s*;/gi,"position:static;")
+        .replace(/transform:[^;]+;/gi,"")
+        .replace(/aspect-ratio:[^;]+;/gi,"")
+        .replace(/object-fit:[^;]+;/gi,"")
+        .replace(/width:\s*calc\([^)]*\)\s*;/gi,"width:100%;")
+        .replace(/(margin(?:-top|-bottom|-left|-right)?\s*:\s*)([^;]+)(;?)/gi,function(mm,p,v,semi){
+          return p+v.replace(/-\d+(?:\.\d+)?px/g,"0px")+semi;});
+      return 'style="'+st+'"';
+    });
+}
 function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
+  if(forCopy){
+    var _all=(imgs||[]).filter(function(im){return im&&im.src});
+    if(!_all.length)return "";
+    var _gm={grid1:1,grid2:2,grid3:3,grid4:2,grid9:3};
+    var _cols=_gm[layout]||(_all.length<=1?1:(_all.length===2?2:(_all.length===4&&layout!=="polaroid"&&layout!=="collagemag"&&layout!=="stackfx"?2:3)));
+    var _cw=_cols===1?"100%":(_cols===2?"50%":"33.333%");
+    var _wm={full:"100%",lg:"85%",md:"65%",sm:"45%"};
+    var _cells=_all.map(function(im,j){
+      var _local=im.src.indexOf("data:")===0;
+      var _inner=_local?wxImgPlaceholderSmall(wxPhNext())
+        :'<img src="'+esc(im.src)+'" alt="'+esc(im.cap||"配图")+'" style="width:100%;display:block;border-radius:6px;">';
+      var _capTxt=im.cap||(layout==="polaroid"?("No. "+(j+1)):"");
+      var _cap=_capTxt?'<span style="display:block;text-align:center;font-size:12px;line-height:1.6;color:#665544;padding:4px 0 2px;">'+esc(_capTxt)+'</span>':"";
+      var _frame=layout==="polaroid"?'background:#ffffff;padding:6px 6px 2px;border:1px solid #eeeeee;box-sizing:border-box;':"";
+      return '<span style="display:inline-block;width:'+_cw+';box-sizing:border-box;vertical-align:top;padding:3px;">'
+        +'<span style="display:block;'+_frame+'">'+_inner+_cap+'</span></span>';
+    }).join("");
+    return '<p style="margin:14px auto;width:'+(_wm[imgW]||"100%")+';font-size:0;text-align:left;">'+_cells+'</p>';
+  }
   var list=(imgs||[]).filter(function(im){return im&&im.src&&!(forCopy&&im.src.indexOf("data:")===0)});
   if(!list.length)return "";
   var _gridCols={grid1:1,grid2:2,grid3:3,grid4:2,grid9:3}; /* 之前的宫格:单图大图/双图并排/三图并排/四宫格/九宫格,整齐排不叠加 */
@@ -3911,7 +3972,8 @@ function renderComponent(t,inst,forCopy,idx,prefix){
         if(!forCopy)qrBox='<div data-gallery="'+prefix+'" data-imgidx="0" title="点二维码换图" style="cursor:pointer;">'+qrBox+'</div>';
       }else if(!forCopy){
         qrBox='<div data-gallery="'+prefix+'" data-imgidx="0" title="点这里上传公众号二维码图片" style="width:168px;height:168px;margin:0 auto;border:2px dashed '+t.accent+';border-radius:12px;color:'+t.muted+';text-align:center;padding-top:58px;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1.7;">▦<br>点这里上传<br>公众号二维码图片</div>';
-      }else qrBox="";
+      }else if(inst.imgs&&inst.imgs[0]&&inst.imgs[0].src)qrBox=wxImgPlaceholder("【二维码位置】在这里插入公众号二维码图片");
+      else qrBox="";
       out='<section style="margin:24px 0;padding:24px 18px;border-radius:16px;background:'+t.card+';border:1.5px solid '+t.accent+';text-align:center;'+cardCss(inst.style)+'">'
         +'<p style="margin:0 0 14px;font-size:18px;font-weight:800;color:'+t.deep+';">'+CR(lines[0]||"长按识别二维码",0,0)+'</p>'
         +qrBox
@@ -4183,6 +4245,12 @@ function magHeroHTML(a,D,forCopy,pagePad){
   var _heroProj=m.project||(a&&a.scenic)||"";
   var _defSrc=(!src&&PROJECT_HERO_REF[_heroProj])?PROJECT_HERO_REF[_heroProj]:"";
   var showSrc=_defSrc||(src&&!(forCopy&&src.indexOf("data:")===0)?src:"");
+  if(forCopy){
+    var _copySrc=(src&&src.indexOf("data:")!==0)?src:((_defSrc&&_defSrc.indexOf("data:")!==0)?_defSrc:"");
+    if(_copySrc)return '<section style="margin:0 0 18px;"><img src="'+esc(_copySrc)+'" alt="" style="width:100%;display:block;border-radius:8px;"></section>';
+    if(src||_defSrc)return wxImgPlaceholder("【头图位置】在这里插入头图照片");
+    return "";
+  }
   var no=("0"+(D.magIndex+1)).slice(-2);
   var _adj=magAdj(a),_g=clamp(+_adj.heroGrad,0,100)/100,_bgc=magBgColor(a,m);
   var grad=m.project
@@ -4213,6 +4281,7 @@ function magHeroHTML(a,D,forCopy,pagePad){
     +'<div style="position:relative;width:100%;padding-top:'+clamp(+_adj.heroH,40,160)+'%;">'+inner+'</div></section>';
 }
 function buildArticleHTML(a,forCopy){
+  if(forCopy)_wxPhN=0;
   ensureArticleStyles(a);
   var _magLock=(typeof magCurrent==="function")?magCurrent(a):null;
   if(_magLock&&a.themeId!=="mag-"+_magLock.id)a.themeId="mag-"+_magLock.id;
@@ -4273,9 +4342,10 @@ function buildArticleHTML(a,forCopy){
   var _projMag=!!(D.mag&&D.mag.project);
   var _overlap=_madj?(_projMag?_madj.titleOverlapProj:_madj.titleOverlap):0;
   var _onImgShadow=(D.mag&&_madj&&_madj.titleShadow)?('text-shadow:'+(D.mag.dark?'0 1px 14px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.45)':'0 1px 14px rgba(255,255,255,.92),0 0 4px rgba(255,255,255,.95)')+';'):"text-shadow:none;"; /* 阴影默认关，右栏「标题阴影」开 */
-  if(D.mag)head+='<div style="position:relative;margin:-'+(_madj.heroShow?clamp(+_overlap,0,240):0)+'px 0 0;">'; /* 标题块压到头图上面（日常/专属默认160px），压多少右栏可调 */
+  if(D.mag)head+='<div style="position:relative;margin:-'+((!forCopy&&_madj.heroShow)?clamp(+_overlap,0,240):0)+'px 0 0;">'; /* 标题块压到头图上面（日常/专属默认160px），压多少右栏可调 */
   if(D.mag&&_madj.eyeShow&&!v57H(a,"mag:eye")){
     var _eyeTxt=magTxt(a,"eye",magTitleAbbr(a.title));
+    if(isOldPinyinAbbr(_eyeTxt))_eyeTxt=magTitleAbbr(a.title);
     head+='<p'+magEd("eye",forCopy)+' style="margin:0 0 12px;text-align:'+(_projMag?D.titleAlign:"left")+';color:'+D.mag.primary+';font-size:13px;letter-spacing:'+(_eyeTxt.length>24?".14em":_eyeTxt.length>16?".22em":".32em")+';font-weight:700;'+_onImgShadow+magElCss(a,"eye",13)+'">'
       +richText(_eyeTxt,t,forCopy)+'</p>';
   }
@@ -4324,6 +4394,7 @@ function buildArticleHTML(a,forCopy){
     var _heroCursor=forCopy?"":"cursor:pointer;";
     var _heroBg="linear-gradient(150deg,"+t.primary+","+t.deep+")";
     function _heroBox(css,inner){
+      if(forCopy&&!_heroSrc)return wxImgPlaceholder("【头图位置】在这里插入头图照片")+(inner||"");
       var media=_heroSrc?'<img src="'+esc(_heroSrc)+'" alt="" style="width:100%;height:100%;display:block;object-fit:cover;">'
         :(forCopy?'<div style="width:100%;height:100%;background:'+_heroBg+';"></div>'
           :'<div style="width:100%;height:100%;background:'+_heroBg+';display:flex;align-items:center;justify-content:center;"><span style="background:rgba(255,255,255,.92);color:'+t.deep+';font-size:14px;font-weight:700;padding:8px 18px;border-radius:999px;">点这里放头图照片</span></div>');
@@ -4552,7 +4623,7 @@ function buildArticleHTML(a,forCopy){
     }).join("");
     var _mat3=magMat(D.mag);var _fh="";
     var _badgeSrc=magCustom(a).badgeSrc||(_mat3&&_mat3.badge);
-    if(_badgeSrc&&!v57H(a,"mag:badge"))_fh+='<div'+(forCopy?"":' data-mag-el="mag:badge" title="徽章图：×删，右栏「换徽章图」换图"')+' style="text-align:center;margin-top:34px;"><img src="'+_badgeSrc+'" alt="" style="display:inline-block;height:84px;width:auto;max-width:160px;object-fit:contain;border-radius:12px;"></div>'
+    if(_badgeSrc&&!v57H(a,"mag:badge")&&!(forCopy&&String(_badgeSrc).indexOf("data:")===0))_fh+='<div'+(forCopy?"":' data-mag-el="mag:badge" title="徽章图：×删，右栏「换徽章图」换图"')+' style="text-align:center;margin-top:34px;"><img src="'+_badgeSrc+'" alt="" style="display:inline-block;height:84px;width:auto;max-width:160px;object-fit:contain;border-radius:12px;"></div>'
       +(v57H(a,"mag:badgeLabel")?"":'<div style="text-align:center;margin-top:8px;font-size:11px;letter-spacing:.3em;color:'+D.mag.muted+';"><span'+magEd("badgeLabel",forCopy)+' style="'+magElCss(a,"badgeLabel",11)+'">'+richText(magTxt(a,"badgeLabel",(_mat3?_mat3.series+" · 徽章":"徽章")),t,forCopy)+'</span></div>');
     if(D.mag.slogan&&!v57H(a,"mag:slogan"))_fh+='<div'+(forCopy?"":' data-mag-el="mag:slogan" title="口号框：文字点着改，×删整框"')+' style="text-align:center;margin-top:'+(_badgeSrc?'16':'34')+'px;padding:22px 10px;border-radius:14px;background:'+hexA(D.mag.primary,.14)+';border:1px solid '+hexA(D.mag.primary,.35)+';">'
       +'<div'+magEd("slogan",forCopy)+' style="font-size:19px;font-weight:800;letter-spacing:.08em;color:'+D.mag.ink+';'+magElCss(a,"slogan",19)+'">'+richText(magTxt(a,"slogan",D.mag.slogan),t,forCopy)+'</div>'
@@ -7082,7 +7153,7 @@ function copyRich(){
   var html=inkFixedArticleHTML(true);
   var local=localImageCount();
   var doneMsg="复制好了！下一步：打开公众号后台 → 新建图文 → 在正文里粘贴 → 封面图单独上传 → 预览一遍再发。";
-  if(local)doneMsg+=" 注意：有 "+local+" 张本地图没有带过去，粘贴后请在后台对应位置插入图片。";
+  if(local)doneMsg+=" 注意：有 "+local+" 张本地图微信不收、带不过去，粘贴后文章里留了橙色【图片位置】框，按顺序在框的位置插入图片、插好删掉框，头图在【头图位置】框处插入。";
   var todoCount=articleStats().todos;
   if(todoCount)doneMsg+=" 警告：还有 "+todoCount+" 处【待填】没换成真内容，发布前一定要改掉。";
   function fallback(){
@@ -7585,7 +7656,7 @@ function inkFixedArticleHTML(forCopy){
   document.body.appendChild(box);
   try{inkFixDom(box);
     box.querySelectorAll("[data-uc]").forEach(function(e){e.removeAttribute("data-uc");});
-    return box.innerHTML;}finally{box.remove();}
+    return forCopy?wxSafeCopyHTML(box.innerHTML):box.innerHTML;}finally{box.remove();}
 }
 function applySmartTypography(a,project,styleId,opts){
   if(!a)return null;
@@ -13187,7 +13258,8 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
   var margin=align==="left"?"0 auto 0 0":align==="right"?"0 0 0 auto":"0 auto";
   var body="";var pendingNote=0;
   if(it.kind==="img"){
-    if(forCopy&&(!it.src||it.src.indexOf("data:")===0))return "";
+    if(forCopy&&it.src&&it.src.indexOf("data:")===0)return wxImgPlaceholder("【图片位置 "+wxPhNext()+"】在这里插入这张图片");
+    if(forCopy&&!it.src)return "";
     var iRatioOk={"1/1":1,"4/3":1,"3/2":1,"16/9":1,"3/4":1};
     var iEff=(innerImgCount>=2&&it.ratio!=="auto")?(iRatioOk[it.ratio]?it.ratio:"4/3"):(iRatioOk[it.ratio]?it.ratio:null);
     body='<img src="'+esc(it.src||"")+'" alt="" style="width:'+w+'%;max-width:100%;display:block;margin:'+margin+';border-radius:'+(it.round===false?"0":it.above?"12px 12px 0 0":"12px")+';'+(iEff?("aspect-ratio:"+iEff+";object-fit:cover;"):"height:auto;")+'">';
@@ -13208,7 +13280,7 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
         if(it.above)pendingNote=1;else body=body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
     }
   }else if(it.kind==="el"){
-    if(forCopy)return "";
+    if(forCopy)return wxImgPlaceholder("【装饰位置】在这里插入装饰图（"+((elById(it.elId)||{}).name||"元素")+"）");
     var el=elById(it.elId);
     body='<img src="'+v57ElDataURL(it.elId,it.color)+'" alt="'+esc(el.name)+'" style="width:'+w+'%;max-width:100%;height:auto;display:block;margin:'+margin+';">'
       ;
@@ -14753,7 +14825,7 @@ function v7ItemBodyHTML(secIdx,path,it,t,forCopy,depth){
         scenicPlaceholderSVG(t.deep,t.primary,t.accent)+
         '<div style="position:absolute;left:0;right:0;bottom:14px;">'+scenicPlaceholderPill("点这里放照片",t.deep)+'</div></div>';
     }
-    if(forCopy&&it.src.indexOf("data:")===0)return "";
+    if(forCopy&&it.src.indexOf("data:")===0)return wxImgPlaceholder("【图片位置 "+wxPhNext()+"】在这里插入这张图片");
     var ratioOk={"1/1":1,"4/3":1,"3/2":1,"16/9":1,"3/4":1};
     var h='<img src="'+esc(it.src)+'" alt="" data-v7img="'+v7PathStr(secIdx,path)+'" style="width:'+w+
       '%;max-width:100%;display:block;margin:'+margin+';border-radius:'+(it.round===false?"0":"12px")+';'+
@@ -14763,7 +14835,7 @@ function v7ItemBodyHTML(secIdx,path,it,t,forCopy,depth){
     return h;
   }
   if(it.kind==="el"){
-    if(forCopy)return "";
+    if(forCopy)return wxImgPlaceholder("【装饰位置】在这里插入装饰图（"+((elById(it.elId)||{}).name||"元素")+"）");
     var el=elById(it.elId);
     return '<img src="'+v57ElDataURL(it.elId,it.color)+'" alt="'+esc(el.name)+'" style="width:'+w+
       '%;max-width:100%;height:auto;display:block;margin:'+margin+';">'+

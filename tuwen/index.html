@@ -861,6 +861,9 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <p class="hint" id="comboHint"></p>
           <div class="sec-title" style="margin-top:4px">全文基础格式（一次改全篇正文）</div>
           <p class="hint">主流编辑器的「全文文字样式」：正文字号、行距、字距、字色一次铺到全篇，单段想特别改再点那段调。</p>
+          <label class="fl" for="baseGlobalFont" style="margin-top:0">全局字体（选一个，全篇都换）</label>
+          <select id="baseGlobalFont" data-global-font style="width:100%;margin-bottom:10px"></select>
+          <p class="hint" style="margin:-4px 0 10px">标题、正文、节题、金句、框里文字全变成选好的字体，复制到公众号也一样。选「跟随模板」恢复各模板自己的字体；全局开着时单独改某处字体会被全局盖住。</p>
           <div class="grid2">
             <div><label class="fl" for="baseFontSize" style="margin-top:0">正文字号</label>
               <select id="baseFontSize"><option value="">默认 16</option><option value="14">14 小</option><option value="15">15</option><option value="16">16 标准</option><option value="17">17 大</option><option value="18">18 特大</option></select></div>
@@ -2561,6 +2564,10 @@ function ensureCompFields(inst){
 }
 function ensureArticleStyles(a){
   repairArticleMarkup(a);
+  if(a.globalFont===undefined){
+    try{var _gf=localStorage.getItem("wx-tool-global-font");
+        a.globalFont=(_gf&&FONTS[_gf])?_gf:null;}catch(e){a.globalFont=null;}
+  }
   if(a.infoTitle==null)a.infoTitle="实用信息";
   if(a.infoHidden==null)a.infoHidden=false;
   if(a.topHidden==null)a.topHidden=false;
@@ -4328,6 +4335,40 @@ function magHeroHTML(a,D,forCopy,pagePad){
     +(forCopy?"":"cursor:pointer;")+'">'
     +'<div style="position:relative;width:100%;padding-top:'+clamp(+_adj.heroH,40,160)+'%;">'+inner+'</div></section>';
 }
+/* 全局字体(2026-12-26 用户定):选一个,全篇字体都变成选好的 */
+function globalFontKeyOf(a){return (a&&a.globalFont&&FONTS[a.globalFont])?a.globalFont:null;}
+function applyGlobalFontHTML(html,a){
+  var k=globalFontKeyOf(a);if(!k)return html;
+  var stack=FONTS[k].stack;
+  return html.replace(/font-family:[^;"]+;/g,"font-family:"+stack+";")
+             .replace(/font-family="[^"]*"/g,'font-family="'+stack.replace(/'/g,"")+'"');
+}
+function globalFontOptionsHTML(cur){
+  return '<option value=""'+(!cur?" selected":"")+'>跟随模板（不统一）</option>'
+    +Object.keys(FONTS).map(function(k){
+      return '<option value="'+k+'" style="font-family:'+FONTS[k].stack+'"'+(cur===k?" selected":"")+'>'
+        +FONTS[k].name+' · '+FONTS[k].desc+'</option>';
+    }).join("");
+}
+function syncGlobalFontControls(){
+  var cur=(typeof article!=="undefined"&&article)?globalFontKeyOf(article):null;
+  document.querySelectorAll("[data-global-font]").forEach(function(el){
+    if(!el.options.length)el.innerHTML=globalFontOptionsHTML(cur);
+    el.value=cur||"";
+  });
+}
+function setGlobalFont(key){
+  if(typeof article==="undefined"||!article)return;
+  var next=(key&&FONTS[key])?key:null;
+  if(globalFontKeyOf(article)===next){syncGlobalFontControls();return;}
+  pushArticleHistory();
+  article.globalFont=next;
+  try{if(next)localStorage.setItem("wx-tool-global-font",next);
+      else localStorage.removeItem("wx-tool-global-font");}catch(e){}
+  syncGlobalFontControls();updatePreview();saveDrafts();
+  toast(next?("全局字体已换「"+FONTS[next].name+"」，全篇都跟着变了，复制到公众号也一样。")
+            :"已恢复跟随模板，各处用回模板自己的字体。",4200);
+}
 function buildArticleHTML(a,forCopy){
   if(forCopy)_wxPhN=0;
   ensureArticleStyles(a);
@@ -4691,7 +4732,7 @@ function buildArticleHTML(a,forCopy){
   }
   if(_fullBleedHero)h+='</section>';
   h+='</section>';
-  return h;
+  return applyGlobalFontHTML(h,a);
 }
 function dividerHTML(t,kind,forCopy,editKey,a){
   var chars=(a&&a.dividerText!=null)?plainDecorText(a.dividerText):"";
@@ -8234,6 +8275,14 @@ function renderSmartStyleCards(){
         +st.name+'</button>';
     }).join("")
     +'</div></div>';
+  /* 全局字体单独换:选一个全篇都换 */
+  html+='<div style="grid-column:1/-1;margin-top:2px;">'
+    +'<div style="font-size:12px;font-weight:800;color:#33503f;margin-bottom:6px;">全局字体（选一个，全篇都换）</div>'
+    +'<select data-global-font aria-label="全局字体" style="width:100%;height:38px;border:1.5px solid #dde5dd;border-radius:9px;padding:0 10px;font-size:13.5px;color:#24352b;background:#fff;">'
+    +globalFontOptionsHTML((typeof article!=="undefined"&&article)?globalFontKeyOf(article):null)
+    +'</select>'
+    +'<div style="font-size:11.5px;color:#718078;line-height:1.6;margin-top:5px;">标题、正文、节题、金句、框里文字全变成选好的字体，复制到公众号也一样；选「跟随模板」恢复各模板自己的字体。</div>'
+    +'</div>';
   ["docxStyleCards","beautifyStyleCards"].forEach(function(id){
     var el=document.getElementById(id);if(el)el.innerHTML=html;
   });
@@ -10860,6 +10909,7 @@ function bindV4(){
   });
   /* 全文基础格式 */
   function syncBaseControls(){
+    if(typeof syncGlobalFontControls==="function")syncGlobalFontControls();
     var bs=article.baseStyle||{};
     var set=function(id,v){var el=$(id);if(el)el.value=v==null?"":String(v)};
     set("#baseFontSize",bs.fontSize);set("#baseLineHeight",bs.lineHeight);set("#baseLetterSpacing",bs.letterSpacing);
@@ -10886,10 +10936,16 @@ function bindV4(){
   });
   var br=$("#baseStyleReset");
   if(br)br.addEventListener("click",function(){
-    pushArticleHistory();article.baseStyle={};syncBaseControls();updatePreview();saveDrafts();
-    toast("全文已恢复默认格式（16px / 行距1.85）。");
+    pushArticleHistory();article.baseStyle={};article.globalFont=null;
+    try{localStorage.removeItem("wx-tool-global-font");}catch(e){}
+    syncBaseControls();updatePreview();saveDrafts();
+    toast("全文已恢复默认格式（16px / 行距1.85），字体恢复跟随模板。");
   });
   syncBaseControls();
+  document.addEventListener("change",function(e){
+    var gf=e.target.closest&&e.target.closest("[data-global-font]");
+    if(gf)setGlobalFont(gf.value);
+  });
   /* 我的文章 */
   var saveCopy=$("#saveArticleCopy");
   if(saveCopy)saveCopy.addEventListener("click",function(){

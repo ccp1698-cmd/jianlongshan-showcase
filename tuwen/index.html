@@ -837,7 +837,7 @@ html.tw-checking body,html.tw-blocked body{visibility:hidden}
     
     
     <button class="manual-save-btn" id="manualSaveBtn" type="button" title="保存现在的文章和封面（Ctrl+S）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>保存</button>
-    <button class="top-long-btn" id="topLongImageBtn" type="button" title="把整篇文章生成一张长图并下载"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><span>生成长图</span></button>
+    <button class="top-long-btn" id="topLongImageBtn" type="button" title="把整篇文章生成一张4K高清长图（宽2160）并下载"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><span>生成长图</span></button>
     <button class="primary-action" id="primaryAction">导出图片</button>
   </div>
 </header>
@@ -1358,8 +1358,8 @@ html.tw-checking body,html.tw-blocked body{visibility:hidden}
         <button class="btn primary" id="recheck" style="width:100%">重新体检</button>
         <div class="divider-line"></div>
         <button class="btn gold big-action" id="copyRich">复制到公众号</button>
-        <button class="btn" id="exportLongImage" style="width:100%;margin-top:10px">生成长图（整篇存成一张图）</button>
-        <p class="hint">长图就是预览里做好的整篇原样存成一张图（头图、框、照片都在）。适合发朋友圈/小红书或留档。</p>
+        <button class="btn" id="exportLongImage" style="width:100%;margin-top:10px">生成长图（4K高清 · 宽2160）</button>
+        <p class="hint">长图按4K高清导出（宽2160，高按文章长短），就是预览里做好的整篇原样存成一张图（头图、框、照片都在）。文章特别长时会自动降一档，保证能生成。适合发朋友圈/小红书或留档。</p>
         <p class="hint">复制好之后：打开公众号后台 → 新建图文 → 在正文里粘贴 → 封面图单独上传 → 预览一遍再发。</p>
         <div style="display:none"><div id="beautifyPreview"></div></div>
       </div>
@@ -11181,11 +11181,11 @@ function bindV4(){
   /* 生成长图 */
   var longBtn=$("#exportLongImage");
   if(longBtn)longBtn.addEventListener("click",function(){
-    longBtn.disabled=true;longBtn.textContent="正在生成长图…";
+    longBtn.disabled=true;longBtn.textContent="正在生成4K长图，文章长会慢一点…";
     exportArticleLongImage().then(function(){
-      longBtn.disabled=false;longBtn.textContent="生成长图（整篇存成一张图）";
+      longBtn.disabled=false;longBtn.textContent="生成长图（4K高清 · 宽2160）";
     }).catch(function(e){
-      longBtn.disabled=false;longBtn.textContent="生成长图（整篇存成一张图）";
+      longBtn.disabled=false;longBtn.textContent="生成长图（4K高清 · 宽2160）";
       toast("长图生成失败："+e.message+"。可以先复制到公众号再截图，或换个浏览器试。",5200);
     });
   });
@@ -11282,42 +11282,55 @@ function exportArticleLongImage(){
   }).then(function(){
     var H=Math.ceil(box.scrollHeight||box.getBoundingClientRect().height);
     if(!H||H<50)throw new Error("文章是空的，先写点内容再生成长图");
-    var scale=Math.min(3,16000/H);
-    if(scale<0.5)throw new Error("文章太长，长图超过浏览器上限，可以分两篇导出");
+    /* 4K高清：宽2160（竖版4K），高按文章比例；文章特别长时先按高度上限60000收，
+       渲染/导出失败再自动降一档重试，保证能出图，不让用户卡住 */
+    var targetScale=2160/W;
+    var scales=[Math.min(targetScale,60000/H),3,2,1.5].filter(function(v,i,a){
+      return v>=0.5&&a.indexOf(v)===i;});
+    if(!scales.length)throw new Error("文章太长，长图超过浏览器上限，可以分两篇导出");
     var clone=box.cloneNode(true);
     clone.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
     clone.style.cssText="width:"+W+"px;background:#ffffff;margin:0;"
       +"font-family:\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",system-ui,sans-serif;color:#1a2b23;";
     var xhtml=new XMLSerializer().serializeToString(clone);
-    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(W*scale)+'" height="'+Math.round(H*scale)
-      +'" viewBox="0 0 '+W+' '+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'
-      +'<div xmlns="http://www.w3.org/1999/xhtml"><style>*{box-sizing:border-box}img{max-width:100%}</style>'
-      +xhtml+'</div></foreignObject></svg>';
-    var url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); /* 必须 data URL：blob URL 画进 canvas 会被浏览器拦导出 */
-    return new Promise(function(resolve,reject){
-      var im=new Image();
-      im.onload=function(){
-        try{
-          var canvas=document.createElement("canvas");
-          canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
-          var ctx=canvas.getContext("2d");
-          ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
-          ctx.drawImage(im,0,0,canvas.width,canvas.height);
-          cleanup();
-          canvas.toBlob(function(blob){
-            if(!blob){reject(new Error("图片导出被浏览器拦住了"));return;}
-            var a=document.createElement("a");
-            a.href=URL.createObjectURL(blob);
-            a.download=clean(article.title||"推文长图").slice(0,24)+"-长图.png";
-            document.body.appendChild(a);a.click();a.remove();
-            toast("长图已生成并下载，就是你预览里做好的样子。");
-            resolve(blob.size);
-          },"image/png");
-        }catch(err){cleanup();reject(err);}
-      };
-      im.onerror=function(){cleanup();reject(new Error("长图渲染失败"));};
-      im.src=url;
-    });
+    function tryScale(idx){
+      var scale=scales[idx];
+      var outW=Math.round(W*scale),outH=Math.round(H*scale);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+outW+'" height="'+outH
+        +'" viewBox="0 0 '+W+' '+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'
+        +'<div xmlns="http://www.w3.org/1999/xhtml"><style>*{box-sizing:border-box}img{max-width:100%}</style>'
+        +xhtml+'</div></foreignObject></svg>';
+      var url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); /* 必须 data URL：blob URL 画进 canvas 会被浏览器拦导出 */
+      return new Promise(function(resolve,reject){
+        var im=new Image();
+        im.onload=function(){
+          try{
+            var canvas=document.createElement("canvas");
+            canvas.width=outW;canvas.height=outH;
+            var ctx=canvas.getContext("2d");
+            if(!ctx)throw new Error("图片导出被浏览器拦住了");
+            ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(im,0,0,canvas.width,canvas.height);
+            canvas.toBlob(function(blob){
+              if(!blob){reject(new Error("图片导出被浏览器拦住了"));return;}
+              cleanup();
+              var a=document.createElement("a");
+              a.href=URL.createObjectURL(blob);
+              a.download=(clean(article.title).trim().slice(0,24)||"推文长图")+"-4K长图.png";
+              document.body.appendChild(a);a.click();a.remove();
+              toast("4K长图已生成并下载（"+outW+"×"+outH+"），就是你预览里做好的样子。",5200);
+              resolve(blob.size);
+            },"image/png");
+          }catch(err){reject(err);}
+        };
+        im.onerror=function(){reject(new Error("长图渲染失败"));};
+        im.src=url;
+      }).catch(function(e){
+        if(idx+1<scales.length)return tryScale(idx+1);
+        cleanup();throw e;
+      });
+    }
+    return tryScale(0);
   }).catch(function(e){cleanup();throw e;});
 }
 function bindV3(){

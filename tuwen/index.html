@@ -1377,9 +1377,9 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
   </div>
   <label class="fl">多图版式</label>
   <div class="v3-seg" id="v3ImgLayoutFx">
-    <button data-imgfx="auto">自动排</button><button data-imgfx="stackfx">叠加效果多图版</button><button data-imgfx="collagemag">拼贴杂志</button><button data-imgfx="polaroid">拍立得散放</button>
+    <button data-imgfx="grid1">单图大图</button><button data-imgfx="grid2">双图并排</button><button data-imgfx="grid3">三图并排</button><button data-imgfx="grid4">四宫格</button><button data-imgfx="grid9">九宫格</button><button data-imgfx="auto">自动排</button><button data-imgfx="stackfx">叠加效果多图版</button><button data-imgfx="collagemag">拼贴杂志</button><button data-imgfx="polaroid">拍立得散放</button>
   </div>
-  <p class="hint" style="margin:8px 0 0">不用选几格：加多少张自动排好——1张大图、2张并排、3张一排、4张四宫格、5–9张三列、10张以上（30多张也行）自动叠加；想几张就叠放点「叠加效果多图版」；大图压阵字块穿插点「拼贴杂志」；白边胶带手写字点「拍立得散放」。</p>
+  <p class="hint" style="margin:8px 0 0">之前的宫格保留着：单图大图、双图并排、三图并排、四宫格、九宫格，选了就整齐排（18张选九宫格就是三列排下去，不会变叠加）。不想选格点「自动排」：加多少张自动排好——1张大图、2张并排、3张一排、4张四宫格、5–9张三列、10张以上（30多张也行）自动叠加；想几张就叠放点「叠加效果多图版」；大图压阵字块穿插点「拼贴杂志」；白边胶带手写字点「拍立得散放」。</p>
   <label class="fl" for="v3ImgUrl">或填图片链接（传到公众号素材库后的链接）</label>
   <div style="display:flex;gap:8px">
     <input type="url" id="v3ImgUrl" placeholder="把图片链接粘到这里" style="flex:1">
@@ -3338,7 +3338,8 @@ function compStyleTransform(html,t,style){
 function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
   var list=(imgs||[]).filter(function(im){return im&&im.src&&!(forCopy&&im.src.indexOf("data:")===0)});
   if(!list.length)return "";
-  var cols=list.length<=1?1:(list.length===2?2:(list.length===4?2:3)); /* 自动排:不用选几格,加多少张按张数排 */
+  var _gridCols={grid1:1,grid2:2,grid3:3,grid4:2,grid9:3}; /* 之前的宫格:单图大图/双图并排/三图并排/四宫格/九宫格,整齐排不叠加 */
+  var cols=_gridCols[layout]||(list.length<=1?1:(list.length===2?2:(list.length===4?2:3))); /* 自动排:不用选几格,加多少张按张数排 */
   var cellW=cols===1?"100%":(cols===2?"50%":"33.333%");
   var radius=(holder&&holder.imgRadiusPx!=null)?clamp(+holder.imgRadiusPx,0,60)+"px":(round===false?"0":((ACTIVE_DESIGN?ACTIVE_DESIGN.imgRadius:10)+"px"));
   var imgBorder=(holder&&+holder.imgBorderW>0)?("border:"+clamp(+holder.imgBorderW,1,10)+"px solid "+(holder.imgBorderColor||t.primary)+";box-sizing:border-box;"):""; /* v7.13 taste: no glow/shadow frames */
@@ -3441,7 +3442,7 @@ function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
     }
     return '<p style="margin:16px auto;width:'+(wmap[imgW]||"100%")+';font-size:0;text-align:left;background:#f3ead9;padding:20px 10px 24px;border-radius:4px;box-sizing:border-box;">'+_cells2.join("")+'</p>';
   }
-  if(list.length>=10||(layout==="stackfx"&&list.length>=2)){
+  if((list.length>=10&&!_gridCols[layout])||(layout==="stackfx"&&list.length>=2)){
     /* 多图叠加散开版(2026-12-25用户定:排得太整齐了+照片一样要能看到80%的内容):
        大小/比例/角度/上下左右位置每张都不一样,像随手撒开的照片;但只压边——
        横向步进>=相邻两张宽的82%、纵向行步进>=上一行高的84%,每张至少露80%。 */
@@ -4223,7 +4224,7 @@ function buildArticleHTML(a,forCopy){
         var _pat=(compById(sec.compType||"checklist")||{}).pattern;
         if(!_hasText&&!_hasImg&&["gallery","qrcode","blankline","mascot","divider"].indexOf(_pat)<0
           &&String(_pat||"").indexOf("motion-")!==0)return;
-      }else if(!_hasText&&!_hasImg&&!sec.imgHint)return;
+      }else if(!_hasText&&!_hasImg&&!sec.imgHint&&!(kind==="image"&&!forCopy))return; /* 空图片块要显占位框:加进页面看得见、点得着(复制时不带) */
     }
     if(kind==="raw"){
       inner='<section style="margin:16px 0;">'+(forCopy?sec.rawHtml:'<div data-raw-edit="'+i+'" contenteditable="true" title="外部粘贴的框：点文字直接改，整框可拖动排序、点 × 删除" style="outline:none;">'+sec.rawHtml+'</div>')+'</section>';
@@ -9325,7 +9326,7 @@ function v3RefreshImageSheet(){
   $("#v3ImgThumbs").innerHTML=h.imgs.map(function(im,j){
     return '<button type="button" data-imgthumb="'+j+'" class="'+(j===v3ImgIdx?"on":"")+'" title="选第 '+(j+1)+' 张"><img src="'+esc(im.src)+'" alt=""><span class="n">'+(j+1)+'</span></button>';
   }).join("");
-  $$("#v3ImgLayoutFx button").forEach(function(b){b.classList.toggle("on",(["stackfx","collagemag","polaroid"].indexOf(h.imgLayout)>=0?h.imgLayout:"auto")===b.dataset.imgfx)});
+  $$("#v3ImgLayoutFx button").forEach(function(b){b.classList.toggle("on",(["grid1","grid2","grid3","grid4","grid9","stackfx","collagemag","polaroid"].indexOf(h.imgLayout)>=0?h.imgLayout:"auto")===b.dataset.imgfx)});
   $$("#v3ImgWidth button").forEach(function(b){b.classList.toggle("on",(h.imgW||"full")===b.dataset.imgw)});
   $$("#v3ImgRound button").forEach(function(b){b.classList.toggle("on",(h.imgRound!==false)===(b.dataset.imground==="1"))});
   if(typeof v5RenderImgStyle==="function")v5RenderImgStyle();
@@ -11242,7 +11243,7 @@ function bindV3(){
           urls.forEach(function(u){h.imgs.push({src:u,cap:""})});
           if(prevCount===0)v3ImgIdx=0;
         }
-        if(["stackfx","collagemag","polaroid"].indexOf(h.imgLayout)<0)h.imgLayout="auto"; /* 加多少张自动排;选过的多图版式保持 */
+        if(["grid1","grid2","grid3","grid4","grid9","stackfx","collagemag","polaroid"].indexOf(h.imgLayout)<0)h.imgLayout="auto"; /* 加多少张自动排;选过的宫格/多图版式保持 */
         v3AfterImgChange();
         toast("已放进 "+urls.length+" 张照片（已自动压缩），现在共 "+h.imgs.length+" 张。提醒：本地照片复制到公众号带不过去，正式发文请传素材库粘链接，或粘贴后在后台插图。",5600);
         return;
@@ -11304,7 +11305,7 @@ function bindV3(){
     var b=e.target.closest("[data-imgfx]");var h=v3ImgHolder();if(!b||!h)return;
     if(h.imgLayout!==b.dataset.imgfx)pushArticleHistory();
     h.imgLayout=b.dataset.imgfx;v3AfterImgChange();
-    toast({stackfx:"已换成叠加效果多图版，照片叠放。",collagemag:"已换成拼贴杂志，大图压阵、字块穿插。",polaroid:"已换成拍立得散放，白边胶带手写字。"}[b.dataset.imgfx]||"已换回自动排，加多少张自动排好。");
+    toast({grid1:"已换成单图大图，一张一张大图排。",grid2:"已换成双图并排，两列整齐排。",grid3:"已换成三图并排，三列整齐排。",grid4:"已换成四宫格，两列整齐排。",grid9:"已换成九宫格，三列整齐排，多少张都这样排下去。",stackfx:"已换成叠加效果多图版，照片叠放。",collagemag:"已换成拼贴杂志，大图压阵、字块穿插。",polaroid:"已换成拍立得散放，白边胶带手写字。"}[b.dataset.imgfx]||"已换回自动排，加多少张自动排好。");
   });
   $("#v3ImgWidth").addEventListener("click",function(e){
     var b=e.target.closest("[data-imgw]");var h=v3ImgHolder();if(!b||!h)return;
@@ -11680,7 +11681,7 @@ function v5RenderBlockStyle(){
     var _it=_gapSel.item,_gg=v57Gap(_it);
     var _kindName=_it.above?"这个装饰的设置":({img:"这张图片的设置",imgs:"这张多图卡的设置",el:"这个元素的设置",comp:"这个组件的设置",text:"这行文字的设置"}[_it.kind]||"这个元素的设置");
     var _actBtn=function(act,label,extra){return '<button class="btn small" data-v57act="'+act+'"'+(extra||"")+'>'+label+'</button>'};
-    var _layoutBtn=function(v,label){var on=(_it.layout||"auto")===v||(v==="auto"&&["stackfx","collagemag","polaroid"].indexOf(_it.layout)<0);return '<button class="btn small" data-v57act="layout:'+v+'" style="'+(on?"background:#14532d;color:#fff;border-color:#14532d;font-weight:800":"")+'">'+label+'</button>'};
+    var _layoutBtn=function(v,label){var on=(_it.layout||"auto")===v||(v==="auto"&&["grid1","grid2","grid3","grid4","grid9","stackfx","collagemag","polaroid"].indexOf(_it.layout)<0);return '<button class="btn small" data-v57act="layout:'+v+'" style="'+(on?"background:#14532d;color:#fff;border-color:#14532d;font-weight:800":"")+'">'+label+'</button>'};
     var _kindBtns=_it.kind==="imgs"?_actBtn("addimgs","加图")+_actBtn("ratio","换比例")
       :_it.kind==="img"?_actBtn("replace","换图")+_actBtn("ratio","换比例")
       :_it.kind==="comp"?_actBtn("edittext","改里面的字")
@@ -11690,7 +11691,7 @@ function v5RenderBlockStyle(){
       +'<p class="hint" style="margin:0 0 6px">点中它，设置都在右边这里，和别的设置面板一样。大小、间距、位置拖滑杆，点完立刻生效。</p>'
       +'<div class="btnrow" style="margin:0 0 8px">'+_actBtn("up","↑ 上移")+_actBtn("down","↓ 下移")+_kindBtns
       +'<button class="btn small danger" data-v57act="del" style="color:var(--red)">删除</button></div>'
-      +(_it.kind==="imgs"?'<div class="v5-row"><label>多图版式</label><span class="btnrow" style="margin:0;flex-wrap:wrap">'+_layoutBtn("auto","自动排")+_layoutBtn("stackfx","叠加效果")+_layoutBtn("collagemag","拼贴杂志")+_layoutBtn("polaroid","拍立得散放")+'</span></div>':"")
+      +(_it.kind==="imgs"?'<div class="v5-row"><label>多图版式</label><span class="btnrow" style="margin:0;flex-wrap:wrap">'+_layoutBtn("grid1","单图大图")+_layoutBtn("grid2","双图并排")+_layoutBtn("grid3","三图并排")+_layoutBtn("grid4","四宫格")+_layoutBtn("grid9","九宫格")+_layoutBtn("auto","自动排")+_layoutBtn("stackfx","叠加效果")+_layoutBtn("collagemag","拼贴杂志")+_layoutBtn("polaroid","拍立得散放")+'</span></div>':"")
       +'<div class="v5-row"><label>大小</label><input type="range" min="10" max="100" step="1" value="'+clamp(_it.w||80,10,100)+'" data-v57size="w"><output>'+clamp(_it.w||80,10,100)+'%</output></div>'
       +'<div class="v5-row"><label>对齐</label><span class="btnrow" style="margin:0">'+_alignBtn("left","靠左")+_alignBtn("center","居中")+_alignBtn("right","靠右")+'</span></div>'
       +'<div class="v5-row"><label>上间距</label><input type="range" min="0" max="120" value="'+_gg.mt+'" data-v57gap="mt"><output>'+_gg.mt+'px</output></div>'
@@ -12960,6 +12961,13 @@ function v57RenderGrid(){
       +'<span class="mat-name">多图卡 · 自动排</span><span class="mat-meta">一次多选，加多少张自动排好，10张以上自动叠加</span>',function(){
       v57PendingCard={layout:"auto"};v57AddToCard=null;$("#v57File").click();
     });
+    btn('<span class="mat-preview"><span style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:64px;margin:0 auto">'
+      +'<i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i><i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i><i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i>'
+      +'<i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i><i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i><i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i>'
+      +'<i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i><i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i><i style="display:block;background:#2e8b74;border-radius:3px;height:13px"></i></span></span>'
+      +'<span class="mat-name">多图卡 · 九宫格</span><span class="mat-meta">之前的宫格，三列整齐排，多少张都行</span>',function(){
+      v57PendingCard={layout:"grid9"};v57AddToCard=null;$("#v57File").click();
+    });
     btn('<span class="mat-preview"><span style="position:relative;display:block;width:64px;height:34px;margin:0 auto">'
       +'<i style="position:absolute;left:0;top:4px;width:30px;height:24px;background:#8fc15a;border:2px solid #fff;border-radius:3px;transform:rotate(-6deg)"></i>'
       +'<i style="position:absolute;left:17px;top:2px;width:30px;height:24px;background:#e07a8b;border:2px solid #fff;border-radius:3px;transform:rotate(3deg)"></i>'
@@ -13116,7 +13124,7 @@ document.addEventListener("click",function(e){
     else if(act==="align"){var order=["center","left","right"];f.item.align=order[(order.indexOf(f.item.align||"center")+1)%3];}
     else if(act==="layout"||act.indexOf("layout:")===0){
       f.item.layout=act==="layout"?(f.item.layout==="stackfx"?"auto":"stackfx"):act.slice(7);
-      toast({stackfx:"已换成叠加效果多图版，照片叠放。",collagemag:"已换成拼贴杂志，大图压阵、字块穿插。",polaroid:"已换成拍立得散放，白边胶带手写字。"}[f.item.layout]||"已换回自动排，加多少张自动排好。");}
+      toast({grid1:"已换成单图大图，一张一张大图排。",grid2:"已换成双图并排，两列整齐排。",grid3:"已换成三图并排，三列整齐排。",grid4:"已换成四宫格，两列整齐排。",grid9:"已换成九宫格，三列整齐排，多少张都这样排下去。",stackfx:"已换成叠加效果多图版，照片叠放。",collagemag:"已换成拼贴杂志，大图压阵、字块穿插。",polaroid:"已换成拍立得散放，白边胶带手写字。"}[f.item.layout]||"已换回自动排，加多少张自动排好。");}
     else if(act==="ratio"){var rorder=["4/3","1/1","3/2","16/9","auto"];
       var curR=(f.item.ratio&&rorder.indexOf(f.item.ratio)>=0)?f.item.ratio:"4/3";
       var nextR=rorder[(rorder.indexOf(curR)+1)%rorder.length];

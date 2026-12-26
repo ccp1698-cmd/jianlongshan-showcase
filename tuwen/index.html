@@ -700,6 +700,118 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
 @media (max-width:860px){.top-long-btn{padding:7px 13px;font-size:14px}}
 @media (max-width:640px){.top-long-btn{padding:6px 10px;font-size:13.5px;min-height:38px}#undoBtn,#redoBtn{display:none!important}}
 </style>
+
+<style id="killswitch-style">
+html.tw-checking body,html.tw-blocked body{visibility:hidden}
+#twSwitchOverlay{visibility:visible;position:fixed;inset:0;z-index:2147483647;background:#0a2e1f;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+#twSwitchOverlay .tw-card{max-width:440px;width:100%;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:36px 28px;box-sizing:border-box}
+#twSwitchOverlay h1{font-size:26px;margin:0 0 14px;font-weight:700;letter-spacing:.04em}
+#twSwitchOverlay p{font-size:15px;line-height:1.8;margin:0 0 10px;color:#dcebe2}
+#twSwitchOverlay .tw-note{font-size:13px;color:#a9c4b4}
+#twSwitchOverlay button{margin-top:18px;background:#e86a2a;color:#fff;border:0;border-radius:999px;padding:11px 28px;font-size:15px;font-weight:700;cursor:pointer}
+#twSwitchOverlay .tw-owner{display:block;margin:22px auto 0;background:none;border:0;color:#7fa08d;font-size:12px;cursor:pointer;text-decoration:underline;padding:4px}
+</style>
+<script id="killswitch-script">
+(function(){
+  "use strict";
+  var SWITCH_URL="https://jianlongshan.pvf.cc/tuwen/switch.js";
+  var STATE_KEY="tw-switch-state",OWNER_KEY="tw-switch-owner";
+  var OWNER_HASH="71f56d05",LEASE_MS=7*24*3600*1000,CHECK_MS=60000,TIMEOUT_MS=4000;
+  var root=document.documentElement,overlay=null,blocked=false,checking=false,decided=false;
+  function hashCode(s){var x=5381;for(var i=0;i<2000;i++){for(var j=0;j<s.length;j++){x=((x*33)^s.charCodeAt(j))>>>0;}x=((x*33)^(i&255))>>>0;}var h=x.toString(16);while(h.length<8)h="0"+h;return h;}
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  function readState(){try{return JSON.parse(store(STATE_KEY)||"null")||{};}catch(e){return{};}}
+  function saveState(patch){var s=readState();for(var k in patch)s[k]=patch[k];store(STATE_KEY,JSON.stringify(s));return s;}
+  function isOwner(){return store(OWNER_KEY)===OWNER_HASH;}
+  try{
+    var m=/[?&]owner=([^&]+)/.exec(location.search||"");
+    if(m&&hashCode(decodeURIComponent(m[1]).trim().toUpperCase())===OWNER_HASH){
+      store(OWNER_KEY,OWNER_HASH);
+      try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
+    }
+  }catch(e){}
+  if(isOwner()){window.__twSwitchCheck=function(){};return;}
+  root.classList.add("tw-checking");
+  function ensureOverlay(){
+    if(overlay||!document.body)return overlay;
+    overlay=document.createElement("div");overlay.id="twSwitchOverlay";
+    overlay.innerHTML='<div class="tw-card"><h1 id="twSwitchTitle">正在打开…</h1>'
+      +'<p id="twSwitchMsg">正在确认工具状态，请稍等。</p>'
+      +'<p class="tw-note" id="twSwitchNote"></p>'
+      +'<button type="button" id="twSwitchRetry" style="display:none">重新确认</button>'
+      +'<button type="button" class="tw-owner" id="twSwitchOwner">管理员</button></div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector("#twSwitchRetry").addEventListener("click",function(){check(true);});
+    overlay.querySelector("#twSwitchOwner").addEventListener("click",function(){
+      var code=window.prompt("请输入管理员码");
+      if(code===null)return;
+      if(hashCode(String(code).trim().toUpperCase())===OWNER_HASH){
+        store(OWNER_KEY,OWNER_HASH);unblock();
+      }else{window.alert("管理员码不对。");}
+    });
+    return overlay;
+  }
+  function showOverlay(title,msg,note,retry){
+    ensureOverlay();if(!overlay)return;
+    overlay.style.display="flex";
+    overlay.querySelector("#twSwitchTitle").textContent=title;
+    overlay.querySelector("#twSwitchMsg").textContent=msg;
+    overlay.querySelector("#twSwitchNote").textContent=note||"";
+    overlay.querySelector("#twSwitchRetry").style.display=retry?"inline-block":"none";
+  }
+  function block(title,msg){
+    blocked=true;decided=true;
+    root.classList.remove("tw-checking");root.classList.add("tw-blocked");
+    showOverlay(title,msg,"你的草稿还存在这台电脑里，没有被删。恢复后刷新或等约1分钟，就能继续用。",true);
+  }
+  function unblock(){
+    blocked=false;decided=true;
+    root.classList.remove("tw-checking");root.classList.remove("tw-blocked");
+    if(overlay)overlay.style.display="none";
+  }
+  function offlineDecision(){
+    var s=readState();
+    if(s.enabled===false){block("工具已停用",s.message||"本工具已停用。");return;}
+    if(s.lastOk&&(Date.now()-s.lastOk)<LEASE_MS){unblock();return;}
+    block("需要联网确认一次","这台电脑已经超过7天没有联网确认工具状态。请连上网后点「重新确认」。");
+  }
+  function check(manual){
+    if(checking||isOwner())return;checking=true;
+    if(!decided)showOverlay("正在打开…","正在确认工具状态，请稍等。","",false);
+    var done=false;
+    var sc=document.createElement("script");sc.async=true;
+    var timer=setTimeout(function(){finish(false);},TIMEOUT_MS);
+    function finish(ok){
+      if(done)return;done=true;clearTimeout(timer);checking=false;
+      try{sc.remove();}catch(e){}
+      if(!ok){offlineDecision();return;}
+      var cfg=window.__TW_SWITCH||{};
+      if(cfg.enabled===false){
+        var msg=(typeof cfg.message==="string"&&cfg.message)?cfg.message:"本工具已停用。";
+        saveState({enabled:false,message:msg,checkedAt:Date.now()});
+        block("工具已停用",msg);
+      }else{
+        saveState({enabled:true,message:"",lastOk:Date.now(),checkedAt:Date.now()});
+        unblock();
+      }
+    }
+    sc.onload=function(){finish(true);};
+    sc.onerror=function(){finish(false);};
+    sc.src=SWITCH_URL+"?_t="+Date.now();
+    (document.head||root).appendChild(sc);
+  }
+  window.__twSwitchCheck=function(){check(true);};
+  function start(){
+    ensureOverlay();check(false);
+    setInterval(function(){check(false);},CHECK_MS);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)check(false);});
+    /* 兜底:任何意外卡住,6秒后按离线规则决定,不无限白屏 */
+    setTimeout(function(){if(!decided)offlineDecision();},6000);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
+  else start();
+})();
+</script>
 </head>
 <body>
 <header class="topbar">

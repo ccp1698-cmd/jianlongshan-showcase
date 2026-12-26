@@ -494,7 +494,9 @@ body.v3-toolbar-on .phone-screen{padding-top:96px}
 #railArticle .side-tab[data-side="image"]{order:4}
 #railArticle .side-tab[data-side="theme"]{order:5}
 #railArticle .side-tab[data-side="struct"]{order:6}
-#railArticle .side-tab[data-side="settings"]{order:7}
+#railArticle .side-tab[data-side="headtpl"]{order:7}
+#railArticle .side-tab[data-side="contenttpl"]{order:8}
+#railArticle .side-tab[data-side="settings"]{order:9}
 .rail-btn.on{background:#e8f1fb;color:#1d6fb8;box-shadow:inset 2.5px 0 0 #2b7cd3}
 .left-panel{background:#fbfbfc}
 .panel-head h2{font-size:14.5px}
@@ -742,6 +744,8 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
       <button class="rail-btn side-tab on" data-side="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>文字素材</button>
       <button class="rail-btn side-tab" data-side="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2.5a3.5 3.5 0 0 0 3.5-3.5"/></svg>主题色</button>
       <button class="rail-btn side-tab" data-side="struct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>图文模板</button>
+      <button class="rail-btn side-tab" data-side="headtpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="11" rx="2"/><circle cx="8.5" cy="8" r="1.5"/><path d="m21 14-5-5-7 7"/><path d="M4 18h16M4 21h10"/></svg>头图模板</button>
+      <button class="rail-btn side-tab" data-side="contenttpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>内容模板</button>
       <button class="rail-btn side-tab" data-side="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>布局组件</button>
       <button class="rail-btn side-tab" data-side="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>我的图库</button>
       <button class="rail-btn side-tab" data-side="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>导入</button>
@@ -902,6 +906,34 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <div class="struct-grid" id="structGrid"></div>
           <div class="sec-title">我的模板</div>
           <div id="myTemplatesStruct"><p class="hint">还没有。导入设计或排好一版后，在「导入」里存为我的模板。</p></div>
+        </div>
+      </div>
+      <div class="side-page" id="side-headtpl">
+        <div class="panel-head"><h2>头图模板</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint">点一个就换文章开头的样子，标题、副标题、头图照片都不丢；换好点头图就能换自己的照片。点「跟随主题」恢复原来跟模板走的样子。</p>
+          <div class="struct-grid">
+            <button class="btn" data-headtpl="default" style="text-align:left">跟随主题<span class="mat-meta" style="display:block">恢复原来跟模板走的头图</span></button>
+            <button class="btn" data-headtpl="hero-title" style="text-align:left">大图在上 · 标题在下<span class="mat-meta" style="display:block">满宽头图，下面大标题</span></button>
+            <button class="btn" data-headtpl="title-hero" style="text-align:left">标题在上 · 大图在下<span class="mat-meta" style="display:block">先看标题，再看大图</span></button>
+            <button class="btn" data-headtpl="overlay" style="text-align:left">标题压大图<span class="mat-meta" style="display:block">标题压在头图下部</span></button>
+            <button class="btn" data-headtpl="center" style="text-align:left">居中标题<span class="mat-meta" style="display:block">不用头图，标题居中</span></button>
+            <button class="btn" data-headtpl="leftbar" style="text-align:left">左竖线大标题<span class="mat-meta" style="display:block">左边一条主题色竖线</span></button>
+            <button class="btn" data-headtpl="darkcard" style="text-align:left">深色标题卡<span class="mat-meta" style="display:block">深色底白字标题</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="side-page" id="side-contenttpl">
+        <div class="panel-head"><h2>内容模板</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
+        <div class="page-body">
+          <p class="hint">点一个就把一整段内容骨架插到选中块下面（没选中就加到文末），里面的字点着就能改，不会覆盖你已经写好的内容。</p>
+          <div class="struct-grid">
+            <button class="btn" data-contenttpl="activity" style="text-align:left">活动通知<span class="mat-meta" style="display:block">时间地点 + 活动亮点 + 参与方式</span></button>
+            <button class="btn" data-contenttpl="guide" style="text-align:left">游玩攻略<span class="mat-meta" style="display:block">路线 + 打卡点 + 小贴士</span></button>
+            <button class="btn" data-contenttpl="show" style="text-align:left">演出节目<span class="mat-meta" style="display:block">节目看点 + 时间表 + 观看提示</span></button>
+            <button class="btn" data-contenttpl="story" style="text-align:left">图文故事<span class="mat-meta" style="display:block">开头 + 三段图文 + 结尾金句</span></button>
+            <button class="btn" data-contenttpl="notice" style="text-align:left">信息公告<span class="mat-meta" style="display:block">公告正文 + 注意事项 + 咨询电话</span></button>
+          </div>
         </div>
       </div>
       <div class="side-page" id="side-comp">
@@ -4172,6 +4204,30 @@ function buildArticleHTML(a,forCopy){
     if(D.headKind==="magazine"||D.headKind==="timeline")
       introHtml='<section style="margin:0;">'+introHtml+'</section>';
     head+='<div style="margin-top:16px;">'+introHtml+'</div>';
+  }
+  if(a.headTpl&&a.headTpl!=="default"&&!a.topHidden){
+    /* 头图模板:只换开头样子,标题/副标题/头图照片/开头正文都不丢 */
+    var _ht=a.headTpl,_heroSrc="";
+    ensureArticleStyles(a);
+    if(a.magHero&&a.magHero.imgs&&a.magHero.imgs[0])_heroSrc=a.magHero.imgs[0].src||"";
+    if(forCopy&&_heroSrc.indexOf("data:")===0)_heroSrc="";
+    var _heroImg=_heroSrc
+      ?'<section'+(forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"')+' style="margin:0 0 18px;'+(forCopy?"":"cursor:pointer;")+'"><img src="'+esc(_heroSrc)+'" alt="" style="width:100%;display:block;border-radius:14px;aspect-ratio:16/9;object-fit:cover;"></section>'
+      :(forCopy?"":'<section data-mag-hero="1" title="点这里直接换自己的头图照片" style="margin:0 0 18px;border:1.5px dashed '+hexA(t.primary,.5)+';background:'+hexA(t.primary,.06)+';border-radius:14px;padding:44px 16px;text-align:center;cursor:pointer;box-sizing:border-box;"><span style="color:'+t.deep+';font-size:15px;font-weight:700;">点这里放头图照片</span></section>');
+    var _tTitle=function(align,color,px){return v57H(a,"title")?"":'<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+align+';font-family:'+_titleFont+';font-size:'+px+'px;line-height:1.35;font-weight:700;letter-spacing:.06em;color:'+color+';'+styleExtra(FS.title,25)+'text-shadow:none;">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';};
+    var _tSub=function(align,color){return (a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))?'<p'+edAttr("subtitle",forCopy)+' style="margin:8px 0 0;text-align:'+align+';font-size:16px;color:'+color+';line-height:1.75;'+styleExtra(FS.subtitle,15)+'">'+richText(a.subtitle,t,forCopy)+'</p>':"";};
+    var _intro2=(a.intro&&a.intro.trim()&&!v57H(a,"intro"))?'<div style="margin-top:16px;">'+paras(a.intro,t,null,"intro",FS.intro,forCopy)+'</div>':"";
+    if(_ht==="hero-title")head=_heroImg+_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+_intro2;
+    else if(_ht==="title-hero")head=_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+'<div style="margin-top:18px;">'+_heroImg+'</div>'+_intro2;
+    else if(_ht==="overlay"){
+      var _ov=_heroSrc?'<img src="'+esc(_heroSrc)+'" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;">':'<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(160deg,'+t.primary+','+t.deep+');"></div>';
+      head='<section'+(forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"')+' style="position:relative;overflow:hidden;border-radius:14px;margin:0 0 18px;'+(forCopy?"":"cursor:pointer;")+'"><div style="position:relative;width:100%;padding-top:62%;">'+_ov
+        +'<div style="position:absolute;left:0;right:0;bottom:0;padding:44px 20px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62));">'
+        +_tTitle("left","#ffffff",30)+_tSub("left","rgba(255,255,255,.88)")+'</div></div></section>'+_intro2;
+    }
+    else if(_ht==="center")head='<div style="text-align:center;padding:18px 0 6px;">'+_tTitle("center",t.deep,30)+_tSub("center","#6b7280")+'<div style="width:44px;height:3px;background:'+t.accent+';margin:16px auto 0;border-radius:2px;"></div></div>'+_intro2;
+    else if(_ht==="leftbar")head='<div style="border-left:5px solid '+t.accent+';padding:2px 0 2px 16px;">'+_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+'</div>'+_intro2;
+    else if(_ht==="darkcard")head='<section style="background:'+t.deep+';border-radius:14px;padding:30px 22px;">'+_tTitle("left","#ffffff",30)+_tSub("left","rgba(255,255,255,.82)")+'</section>'+_intro2;
   }
   if(a.topHidden){if(!forCopy)h+=blockWrap("top",'<div data-top-restore="1" title="点这里恢复标题区" style="margin:6px 0 14px;padding:12px;border:1.5px dashed '+t.accent+';border-radius:12px;text-align:center;font-size:13px;color:'+t.muted+';cursor:pointer;">标题区已删除，点这里恢复</div>');}
   else h+=blockWrap("top",head);
@@ -17031,5 +17087,44 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 })();
 </script>
 
+<script>
+/* 头图模板 + 内容模板(2026-12-26) */
+(function(){
+  var CONTENT_TPLS={
+    activity:[["活动时间地点","时间：【待填：日期时间】\n地点：【待填：地点】"],["活动亮点","【待填：这次活动最好玩的地方，一句话说清。】"],["怎么参与","【待填：报名或到场方式、票价、注意事项。】"]],
+    guide:[["推荐路线","【待填：从哪里出发，先去哪，再去哪。】"],["必打卡点","【待填：最值得拍、最值得看的几个点。】"],["游玩小贴士","【待填：穿什么、带什么、避开什么时间。】"]],
+    show:[["节目看点","【待填：这场演出最精彩的地方。】"],["演出时间","【待填：场次和时间，写清几点开始。】"],["观看提示","【待填：提前多久到、在哪里看最好。】"]],
+    story:[["故事开头","【待填：一句话把人带进来。】"],["第一段","【待填：写这一段的故事，配一张图。】"],["第二段","【待填：接着写，配一张图。】"],["结尾金句","【待填：一句让人记住的话。】"]],
+    notice:[["公告正文","【待填：要通知的事情说清楚。】"],["注意事项","【待填：游客需要提前知道的事项。】"],["咨询电话","【待填：咨询电话】"]]
+  };
+  document.addEventListener("click",function(e){
+    var hb=e.target.closest&&e.target.closest("[data-headtpl]");
+    if(hb){
+      pushArticleHistory();
+      article.headTpl=hb.dataset.headtpl;article.topHidden=false;
+      syncArticleForm();updatePreview();saveDrafts();v3SelectBlock("top");v3ShowToolbar();
+      toast(hb.dataset.headtpl==="default"?"头图已恢复跟随主题。":"头图模板已换上，标题和照片都没丢，点头图可换自己的照片。");
+      return;
+    }
+    var cb=e.target.closest&&e.target.closest("[data-contenttpl]");
+    if(cb){
+      var rows=CONTENT_TPLS[cb.dataset.contenttpl];if(!rows)return;
+      pushArticleHistory();
+      var m=String(v3Block||"").match(/^sec:(\d+)$/);
+      var at=m?Math.min(+m[1]+1,article.sections.length):article.sections.length;
+      if(typeof v57ShiftInner==="function")v57ShiftInner("sec",at,rows.length);
+      if(typeof v56ShiftBlockStyles==="function")v56ShiftBlockStyles("sec",at,rows.length);
+      rows.forEach(function(r,i){
+        article.sections.splice(at+i,0,{kind:"section",h:r[0],body:r[1],img:"",cap:"",imgs:[],imgLayout:"single"});
+      });
+      ensureArticleStyles(article);syncArticleForm();updatePreview();saveDrafts();
+      v3SelectBlock("sec:"+at);v3ShowToolbar();
+      var el=document.querySelector('#articlePreview [data-block="sec:'+at+'"]');
+      if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+      toast("内容模板已插进来，里面的字点着就能改，不会覆盖你写好的。");
+    }
+  });
+})();
+</script>
 </body>
 </html>

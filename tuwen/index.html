@@ -17895,5 +17895,64 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   window.__v62RightMenu={hide:hide};
 })();
 </script>
+
+<style id="polaroidx-fix">
+/* 点图 × 位置修复:正在显示的 × 必须看得见、压在邻图上面 */
+body.simple-edit.mode-article #articlePreview .v57-subdel.v72-show,
+body.simple-edit.mode-article #articlePreview .v57-subdel.v59-show{opacity:1!important}
+#articlePreview .v57-subdel{z-index:60!important}
+#articlePreview .v57-celldel{z-index:60!important}
+#articlePreview span:has(>.v57-celldel):hover{z-index:55!important}
+</style>
+<script>
+/* ===== 点图 × 位置修复:显示时按照片当前位置重新量位,不停在旧坐标 ===== */
+(function(){
+  function escA(v){return String(v).replace(/\\/g,"\\\\").replace(/"/g,'\\"')}
+  function targetOf(btn){
+    var block=btn.closest(".v3-block");if(!block)return null;
+    if(btn.dataset.v57Subimg){
+      var p=btn.dataset.v57Subimg.split(":");
+      if(p[0]==="sec")return block.querySelector('[data-img="'+escA(p[1])+'"][data-imgidx="'+escA(p[2])+'"]');
+      if(p[0]==="gal")return block.querySelector('[data-gallery="'+escA(p.slice(1,-1).join(":"))+'"][data-imgidx="'+escA(p[p.length-1])+'"]');
+      return null;
+    }
+    if(btn.dataset.v57Subdel){
+      var k=btn.dataset.v57Subdel;
+      return block.querySelector('[data-edit="'+escA(k)+'"]')
+        ||block.querySelector('[data-mag-el="'+escA(k)+'"]')
+        ||block.querySelector('[data-marker="'+escA(k)+'"]');
+    }
+    return null;
+  }
+  function place(btn){
+    if(!btn||!btn.isConnected)return;
+    var el=targetOf(btn),block=btn.closest(".v3-block");
+    if(!el||!block)return;
+    var br=block.getBoundingClientRect(),r=el.getBoundingClientRect();
+    if(!r.width&&!r.height)return;
+    btn.style.top=Math.max(-8,(r.top-br.top)-8)+"px";
+    btn.style.left=Math.min(br.width-14,(r.right-br.left)-10)+"px";
+  }
+  function placeVisible(){
+    document.querySelectorAll("#articlePreview .v57-subdel.v72-show,#articlePreview .v57-subdel.v59-show")
+      .forEach(place);
+  }
+  function soon(){requestAnimationFrame(placeVisible);setTimeout(placeVisible,60);setTimeout(placeVisible,220);}
+  /* 悬停/点选后:等选中态和加元素条把布局撑完,再量位 */
+  document.addEventListener("pointerover",soon,true);
+  document.addEventListener("pointerdown",soon,true);
+  document.addEventListener("focusin",soon,true);
+  document.addEventListener("load",soon,true); /* 图片加载完布局还会变 */
+  window.addEventListener("resize",soon);
+  /* 右边面板开合/简洁完整切换会改预览宽度但不触发 window resize */
+  function watch(){
+    var pv=document.getElementById("articlePreview");
+    if(pv&&window.ResizeObserver)new ResizeObserver(soon).observe(pv);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);
+  else watch();
+  window.__placeSubdel=place;
+})();
+</script>
 </body>
 </html>

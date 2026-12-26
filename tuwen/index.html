@@ -3347,10 +3347,10 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
       +'<div style="width:36px;border-top:1px solid '+hexA(D.vPrimary||t.primary,.4)+';margin:12px auto 0;"></div></div>';
   }
   if(D.sectionKind==="sk-bar"){
-    return '<div style="margin:6px 0 '+mb+'px;display:flex;align-items:center;gap:10px;">'
-      +'<span style="display:inline-block;width:5px;height:22px;border-radius:3px;background:'+(D.vAccent||t.accent)+';"></span>'
-      +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
-      +'<span style="font-size:11px;font-weight:600;letter-spacing:.2em;color:'+hexA(t.primary,.6)+';">'+richText(num,t,forCopy)+'</span></div>';
+    return '<div style="margin:6px 0 '+mb+'px;'+(forCopy?'display:table;width:100%;':'display:flex;align-items:center;gap:10px;')+'">'
+      +'<span style="'+(forCopy?'display:table-cell;width:5px;vertical-align:middle;':'display:inline-block;')+'width:5px;height:22px;border-radius:3px;background:'+(D.vAccent||t.accent)+';"></span>'
+      +'<span'+ed+ph+' style="'+(forCopy?'display:table-cell;vertical-align:middle;padding-left:10px;':'')+'font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
+      +'<span style="'+(forCopy?'display:table-cell;vertical-align:middle;text-align:right;':'')+'font-size:11px;font-weight:600;letter-spacing:.2em;color:'+hexA(t.primary,.6)+';">'+richText(num,t,forCopy)+'</span></div>';
   }
   if(D.sectionKind==="sk-timeline"){
     return '<div style="margin:'+mt+'px 0 '+mb+'px;position:relative;padding-left:26px;">'
@@ -3465,23 +3465,60 @@ function wxSafeCopyHTML(html){
 }
 function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
   if(forCopy){
+    /* 组图复制版:table 横排(公众号剥 inline-block/flex,格子会塌),按原版式出格子 */
     var _all=(imgs||[]).filter(function(im){return im&&im.src});
     if(!_all.length)return "";
-    var _gm={grid1:1,grid2:2,grid3:3,grid4:2,grid9:3};
-    var _cols=_gm[layout]||(_all.length<=1?1:(_all.length===2?2:(_all.length===4&&layout!=="polaroid"&&layout!=="collagemag"&&layout!=="stackfx"?2:3)));
-    var _cw=_cols===1?"100%":(_cols===2?"50%":"33.333%");
     var _wm={full:"100%",lg:"85%",md:"65%",sm:"45%"};
-    var _cells=_all.map(function(im,j){
+    var _cell=function(im,j,wPct,ar){
       var _local=im.src.indexOf("data:")===0;
-      var _inner=_local?wxImgPlaceholderSmall(wxPhNext())
+      var _padPct=ar?Math.max(6,Math.round((0.5/ar)*100-14)):22;
+      var _inner=_local
+        ?'<span style="display:block;border:1.5px dashed #d97706;background:#fff7ed;color:#9a3412;'
+          +'font-size:12px;line-height:1.6;text-align:center;padding:'+_padPct+'% 2px;border-radius:8px;box-sizing:border-box;">'
+          +'【图 '+wxPhNext()+'】<br>点此格插入此图</span>'
         :'<img src="'+esc(im.src)+'" alt="'+esc(im.cap||"配图")+'" style="width:100%;display:block;border-radius:6px;">';
       var _capTxt=im.cap||(layout==="polaroid"?("No. "+(j+1)):"");
       var _cap=_capTxt?'<span style="display:block;text-align:center;font-size:12px;line-height:1.6;color:#665544;padding:4px 0 2px;">'+esc(_capTxt)+'</span>':"";
       var _frame=layout==="polaroid"?'background:#ffffff;padding:6px 6px 2px;border:1px solid #eeeeee;box-sizing:border-box;':"";
-      return '<span style="display:inline-block;width:'+_cw+';box-sizing:border-box;vertical-align:top;padding:3px;">'
+      return '<span style="display:table-cell;width:'+wPct+'%;box-sizing:border-box;vertical-align:top;padding:3px;">'
         +'<span style="display:block;'+_frame+'">'+_inner+_cap+'</span></span>';
-    }).join("");
-    return '<p style="margin:14px auto;width:'+(_wm[imgW]||"100%")+';font-size:0;text-align:left;">'+_cells+'</p>';
+    };
+    var _row=function(cells){
+      return '<span style="display:table;width:100%;table-layout:fixed;border-collapse:separate;">'+cells.join("")+'</span>';
+    };
+    var _rows=[];
+    if(layout==="collagemag"&&_all.length>=2){
+      /* 拼贴杂志复制版:大图+右两小图/三等分/一大一小错落行,不压成统一格子 */
+      var _i=0,_step=0;
+      while(_i<_all.length){
+        var _rem=_all.length-_i,_r=_step%6;_step++;
+        if(_rem===1){_rows.push(_row([_cell(_all[_i],_i,100,16/9)]));_i+=1;}
+        else if(_r===0&&_rem>=3){
+          _rows.push(_row([_cell(_all[_i],_i,57,1),
+            '<span style="display:table-cell;width:43%;box-sizing:border-box;vertical-align:top;">'
+            +_row([_cell(_all[_i+1],_i+1,100,1.5)])+_row([_cell(_all[_i+2],_i+2,100,1.5)])+'</span>']));
+          _i+=3;
+        }
+        else if(_r===1&&_rem>=3){_rows.push(_row([_cell(_all[_i],_i,33.333,4/3),_cell(_all[_i+1],_i+1,33.333,4/3),_cell(_all[_i+2],_i+2,33.333,4/3)]));_i+=3;}
+        else if(_r===2&&_rem>=2){_rows.push(_row([_cell(_all[_i],_i,38,0.75),_cell(_all[_i+1],_i+1,62,1.25)]));_i+=2;}
+        else if(_r===3&&_rem>=2){_rows.push(_row([_cell(_all[_i],_i,50,4/3),_cell(_all[_i+1],_i+1,50,4/3)]));_i+=2;}
+        else if(_r===4&&_rem>=3){_rows.push(_row([_cell(_all[_i],_i,30,0.75),_cell(_all[_i+1],_i+1,40,1),_cell(_all[_i+2],_i+2,30,0.75)]));_i+=3;}
+        else if(_r===5&&_rem>=2){_rows.push(_row([_cell(_all[_i],_i,62,16/9),_cell(_all[_i+1],_i+1,38,0.75)]));_i+=2;}
+        else{_rows.push(_row([_cell(_all[_i],_i,57,1),_cell(_all[_i+1],_i+1,43,0.75)]));_i+=2;}
+      }
+    }else{
+      var _gm={grid1:1,grid2:2,grid3:3,grid4:2,grid9:3};
+      var _cols=_gm[layout]||(_all.length<=1?1:(_all.length===2?2:(_all.length===4&&layout!=="polaroid"&&layout!=="stackfx"?2:3)));
+      if(layout==="polaroid")_cols=_all.length<=12?3:(_all.length<=24?4:5);
+      var _cw=100/_cols;
+      for(var _k=0;_k<_all.length;_k+=_cols){
+        var _cells=[];
+        for(var _j=_k;_j<Math.min(_k+_cols,_all.length);_j++)_cells.push(_cell(_all[_j],_j,_cw,_cols===1?16/9:4/3));
+        while(_cells.length<_cols)_cells.push('<span style="display:table-cell;width:'+_cw+'%;box-sizing:border-box;padding:3px;"></span>');
+        _rows.push(_row(_cells));
+      }
+    }
+    return '<section style="margin:14px auto;width:'+(_wm[imgW]||"100%")+';text-align:left;">'+_rows.join("")+'</section>';
   }
   var list=(imgs||[]).filter(function(im){return im&&im.src&&!(forCopy&&im.src.indexOf("data:")===0)});
   if(!list.length)return "";

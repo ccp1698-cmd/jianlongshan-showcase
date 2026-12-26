@@ -17147,10 +17147,12 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
     cv.getContext("2d").drawImage(im,0,0,W,H);return cv;
   }
   /* BiRefNet:方图512,ImageNet归一化,输出logits过sigmoid */
-  async function alphaBiref(im){
+  async function alphaBiref(im,rect){
     var sess=await loadSession("biref");
-    showProgress("精细抠图中，主体边缘一点点分出来…",null);
-    var S=512,cv=canvasOf(im,S,S);
+    showProgress(rect?"第二遍精修：放大主体再抠一次，边缘更细…":"精细抠图中，主体边缘一点点分出来…",null);
+    var S=512,cv=document.createElement("canvas");cv.width=S;cv.height=S;
+    if(rect)cv.getContext("2d").drawImage(im,rect.x,rect.y,rect.w,rect.h,0,0,S,S);
+    else cv.getContext("2d").drawImage(im,0,0,S,S);
     var d=cv.getContext("2d").getImageData(0,0,S,S).data;
     var MEAN=[0.485,0.456,0.406],STD=[0.229,0.224,0.225];
     var input=new Float32Array(3*S*S);
@@ -17169,7 +17171,7 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
     var sess=await loadSession("modnet");
     showProgress("这张图精细模型认不出，换兜底模型抠…",null);
     var ow=im.naturalWidth,oh=im.naturalHeight;
-    var scale=(IS_MOBILE?512:768)/Math.min(ow,oh);
+    var scale=(IS_MOBILE?640:768)/Math.min(ow,oh);
     var W=Math.max(32,Math.round(ow*scale/32)*32),H=Math.max(32,Math.round(oh*scale/32)*32);
     if(Math.max(W,H)>2048){var k=2048/Math.max(W,H);W=Math.max(32,Math.round(W*k/32)*32);H=Math.max(32,Math.round(H*k/32)*32);}
     var cv=canvasOf(im,W,H);
@@ -17208,7 +17210,7 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   }
   /* 导向滤波:拿原图当向导,把alpha边缘贴回真实轮廓(发丝/衣边更利落) */
   function guidedRefine(guide,p,W,H){
-    var r=Math.max(4,Math.min(12,Math.round(Math.min(W,H)/110))),eps=0.0001,n=W*H,i;
+    var r=Math.max(3,Math.min(8,Math.round(Math.min(W,H)/150))),eps=0.001,n=W*H,i;
     var meanI=boxBlur(guide,W,H,r),meanP=boxBlur(p,W,H,r);
     var corrI=new Float32Array(n),corrIp=new Float32Array(n);
     for(i=0;i<n;i++){corrI[i]=guide[i]*guide[i];corrIp[i]=guide[i]*p[i];}
@@ -17246,8 +17248,56 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
     var maxCore=Math.max.apply(null,cores);
     var keep={};
     for(i=0;i<areas.length;i++)
-      if(cores[i]===maxCore||cores[i]>Math.max(300,n*0.0015))keep[i+1]=true;
+      if(cores[i]===maxCore||cores[i]>Math.max(300,n*0.0015,maxCore*0.02))keep[i+1]=true;
     for(i=0;i<n;i++)if(labels[i]&&!keep[labels[i]])alpha[i]=0;
+    return alpha;
+  }
+
+  /* 颜色修边:按原图颜色把半透明边重新判定(白裙/脸不再透出绿背景),
+     并把边缘像素里混入的背景色去掉(去色溢)。 */
+  function colorRefine(data,alpha,W,H){
+    var n=W*H,i,ch;
+    var r=Math.max(6,Math.min(16,Math.round(Math.min(W,H)/90)));
+    var aBlur=boxBlur(alpha,W,H,r);
+    var fg=[null,null,null],bg=[null,null,null];
+    for(ch=0;ch<3;ch++){
+      var fn=new Float32Array(n),bn=new Float32Array(n);
+      for(i=0;i<n;i++){var v=data[i*4+ch]/255;fn[i]=v*alpha[i];bn[i]=v*(1-alpha[i]);}
+      fn=boxBlur(fn,W,H,r);bn=boxBlur(bn,W,H,r);
+      fg[ch]=new Float32Array(n);bg[ch]=new Float32Array(n);
+      for(i=0;i<n;i++){
+        fg[ch][i]=fn[i]/Math.max(0.02,aBlur[i]);
+        bg[ch][i]=bn[i]/Math.max(0.02,1-aBlur[i]);
+      }
+    }
+    for(i=0;i<n;i++){
+      var a=alpha[i];
+      if(a<=0.02||a>=0.98)continue;
+      var d0=fg[0][i]-bg[0][i],d1=fg[1][i]-bg[1][i],d2=fg[2][i]-bg[2][i];
+      var denom=d0*d0+d1*d1+d2*d2;
+      if(denom<0.008)continue;
+      var proj=((data[i*4]/255-bg[0][i])*d0+(data[i*4+1]/255-bg[1][i])*d1+(data[i*4+2]/255-bg[2][i])*d2)/denom;
+      proj=Math.max(0,Math.min(1,proj));
+      var conf=Math.min(1,Math.sqrt(denom)/0.32)*0.8;
+      alpha[i]=a*(1-conf)+proj*conf;
+    }
+    /* alpha收紧:半透明灰边压实,主体不再发虚 */
+    for(i=0;i<n;i++){
+      var t=Math.max(0,Math.min(1,(alpha[i]-0.06)/0.88));
+      alpha[i]=t*t*(3-2*t);
+    }
+    /* 去色溢:边缘颜色里扣掉混入的背景色 */
+    for(i=0;i<n;i++){
+      var av=alpha[i];
+      if(av<=0.03||av>=0.97)continue;
+      var w=Math.min(1,Math.sin(Math.PI*av)*1.4,av*2.2);
+      for(ch=0;ch<3;ch++){
+        var orig=data[i*4+ch]/255;
+        var clean=(orig-(1-av)*bg[ch][i])/av;
+        clean=Math.max(0,Math.min(1,clean));
+        data[i*4+ch]=Math.round((orig*(1-w)+clean*w)*255);
+      }
+    }
     return alpha;
   }
 
@@ -17259,7 +17309,29 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
       try{
         result=await alphaBiref(im);
         if(result.opaqueRatio<0.003||result.opaqueRatio>0.97)result=null;
-      }catch(e){if(cancelFlag)throw e;result=null;}
+        else{
+          /* 第二遍:按第一遍主体位置裁出来放大再抠,全身/小主体有效分辨率翻倍 */
+          var bx0=512,by0=512,bx1=-1,by1=-1;
+          for(var bi2=0;bi2<512*512;bi2++)if(result.alpha[bi2]>0.5){
+            var bxx=bi2%512,byy=(bi2/512)|0;
+            if(bxx<bx0)bx0=bxx;if(bxx>bx1)bx1=bxx;if(byy<by0)by0=byy;if(byy>by1)by1=byy;
+          }
+          if(bx1>bx0&&by1>by0){
+            var padX=(bx1-bx0)*0.10+10,padY=(by1-by0)*0.06+10;
+            var rx0=Math.max(0,(bx0-padX)/512),ry0=Math.max(0,(by0-padY)/512);
+            var rx1=Math.min(1,(bx1+padX)/512),ry1=Math.min(1,(by1+padY)/512);
+            if(rx1-rx0<0.98||ry1-ry0<0.98){
+              var rect={x:rx0*im.naturalWidth,y:ry0*im.naturalHeight,
+                w:(rx1-rx0)*im.naturalWidth,h:(ry1-ry0)*im.naturalHeight};
+              var cropR=await alphaBiref(im,rect);
+              if(cropR.opaqueRatio>0.003&&cropR.opaqueRatio<0.97){
+                result.cropAlpha=cropR.alpha;
+                result.cropRect={x0:rx0,y0:ry0,x1:rx1,y1:ry1};
+              }
+            }
+          }
+        }
+      }catch(e){if(cancelFlag)throw e;if(!result)result=null;}
     }
     if(!result){
       engine="兜底";
@@ -17288,9 +17360,36 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
     var bd=bctx.getImageData(0,0,W,H).data;
     var p=new Float32Array(W*H);
     for(var k=0;k<W*H;k++)p[k]=bd[k*4+3]/255;
+    if(result.cropAlpha&&result.cropRect){
+      var ccv=document.createElement("canvas");ccv.width=512;ccv.height=512;
+      var cctx=ccv.getContext("2d"),cid=cctx.createImageData(512,512);
+      for(var cj=0;cj<512*512;cj++){
+        cid.data[cj*4]=255;cid.data[cj*4+1]=255;cid.data[cj*4+2]=255;
+        cid.data[cj*4+3]=Math.round(Math.max(0,Math.min(1,result.cropAlpha[cj]))*255);
+      }
+      cctx.putImageData(cid,0,0);
+      var cr=result.cropRect;
+      var cx0=Math.round(cr.x0*W),cy0=Math.round(cr.y0*H);
+      var cw2=Math.max(2,Math.round((cr.x1-cr.x0)*W)),ch2=Math.max(2,Math.round((cr.y1-cr.y0)*H));
+      var cbig=document.createElement("canvas");cbig.width=W;cbig.height=H;
+      var cbctx=cbig.getContext("2d");cbctx.imageSmoothingEnabled=true;cbctx.imageSmoothingQuality="high";
+      cbctx.drawImage(ccv,cx0,cy0,cw2,ch2);
+      var cd=cbctx.getImageData(0,0,W,H).data;
+      var feather=14;
+      for(var yy=0;yy<H;yy++)for(var xx=0;xx<W;xx++){
+        var idx=yy*W+xx;
+        var fx=Math.min(xx-cx0,cx0+cw2-1-xx)/feather;
+        var fy=Math.min(yy-cy0,cy0+ch2-1-yy)/feather;
+        var inside=Math.max(0,Math.min(1,Math.min(fx,fy)));
+        if(inside>0){
+          var ca=cd[idx*4+3]/255;
+          var merged=p[idx]*0.22+ca*0.78;
+          p[idx]=p[idx]*(1-inside)+merged*inside;
+        }else p[idx]*=0.3;
+      }
+    }
     var alpha=guidedRefine(guide,p,W,H);
-    /* 色阶收紧:去灰雾边 */
-    for(var m=0;m<W*H;m++)alpha[m]=Math.max(0,Math.min(1,(alpha[m]-0.03)/0.94));
+    alpha=colorRefine(wd.data,alpha,W,H);
     alpha=removeIslands(alpha,W,H);
     var minX=W,minY=H,maxX=-1,maxY=-1,opaque=0;
     for(var y=0;y<H;y++)for(var x=0;x<W;x++){

@@ -3478,7 +3478,8 @@ function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
           +';margin:'+mt.toFixed(2)+'% 0 0 '+ml.toFixed(2)+'%'
           +';background:#ffffff;padding:5px 5px 13px;border-radius:3px;box-shadow:0 4px 14px rgba(0,0,0,.30);transform:rotate('+it.rot.toFixed(1)+'deg);">'
           +'<img src="'+esc(it.im.src)+'" alt="'+esc(it.im.cap||"配图")+'" style="width:100%;border-radius:2px;display:block;margin:0 auto;'+imgOpacity
-          +(imgH?("height:"+imgH+"px;object-fit:cover;"):("aspect-ratio:"+it.ar+";object-fit:cover;"))+'"></span>');
+          +(imgH?("height:"+imgH+"px;object-fit:cover;"):("aspect-ratio:"+it.ar+";object-fit:cover;"))+'">'
+          +((holder&&holder.innerDel&&!forCopy)?'<button type="button" class="v57-celldel" data-celldel="'+holder.innerDel+'|'+it.j+'" title="只删这张图（可 Ctrl+Z 撤销）">×</button>':"")+'</span>');
       });
     }
     return '<p style="margin:16px auto;width:'+(wmap[imgW]||"100%")+';font-size:0;text-align:left;padding:14px 0 20px;">'+_cells.join("")+'</p>';
@@ -3486,8 +3487,9 @@ function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
   var cells=list.map(function(im,j){
     var pad=cols===1?"0":((imgGap==null?3:Math.round(imgGap/2))+"px");
     var cap=im.cap?'<p style="margin:8px 0 0;font-size:14px;color:#333333;text-align:left;line-height:1.75;">'+richText(im.cap,t,forCopy)+'</p>':"";
-    return '<span '+(forCopy?"":attrFn(j))+' style="display:inline-block;width:'+cellW+';box-sizing:border-box;vertical-align:top;padding:'+pad+';">'
-      +'<img src="'+esc(im.src)+'" alt="'+esc(im.cap||"配图")+'" style="width:100%;border-radius:'+radius+';display:block;margin:0 auto;'+imgBorder+imgOpacity+imgRatio+'">'+cap+'</span>';
+    var _cd=(holder&&holder.innerDel&&!forCopy)?'<button type="button" class="v57-celldel" data-celldel="'+holder.innerDel+'|'+j+'" title="只删这张图（可 Ctrl+Z 撤销）">×</button>':"";
+    return '<span '+(forCopy?"":attrFn(j))+' style="display:inline-block;width:'+cellW+';box-sizing:border-box;vertical-align:top;padding:'+pad+';position:relative;">'
+      +'<img src="'+esc(im.src)+'" alt="'+esc(im.cap||"配图")+'" style="width:100%;border-radius:'+radius+';display:block;margin:0 auto;'+imgBorder+imgOpacity+imgRatio+'">'+_cd+cap+'</span>';
   }).join("");
   return '<p style="margin:16px auto;width:'+(wmap[imgW]||"100%")+';font-size:0;text-align:center;">'+cells+'</p>';
 }
@@ -12290,6 +12292,54 @@ function bindV5(){
       if(btn&&!btn.disabled&&v3Block){e.preventDefault();btn.click();}
       return;
     }
+    if(k==="c"||k==="x"||k==="v"){
+      var _ed=e.target&&e.target.closest?e.target.closest("[data-edit],[data-raw-edit]"):null;
+      var _sel=window.getSelection();
+      if(_ed||(_sel&&!_sel.isCollapsed&&_sel.toString().length))return; /* 打字/选字:原生复制粘贴 */
+      if(k==="v"){
+        if(!window.__v61Clip)return; /* 没复制过:走原来的粘贴(外部框/文字) */
+        e.preventDefault();
+        var clip=JSON.parse(JSON.stringify(window.__v61Clip));
+        pushArticleHistory();
+        if(clip.t==="inner"){
+          var bk2=(v3Block&&(!v57Sel||v57Sel.bk!==v3Block))?v3Block:((typeof v57Sel!=="undefined"&&v57Sel&&v57Sel.bk)||v3Block||clip.bk); /* 点中别的框就粘到那个框,不粘回原框 */
+          var list2=v57Items(bk2),at2=list2.length;
+          if(typeof v57Sel!=="undefined"&&v57Sel&&v57Sel.bk===bk2){var f2=v57Find(bk2,v57Sel.id);if(f2)at2=f2.idx+1;}
+          clip.item.id=v57NewId();list2.splice(at2,0,clip.item);
+          v57Sel={bk:bk2,id:clip.item.id};v57Refresh(bk2);
+          toast("已粘贴到这个框里面。Ctrl+Z 可以撤销。");
+        }else{
+          var m2=String(v3Block||"").match(/^sec:(\d+)$/);
+          var at3=m2?Math.min(+m2[1]+1,article.sections.length):article.sections.length;
+          if(typeof v57ShiftInner==="function")v57ShiftInner("sec",at3,1);
+          if(typeof v56ShiftBlockStyles==="function")v56ShiftBlockStyles("sec",at3,1);
+          article.sections.splice(at3,0,clip.sec);
+          if(clip.inner&&clip.inner.length){var inn2=v57Ensure();inn2["sec:"+at3]=clip.inner.map(function(x){x.id=v57NewId();return x;});}
+          ensureArticleStyles(article);v3AfterBlockChange("sec:"+at3);
+          toast("已粘贴这一块。Ctrl+Z 可以撤销。");
+        }
+        return;
+      }
+      /* c / x */
+      var f3=(typeof v57Sel!=="undefined"&&v57Sel)?v57Find(v57Sel.bk,v57Sel.id):null;
+      if(f3){
+        e.preventDefault();
+        window.__v61Clip={t:"inner",bk:v57Sel.bk,item:JSON.parse(JSON.stringify(f3.item))};
+        if(k==="x"){pushArticleHistory();f3.list.splice(f3.idx,1);var bk3=v57Sel.bk;v57Sel=null;v57Refresh(bk3);toast("已剪切框里这一项，点别的框按 Ctrl+V 粘贴。");}
+        else toast("已复制框里这一项，点别的框按 Ctrl+V 粘贴。");
+        return;
+      }
+      var m3=String(v3Block||"").match(/^sec:(\d+)$/);
+      if(m3&&article.sections[+m3[1]]){
+        e.preventDefault();
+        window.__v61Clip={t:"block",sec:JSON.parse(JSON.stringify(article.sections[+m3[1]])),
+          inner:JSON.parse(JSON.stringify((article.inner&&article.inner[v3Block])||[]))};
+        if(k==="x"){v56DeleteBlock(v3Block);toast("已剪切这一块，按 Ctrl+V 粘贴。");}
+        else toast("已复制这一块，按 Ctrl+V 粘贴到选中块下面。");
+        return;
+      }
+      return;
+    }
     if(k==="b"||k==="i"||k==="u"){
       var cur=v3CurrentSelection();
       if(cur&&cur.text.trim()){
@@ -12693,6 +12743,10 @@ document.addEventListener("DOMContentLoaded",init);
   background:rgba(255,248,235,.95);border:1px solid rgba(180,83,30,.35);color:#9a4a16;border-radius:999px;padding:2px 9px;
   font-size:11px;line-height:1.45;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.14)}
 #articlePreview .v57-item.v57-sel{box-shadow:0 0 0 2px #e0652a;background:rgba(224,101,42,.06)}
+#articlePreview .v57-itemdel{position:absolute;top:-13px;right:0;z-index:9;height:24px;border-radius:999px;border:2px solid #fff;background:#c8402a;color:#fff;font-size:12px;font-weight:700;line-height:1;padding:0 10px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;white-space:nowrap}
+#articlePreview .v57-item:hover .v57-itemdel,#articlePreview .v57-item.v57-sel .v57-itemdel{opacity:1;pointer-events:auto}
+#articlePreview .v57-celldel{position:absolute;top:2px;right:2px;z-index:9;width:22px;height:22px;border-radius:50%;border:1.5px solid #fff;background:#c8402a;color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);opacity:0;pointer-events:none}
+#articlePreview span:hover>.v57-celldel{opacity:1;pointer-events:auto}
 #articlePreview .v57-bar{position:absolute;top:-14px;right:2px;z-index:6;display:none;gap:2px;background:#263238;border-radius:8px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #articlePreview .v57-bar{display:none!important}/* 装饰/框内元素设置在右边面板，不再浮黑条 */
 #v57RightSettings{position:fixed;right:14px;top:calc(var(--topbar) + 8px);width:302px;max-height:calc(100dvh - var(--topbar) - 16px);overflow-y:auto;background:#fff;border:1px solid #e7e7e7;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.16);z-index:260;padding:6px 14px 14px;display:none}
@@ -12779,8 +12833,8 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
       body='<div style="border:2px dashed #b9c9bd;border-radius:14px;padding:26px 12px;text-align:center;color:#5b6b5f;font-size:14px;background:rgba(255,255,255,.55)">多图卡（空）<br><span style="font-size:12px">点这张卡上方「加图」，一次多选几张照片放进来</span></div>';
     }else{
       body=galleryHTML(t,cardImgs,it.layout||"grid",forCopy,function(j){
-        return 'title="多图卡里的第 '+(j+1)+' 张"';
-      },"full",it.round!==false,{imgRatio:it.ratio||"4/3",imgUniform:true,imgGap:6,imgRadiusPx:10});
+        return 'title="多图卡里的第 '+(j+1)+' 张，悬停出 × 只删这张"';
+      },"full",it.round!==false,{imgRatio:it.ratio||"4/3",imgUniform:true,imgGap:6,imgRadiusPx:10,innerDel:bk+"|"+it.id});
       if(forCopy&&!body)return "";
       if(w<100)body='<div style="width:'+w+'%;margin:'+margin+';">'+body+'</div>';
       if(!forCopy&&cardImgs.some(function(im){return im.src.indexOf("data:")===0}))
@@ -12820,7 +12874,7 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
   var sel=v57Sel&&v57Sel.bk===bk&&v57Sel.id===it.id;
   /* 设置面板在右边（点中它右边就出），画布上不再浮一排黑按钮 */
   return '<div class="v57-item'+(sel?" v57-sel":"")+'" style="margin:'+_gap.mt+'px 0 '+_gap.mb+'px" data-inner-block="'+bk+'" data-inner-id="'+it.id+'" title="点它，右边出设置">'
-    +body+'</div>';
+    +body+(forCopy?"":'<button type="button" class="v57-itemdel" data-v57act="del" title="只删框里这一项，不删整节（可 Ctrl+Z 撤销）">× 删这一项</button>')+'</div>';
 }
 function v57InnerHTML(bk,t,forCopy,part){
   var l=(article.inner&&article.inner[bk])||[];
@@ -13445,6 +13499,16 @@ function v57RenderRestore(){
     +keys.map(function(k){return '<button data-v57-restore="'+k+'">恢复'+v57HiddenLabel(k)+'</button>'}).join("");
 }
 document.addEventListener("click",function(e){
+  var cd=e.target.closest&&e.target.closest("[data-celldel]");
+  if(cd){
+    e.preventDefault();e.stopPropagation();
+    var pp=cd.dataset.celldel.split("|"),ff=v57Find(pp[0],pp[1]);
+    if(ff&&ff.item.imgs&&ff.item.imgs[+pp[2]]){
+      pushArticleHistory();ff.item.imgs.splice(+pp[2],1);v57Sel={bk:pp[0],id:pp[1]};
+      v57Refresh(pp[0]);toast("已只删这张图，整张多图卡还在。Ctrl+Z 可以恢复。");
+    }
+    return;
+  }
   var b=e.target.closest&&e.target.closest("[data-v57-subdel],[data-v57-subimg],[data-v57-restore]");
   if(!b)return;
   e.preventDefault();e.stopPropagation();

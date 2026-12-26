@@ -12783,7 +12783,10 @@ function v56DeleteBlock(key){
     var wasActive=drag.active,spec=drag.spec,coverId=drag.cover,target=drag.target,over=drag.over,innerTarget=drag.innerTarget;
     cleanup();
     if(!wasActive)return;
-    suppressClickUntil=Date.now()+400;
+    /* 插入可能很慢（图多时重渲染+保存）：抑制窗先拉长盖住整个插入过程，
+       插入完成后再在 finally 里重新计时，免得松手后的 click 又插一份出两个 */
+    suppressClickUntil=Date.now()+15000;
+    try{
     if(coverId){
       var cv=$("#coverCanvas");if(!cv||!over)return;
       var r=cv.getBoundingClientRect();
@@ -12803,6 +12806,9 @@ function v56DeleteBlock(key){
     if(innerTarget&&typeof v57DropInner==="function"&&v57DropInner(spec,innerTarget))return;
     if(!target)return;
     v56InsertAt(v56Payload(spec),target);
+    }finally{
+      suppressClickUntil=Date.now()+800;
+    }
   }
   document.addEventListener("pointerdown",function(e){
     if(e.button!=null&&e.button!==0)return;
@@ -12842,7 +12848,7 @@ function v56DeleteBlock(key){
   },true);
   document.addEventListener("click",function(e){
     if(Date.now()<suppressClickUntil&&e.target.closest&&e.target.closest("[data-drag-material],[data-drag-cover]")){
-      e.preventDefault();e.stopPropagation();return;
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return;
     }
     var del=e.target.closest&&e.target.closest("[data-del-block]");
     if(del){e.preventDefault();e.stopPropagation();v56DeleteBlock(del.dataset.delBlock);return;}

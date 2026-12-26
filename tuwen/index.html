@@ -5838,7 +5838,7 @@ function renderSelPanel(){
     h+='<div class="btnrow" style="margin:0 0 10px">'+(L.cutout
        ?'<button class="btn small" id="selCutoutRestore" style="flex:1">↩ 恢复原图（没抠的样子）</button>'
        :'<button class="btn small primary" id="selCutoutBtn" style="flex:1" title="AI 自动去掉这张图的背景，只留主体">✂ 一键抠图（去背景）</button>')+'</div>';
-    h+='<p class="hint" style="margin:0 0 4px">抠图在本机完成，照片不上传。第一次用要下载抠图模型（约 7MB），下完会缓存，之后就快了。</p>';
+    h+='<p class="hint" style="margin:0 0 4px">抠图在本机完成，照片不上传。第一次用要从景区网站下载抠图工具（约 10MB，只下这一次），下完存在本机，之后就快了。</p>';
   }else{
     h+='<p class="hint" style="margin-top:0">元素：<b>'+esc(elById(L.el).name)+'</b></p>';
     h+=sliderRowHTML("大小","selSize",24,900,Math.round(L.size));
@@ -16670,8 +16670,8 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 </style>
 <script>
 /* ===== 封面真抠图（2026-12-26 用户：能不能在封面设计那里加一个抠图功能真抠图）=====
-   本地 AI 分割：Transformers.js + MODNet（Apache-2.0 可商用）q8 量化模型，人物/吉祥物主体抠得干净、速度快。
-   照片不上传；第一次用下载模型约 7MB 并缓存。不是纯色抠除，是 AI 认主体去背景。 */
+   本地 AI 分割：onnxruntime-web + MODNet（Apache-2.0 可商用）量化模型，人物/吉祥物主体抠得干净、速度快。
+   运行库+模型分片放自家域名（国内直连，旧版走国外 CDN 下不动），第一次约下 10MB 存本机，之后不用再下。照片不上传。 */
 (function(){
   var segmenterPromise=null, busy=false;
   function overlay(){
@@ -16706,57 +16706,114 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   }
   function hideProgress(){var o=document.getElementById("coverCutoutOverlay");if(o)o.classList.remove("show");}
 
+  /* 抠图工具放自家域名分片下载:安装包里跨域 fetch 会被拦,script 标签加载不受限 */
+  var CUT_BASE=(/^https?:$/.test(location.protocol)&&/jianlongshan\.pvf\.cc$/.test(location.hostname))
+    ?"/tuwen/cutout/":"https://jianlongshan.pvf.cc/tuwen/cutout/";
+  var CUT_PARTS=[
+    {key:"ort",file:"ort-v1.js",mb:0.05},
+    {key:"glue0",file:"glue0-v1.js",mb:0.03},
+    {key:"wasm0",file:"wasm0-v1.js",mb:3.82},
+    {key:"model0",file:"model0-v1.js",mb:3.49},
+    {key:"model1",file:"model1-v1.js",mb:3.49}];
+  function loadScriptOnce(url,timeoutMs){
+    return new Promise(function(res,rej){
+      var sc=document.createElement("script");sc.async=true;
+      var done=false;
+      var timer=setTimeout(function(){if(!done){done=true;sc.remove();rej(new Error("timeout"));}},timeoutMs);
+      sc.onload=function(){if(!done){done=true;clearTimeout(timer);res();}};
+      sc.onerror=function(){if(!done){done=true;clearTimeout(timer);sc.remove();rej(new Error("load fail"));}};
+      sc.src=url;document.head.appendChild(sc);
+    });
+  }
+  function idbGet(key){
+    return new Promise(function(res){
+      try{
+        var rq=indexedDB.open("tuwen-cutout",1);
+        rq.onupgradeneeded=function(){rq.result.createObjectStore("kv");};
+        rq.onerror=function(){res(null);};
+        rq.onsuccess=function(){
+          try{
+            var tx=rq.result.transaction("kv","readonly").objectStore("kv").get(key);
+            tx.onsuccess=function(){res(tx.result||null);};
+            tx.onerror=function(){res(null);};
+          }catch(e){res(null);}
+        };
+      }catch(e){res(null);}
+    });
+  }
+  function idbSet(key,val){
+    return new Promise(function(res){
+      try{
+        var rq=indexedDB.open("tuwen-cutout",1);
+        rq.onupgradeneeded=function(){rq.result.createObjectStore("kv");};
+        rq.onerror=function(){res(false);};
+        rq.onsuccess=function(){
+          try{
+            var tx=rq.result.transaction("kv","readwrite").objectStore("kv").put(val,key);
+            tx.onsuccess=function(){res(true);};
+            tx.onerror=function(){res(false);};
+          }catch(e){res(false);}
+        };
+      }catch(e){res(false);}
+    });
+  }
+  function b64ToBytes(b64){
+    var bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return bytes;
+  }
+  async function gunzip(bytes){
+    if(typeof DecompressionStream==="undefined")throw new Error("这个浏览器太旧，抠图跑不起来。换新版浏览器或用安装包试试。");
+    var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return await new Response(stream).arrayBuffer();
+  }
   function loadSegmenter(){
     if(segmenterPromise)return segmenterPromise;
     segmenterPromise=(async function(){
-      showProgress("第一次用，要先下载抠图模型（约 7MB，下完会缓存，之后不用再下）。\n照片只在本机处理，不上传。",1);
-      var urls=[
-        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js",
-        "https://unpkg.com/@huggingface/transformers@3.7.5/dist/transformers.min.js"
-      ];
-      var T=null,lastErr=null;
-      for(var i=0;i<urls.length&&!T;i++){
-        try{T=await import(/* @vite-ignore */urls[i]);}catch(e){lastErr=e;}
-      }
-      if(!T)throw new Error("抠图程序下载不下来（网络问题），连上网再试。"+(lastErr?"":""));
-      if(T.env){T.env.allowLocalModels=false;T.env.useBrowserCache=true;}
-      var seen={};
-      function onProgress(ev){
+      var cached=await idbGet("cutout-v1");
+      var haveCache=cached&&cached.wasm&&cached.model&&cached.glue;
+      var totalMb=CUT_PARTS.reduce(function(a,p){return a+p.mb;},0),doneMb=0;
+      for(var i=0;i<CUT_PARTS.length;i++){
+        var part=CUT_PARTS[i];
+        if(haveCache&&part.key!=="ort"){doneMb+=part.mb;continue;}
+        showProgress(haveCache?"正在打开抠图工具…":
+          "第一次用，正在从景区网站下载抠图工具（约 10MB，只下这一次，下完存在本机）。\n照片只在本机处理，不上传。",
+          Math.round(doneMb/totalMb*100));
         try{
-          if(!ev)return;
-          if(ev.status==="progress"&&ev.file){
-            seen[ev.file]=ev.progress||0;
-            var vals=Object.keys(seen).map(function(k){return seen[k]});
-            var avg=vals.reduce(function(a,b){return a+b},0)/Math.max(1,vals.length);
-            /* 模型文件最大，按它为主显示 */
-            var main=seen["onnx/model_quantized.onnx"];
-            showProgress("正在下载抠图模型（只下这一次）…\n照片只在本机处理，不上传。",
-              main!=null?main:avg);
-          }else if(ev.status==="ready"||ev.status==="done"){
-            showProgress("模型下好了，正在抠图…",100);
-          }
-        }catch(e){}
-      }
-      async function makePipeline(){
-        try{
-          if(T.env&&T.env.backends&&T.env.backends.onnx&&T.env.backends.onnx.wasm&&window.crossOriginIsolated)
-            T.env.backends.onnx.wasm.numThreads=Math.min(4,navigator.hardwareConcurrency||2);
-        }catch(e){}
-        return await T.pipeline("background-removal","Xenova/modnet",
-          {dtype:"q8",progress_callback:onProgress});
-      }
-      try{
-        return await makePipeline();
-      }catch(e1){
-        /* 主站下不动就换镜像再试一次 */
-        try{
-          if(T.env)T.env.remoteHost="https://hf-mirror.com/";
-          showProgress("换个线路下载抠图模型…",1);
-          return await makePipeline();
-        }catch(e2){
-          throw new Error("抠图模型下载不下来（网络问题）。连上网、等一会儿再点一次抠图。");
+          await loadScriptOnce(CUT_BASE+part.file,90000);
+        }catch(e1){
+          try{await loadScriptOnce(CUT_BASE+part.file+"?r="+Date.now(),90000);}
+          catch(e2){throw new Error("抠图工具下载不下来（第 "+(i+1)+"/"+CUT_PARTS.length+" 块）。检查网络后，再点一次抠图重试。");}
         }
+        doneMb+=part.mb;
+        showProgress("正在下载抠图工具（只下这一次）…\n照片只在本机处理，不上传。",Math.round(doneMb/totalMb*100));
       }
+      if(typeof ort==="undefined")throw new Error("抠图程序没打开，再点一次抠图重试。");
+      var wasmAB,modelAB,glueText;
+      if(haveCache){wasmAB=cached.wasm;modelAB=cached.model;glueText=cached.glue;}
+      else{
+        var parts=window.__cutParts||{};
+        if(!parts.wasm0||!parts.model0||!parts.model1||!parts.glue0)
+          throw new Error("抠图工具没下完整，再点一次抠图重试。");
+        showProgress("下载完了，正在打开抠图工具…",100);
+        wasmAB=await gunzip(b64ToBytes(parts.wasm0));
+        modelAB=await gunzip(b64ToBytes(parts.model0+parts.model1));
+        glueText=new TextDecoder().decode(b64ToBytes(parts.glue0));
+        window.__cutParts=null;
+        idbSet("cutout-v1",{wasm:wasmAB,model:modelAB,glue:glueText});
+      }
+      ort.env.wasm.numThreads=window.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
+      ort.env.wasm.proxy=false;
+      ort.env.wasm.wasmBinary=wasmAB;
+      /* glue 里 import.meta.url 在 blob 里是无效地址,会让运行库卡死;换成自家域名地址 */
+      glueText=glueText.split("import.meta.url").join('"https://jianlongshan.pvf.cc/tuwen/cutout/glue.mjs"');
+      ort.env.wasm.wasmPaths={mjs:URL.createObjectURL(new Blob([glueText],{type:"text/javascript"}))};
+      try{ort.env.wasm.initTimeout=60000;}catch(e){}
+      showProgress("正在打开抠图工具…",100);
+      return await Promise.race([
+        ort.InferenceSession.create(modelAB,{executionProviders:["wasm"]}),
+        new Promise(function(_,rej){setTimeout(function(){rej(new Error("抠图工具打开超时。再点一次抠图重试，还不行把这句话截图发我。"));},90000);})
+      ]);
     })();
     segmenterPromise.catch(function(){segmenterPromise=null;});
     return segmenterPromise;
@@ -16779,45 +16836,56 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
     return cv.toDataURL("image/jpeg",.92);
   }
 
-  /* 真抠图：返回 {src:透明底图, w, h}，已裁掉四周透明边 */
+  /* 真抠图：返回 {src:透明底图, w, h}，已裁掉四周透明边。MODNet 输入短边512、均值方差0.5 */
   async function cutoutSrc(src){
-    var seg=await loadSegmenter();
+    var sess=await loadSegmenter();
     showProgress("正在抠图，主体边缘一点点分出来…",null);
     var norm=await normalizeSrc(src);
-    var blob=await (await fetch(norm)).blob();
-    var url=URL.createObjectURL(blob);
-    var out;
-    try{out=await seg(url);}finally{URL.revokeObjectURL(url);}
-    var raw=Array.isArray(out)?out[0]:out;
+    var im=await loadImg(norm);
+    var ow=im.naturalWidth,oh=im.naturalHeight;
+    var scale=512/Math.min(ow,oh);
+    var W=Math.max(32,Math.round(ow*scale/32)*32),H=Math.max(32,Math.round(oh*scale/32)*32);
+    if(Math.max(W,H)>1536){var k=1536/Math.max(W,H);W=Math.max(32,Math.round(W*k/32)*32);H=Math.max(32,Math.round(H*k/32)*32);}
+    var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    var ctx=cv.getContext("2d");ctx.drawImage(im,0,0,W,H);
+    var d=ctx.getImageData(0,0,W,H).data;
+    var input=new Float32Array(3*W*H);
+    for(var i=0;i<W*H;i++)for(var ch=0;ch<3;ch++)input[ch*W*H+i]=(d[i*4+ch]/255-0.5)/0.5;
+    var feeds={};feeds[sess.inputNames[0]]=new ort.Tensor("float32",input,[1,3,H,W]);
+    var out=await sess.run(feeds);
+    var raw=out[sess.outputNames[0]];
     if(!raw||!raw.data)throw new Error("没抠出结果，换一张主体清楚的照片试试。");
-    var w=raw.width,h=raw.height,ch=raw.channels||4;
-    var cv=document.createElement("canvas");cv.width=w;cv.height=h;
-    var ctx=cv.getContext("2d");
-    var idata=ctx.createImageData(w,h);
-    if(ch===4){idata.data.set(raw.data.subarray?raw.data.subarray(0,w*h*4):raw.data);}
-    else{
-      for(var i=0;i<w*h;i++){
-        idata.data[i*4]=raw.data[i*ch];idata.data[i*4+1]=raw.data[i*ch+1]||raw.data[i*ch];
-        idata.data[i*4+2]=raw.data[i*ch+2]||raw.data[i*ch];
-        idata.data[i*4+3]=ch===1?raw.data[i]:255;
-      }
+    /* alpha 画布(推理尺寸) */
+    var acv=document.createElement("canvas");acv.width=W;acv.height=H;
+    var actx=acv.getContext("2d");var aid=actx.createImageData(W,H);
+    for(var j=0;j<W*H;j++){
+      var a=raw.data[j];if(a>1.5)a=a/255;
+      aid.data[j*4]=255;aid.data[j*4+1]=255;aid.data[j*4+2]=255;
+      aid.data[j*4+3]=Math.max(0,Math.min(255,Math.round(a*255)));
     }
-    ctx.putImageData(idata,0,0);
+    actx.putImageData(aid,0,0);
+    /* 合成到原图尺寸(最长边1600) */
+    var ocv=document.createElement("canvas");ocv.width=ow;ocv.height=oh;
+    var octx=ocv.getContext("2d");octx.drawImage(im,0,0,ow,oh);
+    octx.globalCompositeOperation="destination-in";
+    octx.drawImage(acv,0,0,ow,oh);
+    octx.globalCompositeOperation="source-over";
+    var idata=octx.getImageData(0,0,ow,oh);
     /* 裁透明边 */
-    var d=idata.data,minX=w,minY=h,maxX=-1,maxY=-1,opaque=0;
-    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
-      if(d[(y*w+x)*4+3]>12){opaque++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+    var dd=idata.data,minX=ow,minY=oh,maxX=-1,maxY=-1,opaque=0;
+    for(var y=0;y<oh;y++)for(var x=0;x<ow;x++){
+      if(dd[(y*ow+x)*4+3]>12){opaque++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
     }
-    if(maxX<0||opaque<w*h*0.002)throw new Error("没认出主体。换一张主体大一点、和背景分得开的照片试试。");
+    if(maxX<0||opaque<ow*oh*0.002)throw new Error("没认出主体。换一张主体大一点、和背景分得开的照片试试。");
     var pad=6;
     minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
-    maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
+    maxX=Math.min(ow-1,maxX+pad);maxY=Math.min(oh-1,maxY+pad);
     var tw=maxX-minX+1,th=maxY-minY+1;
     var out2=document.createElement("canvas");out2.width=tw;out2.height=th;
-    out2.getContext("2d").drawImage(cv,minX,minY,tw,th,0,0,tw,th);
+    out2.getContext("2d").drawImage(ocv,minX,minY,tw,th,0,0,tw,th);
     var webp=out2.toDataURL("image/webp",.92);
     var finalSrc=(webp.indexOf("data:image/webp")===0)?webp:out2.toDataURL("image/png");
-    return {src:finalSrc,w:tw,h:th,opaqueRatio:opaque/(w*h)};
+    return {src:finalSrc,w:tw,h:th,opaqueRatio:opaque/(ow*oh)};
   }
 
   function fitBox(tw,th,maxW,maxH){

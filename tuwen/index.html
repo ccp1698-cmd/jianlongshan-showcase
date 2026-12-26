@@ -3419,9 +3419,9 @@ function compStyleTransform(html,t,style){
    absolute/负边距/transform/aspect-ratio 公众号会剥,复制时先降级成它能吃的样子。 */
 var _wxPhN=0;
 function wxPhNext(){return ++_wxPhN;}
-function wxImgPlaceholder(label){
-  return '<section style="margin:14px 0;border:1.5px dashed #d97706;background:#fff7ed;color:#9a3412;'
-    +'font-size:13px;line-height:1.7;text-align:center;padding:24px 12px;border-radius:10px;">'
+function wxImgPlaceholder(label,flush){
+  return '<section style="margin:'+(flush?'0':'14px 0')+';border:1.5px dashed #d97706;background:#fff7ed;color:#9a3412;'
+    +'font-size:13px;line-height:1.7;text-align:center;padding:'+(flush?'40px 12px':'24px 12px')+';border-radius:'+(flush?'0':'10px')+';">'
     +esc(label)+'<br><span style="font-size:12px;">粘贴到公众号后，把光标放到这里插入图片，插好删掉这一框</span></section>';
 }
 function wxImgPlaceholderSmall(n){
@@ -4295,8 +4295,8 @@ function magHeroHTML(a,D,forCopy,pagePad){
     var _copySrc=(src&&src.indexOf("data:")!==0)?src:((_defSrc&&_defSrc.indexOf("data:")!==0)?_defSrc:"");
     var _bgc2=magBgColor(a,m),_g2=clamp(+magAdj(a).heroGrad,0,100)/100;
     var _fade='<section style="/*wxfade*/position:relative;height:260px;margin:-260px 0 0;background:linear-gradient(180deg,'+hexA(_bgc2,0)+' 0%,'+hexA(_bgc2,.30*_g2)+' 15%,'+hexA(_bgc2,.58*_g2)+' 35%,'+hexA(_bgc2,.80*_g2)+' 55%,'+hexA(_bgc2,.94*_g2)+' 75%,'+_bgc2+' 100%);"></section>';
-    if(_copySrc)return '<section style="margin:0;"><img src="'+esc(_copySrc)+'" alt="" style="width:100%;display:block;border-radius:8px;"></section>'+_fade;
-    if(src||_defSrc)return wxImgPlaceholder("【头图位置】在这里插入头图照片")+_fade;
+    if(_copySrc)return '<section style="margin:0;"><img src="'+esc(_copySrc)+'" alt="" style="width:100%;display:block;"></section>'+_fade;
+    if(src||_defSrc)return wxImgPlaceholder("【头图位置】在这里插入头图照片",true)+_fade;
     return "";
   }
   var no=("0"+(D.magIndex+1)).slice(-2);
@@ -4381,9 +4381,13 @@ function buildArticleHTML(a,forCopy){
     return '<div class="v3-block" data-block="'+key+'">'+inner+'</div>';
   }
   var pagePad=(a.baseStyle&&a.baseStyle.pageMargin!=null)?clamp(+a.baseStyle.pageMargin,0,48):(D.pagePad||20); /* gzh 页边距20 */
-  h+='<section style="'+articleBgCss(a,t,forCopy)+'padding:'+D.pageTop+'px '+pagePad+'px '+D.pageBottom+'px;font-family:'+FONTS.hei.stack+';">';
-  var head="";
-  var _madj=D.mag?magAdj(a):null; if(D.mag&&_madj.heroShow)head+=magHeroHTML(a,D,forCopy,pagePad);
+  var _madj=D.mag?magAdj(a):null;
+  /* 复制版杂志头图贴满左右边(和编辑器一样),不被页边距挤出两边空位;
+     头图放外层,标题正文进内层左右边距 section */
+  var _fullBleedHero=!!(forCopy&&D.mag&&_madj.heroShow&&!(a.headTpl&&a.headTpl!=="default")&&!a.topHidden);
+  h+='<section style="'+articleBgCss(a,t,forCopy)+'padding:'+(_fullBleedHero?0:D.pageTop)+'px '+(_fullBleedHero?0:pagePad)+'px '+D.pageBottom+'px;font-family:'+FONTS.hei.stack+';">';
+  var head="",headHero="";
+  if(D.mag&&_madj.heroShow){if(_fullBleedHero)headHero=magHeroHTML(a,D,forCopy,pagePad);else head+=magHeroHTML(a,D,forCopy,pagePad);}
   var _eyeCss='margin:0 0 8px;text-align:'+D.titleAlign+';color:#333333;font-size:14px;letter-spacing:0;font-weight:600;';
   if(false&&a.eyebrow&&a.eyebrow.trim()&&!v57H(a,"eyebrow"))head+='<p'+edAttr("eyebrow",forCopy)+(a.eyebrow?"":' class="v3-ph" data-ph="1"')+' style="'+_eyeCss+styleExtra(FS.eyebrow,13)+'">'+(a.eyebrow?richText(a.eyebrow,t,forCopy):"眉题（点这里写）")+'</p>';
   var _titleFont=(D.titleFont&&FONTS[D.titleFont])?FONTS[D.titleFont].stack:f;
@@ -4498,6 +4502,7 @@ function buildArticleHTML(a,forCopy){
     else head=_heroImg("16/9",14)+_tEye("left",t.accent)+_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+_intro2;
   }
   if(a.topHidden){if(!forCopy)h+=blockWrap("top",'<div data-top-restore="1" title="点这里恢复标题区" style="margin:6px 0 14px;padding:12px;border:1.5px dashed '+t.accent+';border-radius:12px;text-align:center;font-size:13px;color:'+t.muted+';cursor:pointer;">标题区已删除，点这里恢复</div>');}
+  else if(_fullBleedHero)h+=headHero+'<section style="padding:'+(headHero?0:D.pageTop)+'px '+pagePad+'px 0;">'+blockWrap("top",head);
   else h+=blockWrap("top",head);
   /* 杂志编号卡：紧跟每节的配图块进到该节框框里，照片/配图位都在卡内，点图仍可换图 */
   var _magImgDone={};
@@ -4684,6 +4689,7 @@ function buildArticleHTML(a,forCopy){
       +'</div>';
     h+=blockWrap("magfooter",_fh);
   }
+  if(_fullBleedHero)h+='</section>';
   h+='</section>';
   return h;
 }

@@ -1736,13 +1736,13 @@ function magFrameTopHTML(m,forCopy,idx){
     if(m.id==="dn-field")return _wrap('<div style="height:12px;margin:-6px -6px 14px;border-radius:6px;background:repeating-linear-gradient(45deg,'+m.colors[3]+' 0 8px,'+m.accent+' 8px 16px,'+m.primary+' 16px 24px,'+m.accent+' 24px 32px);"></div>');
     if(m.id==="jl-ridge")return _wrap('<div style="height:10px;margin:0 0 12px;background:repeating-radial-gradient(circle at 0 100%,transparent 0 14px,'+hexA(m.primary,.28)+' 14px 15px,transparent 15px 28px);"></div>');
     if(m.id==="fn-explore"||m.id==="fn-quiet")return _wrap('<div style="text-align:center;color:'+m.primary+';font-size:15px;letter-spacing:.5em;margin:0 0 10px;">❧ ✦ ❧</div>');
-    if(m.id==="jl-fashion-d"||m.id==="dn-zhuang-d")return _wrap('<div style="'+(forCopy?'display:table;width:100%;':'display:flex;')+'height:6px;border-radius:3px;overflow:hidden;margin:0 0 14px;">'+(_a?magRibbonColors(_a,m):m.colors).map(function(c){return '<span style="'+(forCopy?'display:table-cell;':'flex:1;')+'background:'+c+';"></span>';}).join("")+'</div>');
+    if(m.id==="jl-fashion-d"||m.id==="dn-zhuang-d")return _wrap('<div style="'+(forCopy?'display:table;width:100%;':'display:flex;')+'height:6px;border-radius:3px;overflow:hidden;margin:0 0 14px;">'+(_a?magRibbonColors(_a,m):m.colors).map(function(c){return '<span style="'+(forCopy?'display:table-cell;':'flex:1;')+'background:'+c+';color:'+c+';font-size:1px;line-height:1;">'+(forCopy?"\u00b7":"")+'</span>';}).join("")+'</div>');
     if(m.id==="jl-cloud")return _wrap('<div style="height:6px;margin:0 0 12px;border-radius:3px;background:repeating-linear-gradient(90deg,'+m.primary+' 0 18px,'+m.colors[1]+' 18px 36px,'+hexA(m.accent,.7)+' 36px 54px);"></div>');
     return "";
   }
   if(!m||["coral"].indexOf(m.id)<0)return "";
   return _wrap('<div style="'+(forCopy?'display:table;width:100%;':'display:flex;')+'height:6px;border-radius:3px;overflow:hidden;margin:0 0 14px;">'
-    +(_a?magRibbonColors(_a,m):m.colors).map(function(c){return '<span style="'+(forCopy?'display:table-cell;':'flex:1;')+'background:'+c+';"></span>';}).join("")+'</div>');
+    +(_a?magRibbonColors(_a,m):m.colors).map(function(c){return '<span style="'+(forCopy?'display:table-cell;':'flex:1;')+'background:'+c+';color:'+c+';font-size:1px;line-height:1;">'+(forCopy?"\u00b7":"")+'</span>';}).join("")+'</div>');
 }
 /* 七套杂志编号标记各有相应表现（不全用数字） */
 var MAG_NUMS={
@@ -1876,6 +1876,23 @@ function magNumRuleHTML(m){
     case "fn-water-d": return '<span style="display:block;width:4px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,'+m.accent+','+m.primary+');flex:none;"></span>';
     case "fn-explore-d": return '<span style="display:block;width:0;align-self:stretch;border-left:2px dashed '+hexA(m.accent,.8)+';flex:none;"></span>';
     default: return '<span style="display:block;width:1px;align-self:stretch;background:'+hexA(m.primary,.25)+';flex:none;"></span>';
+  }
+}
+function magNumRuleCopyBorder(m){
+  m=m||MAG_PALETTES[0];
+  switch(m.id){
+    case "sky": return "5px solid "+m.colors[0];
+    case "berry": return "4px double "+hexA(m.primary,.75);
+    case "mint": return "2px dashed "+hexA(m.primary,.6);
+    case "cobalt": return "6px solid "+m.primary;
+    case "lavender": return "4px solid "+m.primary;
+    case "french": return "2px solid "+hexA(m.accent,.85);
+    case "jl-fashion": case "jl-fashion-d": return "5px solid "+m.accent;
+    case "jl-ridge": case "jl-ridge-d": return "6px solid "+m.accent;
+    case "dn-zhuang": case "dn-zhuang-d": return "5px solid "+m.primary;
+    case "fn-water": case "fn-water-d": return "4px solid "+m.primary;
+    case "fn-explore": case "fn-explore-d": return "2px dashed "+hexA(m.accent,.85);
+    default: return "2px solid "+hexA(m.primary,.45);
   }
 }
 function magPaletteByPack(id){
@@ -3317,8 +3334,8 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     var _markerHidden=v57H(article,"sec:"+idx+":marker"); /* numLabel空=自动序号，不能当删标记 */
     return '<div style="margin:'+(idx===0?2:6)+'px 0 10px;'+(forCopy?'display:table;width:100%;':'display:flex;align-items:flex-start;gap:14px;')+'">'
       +(_markerHidden?"":'<span'+(forCopy?"":' data-marker="sec:'+idx+'" title="点标记换图标/形状/颜色/图片，或删除"')+' style="'+(forCopy?'display:table-cell;width:76px;vertical-align:top;':'cursor:pointer;display:inline-block;flex:none;transform:scale('+(clamp(+(typeof article!=="undefined"?magAdj(article).markerScale:100),40,180)/100)+');transform-origin:top left;')+'">'+magNumHTML(D.mag,_mn,t,forCopy,idx,sec)+'</span>')
-      +(_markerHidden?"":(forCopy?'<span style="display:table-cell;width:15px;vertical-align:top;border-left:1px solid '+hexA(D.mag.accent||D.mag.primary,.85)+';"></span>':magNumRuleHTML(D.mag)))
-      +'<span style="'+(forCopy?'display:table-cell;vertical-align:top;padding-top:3px;':'display:block;flex:1;min-width:0;padding-top:3px;')+'">'
+      +(_markerHidden||forCopy?"":magNumRuleHTML(D.mag))
+      +'<span style="'+(forCopy?'display:table-cell;vertical-align:top;padding:3px 0 0 '+(_markerHidden?"0":"14")+'px;'+(_markerHidden?"":'border-left:'+magNumRuleCopyBorder(D.mag)+';'):'display:block;flex:1;min-width:0;padding-top:3px;')+'">'
       +((_secAbbr&&!v57H(article,"sec:"+idx+":abbr"))?'<span'+(forCopy?"":' data-edit="sec:'+idx+':abbr" contenteditable="true" spellcheck="false" title="点这里改英文简意，×删这一行"')+' style="display:block;font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:11px;font-weight:600;letter-spacing:'+(_secAbbr.length>24?".12em":_secAbbr.length>16?".2em":".3em")+';color:'+(D.vPrimary||t.primary)+';line-height:1.4;margin-bottom:3px;'+styleExtra((typeof article!=="undefined"&&article.fieldStyles)?article.fieldStyles["sec:"+idx+":abbr"]:null,11)+'">'+esc(_secAbbr)+'</span>':"")
       +'<span'+ed+ph+' style="font-family:'+((D.titleFont&&FONTS[D.titleFont])?FONTS[D.titleFont].stack:f)+';font-size:'+clamp(+(typeof article!=="undefined"?magAdj(article).secTitlePx:19),12,32)+'px;font-weight:'+(D.mag.project?700:400)+';color:'+((D.mag&&D.mag.cardInk)||D.vDeep||t.deep)+';line-height:1.55;letter-spacing:.02em;'+ex20+'">'+txt+'</span></span></div>';
   }
@@ -3355,8 +3372,8 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
   }
   if(D.sectionKind==="sk-bar"){
     return '<div style="margin:6px 0 '+mb+'px;'+(forCopy?'display:table;width:100%;':'display:flex;align-items:center;gap:10px;')+'">'
-      +'<span style="'+(forCopy?'display:table-cell;width:5px;vertical-align:middle;':'display:inline-block;')+'width:5px;height:22px;border-radius:3px;background:'+(D.vAccent||t.accent)+';"></span>'
-      +'<span'+ed+ph+' style="'+(forCopy?'display:table-cell;vertical-align:middle;padding-left:10px;':'')+'font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
+      +(forCopy?"":'<span style="display:inline-block;width:5px;height:22px;border-radius:3px;background:'+(D.vAccent||t.accent)+';"></span>')
+      +'<span'+ed+ph+' style="'+(forCopy?'display:table-cell;vertical-align:middle;padding-left:10px;border-left:5px solid '+(D.vAccent||t.accent)+';':'')+'font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
       +'<span style="'+(forCopy?'display:table-cell;vertical-align:middle;text-align:right;':'')+'font-size:11px;font-weight:600;letter-spacing:.2em;color:'+hexA(t.primary,.6)+';">'+richText(num,t,forCopy)+'</span></div>';
   }
   if(D.sectionKind==="sk-timeline"){
@@ -4457,7 +4474,7 @@ function buildArticleHTML(a,forCopy){
       +(v57H(a,"mag:ribbonEn")?"":'<span'+magEd("ribbonEn",forCopy)+' style="'+(forCopy?'display:table-cell;vertical-align:top;text-align:right;':'')+magElCss(a,"ribbonEn",13)+'">'+richText(magTxt(a,"ribbonEn","COLOR RIBBON"),t,forCopy)+'</span>')
       +'</div>'
       +'<div style="'+(forCopy?'display:table;width:100%;':'display:flex;')+'height:'+clamp(+_madj.ribbonH,2,40)+'px;border-radius:3px;overflow:hidden;">'
-      +_rc.map(function(c){return '<span style="'+(forCopy?'display:table-cell;':'flex:1;')+'background:'+c+';"></span>';}).join("")
+      +_rc.map(function(c){return '<span style="'+(forCopy?'display:table-cell;':'flex:1;')+'background:'+c+';color:'+c+';font-size:1px;line-height:1;">'+(forCopy?"\u00b7":"")+'</span>';}).join("")
       +'</div>'
       +(_madj.ribbonLabels?'<div style="'+(forCopy?'display:table;width:100%;':'display:flex;justify-content:space-between;')+'margin-top:9px;">'
       +_rc.map(function(c,i){

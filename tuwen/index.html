@@ -17127,8 +17127,10 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   function hideProgress(){stopProgressTimer();var o=document.getElementById("coverCutoutOverlay");if(o)o.classList.remove("show");}
 
   /* 抠图工具放自家域名分片下载:安装包里跨域 fetch 会被拦,script 标签加载不受限 */
-  var CUT_BASE=(/^https?:$/.test(location.protocol)&&/jianlongshan\.pvf\.cc$/.test(location.hostname))
-    ?"/tuwen/cutout/":"https://jianlongshan.pvf.cc/tuwen/cutout/";
+  var CUT_BUNDLED=location.protocol==="app:";
+  var CUT_BASE=CUT_BUNDLED?"/cutout/"
+    :((/^https?:$/.test(location.protocol)&&/jianlongshan\.pvf\.cc$/.test(location.hostname))
+    ?"/tuwen/cutout/":"https://jianlongshan.pvf.cc/tuwen/cutout/");
   var RUNTIME_PARTS=[
     {key:"glue0",file:"glue0-v2.js",mb:0.03},
     {key:"wasm0",file:"wasm0-v2.js",mb:2.53},
@@ -17248,7 +17250,7 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
           lastErr=e;got=null;
         }
       }
-      if(!got)throw new Error("抠图工具下载不下来（"+part.file+"）。网络慢或断了，换个网络再点一次抠图重试，下过的部分不用重下。");
+      if(!got)throw new Error(CUT_BUNDLED?("本机抠图模型文件读不到（"+part.file+"）。关掉工具再开重试，还不行重新装一次安装包。"):("抠图工具下载不下来（"+part.file+"）。网络慢或断了，换个网络再点一次抠图重试，下过的部分不用重下。"));
       window.__cutParts[part.key]=got;
       doneMb+=part.mb;
       showProgress(label,Math.round(doneMb/totalMb*100));
@@ -17263,12 +17265,14 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
       var cached=await idbGet("cutout-v2-runtime");
       var haveCache=cached&&cached.wasm&&cached.glue;
       var totalMb=(haveCache?0:5.1)+(extraMb||0);
-      var dlLabel=IS_MOBILE
+      var dlLabel=CUT_BUNDLED
+        ?"正在打开本机抠图模型（模型已装在工具里，不用下载）。\n照片只在本机处理，不上传。"
+        :(IS_MOBILE
         ?"手机版抠图：第一次要下载轻量模型（约 12MB，只下这一次，下完存在本机）。\n照片只在本机处理，不上传。下载时进度会走，网络慢就多等一会儿。"
-        :"第一次用优秀抠图，正在从景区网站下载（约 47MB，只下这一次，下完存在本机）。\n照片只在本机处理，不上传。";
+        :"第一次用优秀抠图，正在从景区网站下载（约 47MB，只下这一次，下完存在本机）。\n照片只在本机处理，不上传。");
       showProgress(haveCache?"正在打开抠图工具…":dlLabel,haveCache?null:1);
       try{await loadScriptOnce(CUT_BASE+"ort-v2.js",60000);}
-      catch(e){throw new Error("抠图程序下载不下来。检查网络后，再点一次抠图重试。");}
+      catch(e){throw new Error(CUT_BUNDLED?"本机抠图模型没打开。关掉工具再开，再点一次抠图重试。":"抠图程序下载不下来。检查网络后，再点一次抠图重试。");}
       if(typeof ort==="undefined")throw new Error("抠图程序没打开，再点一次抠图重试。");
       var wasmAB,glueText;
       if(haveCache){wasmAB=cached.wasm;glueText=cached.glue;}
@@ -17307,10 +17311,12 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
       }
       if(!modelAB){
         var parts=isBiref?BIREF_PARTS:MODNET_PARTS;
-        var label=isBiref?
+        var label=CUT_BUNDLED?
+          "正在打开本机抠图模型（模型已装在工具里，不用下载）。\n照片只在本机处理，不上传。":
+          (isBiref?
           "第一次用优秀抠图，正在从景区网站下载（约 47MB，只下这一次，下完存在本机）。\n照片只在本机处理，不上传。":
           (IS_MOBILE?"手机版抠图：第一次要下载轻量模型（约 12MB，只下这一次，下完存在本机）。\n照片只在本机处理，不上传。下载时进度会走，网络慢就多等一会儿。"
-                    :"正在下载兜底抠图模型（约 7MB，只下这一次）。\n照片只在本机处理，不上传。");
+                    :"正在下载兜底抠图模型（约 7MB，只下这一次）。\n照片只在本机处理，不上传。"));
         var b64=await downloadParts(parts,label,isBiref?5.1:(IS_MOBILE?5.1:0),isBiref?47.5:(IS_MOBILE?12.1:7.0));
         showProgress("下载完了，正在打开抠图模型…",100);
         modelAB=await gunzip(b64ToBytes(b64));

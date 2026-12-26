@@ -11750,6 +11750,7 @@ function v5RenderBlockStyle(){
   if(typeof renderMagAdjust==="function")renderMagAdjust();
   var wrap=$("#v5BlockStyle");if(!wrap)return;
   if(currentMode!=="article")return;
+  if(typeof v57Sel!=="undefined"&&v57Sel&&v57Sel.bk!==v3Block&&typeof normalizeCompBlockKey==="function"){var _nb=normalizeCompBlockKey(v57Sel.bk);if(_nb===v3Block)v57Sel.bk=_nb;}
   var _gapSel=(typeof v57Sel!=="undefined"&&v57Sel&&v57Sel.bk===v3Block&&typeof v57Find==="function")?v57Find(v57Sel.bk,v57Sel.id):null;
   var _gi=_gapSel?_gapSel.item:null;
   var cacheKey=v3Block+"|"+JSON.stringify((article.blockStyles||{})[v3Block]||{})+"|"+(_gi?[_gi.id,_gi.kind,_gi.w,_gi.align,_gi.dx,_gi.dy,_gi.ratio,_gi.layout,_gi.color,JSON.stringify(v57Gap(_gi))].join(":"):"");
@@ -11792,16 +11793,40 @@ function v5RenderBlockStyle(){
   }
   var _rs=document.getElementById("v57RightSettings");
   if(!_rs){_rs=document.createElement("div");_rs.id="v57RightSettings";document.body.appendChild(_rs);}
+  var _ro=document.getElementById("v57RsReopen");
+  if(!_ro){_ro=document.createElement("button");_ro.id="v57RsReopen";_ro.type="button";document.body.appendChild(_ro);
+    _ro.addEventListener("click",function(){
+      var c=window.__v57RsClosed;if(!c)return;
+      window.__v57RsClosed=null;_ro.classList.remove("show");
+      if(typeof v57Sel!=="undefined")v57Sel={bk:c.bk,id:c.id};
+      v3SelectBlock(c.bk);v3ShowToolbar();
+      v5BsCache="";v5RenderBlockStyle();
+      var _el=document.querySelector('#articlePreview [data-inner-id="'+c.id+'"]');
+      if(_el)_el.classList.add("v57-sel");
+    });}
   if(_gapHTML){
-    _rs.innerHTML='<div class="v57-rs-head"><span></span><button class="v57-rs-close" id="v57RsClose" title="关闭设置">×</button></div>'+_gapHTML;
+    window.__v57RsClosed=null;_ro.classList.remove("show");
+    _rs.innerHTML='<div class="v57-rs-head"><span></span><button class="v57-rs-close" id="v57RsClose" title="关闭设置（关了右边有按钮点回来）">×</button></div>'+_gapHTML;
     _rs.classList.add("show");_rs.scrollTop=0;
     var _rc=document.getElementById("v57RsClose");
     if(_rc)_rc.addEventListener("click",function(){
+      var _cur=(typeof v57Sel!=="undefined"&&v57Sel)?{bk:v57Sel.bk,id:v57Sel.id,label:_kindName}:null;
       if(typeof v57Sel!=="undefined")v57Sel=null;
       $$("#articlePreview .v57-item").forEach(function(x){x.classList.remove("v57-sel")});
       _rs.classList.remove("show");v5BsCache="";v5RenderBlockStyle();
+      /* 关了别消失:右边留个小按钮,点它设置就回来(点装饰本身也回来) */
+      if(_cur&&typeof v57Find==="function"&&v57Find(_cur.bk,_cur.id)){
+        window.__v57RsClosed=_cur;
+        _ro.textContent="⚙ "+_cur.label;
+        _ro.title="点这里把刚才关掉的设置打开";
+        _ro.classList.add("show");
+        toast("设置关了。想再调，点右边「⚙ "+_cur.label+"」，或点装饰本身。",3600);
+      }
     });
-  }else{_rs.classList.remove("show");_rs.innerHTML="";}
+  }else{_rs.classList.remove("show");_rs.innerHTML="";
+    var _cl=window.__v57RsClosed;
+    if(_cl&&typeof v57Find==="function"&&v57Find(_cl.bk,_cl.id)){_ro.textContent="⚙ "+_cl.label;_ro.classList.add("show");}
+    else{window.__v57RsClosed=null;_ro.classList.remove("show");}}
   wrap.innerHTML='<div class="sec-title" style="margin-top:10px">'+(_isComp?"这个组件的设置":"这一块的设置")+'</div>'
     +'<p class="hint" style="margin:0 0 6px">这个框就在这里设置：去边线点「去边框」，换底色点下面「背景色」，圆角间距都在下面，点完立刻生效。</p>'
     +'<div class="btnrow" style="margin:0 0 8px">'
@@ -12856,6 +12881,9 @@ document.addEventListener("DOMContentLoaded",init);
 #v57RightSettings.show{display:block}
 #v57RightSettings .v57-rs-head{display:flex;align-items:center;justify-content:space-between}
 #v57RightSettings .v57-rs-close{width:30px;height:30px;border:0;background:#f2f3f5;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}
+#v57RsReopen{position:fixed;right:14px;top:calc(var(--topbar) + 8px);z-index:260;display:none;border:1px solid #e7e7e7;background:#fff;color:#14532d;font-weight:800;font-size:13px;border-radius:999px;padding:9px 14px;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.16)}
+#v57RsReopen.show{display:block}
+@media (max-width:860px){#v57RsReopen{top:auto;bottom:14px}}
 @media (min-width:1850px){body:not(.simple-edit) #v57RightSettings{right:calc(var(--right) + 14px)}}
 @media (max-width:860px){#v57RightSettings{left:0;right:0;top:auto;bottom:0;width:auto;border-radius:16px 16px 0 0}}
 #articlePreview .v57-bar button{border:0;background:transparent;color:#fff;font-size:12px;min-width:26px;height:24px;border-radius:6px;cursor:pointer;padding:0 4px}
@@ -16091,7 +16119,9 @@ function drawCollage(ctx,w,h,col){
   function deselectAll(){
     if(window.__v72ClearPin)window.__v72ClearPin();
     if(typeof v57Sel!=="undefined")v57Sel=null;
+    window.__v57RsClosed=null;
     var _rsp=document.getElementById("v57RightSettings");if(_rsp)_rsp.classList.remove("show");
+    var _rro=document.getElementById("v57RsReopen");if(_rro)_rro.classList.remove("show");
     if(typeof v7Sel!=="undefined")v7Sel=null;
     if(typeof v7ColSel!=="undefined")v7ColSel=null;
     document.querySelectorAll("#articlePreview .v57-sel,#articlePreview .v7-sel,#articlePreview .v7-col-sel")

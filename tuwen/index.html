@@ -17126,5 +17126,249 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   });
 })();
 </script>
+
+<style>
+/* ===== 文章区右键菜单 ===== */
+#v62RightMenu{position:fixed;z-index:9999;min-width:216px;max-width:280px;background:#fff;border:1px solid #e3e8e3;
+  border-radius:12px;box-shadow:0 14px 42px rgba(20,40,25,.24),0 2px 8px rgba(20,40,25,.12);padding:6px;
+  font-size:14px;color:#263238;display:none;user-select:none;-webkit-user-select:none}
+#v62RightMenu.show{display:block}
+#v62RightMenu .v62-head{font-size:12px;color:#7a8a7d;font-weight:700;padding:6px 10px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v62RightMenu button{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;border:0;background:transparent;
+  padding:8px 10px;border-radius:8px;font-size:14px;color:#263238;cursor:pointer;text-align:left;line-height:1.35}
+#v62RightMenu button:hover:not(:disabled),#v62RightMenu button:focus-visible:not(:disabled){background:#eaf4ec;outline:none}
+#v62RightMenu button:disabled{color:#b7c0b8;cursor:default}
+#v62RightMenu button.danger{color:#c8402a}
+#v62RightMenu button.danger:hover:not(:disabled){background:#fdecea}
+#v62RightMenu .v62-key{font-size:12px;color:#93a198;white-space:nowrap}
+#v62RightMenu .v62-sep{height:1px;background:#edf1ed;margin:5px 4px}
+</style>
+<script>
+/* 文章区右键菜单:点哪块选哪块,菜单跟内容变(文字/框内项/整块/空白) */
+(function(){
+  var menu=null,ctx=null;
+  function ensureMenu(){
+    if(menu)return menu;
+    menu=document.createElement("div");menu.id="v62RightMenu";menu.setAttribute("role","menu");
+    document.body.appendChild(menu);
+    menu.addEventListener("contextmenu",function(e){e.preventDefault();});
+    menu.addEventListener("mousedown",function(e){e.preventDefault();}); /* 不抢走文字选区 */
+    menu.addEventListener("click",function(e){
+      var b=e.target.closest&&e.target.closest("[data-v62act]");
+      if(!b||b.disabled)return;
+      var act=b.dataset.v62act,c=ctx;
+      hide();
+      if(c)run(act,c);
+    });
+    return menu;
+  }
+  function hide(){if(menu)menu.classList.remove("show");ctx=null;}
+  function item(act,label,key,opts){
+    opts=opts||{};
+    return '<button type="button" role="menuitem" data-v62act="'+act+'"'+(opts.disabled?" disabled":"")+
+      (opts.danger?' class="danger"':"")+'><span>'+label+'</span>'+(key?'<span class="v62-key">'+key+'</span>':"")+'</button>';
+  }
+  var SEP='<div class="v62-sep"></div>';
+  function blockLabel(key){
+    if(!key)return "文章空白处";
+    if(key.indexOf("sec:")===0){
+      var sec=article.sections[+key.slice(4)];
+      return sec?({section:"这一节",para:"这一段",heading:"这个小标题",image:"这张图",comp:"这个组件",raw:"这个框"}[sec.kind]||"这一块"):"这一块";
+    }
+    return {top:"开头部分",quote:"金句",info:"信息卡",ending:"结尾",magfooter:"页脚"}[key]||"这一块";
+  }
+  function show(x,y,c){
+    ensureMenu();ctx=c;
+    var h='<div class="v62-head">'+esc(c.head)+'</div>';
+    var hasClip=!!window.__v61Clip;
+    if(c.selText){
+      h+=item("textcopy","复制选中文字","Ctrl+C")+item("textcut","剪切选中文字","Ctrl+X")+
+         item("textpaste","粘贴文字","Ctrl+V")+SEP+
+         item("bold","加粗","Ctrl+B")+item("italic","斜体","Ctrl+I")+item("underline","下划线","Ctrl+U")+SEP;
+    }
+    if(c.cellDel)h+=item("celldel","只删这张图","",{danger:true})+SEP;
+    if(c.inner){
+      h+=item("copy","复制这一项","Ctrl+C")+item("cut","剪切这一项","Ctrl+X")+
+         item("paste","粘贴到这个框里","Ctrl+V",{disabled:!hasClip})+
+         item("dup","复制一份在下面","")+SEP+
+         item("up","上移这一项","",{disabled:c.innerIdx<=0})+
+         item("down","下移这一项","",{disabled:c.innerIdx>=c.innerLen-1})+SEP+
+         item("settings","这一项的设置（右边）","")+SEP+
+         item("del","删除这一项","Delete",{danger:true});
+    }else if(c.blockKey){
+      var isSec=c.blockKey.indexOf("sec:")===0;
+      var idx=isSec?+c.blockKey.slice(4):-1;
+      if(isSec){
+        h+=item("copy","复制这一块","Ctrl+C")+item("cut","剪切这一块","Ctrl+X")+
+           item("paste","粘贴到这一块下面","Ctrl+V",{disabled:!hasClip})+
+           item("dup","复制一份在下面","Ctrl+D")+SEP+
+           item("up","上移一块","",{disabled:idx<=0})+
+           item("down","下移一块","",{disabled:idx>=article.sections.length-1})+SEP;
+      }else if(c.blockKey==="info"){
+        h+=item("dup","复制一张信息卡","")+SEP;
+      }
+      h+=item("addpara","在下面加一段文字","")+item("addimage","在下面加图片","")+
+         item("addmulti","在下面加多图","")+SEP+
+         item("settings","这一块的设置（右边）","")+SEP+
+         item("del","删除"+blockLabel(c.blockKey),"Delete",{danger:true});
+    }else{
+      h+=item("paste","粘贴到文末","Ctrl+V",{disabled:!hasClip})+SEP+
+         item("addpara","在文末加一段文字","")+item("addimage","在文末加图片","")+
+         item("addmulti","在文末加多图","");
+    }
+    menu.innerHTML=h;
+    menu.classList.add("show");
+    var w=menu.offsetWidth,hh=menu.offsetHeight;
+    menu.style.left=Math.max(6,Math.min(x,window.innerWidth-w-6))+"px";
+    menu.style.top=Math.max(6,Math.min(y,window.innerHeight-hh-6))+"px";
+    var first=menu.querySelector("button:not(:disabled)");
+    if(first)first.focus({preventScroll:true});
+  }
+  function key(k){
+    document.dispatchEvent(new KeyboardEvent("keydown",{key:k,ctrlKey:true,bubbles:true,cancelable:true}));
+  }
+  function toolbar(act){
+    var b=document.querySelector('#v3Toolbar [data-v3block="'+act+'"]');
+    if(b&&!b.disabled&&b.style.display!=="none"){b.click();return true;}
+    return false;
+  }
+  function insertBelow(c,newSec){
+    pushArticleHistory();
+    var m=c.blockKey&&String(c.blockKey).match(/^sec:(\d+)$/);
+    var at=m?Math.min(+m[1]+1,article.sections.length):article.sections.length;
+    if(typeof v57ShiftInner==="function")v57ShiftInner("sec",at,1);
+    if(typeof v56ShiftBlockStyles==="function")v56ShiftBlockStyles("sec",at,1);
+    article.sections.splice(at,0,newSec);
+    ensureArticleStyles(article);
+    v3AfterBlockChange("sec:"+at);
+    return at;
+  }
+  function run(act,c){
+    /* 先把选中恢复到右键点中的地方,别操作到别的块 */
+    if(c.inner&&typeof v57Sel!=="undefined")v57Sel={bk:c.inner.bk,id:c.inner.id};
+    if(c.blockKey){v3SelectBlock(c.blockKey);v3ShowToolbar();}
+    if(act==="textcopy"){
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(c.selText).then(function(){toast("选中文字已复制。")},function(){toast("复制没成，按 Ctrl+C 复制。")});
+      else toast("按 Ctrl+C 复制选中文字。");
+      return;
+    }
+    if(act==="textcut"){
+      var ok=false;try{ok=document.execCommand("cut");}catch(e){}
+      if(!ok)toast("剪切没成，按 Ctrl+X 剪切。");
+      return;
+    }
+    if(act==="textpaste"){
+      if(navigator.clipboard&&navigator.clipboard.readText){
+        navigator.clipboard.readText().then(function(t){
+          if(t)document.execCommand("insertText",false,t);
+          else toast("剪贴板里没有文字。");
+        },function(){toast("浏览器不让右键粘贴文字，在光标处按 Ctrl+V 就行。");});
+      }else toast("在光标处按 Ctrl+V 粘贴文字。");
+      return;
+    }
+    if(act==="bold"||act==="italic"||act==="underline"){
+      var id={bold:"#v3Bold",italic:"#v3Italic",underline:"#v3Underline"}[act];
+      var bb=document.querySelector(id);if(bb)bb.click();
+      return;
+    }
+    if(act==="celldel"){
+      var cd=document.querySelector('[data-celldel="'+c.cellDel+'"]');
+      if(cd)cd.click();
+      return;
+    }
+    if(act==="copy"||act==="cut"||act==="paste"){key(act==="copy"?"c":act==="cut"?"x":"v");return;}
+    if(act==="settings"){
+      if(typeof showBlockSettings==="function")showBlockSettings(true);
+      return;
+    }
+    if(act==="addpara"){insertBelow(c,{kind:"para",h:"",body:"在这里写新段落。",img:"",cap:"",imgs:[],imgLayout:"single"});toast("新段落已加在下面，点字就能改。");return;}
+    if(act==="addimage"){
+      var at=insertBelow(c,{kind:"image",h:"",body:"",img:"",cap:"",imgs:[],imgLayout:"single"});
+      setTimeout(function(){if(typeof v3OpenImageSheet==="function")v3OpenImageSheet(at);},300);
+      toast("图片块已加在下面，点它选照片。");return;
+    }
+    if(act==="addmulti"){
+      insertBelow(c,{kind:"comp",compType:"gallery",h:"",body:"",img:"",cap:"",compTitle:"",compIcon:"图",compMarker:"",imgs:[],imgLayout:"auto",bodyStyle:{}});
+      toast("多图已加在下面，点它加照片，可多选。");return;
+    }
+    if(c.inner){
+      var f=v57Find(c.inner.bk,c.inner.id);if(!f)return;
+      if(act==="dup"){
+        pushArticleHistory();
+        var cp=JSON.parse(JSON.stringify(f.item));cp.id=v57NewId();
+        f.list.splice(f.idx+1,0,cp);v57Sel={bk:c.inner.bk,id:cp.id};v57Refresh(c.inner.bk);
+        toast("已复制一份在下面。Ctrl+Z 可以撤销。");return;
+      }
+      if(act==="up"||act==="down"){
+        var to=act==="up"?f.idx-1:f.idx+1;
+        if(to<0||to>=f.list.length)return;
+        pushArticleHistory();f.list.splice(f.idx,1);f.list.splice(to,0,f.item);
+        v57Sel={bk:c.inner.bk,id:c.inner.id};v57Refresh(c.inner.bk);return;
+      }
+      if(act==="del"){
+        pushArticleHistory();f.list.splice(f.idx,1);v57Sel=null;v57Refresh(c.inner.bk);
+        toast("已删掉框内这一项，整节还在。Ctrl+Z 可以恢复。");return;
+      }
+      return;
+    }
+    if(act==="dup"||act==="up"||act==="down"||act==="del"){
+      if(toolbar(act))return;
+      if(act==="del"&&c.blockKey&&typeof v56DeleteBlock==="function")v56DeleteBlock(c.blockKey);
+      return;
+    }
+  }
+  document.addEventListener("contextmenu",function(e){
+    if(typeof currentMode!=="undefined"&&currentMode!=="article")return;
+    var pv=e.target.closest&&e.target.closest("#articlePreview");
+    if(!pv)return;
+    e.preventDefault();e.stopPropagation();
+    var itemEl=e.target.closest("#articlePreview .v57-item");
+    var blockEl=e.target.closest("#articlePreview [data-block]");
+    var blockKey=itemEl?itemEl.dataset.innerBlock:(blockEl?blockEl.dataset.block:null);
+    var inner=null,innerIdx=-1,innerLen=0;
+    if(itemEl){
+      inner={bk:itemEl.dataset.innerBlock,id:itemEl.dataset.innerId};
+      var f=(typeof v57Find==="function")?v57Find(inner.bk,inner.id):null;
+      if(f){innerIdx=f.idx;innerLen=f.list.length;}
+      if(typeof v57Sel!=="undefined")v57Sel={bk:inner.bk,id:inner.id};
+      $$("#articlePreview .v57-item").forEach(function(x){x.classList.toggle("v57-sel",x===itemEl)});
+    }
+    if(blockKey){v3SelectBlock(blockKey);v3ShowToolbar();}
+    var sel=window.getSelection();
+    var selText=(sel&&!sel.isCollapsed&&sel.rangeCount&&pv.contains(sel.anchorNode))?sel.toString():"";
+    var cellSpan=e.target.closest&&e.target.closest("span");
+    var cellBtn=cellSpan?cellSpan.querySelector("[data-celldel]"):null;
+    if(!cellBtn&&e.target.closest){
+      var wrap=e.target.closest("[data-celldel]");
+      if(wrap)cellBtn=wrap;
+    }
+    var head=inner?"框里面的这一项":blockLabel(blockKey);
+    if(selText)head="选中文字 · "+head;
+    show(e.clientX,e.clientY,{
+      blockKey:blockKey,inner:inner,innerIdx:innerIdx,innerLen:innerLen,
+      selText:selText,cellDel:cellBtn?cellBtn.dataset.celldel:null,head:head
+    });
+  },true);
+  document.addEventListener("click",function(e){
+    if(menu&&menu.classList.contains("show")&&!menu.contains(e.target))hide();
+  },true);
+  document.addEventListener("keydown",function(e){
+    if(!menu||!menu.classList.contains("show"))return;
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();hide();return;}
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      var btns=Array.prototype.slice.call(menu.querySelectorAll("button:not(:disabled)"));
+      if(!btns.length)return;
+      var i=btns.indexOf(document.activeElement);
+      i=e.key==="ArrowDown"?(i+1)%btns.length:(i-1+btns.length)%btns.length;
+      btns[i].focus({preventScroll:true});
+    }
+  },true);
+  window.addEventListener("scroll",function(){hide();},true);
+  window.addEventListener("resize",hide);
+  window.__v62RightMenu={hide:hide};
+})();
+</script>
 </body>
 </html>

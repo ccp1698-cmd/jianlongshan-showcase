@@ -1083,7 +1083,7 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <label class="check"><input type="checkbox" id="todoWarnToggle" checked> 【待填】提醒色（黄底）</label>
           <p class="hint">黄底是【待填】提醒，点它改成真内容就没了。关掉后预览不再标黄，但排版体检仍会提醒还有几处【待填】，不会悄悄带出去。</p>
           <div class="sec-title">我的文章</div>
-          <p class="hint">把当前这篇存一份到「我的文章」，下次点开继续改；也可以新建一篇空白的。都存在这台设备浏览器里。</p>
+          <p class="hint">把当前这篇存一份到「我的文章」，下次点开继续改；也可以新建一篇空白的。都存在这台电脑里，照片多也存得下。</p>
           <div class="btnrow">
             <button class="btn small" id="saveArticleCopy">存为一篇我的文章</button>
             <button class="btn small" id="newBlankArticle">＋ 新建空白文章</button>
@@ -8449,6 +8449,25 @@ function _idbGet(){
     });
   });
 }
+function _idbPutKey(key,val){
+  return _idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var tx=db.transaction("kv","readwrite");
+      tx.objectStore("kv").put(val,key);
+      tx.oncomplete=function(){db.close();res(true)};
+      tx.onerror=function(){db.close();rej(tx.error)};
+    });
+  });
+}
+function _idbGetKey(key){
+  return _idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var rq=db.transaction("kv","readonly").objectStore("kv").get(key);
+      rq.onsuccess=function(){db.close();res(rq.result==null?null:rq.result)};
+      rq.onerror=function(){db.close();rej(rq.error)};
+    });
+  });
+}
 function _idbSaveSoon(rec){
   _idbPending=rec;clearTimeout(_idbTimer);
   _idbTimer=setTimeout(function(){
@@ -10580,7 +10599,54 @@ function updateArticleStatus(){
   el.textContent="已输入 "+chars+" 字 · "+imgs+" 图 · 预计阅读约 "+mins+" 分钟";
 }
 var MY_ARTICLES_KEY="wx-tool-my-articles-v1";
-function loadMyArticles(){try{var a=JSON.parse(localStorage.getItem(MY_ARTICLES_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+/* 「我的文章」存 IndexedDB 大空间（照片多也存得下）；旧版存在 localStorage
+   小空间里的文章第一次打开自动搬过来，搬完删旧副本腾地方。 */
+var _myArticlesCache=null,_myArticlesLoading=null;
+function _legacyMyArticles(){try{var a=JSON.parse(localStorage.getItem(MY_ARTICLES_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+function loadMyArticles(){return _myArticlesCache||_legacyMyArticles()}
+function _myArticlesReady(){
+  if(_myArticlesCache)return Promise.resolve(_myArticlesCache);
+  if(_myArticlesLoading)return _myArticlesLoading;
+  _myArticlesLoading=_idbGetKey("my-articles").then(function(list){
+    var legacy=_legacyMyArticles();
+    if(Array.isArray(list)&&list.length){
+      /* 两边都有（极少见）：按 id 合并，新的在前，不丢文章 */
+      var seen={};list.forEach(function(t){if(t&&t.id)seen[t.id]=1});
+      legacy.forEach(function(t){if(t&&(!t.id||!seen[t.id]))list.push(t)});
+      _myArticlesCache=list;
+      return _idbPutKey("my-articles",list).then(function(){
+        try{localStorage.removeItem(MY_ARTICLES_KEY)}catch(e){}
+        return list;
+      },function(){return list});
+    }
+    _myArticlesCache=legacy;
+    if(legacy.length){
+      return _idbPutKey("my-articles",legacy).then(function(){
+        try{localStorage.removeItem(MY_ARTICLES_KEY)}catch(e){}
+        return legacy;
+      },function(){return legacy});
+    }
+    return legacy;
+  }).catch(function(){
+    _myArticlesCache=_legacyMyArticles();
+    return _myArticlesCache;
+  }).then(function(list){
+    _myArticlesLoading=null;
+    if(typeof renderMyArticles==="function")renderMyArticles();
+    return list;
+  });
+  return _myArticlesLoading;
+}
+function _saveMyArticles(list){
+  _myArticlesCache=list;
+  return _idbPutKey("my-articles",list).then(function(){
+    try{localStorage.removeItem(MY_ARTICLES_KEY)}catch(e){}
+    return true;
+  }).catch(function(){
+    /* IndexedDB 不可用才退回小空间，先清旧历史/剪贴板腾地方 */
+    try{return _setLocal(MY_ARTICLES_KEY,JSON.stringify(list))}catch(e){return false}
+  });
+}
 function renderMyArticles(){
   var wrap=$("#myArticles");if(!wrap)return;
   var list=loadMyArticles();
@@ -10635,11 +10701,21 @@ function bindV4(){
   /* 我的文章 */
   var saveCopy=$("#saveArticleCopy");
   if(saveCopy)saveCopy.addEventListener("click",function(){
-    var list=loadMyArticles();
-    list.unshift({id:Date.now(),name:(article.title||"未命名文章").replace(/<[^>]+>/g,"").slice(0,24),
-      created:new Date().toLocaleString("zh-CN"),article:JSON.parse(JSON.stringify(article))});
-    try{localStorage.setItem(MY_ARTICLES_KEY,JSON.stringify(list));renderMyArticles();toast("已存到「我的文章」。");}
-    catch(e){toast("存不下了，浏览器空间不够，先删几篇旧的或导出草稿。",4600);}
+    if(saveCopy.disabled)return;
+    saveCopy.disabled=true;saveCopy.textContent="正在存…";
+    if(typeof _flushDomEdits==="function")_flushDomEdits();
+    var item={id:Date.now(),name:(article.title||"未命名文章").replace(/<[^>]+>/g,"").slice(0,24),
+      created:new Date().toLocaleString("zh-CN"),article:JSON.parse(JSON.stringify(article))};
+    _myArticlesReady().then(function(list){
+      return _saveMyArticles([item].concat(list||[]));
+    }).then(function(ok){
+      saveCopy.disabled=false;saveCopy.textContent="存为一篇我的文章";
+      renderMyArticles();
+      toast(ok?"已存到「我的文章」，关了再开还在。":"还是存不下：这台电脑存文章的空间不够，先删几篇旧的再存。",ok?2600:5200);
+    }).catch(function(){
+      saveCopy.disabled=false;saveCopy.textContent="存为一篇我的文章";
+      toast("还是存不下：这台电脑存文章的空间不够，先删几篇旧的再存。",5200);
+    });
   });
   var newBlank=$("#newBlankArticle");
   if(newBlank)newBlank.addEventListener("click",function(){
@@ -10665,12 +10741,13 @@ function bindV4(){
     }
     var d=e.target.closest("[data-myart-del]");
     if(d){
-      var list2=loadMyArticles();var gone=list2.splice(+d.dataset.myartDel,1)[0];
-      try{localStorage.setItem(MY_ARTICLES_KEY,JSON.stringify(list2))}catch(err){}
+      var list2=loadMyArticles().slice();var gone=list2.splice(+d.dataset.myartDel,1)[0];
+      _saveMyArticles(list2).then(function(){renderMyArticles()});
       renderMyArticles();toast("已删除「"+(gone?gone.name:"")+"」。");
     }
   });
   renderMyArticles();
+  _myArticlesReady();
   /* 段落样式 / 行距字距 / 格式刷 */
   $$("#v3Toolbar [data-parastyle]").forEach(function(b){
     b.addEventListener("mousedown",function(e){e.preventDefault()});
@@ -11521,7 +11598,7 @@ $("#v3ImgDelete").addEventListener("click",function(){
 var V5_FAV_KEY="wx-tool-favorites-v1",V5_CLIP_KEY="wx-tool-clipboard-v1",
     V5_HIST_KEY="wx-tool-history-versions-v1",V5_LIB_KEY="wx-tool-image-library-v1";
 function v5Load(key){try{var a=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
-function v5Save(key,list){try{localStorage.setItem(key,JSON.stringify(list));return true}catch(e){toast("浏览器本地空间不够，先删一些收藏/图库/历史版本。",4600);return false}}
+function v5Save(key,list,silent){try{localStorage.setItem(key,JSON.stringify(list));return true}catch(e){if(!silent)toast("这台电脑存东西的空间不够，先删一些收藏/图库/历史版本。",4600);return false}}
 function v5Clone(o){return JSON.parse(JSON.stringify(o))}
 
 /* ---- 收藏 ---- */
@@ -12096,7 +12173,12 @@ function v5SaveVersion(manual){
     snap:snap});
   list=list.slice(0,8);
   while(list.length>1&&JSON.stringify(list).length>1200000)list.pop(); /* 历史版本封顶，别吃满保存空间 */
-  if(v5Save(V5_HIST_KEY,list)){v5RenderHistory();if(manual)toast("历史版本已保存，在设置里可以恢复。");return true;}
+  /* 存不下就丢最旧的历史版本重试；自动快照静默，不弹空间不够吓人 */
+  while(list.length){
+    if(v5Save(V5_HIST_KEY,list,!manual)){v5RenderHistory();if(manual)toast("历史版本已保存，在设置里可以恢复。");return true;}
+    if(list.length===1)break;
+    list.pop();
+  }
   return false;
 }
 function v5MaybeSnapshot(){

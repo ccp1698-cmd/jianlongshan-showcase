@@ -3305,14 +3305,14 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     var _mn=num;
     if(!_mn){var _c=0;try{(article.sections||[]).forEach(function(x,xi){if(xi<=idx&&(x.kind==="section"||x.kind==="heading")&&x.h&&x.h.trim())_c++;});}catch(e){}
       _mn=("0"+Math.max(_c,1)).slice(-2);}
-    /* 每个副标题（节题）上方加按节题拼音首字母生成的英文缩写，颜色跟模板主色 */
+    /* 每个副标题（节题）上方加按节题意思生成的英文简意，颜色跟模板主色 */
     var _secAbbr=(sec&&sec.abbrCustom!=null)?sec.abbrCustom:((h&&h.trim())?magTitleAbbr(String(h).split("\n")[0].replace(/^\s*(第?[一二三四五六七八九十\d]+[、.．:：)）]\s*)/,"")):"");
     var _markerHidden=v57H(article,"sec:"+idx+":marker"); /* numLabel空=自动序号，不能当删标记 */
     return '<div style="margin:'+(idx===0?2:6)+'px 0 10px;display:flex;align-items:flex-start;gap:14px;">'
       +(_markerHidden?"":'<span'+(forCopy?"":' data-marker="sec:'+idx+'" title="点标记换图标/形状/颜色/图片，或删除"')+' style="cursor:pointer;display:inline-block;flex:none;transform:scale('+(clamp(+(typeof article!=="undefined"?magAdj(article).markerScale:100),40,180)/100)+');transform-origin:top left;">'+magNumHTML(D.mag,_mn,t,forCopy,idx,sec)+'</span>')
       +(_markerHidden?"":magNumRuleHTML(D.mag))
       +'<span style="display:block;flex:1;min-width:0;padding-top:3px;">'
-      +((_secAbbr&&!v57H(article,"sec:"+idx+":abbr"))?'<span'+(forCopy?"":' data-edit="sec:'+idx+':abbr" contenteditable="true" spellcheck="false" title="点这里改英文缩写，×删这一行"')+' style="display:block;font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:11px;font-weight:600;letter-spacing:.3em;color:'+(D.vPrimary||t.primary)+';line-height:1.4;margin-bottom:3px;'+styleExtra((typeof article!=="undefined"&&article.fieldStyles)?article.fieldStyles["sec:"+idx+":abbr"]:null,11)+'">'+esc(_secAbbr)+'</span>':"")
+      +((_secAbbr&&!v57H(article,"sec:"+idx+":abbr"))?'<span'+(forCopy?"":' data-edit="sec:'+idx+':abbr" contenteditable="true" spellcheck="false" title="点这里改英文简意，×删这一行"')+' style="display:block;font-family:Georgia,\'Songti SC\',\'SimSun\',serif;font-size:11px;font-weight:600;letter-spacing:'+(_secAbbr.length>24?".12em":_secAbbr.length>16?".2em":".3em")+';color:'+(D.vPrimary||t.primary)+';line-height:1.4;margin-bottom:3px;'+styleExtra((typeof article!=="undefined"&&article.fieldStyles)?article.fieldStyles["sec:"+idx+":abbr"]:null,11)+'">'+esc(_secAbbr)+'</span>':"")
       +'<span'+ed+ph+' style="font-family:'+((D.titleFont&&FONTS[D.titleFont])?FONTS[D.titleFont].stack:f)+';font-size:'+clamp(+(typeof article!=="undefined"?magAdj(article).secTitlePx:19),12,32)+'px;font-weight:'+(D.mag.project?700:400)+';color:'+((D.mag&&D.mag.cardInk)||D.vDeep||t.deep)+';line-height:1.55;letter-spacing:.02em;'+ex20+'">'+txt+'</span></span></div>';
   }
   /* v7.13 taste: skip 01/02, decorative rules, eyebrows. Heading 24, grouped subtitle line 16 muted. */
@@ -4087,28 +4087,92 @@ function articleBgCss(a,t,forCopy){
    点开换照片（data-mag-hero 只在编辑态出现，复制不带）；
    外链图复制保留原图，本地图复制以纸面渐变代替（全站本地图规则）。 */
 
-/* 杂志英文眉题：按文章标题生成缩写，不写固定英文。
-   中文取拼音首字母（常用字表+景区专名），英文取单词首字母，数字原样保留。 */
+/* 标题/节题英文简意(2026-12-26 用户定):不用拼音首字母,按标题意思出 2-5 个英文词。
+   例:峒那呗侬高跷艺术秀 -> DONGNA BEINONG STILT SHOW;剑龙山元旦登山攻略 -> JIANLONGSHAN NEW YEAR HIKING GUIDE。
+   词表按景区推文常用词;没命中关键词时用 HIGHLIGHTS,不乱拼字母。用户点着改过的英文(magCustom.eye/sec.abbrCustom)不覆盖。 */
 function magTitleAbbr(title){
   var raw=String(title||"").replace(/<[^>]+>/g,"").replace(/【待填[^】]*】/g,"").trim();
-  if(!raw)return "TITLE";
-  var phrases={"峒那屿湾":"DNYW","峒那":"DN","剑龙山":"JLS","伏那秘境":"FNMJ","伏那":"FN","呗侬":"BN","高跷":"GQ","艺术秀":"YSX","水上森林":"SSSL","公众号":"GZH"};
-  var groups={"A":"阿啊爱安岸暗昂奥澳","B":"八巴把爸白百班半帮包宝报抱杯北贝备本比笔必边变标表别宾冰病波播伯博步不布部","C":"踩擦才材财采彩菜参餐残蚕仓苍藏操草册侧测层茶查察差产长常场唱超朝潮车彻晨沉陈成城程吃池迟持尺赤冲虫抽仇愁丑出初除厨楚处传船窗床创吹春纯唇词此刺从村存错","D":"稻峒诞搭达大代带袋单担但蛋当党刀导岛到道得德的灯登等低地弟第点电店调掉爹叠丁定东冬懂动洞都斗豆读独堵度渡端短段断队对顿多朵躲","E":"鹅额恶饿恩而儿耳二","F":"份发法帆翻凡烦反返饭方芳房防访放飞非肥费分芬粉奋丰风封峰疯逢凤佛否夫肤扶服浮福父付妇复富腹","G":"该改盖干甘杆赶敢感刚岗港高糕搞告哥歌格隔个给跟根更工公功攻宫恭共钩沟狗够构购孤姑古谷股骨故顾瓜挂乖怪关观官管馆惯光广归龟规鬼贵滚锅国果过","H":"幻哈海害含寒汉行航好号合何和河荷核盒贺黑很恨横红宏洪候后厚呼乎湖虎户护花华滑画话怀坏欢环还缓换荒黄回会汇婚活火伙或货获","J":"机鸡积基激及吉极即急集几己挤计记纪技际季济继寄加佳家嘉甲价驾假尖坚间肩艰兼检简见建健渐江将讲奖交郊娇焦角脚教阶接街节杰洁结姐解界借今金津紧进近京经惊精景警净竞境静镜九久酒就救居局菊举句巨具距聚卷决绝觉军均俊","K":"开凯看康抗考靠科棵颗壳可渴客课肯空孔控口扣哭苦库裤夸快块宽款狂况矿亏葵奎昆捆困扩阔","L":"拉啦来赖蓝篮览懒烂郎狼浪劳老乐雷累类冷离梨礼里理力历立丽利例荔栗连帘莲联脸练恋凉梁粮两亮量辽聊了料列烈猎林临淋灵岭领令另刘留流柳六龙隆楼漏露芦炉陆录路旅绿虑率略轮论罗螺落","M":"蚂妈麻马骂吗买麦卖脉满慢忙芒盲猫毛茅帽貌没梅美每妹门们梦迷米秘蜜绵棉免面苗描秒妙灭民名明鸣命摸模摩磨末沫莫漠墨默谋母亩木目牧幕慕","N":"娜侬拿哪那纳奶耐男南难脑闹内能尼泥你年念娘鸟尿捏您宁凝牛扭农浓弄奴努怒女暖虐","O":"欧鸥偶藕呕","P":"爬怕拍排牌派盘判盼旁胖跑泡炮陪培赔配喷盆朋棚蓬鹏捧碰批披皮疲脾匹片偏篇骗漂飘票拼贫品平评苹瓶坡泼婆破剖扑铺葡普谱瀑","Q":"跷七妻期欺齐其奇骑旗企启起气汽弃器恰千牵前钱潜浅桥巧切且亲琴勤青轻倾清情晴请庆秋丘求球区曲驱取去趣全泉拳犬缺却雀鹊群","R":"然燃染让饶扰绕惹热人仁忍认任日荣绒容溶融柔肉如入软锐瑞润若弱","S":"圣洒撒塞赛三伞散桑嗓丧扫嫂色森僧沙纱杀砂傻啥晒山衫闪扇善伤商上尚烧少绍舌蛇舍设社射涉申伸身深神审肾甚生声胜盛剩尸失诗狮施湿十石时识实食史使始士市示世事势试视是适室收手守首受寿兽售书叔殊舒输熟暑鼠数树竖刷耍衰摔甩帅栓双霜爽水睡顺说硕朔丝司私思斯死四寺似饲松送宋搜艘苏俗诉素速宿塑酸算虽随岁碎穗孙损笋缩所索锁","T":"弹他她它塔踏台太态泰贪摊谈坦探叹汤唐堂糖躺烫逃桃陶萄淘套特疼腾梯踢提题体天田甜填挑条跳贴铁厅听庭停通同铜童统痛偷头投透突图徒涂土吐兔团推腿退吞屯托拖脱陀妥拓","W":"挖娃瓦袜歪外弯湾丸完玩晚碗万汪王网往忘望危威微围违唯维伟尾委味畏胃喂温文闻纹稳问翁我沃卧握乌屋无吴五午武舞物误雾悟","X":"西吸希息稀溪锡溪熄席习袭喜戏系细峡侠狭下夏先仙鲜闲贤咸衔嫌显险现线限献乡相香箱详想响向项象像橡消萧销小晓孝校笑效些歇协邪斜鞋写卸谢心欣新信星兴行形醒幸性姓兄凶胸雄休修秀袖绣须虚需徐许序叙绪续宣悬旋选学雪血寻巡训讯迅","Y":"屿谣压呀牙芽崖雅亚烟延严言岩沿炎研盐颜眼演厌彦艳验燕央秧杨阳羊洋仰养样妖腰邀摇遥咬药要爷也野业叶夜一衣医依仪宜姨移遗疑乙已以椅义亿艺忆议亦异译易益意因阴音银引饮隐印应英婴迎营影映硬永勇用优忧幽悠尤邮油游友有又右幼诱于余鱼渔愉与羽雨语玉育郁浴预域遇喻御裕元园原圆源远愿院约月乐岳阅越跃云匀允运晕韵","Z":"杂灾栽载再在咱暂赞脏葬遭糟早枣造噪躁则择泽怎增赠扎眨炸摘宅窄债沾粘展占战站张章长掌涨丈帐账障招找召照罩遮折哲者这浙真针珍诊枕阵振震镇争征挣睁蒸整正证政之支知织脂直值职植止只旨纸指至志制治质致置中忠终钟肿种众重周州洲舟轴皱昼骤朱株珠诸竹烛主煮嘱住助注驻柱祝著抓爪专砖转赚装庄桩壮状追坠准捉桌拙灼茁浊啄着子紫字自宗综棕总纵走奏租足族祖阻组钻最罪醉尊遵昨左作坐座做"};
-  var map={};Object.keys(groups).forEach(function(k){groups[k].split("").forEach(function(c){if(!map[c])map[c]=k;});});
-  var out=[],i=0;
-  while(i<raw.length&&out.join("").length<10){
-    var hit=null;
-    Object.keys(phrases).forEach(function(k){if(raw.substr(i,k.length)===k&&(!hit||k.length>hit.length))hit=k;});
-    if(hit){out.push(phrases[hit]);i+=hit.length;continue;}
+  if(!raw)return "HIGHLIGHTS";
+  var dict=[
+    ["峒那屿湾","DONGNA YUWAN"],["剑龙山","JIANLONGSHAN"],["伏那秘境","FUNA SECRET"],
+    ["峒那","DONGNA"],["伏那","FUNA"],["呗侬","BEINONG"],["依那娜","YINANA"],["依娜娜","YINANA"],
+    ["相思阿秀","XIANGSI AXIU"],["阿秀","AXIU"],["顶峰见","SEE YOU AT THE TOP"],["梦里壮乡","DREAM ZHUANG VILLAGE"],
+    ["保持好奇","STAY CURIOUS"],["水上森林","WATER FOREST"],["石林","STONE FOREST"],["花海","FLOWER SEA"],
+    ["云海","SEA OF CLOUDS"],["星空","STARRY SKY"],["夜市","NIGHT MARKET"],["灯会","LANTERN FAIR"],
+    ["抛绣球","BALL TOSS"],["竹竿欢跳","BAMBOO DANCE"],["竹竿舞","BAMBOO DANCE"],["高跷","STILT"],
+    ["艺术秀","SHOW"],["秀","SHOW"],["歌舞会","DANCE SHOW"],["歌舞","SONG & DANCE"],["敬酒","TOAST"],["迎客","WELCOME"],
+    ["迎宾","WELCOME"],["迎呗侬","WELCOME BEINONG"],["开演","OPENING"],["开园","OPENING"],["开业","OPENING"],
+    ["盛大","GRAND"],["原生态","ECO"],["实景","LIVE"],["舞台","STAGE"],["演出","SHOW"],["表演","PERFORMANCE"],
+    ["节目单","PROGRAM"],["节目","PROGRAM"],["时间表","SCHEDULE"],["时刻表","SCHEDULE"],
+    ["元旦","NEW YEAR"],["春节","SPRING FESTIVAL"],["国庆","NATIONAL DAY"],["中秋","MID-AUTUMN"],
+    ["端午","DRAGON BOAT"],["清明","QINGMING"],["五一","MAY DAY"],["劳动节","MAY DAY"],["儿童节","CHILDREN'S DAY"],
+    ["妇女节","WOMEN'S DAY"],["情人节","VALENTINE'S DAY"],["圣诞","CHRISTMAS"],["跨年","NEW YEAR EVE"],
+    ["周末","WEEKEND"],["假期","HOLIDAY"],["节日","FESTIVAL"],["节庆","FESTIVAL"],["狂欢","CARNIVAL"],
+    ["游园会","GARDEN PARTY"],["游园","GARDEN TOUR"],["市集","MARKET"],["美食","FOOD"],["小吃","SNACKS"],
+    ["特产","LOCAL SPECIALTIES"],["手作","HANDMADE"],["文创","CREATIVE GIFTS"],["礼物","GIFTS"],["礼包","GIFT PACK"],
+    ["优惠","DISCOUNT"],["免费","FREE"],["福利","PERKS"],["抽奖","LUCKY DRAW"],["限时","LIMITED TIME"],
+    ["倒计时","COUNTDOWN"],["首发","DEBUT"],["上新","NEW ARRIVAL"],["新品","NEW ARRIVAL"],
+    ["攻略","GUIDE"],["须知","NOTES"],["提醒","REMINDER"],["通知","NOTICE"],["公告","ANNOUNCEMENT"],
+    ["调整","UPDATE"],["变更","CHANGE"],["暂停","PAUSED"],["恢复","REOPENED"],["闭园","CLOSED"],
+    ["开放时间","OPENING HOURS"],["开放","OPEN"],["票价","TICKET PRICE"],["门票","TICKETS"],["预约","BOOKING"],
+    ["报名","SIGN UP"],["招募","JOIN US"],["回顾","RECAP"],["路线","ROUTE"],["打卡","CHECK-IN"],
+    ["摄影出片","PHOTO SPOTS"],["出片机位","PHOTO SPOTS"],["摄影","PHOTO"],["出片","PHOTO SPOTS"],["机位","PHOTO SPOTS"],["拍照","PHOTO"],["大片","PHOTOS"],
+    ["亲子","FAMILY"],["研学","STUDY TOUR"],["夏令营","SUMMER CAMP"],["冬令营","WINTER CAMP"],
+    ["一日游","DAY TRIP"],["一日","ONE DAY"],["游玩","VISIT"],["游览","VISIT"],["旅行","TRAVEL"],["旅程","JOURNEY"],
+    ["出发","DEPART"],["归来","RETURN"],["相遇","MEET"],["相约","MEET"],["邀约","INVITATION"],["邀请","INVITATION"],
+    ["欢迎","WELCOME"],["一起","TOGETHER"],["来玩","COME & PLAY"],
+    ["登山","HIKING"],["徒步","HIKING"],["越野","TRAIL RUN"],["马拉松","MARATHON"],["骑行","CYCLING"],
+    ["比赛","RACE"],["挑战","CHALLENGE"],["探险","ADVENTURE"],["露营","CAMPING"],["漂流","RAFTING"],
+    ["赏花","FLOWER VIEWING"],["采摘","PICKING"],["丰收","HARVEST"],["农耕","FARMING"],
+    ["非遗","HERITAGE"],["民俗","FOLK CUSTOMS"],["壮锦","ZHUANG BROCADE"],["铜鼓","BRONZE DRUM"],
+    ["壮族","ZHUANG"],["民族","ETHNIC"],["音乐会","CONCERT"],["音乐","MUSIC"],["舞蹈","DANCE"],
+    ["巡游","PARADE"],["烟花","FIREWORKS"],["篝火","BONFIRE"],["活动","EVENT"],["庆祝","CELEBRATION"],
+    ["日出","SUNRISE"],["日落","SUNSET"],["夕阳","SUNSET"],["晚霞","SUNSET GLOW"],["晨光","MORNING LIGHT"],
+    ["清晨","MORNING"],["傍晚","EVENING"],["夜晚","NIGHT"],["月亮","MOON"],["太阳","SUN"],
+    ["山脊","RIDGE"],["峡谷","CANYON"],["瀑布","WATERFALL"],["河湾","RIVER BAY"],["稻田","RICE FIELDS"],
+    ["田园","COUNTRYSIDE"],["村庄","VILLAGE"],["古镇","OLD TOWN"],["秘境","SECRET LAND"],["森林","FOREST"],
+    ["草原","GRASSLAND"],["田野","FIELDS"],["花田","FLOWER FIELDS"],["吊桥","SUSPENSION BRIDGE"],
+    ["栈道","BOARDWALK"],["观景台","VIEWPOINT"],["码头","PIER"],["竹筏","BAMBOO RAFT"],["游船","BOAT TOUR"],
+    ["索道","CABLE CAR"],["观光车","SHUTTLE"],["停车","PARKING"],["交通","TRANSPORT"],["住宿","STAY"],
+    ["酒店","HOTEL"],["民宿","HOMESTAY"],["餐饮","DINING"],["餐厅","RESTAURANT"],["咖啡","COFFEE"],
+    ["安全","SAFETY"],["天气","WEATHER"],["故事","STORY"],["传说","LEGEND"],["历史","HISTORY"],
+    ["文化","CULTURE"],["自然","NATURE"],["生态","ECO"],["绿色","GREEN"],["浪漫","ROMANTIC"],
+    ["梦幻","DREAMY"],["神秘","MYSTERY"],["幽静","SERENE"],["热闹","LIVELY"],["欢乐","JOY"],
+    ["快乐","HAPPY"],["幸福","HAPPINESS"],["远方","FARAWAY"],["春天","SPRING"],["夏天","SUMMER"],
+    ["秋天","AUTUMN"],["冬天","WINTER"],["四季","SEASONS"],["春","SPRING"],["夏","SUMMER"],["秋","AUTUMN"],["冬","WINTER"],
+    ["山","MOUNTAIN"],["河","RIVER"],["湖","LAKE"],["海","SEA"],["岛","ISLAND"],["洞","CAVE"],
+    ["桥","BRIDGE"],["船","BOAT"],["花","FLOWERS"],["茶","TEA"],["酒","WINE"],["爱","LOVE"],["梦","DREAM"],["诗","POETRY"]
+  ];
+  /* 英文标题:取前几个词原样大写,不缩写 */
+  if(!/[\u4e00-\u9fff]/.test(raw)){
+    var ew=raw.toUpperCase().replace(/[^A-Z0-9 '&-]/g," ").split(/\s+/).filter(Boolean).slice(0,5);
+    return ew.length?ew.join(" "):"HIGHLIGHTS";
+  }
+  var out=[],words=0,i=0;
+  function push(en){
+    var w=en.split(/\s+/).length;
+    if(out.indexOf(en)>=0)return true;
+    if(out.length&&(words+w>6||out.join(" ").length+1+en.length>40))return false;
+    out.push(en);words+=w;return true;
+  }
+  while(i<raw.length&&words<6){
     var ch=raw[i];
-    if(/[A-Za-z]/.test(ch)){var w=raw.substr(i).match(/^[A-Za-z]+/)[0];out.push(w[0].toUpperCase());i+=w.length;continue;}
-    if(/[0-9]/.test(ch)){out.push(ch);i++;continue;}
-    if(map[ch]&&"的了和与及在是把被让给对从到着啦呀呢吧吗".indexOf(ch)<0)out.push(map[ch]);
+    /* 年份/日期保留:2027元旦 -> 2027 NEW YEAR;12月26日 -> DEC 26 */
+    var dm=raw.substr(i).match(/^(\d{1,2})月(\d{1,2})[日号]/);
+    if(dm){var mon=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][+dm[1]-1];
+      if(mon&&!push(mon+" "+(+dm[2])))break;i+=dm[0].length;continue;}
+    if(/[0-9]/.test(ch)){var num=raw.substr(i).match(/^\d+/)[0];
+      if(num.length>=4&&!push(num))break;i+=num.length;continue;}
+    if(/[A-Za-z]/.test(ch)){var ew2=raw.substr(i).match(/^[A-Za-z]+/)[0];
+      if(ew2.length>1&&!push(ew2.toUpperCase()))break;i+=ew2.length;continue;}
+    var hit=null;
+    for(var k=0;k<dict.length;k++){
+      if(raw.substr(i,dict[k][0].length)===dict[k][0]&&(!hit||dict[k][0].length>hit[0].length))hit=dict[k];
+    }
+    if(hit){if(!push(hit[1]))break;i+=hit[0].length;continue;}
     i++;
   }
-  var ab=out.join("").slice(0,10);
-  if(!ab)return "TITLE";
-  return ab.length>4?ab.slice(0,4)+" · "+ab.slice(4):ab;
+  return out.length?out.join(" "):"HIGHLIGHTS";
 }
 
 function magHeroHTML(a,D,forCopy,pagePad){
@@ -4212,7 +4276,7 @@ function buildArticleHTML(a,forCopy){
   if(D.mag)head+='<div style="position:relative;margin:-'+(_madj.heroShow?clamp(+_overlap,0,240):0)+'px 0 0;">'; /* 标题块压到头图上面（日常/专属默认160px），压多少右栏可调 */
   if(D.mag&&_madj.eyeShow&&!v57H(a,"mag:eye")){
     var _eyeTxt=magTxt(a,"eye",magTitleAbbr(a.title));
-    head+='<p'+magEd("eye",forCopy)+' style="margin:0 0 12px;text-align:'+(_projMag?D.titleAlign:"left")+';color:'+D.mag.primary+';font-size:13px;letter-spacing:.32em;font-weight:700;'+_onImgShadow+magElCss(a,"eye",13)+'">'
+    head+='<p'+magEd("eye",forCopy)+' style="margin:0 0 12px;text-align:'+(_projMag?D.titleAlign:"left")+';color:'+D.mag.primary+';font-size:13px;letter-spacing:'+(_eyeTxt.length>24?".14em":_eyeTxt.length>16?".22em":".32em")+';font-weight:700;'+_onImgShadow+magElCss(a,"eye",13)+'">'
       +richText(_eyeTxt,t,forCopy)+'</p>';
   }
   var _strip=(D.headField===false)?"":motifStripSVG(D,44);
@@ -11727,7 +11791,7 @@ function renderMagAdjust(){
     +'<div class="v5-row"><label>标题阴影</label><div class="v3-seg" style="flex:1">'
     +'<button data-magadj-tog="titleShadow" data-v="0" class="'+(!adj.titleShadow?"on":"")+'">关（无阴影）</button>'
     +'<button data-magadj-tog="titleShadow" data-v="1" class="'+(adj.titleShadow?"on":"")+'">开（光晕）</button></div></div>'
-    +toggle("英文缩写","eyeShow",adj.eyeShow)
+    +toggle("标题英文简意","eyeShow",adj.eyeShow)
     +slider("大标题字号","titlePx",22,52,(article.fieldStyles.title&&article.fieldStyles.title.fontPx)||34)
     +toggle("色带","ribbonShow",adj.ribbonShow)
     +slider("色带高度","ribbonH",2,36,adj.ribbonH)
@@ -11742,7 +11806,7 @@ function renderMagAdjust(){
     +slider("页边距","pageMargin",8,44,bs.pageMargin!=null?bs.pageMargin:22)
     +toggle("页脚","footerShow",adj.footerShow)
     +'<div class="sec-title" style="margin-top:14px">每个组件都能改能换</div>'
-    +'<p class="hint" style="margin-top:0">画布上每个字都能点着改（英文眉题、色带谱系、色号、色名、标记、节英文、口号、页脚），选中用上方工具条换字体/字号/颜色；每个组件悬停出 × 只删它；节框可拖动排序，图片点头图/配图换。</p>'
+    +'<p class="hint" style="margin-top:0">画布上每个字都能点着改（标题英文简意、色带谱系、色号、色名、标记、节题英文简意、口号、页脚），选中用上方工具条换字体/字号/颜色；每个组件悬停出 × 只删它；节框可拖动排序，图片点头图/配图换。</p>'
     +'<div class="v5-row"><label>色带四色</label>'
     +magRibbonColors(article,m).map(function(c,i){return '<input type="color" data-mag-ribbon-color="'+i+'" value="'+c+'" title="色带第'+(i+1)+'色">';}).join("")
     +'</div>'
@@ -13696,8 +13760,8 @@ function v57HiddenLabel(k){
     quote:"金句文字",quoteMark:"金句符号",infoTitle:"信息卡标题",ending:"结尾句"};
   if(map[k])return map[k];
   var m=k.match(/^sec:(\d+):(h|body|cap|img|abbr|frametop|marker)$/);
-  if(m)return "第"+secDisplayNo(+m[1])+"节"+({h:"标题",body:"正文",cap:"图注",img:"图片区",abbr:"英文缩写",frametop:"框顶装饰",marker:"标记"})[m[2]];
-  var mm={ "mag:eye":"英文眉题","mag:ribbon":"色带谱系","mag:ribbonTitle":"色带标题","mag:ribbonEn":"色带英文",
+  if(m)return "第"+secDisplayNo(+m[1])+"节"+({h:"标题",body:"正文",cap:"图注",img:"图片区",abbr:"英文简意",frametop:"框顶装饰",marker:"标记"})[m[2]];
+  var mm={ "mag:eye":"标题英文简意","mag:ribbon":"色带谱系","mag:ribbonTitle":"色带标题","mag:ribbonEn":"色带英文",
     "mag:footer":"杂志页脚","mag:footerLeft":"页脚左字","mag:footerRight":"页脚右字","mag:footerDots":"页脚圆点",
     "mag:slogan":"口号框","mag:sloganEn":"口号英文","mag:badge":"徽章图","mag:badgeLabel":"徽章字"};
   if(mm[k])return mm[k];

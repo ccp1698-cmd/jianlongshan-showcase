@@ -17041,7 +17041,9 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 #coverCutoutCard h3{margin:0 0 6px;font-size:18px}
 #coverCutoutMsg{margin:0 0 14px;color:#5b6b60;font-size:13px;line-height:1.7;white-space:pre-line}
 #coverCutoutBarWrap{height:10px;border-radius:99px;background:#e6ede8;overflow:hidden}
-#coverCutoutBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#2e8b74,#57b894);transition:width .25s}
+#coverCutoutBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#2e8b74,#57b894);transition:width .25s;position:relative;overflow:hidden}
+#coverCutoutBar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:cutShine 1.2s linear infinite}
+@keyframes cutShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 #coverCutoutPct{margin-top:8px;font-size:13px;font-weight:700;color:#14503a}
 #coverCutoutClose{margin-top:14px;display:none}
 </style>
@@ -17053,6 +17055,7 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
    分片放自家域名,电脑第一次约下47MB存本机,之后不用再下。照片不上传。 */
 (function(){
   var runtimePromise=null, sessionPromises={}, busy=false, cancelFlag=false, activeAbort=null;
+  var progressTimer=null, progressValue=0, progressMsg="", progressCap=0, progressStarted=0;
   /* 手机/微信:34MB精细模型下不动还会爆内存,走轻量模型(约12MB);电脑仍精细版 */
   var IS_MOBILE=/MicroMessenger|iPhone|iPad|Android|Mobile/i.test(navigator.userAgent||"")
     ||(navigator.maxTouchPoints>1&&Math.min(screen.width||9999,screen.height||9999)<820);
@@ -17067,32 +17070,61 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
       +'<button class="btn small" id="coverCutoutClose" type="button">关掉</button></div>';
     document.body.appendChild(o);
     o.querySelector("#coverCutoutClose").addEventListener("click",function(){
-      cancelFlag=true;
+      cancelFlag=true;stopProgressTimer();
       if(activeAbort){try{activeAbort.abort();}catch(e){}}
       o.classList.remove("show");
     });
     return o;
   }
-  function showProgress(msg,pct){
+  function stopProgressTimer(){if(progressTimer){clearInterval(progressTimer);progressTimer=null;}}
+  function paintProgress(){
     var o=overlay();o.classList.add("show");
     o.querySelector("h3").textContent="✂ 正在抠图";
-    o.querySelector("#coverCutoutMsg").textContent=msg;
+    o.querySelector("#coverCutoutMsg").textContent=progressMsg;
     o.querySelector("#coverCutoutClose").style.display="inline-block";
     o.querySelector("#coverCutoutClose").textContent="取消抠图";
     var bar=o.querySelector("#coverCutoutBar"),pc=o.querySelector("#coverCutoutPct");
-    if(pct==null){bar.style.width="100%";bar.style.opacity=".45";pc.textContent="";}
-    else{bar.style.opacity="1";bar.style.width=Math.max(0,Math.min(100,pct))+"%";pc.textContent=Math.round(pct)+"%";}
+    bar.style.opacity="1";
+    bar.style.width=Math.max(0,Math.min(100,progressValue))+"%";
+    var secs=progressStarted?Math.max(0,Math.round((Date.now()-progressStarted)/1000)):0;
+    pc.textContent=Math.round(progressValue)+"%"+(secs>=2?" · 已用 "+secs+" 秒":"");
+  }
+  /* pct 只进不退;cap 给了就慢慢往 cap 爬(计算阶段没法报真进度,不能停着不动)。
+     下载阶段不给 cap,按真实下载量走。 */
+  function showProgress(msg,pct,cap){
+    if(msg)progressMsg=msg;
+    if(pct!=null)progressValue=Math.max(progressValue,Math.min(100,pct));
+    progressCap=cap||0;
+    paintProgress();
+    if(!progressTimer){
+      progressTimer=setInterval(function(){
+        if(progressCap&&progressValue<progressCap)
+          progressValue=Math.min(progressCap,progressValue+Math.max(.4,(progressCap-progressValue)*.025));
+        paintProgress();
+      },500);
+    }
+  }
+  function resetProgress(){
+    stopProgressTimer();progressValue=0;progressMsg="";progressCap=0;progressStarted=Date.now();
+  }
+  /* 先让浏览器把进度条画出来,再干占页面的重活,不然第二张又看不见 */
+  function nextPaint(){
+    return new Promise(function(r){
+      requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(r,30);});});
+    });
   }
   function showError(msg){
+    stopProgressTimer();
     var o=overlay();o.classList.add("show");
     o.querySelector("h3").textContent="抠图没成功";
     o.querySelector("#coverCutoutMsg").textContent=msg;
     o.querySelector("#coverCutoutBar").style.width="0%";
+    o.querySelector("#coverCutoutBar").style.opacity="1";
     o.querySelector("#coverCutoutPct").textContent="";
     o.querySelector("#coverCutoutClose").style.display="inline-block";
     o.querySelector("#coverCutoutClose").textContent="关掉";
   }
-  function hideProgress(){var o=document.getElementById("coverCutoutOverlay");if(o)o.classList.remove("show");}
+  function hideProgress(){stopProgressTimer();var o=document.getElementById("coverCutoutOverlay");if(o)o.classList.remove("show");}
 
   /* 抠图工具放自家域名分片下载:安装包里跨域 fetch 会被拦,script 标签加载不受限 */
   var CUT_BASE=(/^https?:$/.test(location.protocol)&&/jianlongshan\.pvf\.cc$/.test(location.hostname))
@@ -17315,8 +17347,11 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   }
   /* BiRefNet-V2:方图1024,ImageNet归一化,输出logits过sigmoid,单遍直出 */
   async function alphaBiref(im){
+    showProgress("正在打开抠图模型…（模型已在本机时不用下载）",14);
+    await nextPaint();
     var sess=await loadSession("biref");
-    showProgress("优秀抠图中，主体边缘一点点分出来…",null);
+    showProgress("优秀抠图中，主体边缘一点点分出来…",38,62);
+    await nextPaint();
     var S=1024,cv=document.createElement("canvas");cv.width=S;cv.height=S;
     cv.getContext("2d").drawImage(im,0,0,S,S);
     var d=cv.getContext("2d").getImageData(0,0,S,S).data;
@@ -17325,6 +17360,8 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
     for(var i=0;i<S*S;i++)for(var ch=0;ch<3;ch++)
       input[ch*S*S+i]=(d[i*4+ch]/255-MEAN[ch])/STD[ch];
     var feeds={};feeds[sess.inputNames[0]]=new ort.Tensor("float32",input,[1,3,S,S]);
+    showProgress("优秀抠图中，主体边缘一点点分出来…",62,90);
+    await nextPaint();
     var out=await sess.run(feeds);
     var raw=out[sess.outputNames[0]];
     if(!raw||!raw.data)throw new Error("没抠出结果");
@@ -17334,8 +17371,11 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   }
   /* MODNet兜底:短边768保比例,均值方差0.5 */
   async function alphaModnet(im){
+    showProgress(IS_MOBILE?"正在打开抠图模型…（模型已在本机时不用下载）":"这张图精细模型认不出，换兜底模型抠…",20);
+    await nextPaint();
     var sess=await loadSession("modnet");
-    showProgress("这张图精细模型认不出，换兜底模型抠…",null);
+    showProgress(IS_MOBILE?"抠图中，主体边缘一点点分出来…":"换兜底模型抠图中…",42,66);
+    await nextPaint();
     var ow=im.naturalWidth,oh=im.naturalHeight;
     var scale=(IS_MOBILE?640:768)/Math.min(ow,oh);
     var W=Math.max(32,Math.round(ow*scale/32)*32),H=Math.max(32,Math.round(oh*scale/32)*32);
@@ -17345,6 +17385,8 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
     var input=new Float32Array(3*W*H);
     for(var i=0;i<W*H;i++)for(var ch=0;ch<3;ch++)input[ch*W*H+i]=(d[i*4+ch]/255-0.5)/0.5;
     var feeds={};feeds[sess.inputNames[0]]=new ort.Tensor("float32",input,[1,3,H,W]);
+    showProgress(IS_MOBILE?"抠图中，主体边缘一点点分出来…":"换兜底模型抠图中…",66,90);
+    await nextPaint();
     var out=await sess.run(feeds);
     var raw=out[sess.outputNames[0]];
     if(!raw||!raw.data)throw new Error("没抠出结果，换一张主体清楚的照片试试。");
@@ -17367,7 +17409,8 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
       result=await alphaModnet(im);
       if(result.opaqueRatio<0.002)throw new Error("没认出主体。换一张主体大一点、和背景分得开的照片试试。");
     }
-    showProgress("生成透明底图…",null);
+    showProgress("主体分出来了，正在生成透明底图…",93,97);
+    await nextPaint();
     var scale=Math.min(1,(IS_MOBILE?1200:1800)/Math.max(im.naturalWidth,im.naturalHeight));
     var W=Math.max(2,Math.round(im.naturalWidth*scale)),H=Math.max(2,Math.round(im.naturalHeight*scale));
     var work=canvasOf(im,W,H);
@@ -17410,8 +17453,10 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 
   async function runOnLayer(L){
     if(busy||!L||L.kind!=="img")return;
-    busy=true;cancelFlag=false;
+    busy=true;cancelFlag=false;resetProgress();
+    showProgress("正在准备这张照片…",6);
     try{
+      await nextPaint();
       var r=await cutoutSrc(L.src);
       pushHistory();
       if(!L.cutout){L.origSrc=L.src;L.origW=L.w;L.origH=L.h;L.origRadius=L.radius||0;}
@@ -17438,8 +17483,10 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 
   async function importAndCutout(file){
     if(busy||!file)return;
-    busy=true;cancelFlag=false;
+    busy=true;cancelFlag=false;resetProgress();
+    showProgress("正在准备这张照片…",6);
     try{
+      await nextPaint();
       var src=await new Promise(function(res,rej){
         var rd=new FileReader();rd.onload=function(){res(rd.result)};rd.onerror=rej;rd.readAsDataURL(file);
       });

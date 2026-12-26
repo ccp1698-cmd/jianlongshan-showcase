@@ -3458,6 +3458,7 @@ function wxSafeCopyHTML(html){
         .replace(/object-fit:[^;]+;/gi,"")
         .replace(/width:\s*calc\([^)]*\)\s*;/gi,"width:100%;")
         .replace(/(margin(?:-top|-bottom|-left|-right)?\s*:\s*)([^;]+)(;?)/gi,function(mm,p,v,semi){
+          if(st.indexOf("wxfade")>=0)return mm; /* 头图渐变压图底,负边距保留;公众号真剥了也只是渐变落回图下同底色,不出白带 */
           return p+v.replace(/-\d+(?:\.\d+)?px/g,"0px")+semi;});
       return 'style="'+st+'"';
     });
@@ -4256,7 +4257,7 @@ function magHeroHTML(a,D,forCopy,pagePad){
   if(forCopy){
     var _copySrc=(src&&src.indexOf("data:")!==0)?src:((_defSrc&&_defSrc.indexOf("data:")!==0)?_defSrc:"");
     var _bgc2=magBgColor(a,m),_g2=clamp(+magAdj(a).heroGrad,0,100)/100;
-    var _fade='<section style="height:96px;margin:0;background:linear-gradient(180deg,rgba(255,255,255,'+(.92*_g2)+') 0%,'+hexA(_bgc2,.45*_g2)+' 45%,'+_bgc2+' 100%);"></section>';
+    var _fade='<section style="/*wxfade*/position:relative;height:120px;margin:-120px 0 0;background:linear-gradient(180deg,'+hexA(_bgc2,0)+' 0%,'+hexA(_bgc2,.38*_g2)+' 45%,'+hexA(_bgc2,.78*_g2)+' 75%,'+_bgc2+' 100%);"></section>';
     if(_copySrc)return '<section style="margin:0;"><img src="'+esc(_copySrc)+'" alt="" style="width:100%;display:block;border-radius:8px;"></section>'+_fade;
     if(src||_defSrc)return wxImgPlaceholder("【头图位置】在这里插入头图照片")+_fade;
     return "";

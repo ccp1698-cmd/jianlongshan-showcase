@@ -1063,7 +1063,8 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <div class="cover-import-row">
             <label class="btn primary cover-import-btn">＋ 导入图片到封面<input type="file" id="v73CoverImport" accept="image/*" multiple class="hidden-file"></label>
             <button class="btn cover-import-btn" id="v73CollageBtn" type="button">▦ 拼贴封面</button>
-            <span class="hint" style="margin:0">选图放进背景之上，可拖位置、调大小、圆角、透明度、层级；也能一键设为背景图。拼贴：多图格子+彩色方块大字。</span>
+            <label class="btn cover-import-btn" id="coverCutoutImportBtn" title="选一张照片，AI 自动去掉背景，只留主体放到封面上">✂ 抠图<input type="file" id="coverCutoutFile" accept="image/*" class="hidden-file"></label>
+            <span class="hint" style="margin:0">选图放进背景之上，可拖位置、调大小、圆角、透明度、层级；也能一键设为背景图。拼贴：多图格子+彩色方块大字。抠图：选照片自动去背景只留主体；已放上封面的图片，点中它在右边也能一键抠图。</span>
           </div>
           <canvas id="coverCanvas" width="900" height="383" aria-label="封面编辑区，可以拖动里面的元素和文字"></canvas>
           <div class="stage-meta" id="stageMeta">点背景换背景，点文字或元素选中，拖动换位置，拖右下角小方块改大小，点右上角 × 直接删除。</div>
@@ -5834,6 +5835,10 @@ function renderSelPanel(){
     h+=sliderRowHTML("圆角","selRadius",0,120,Math.round(L.radius||0));
     h+='<div class="btnrow" style="margin:10px 0"><label class="btn small" style="flex:1;text-align:center">换一张图<input type="file" accept="image/*" class="hidden-file" id="selImgReplace"></label>'+
        '<button class="btn small" id="selImgToBg" style="flex:1">设为背景图</button></div>';
+    h+='<div class="btnrow" style="margin:0 0 10px">'+(L.cutout
+       ?'<button class="btn small" id="selCutoutRestore" style="flex:1">↩ 恢复原图（没抠的样子）</button>'
+       :'<button class="btn small primary" id="selCutoutBtn" style="flex:1" title="AI 自动去掉这张图的背景，只留主体">✂ 一键抠图（去背景）</button>')+'</div>';
+    h+='<p class="hint" style="margin:0 0 4px">抠图在本机完成，照片不上传。第一次用要下载抠图模型（约 7MB），下完会缓存，之后就快了。</p>';
   }else{
     h+='<p class="hint" style="margin-top:0">元素：<b>'+esc(elById(L.el).name)+'</b></p>';
     h+=sliderRowHTML("大小","selSize",24,900,Math.round(L.size));
@@ -16651,6 +16656,252 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
   border-radius:50%!important;font-size:18px!important;justify-content:center!important}
 @media(max-width:860px){#articlePreview .v3-img-del{width:36px!important;height:36px!important;padding:0!important;font-size:19px!important}}
 </style>
+
+<style>
+#coverCutoutOverlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(18,32,24,.45)}
+#coverCutoutOverlay.show{display:flex}
+#coverCutoutCard{background:#fff;border-radius:16px;padding:22px 24px;width:min(420px,calc(100vw - 40px));box-shadow:0 22px 60px rgba(0,0,0,.35);text-align:center}
+#coverCutoutCard h3{margin:0 0 6px;font-size:18px}
+#coverCutoutMsg{margin:0 0 14px;color:#5b6b60;font-size:13px;line-height:1.7;white-space:pre-line}
+#coverCutoutBarWrap{height:10px;border-radius:99px;background:#e6ede8;overflow:hidden}
+#coverCutoutBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#2e8b74,#57b894);transition:width .25s}
+#coverCutoutPct{margin-top:8px;font-size:13px;font-weight:700;color:#14503a}
+#coverCutoutClose{margin-top:14px;display:none}
+</style>
+<script>
+/* ===== 封面真抠图（2026-12-26 用户：能不能在封面设计那里加一个抠图功能真抠图）=====
+   本地 AI 分割：Transformers.js + MODNet（Apache-2.0 可商用）q8 量化模型，人物/吉祥物主体抠得干净、速度快。
+   照片不上传；第一次用下载模型约 7MB 并缓存。不是纯色抠除，是 AI 认主体去背景。 */
+(function(){
+  var segmenterPromise=null, busy=false;
+  function overlay(){
+    var o=document.getElementById("coverCutoutOverlay");
+    if(o)return o;
+    o=document.createElement("div");o.id="coverCutoutOverlay";
+    o.innerHTML='<div id="coverCutoutCard"><h3>✂ 正在抠图</h3>'
+      +'<p id="coverCutoutMsg"></p>'
+      +'<div id="coverCutoutBarWrap"><div id="coverCutoutBar"></div></div>'
+      +'<div id="coverCutoutPct"></div>'
+      +'<button class="btn small" id="coverCutoutClose" type="button">关掉</button></div>';
+    document.body.appendChild(o);
+    o.querySelector("#coverCutoutClose").addEventListener("click",function(){o.classList.remove("show")});
+    return o;
+  }
+  function showProgress(msg,pct){
+    var o=overlay();o.classList.add("show");
+    o.querySelector("h3").textContent="✂ 正在抠图";
+    o.querySelector("#coverCutoutMsg").textContent=msg;
+    o.querySelector("#coverCutoutClose").style.display="none";
+    var bar=o.querySelector("#coverCutoutBar"),pc=o.querySelector("#coverCutoutPct");
+    if(pct==null){bar.style.width="100%";bar.style.opacity=".45";pc.textContent="";}
+    else{bar.style.opacity="1";bar.style.width=Math.max(0,Math.min(100,pct))+"%";pc.textContent=Math.round(pct)+"%";}
+  }
+  function showError(msg){
+    var o=overlay();o.classList.add("show");
+    o.querySelector("h3").textContent="抠图没成功";
+    o.querySelector("#coverCutoutMsg").textContent=msg;
+    o.querySelector("#coverCutoutBar").style.width="0%";
+    o.querySelector("#coverCutoutPct").textContent="";
+    o.querySelector("#coverCutoutClose").style.display="inline-block";
+  }
+  function hideProgress(){var o=document.getElementById("coverCutoutOverlay");if(o)o.classList.remove("show");}
+
+  function loadSegmenter(){
+    if(segmenterPromise)return segmenterPromise;
+    segmenterPromise=(async function(){
+      showProgress("第一次用，要先下载抠图模型（约 7MB，下完会缓存，之后不用再下）。\n照片只在本机处理，不上传。",1);
+      var urls=[
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js",
+        "https://unpkg.com/@huggingface/transformers@3.7.5/dist/transformers.min.js"
+      ];
+      var T=null,lastErr=null;
+      for(var i=0;i<urls.length&&!T;i++){
+        try{T=await import(/* @vite-ignore */urls[i]);}catch(e){lastErr=e;}
+      }
+      if(!T)throw new Error("抠图程序下载不下来（网络问题），连上网再试。"+(lastErr?"":""));
+      if(T.env){T.env.allowLocalModels=false;T.env.useBrowserCache=true;}
+      var seen={};
+      function onProgress(ev){
+        try{
+          if(!ev)return;
+          if(ev.status==="progress"&&ev.file){
+            seen[ev.file]=ev.progress||0;
+            var vals=Object.keys(seen).map(function(k){return seen[k]});
+            var avg=vals.reduce(function(a,b){return a+b},0)/Math.max(1,vals.length);
+            /* 模型文件最大，按它为主显示 */
+            var main=seen["onnx/model_quantized.onnx"];
+            showProgress("正在下载抠图模型（只下这一次）…\n照片只在本机处理，不上传。",
+              main!=null?main:avg);
+          }else if(ev.status==="ready"||ev.status==="done"){
+            showProgress("模型下好了，正在抠图…",100);
+          }
+        }catch(e){}
+      }
+      async function makePipeline(){
+        try{
+          if(T.env&&T.env.backends&&T.env.backends.onnx&&T.env.backends.onnx.wasm&&window.crossOriginIsolated)
+            T.env.backends.onnx.wasm.numThreads=Math.min(4,navigator.hardwareConcurrency||2);
+        }catch(e){}
+        return await T.pipeline("background-removal","Xenova/modnet",
+          {dtype:"q8",progress_callback:onProgress});
+      }
+      try{
+        return await makePipeline();
+      }catch(e1){
+        /* 主站下不动就换镜像再试一次 */
+        try{
+          if(T.env)T.env.remoteHost="https://hf-mirror.com/";
+          showProgress("换个线路下载抠图模型…",1);
+          return await makePipeline();
+        }catch(e2){
+          throw new Error("抠图模型下载不下来（网络问题）。连上网、等一会儿再点一次抠图。");
+        }
+      }
+    })();
+    segmenterPromise.catch(function(){segmenterPromise=null;});
+    return segmenterPromise;
+  }
+
+  function loadImg(src){
+    return new Promise(function(res,rej){
+      var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=src;
+    });
+  }
+  /* 原图压到最长边 1600 再抠，够封面高清导出，又不至于太慢/太大 */
+  async function normalizeSrc(src){
+    var im=await loadImg(src);
+    var maxSide=1600,scale=Math.min(1,maxSide/Math.max(im.naturalWidth,im.naturalHeight));
+    if(scale>=1&&/^data:image\/(jpeg|png|webp)/.test(src))return src;
+    var cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(im.naturalWidth*scale));
+    cv.height=Math.max(1,Math.round(im.naturalHeight*scale));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    return cv.toDataURL("image/jpeg",.92);
+  }
+
+  /* 真抠图：返回 {src:透明底图, w, h}，已裁掉四周透明边 */
+  async function cutoutSrc(src){
+    var seg=await loadSegmenter();
+    showProgress("正在抠图，主体边缘一点点分出来…",null);
+    var norm=await normalizeSrc(src);
+    var blob=await (await fetch(norm)).blob();
+    var url=URL.createObjectURL(blob);
+    var out;
+    try{out=await seg(url);}finally{URL.revokeObjectURL(url);}
+    var raw=Array.isArray(out)?out[0]:out;
+    if(!raw||!raw.data)throw new Error("没抠出结果，换一张主体清楚的照片试试。");
+    var w=raw.width,h=raw.height,ch=raw.channels||4;
+    var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+    var ctx=cv.getContext("2d");
+    var idata=ctx.createImageData(w,h);
+    if(ch===4){idata.data.set(raw.data.subarray?raw.data.subarray(0,w*h*4):raw.data);}
+    else{
+      for(var i=0;i<w*h;i++){
+        idata.data[i*4]=raw.data[i*ch];idata.data[i*4+1]=raw.data[i*ch+1]||raw.data[i*ch];
+        idata.data[i*4+2]=raw.data[i*ch+2]||raw.data[i*ch];
+        idata.data[i*4+3]=ch===1?raw.data[i]:255;
+      }
+    }
+    ctx.putImageData(idata,0,0);
+    /* 裁透明边 */
+    var d=idata.data,minX=w,minY=h,maxX=-1,maxY=-1,opaque=0;
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      if(d[(y*w+x)*4+3]>12){opaque++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+    }
+    if(maxX<0||opaque<w*h*0.002)throw new Error("没认出主体。换一张主体大一点、和背景分得开的照片试试。");
+    var pad=6;
+    minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+    maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
+    var tw=maxX-minX+1,th=maxY-minY+1;
+    var out2=document.createElement("canvas");out2.width=tw;out2.height=th;
+    out2.getContext("2d").drawImage(cv,minX,minY,tw,th,0,0,tw,th);
+    var webp=out2.toDataURL("image/webp",.92);
+    var finalSrc=(webp.indexOf("data:image/webp")===0)?webp:out2.toDataURL("image/png");
+    return {src:finalSrc,w:tw,h:th,opaqueRatio:opaque/(w*h)};
+  }
+
+  function fitBox(tw,th,maxW,maxH){
+    var sc=Math.min(maxW/tw,maxH/th);
+    return {w:Math.max(40,Math.round(tw*sc)),h:Math.max(40,Math.round(th*sc))};
+  }
+
+  async function runOnLayer(L){
+    if(busy||!L||L.kind!=="img")return;
+    busy=true;
+    try{
+      var r=await cutoutSrc(L.src);
+      pushHistory();
+      if(!L.cutout){L.origSrc=L.src;L.origW=L.w;L.origH=L.h;L.origRadius=L.radius||0;}
+      L.src=r.src;L.cutout=true;L.radius=0;
+      var box=fitBox(r.w,r.h,cover.w*0.62,cover.h*0.9);
+      /* 主体至少保持原来那块的高度感，不缩成一小团 */
+      if(box.h<(L.origH||box.h)*0.9){
+        var sc2=((L.origH||box.h)*0.95)/r.h;
+        box={w:Math.round(r.w*sc2),h:Math.round(r.h*sc2)};
+        if(box.w>cover.w*0.85){var k=cover.w*0.85/box.w;box.w=Math.round(box.w*k);box.h=Math.round(box.h*k);}
+      }
+      L.w=box.w;L.h=box.h;L.size=box.w;
+      if(!/抠图$/.test(L.name||""))L.name=(L.name||"图片")+"·抠图";
+      coverLayerImage(L.src);
+      selectedId=L.id;
+      renderCover();renderLayerList();renderSelPanel();saveDrafts();
+      hideProgress();
+      toast("抠好了，只剩主体。拖动换位置、拖右下角改大小；不满意右边「恢复原图」或 Ctrl+Z。",4200);
+    }catch(e){
+      showError((e&&e.message)||"抠图失败，再试一次。");
+    }finally{busy=false;}
+  }
+
+  async function importAndCutout(file){
+    if(busy||!file)return;
+    busy=true;
+    try{
+      var src=await new Promise(function(res,rej){
+        var rd=new FileReader();rd.onload=function(){res(rd.result)};rd.onerror=rej;rd.readAsDataURL(file);
+      });
+      var r=await cutoutSrc(src);
+      pushHistory();
+      var box=fitBox(r.w,r.h,cover.w*0.55,cover.h*0.9);
+      var L={id:newLayerId(),kind:"img",src:r.src,origSrc:src,cutout:true,
+        name:(file.name||"抠图")+"·抠图",
+        x:cover.w/2,y:cover.h/2,w:box.w,h:box.h,size:box.w,rot:0,radius:0,opacity:1,color:"#ffffff"};
+      cover.layers.push(L);selectedId=L.id;
+      coverLayerImage(L.src);
+      renderCover();renderLayerList();renderSelPanel();saveDrafts();
+      hideProgress();
+      toast("抠好了放上封面了，只剩主体。拖动换位置、拖右下角改大小。",4200);
+    }catch(e){
+      showError((e&&e.message)||"抠图失败，再试一次。");
+    }finally{busy=false;}
+  }
+
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.id==="selCutoutBtn"){
+      var L=findLayer(selectedId);if(L)runOnLayer(L);
+    }else if(e.target&&e.target.id==="selCutoutRestore"){
+      var L2=findLayer(selectedId);
+      if(L2&&L2.origSrc){
+        pushHistory();
+        L2.src=L2.origSrc;L2.cutout=false;
+        if(L2.origW){L2.w=L2.origW;L2.h=L2.origH;L2.size=L2.origW;}
+        L2.radius=L2.origRadius==null?14:L2.origRadius;
+        L2.name=String(L2.name||"").replace(/·抠图$/,"");
+        coverLayerImage(L2.src);
+        renderCover();renderLayerList();renderSelPanel();saveDrafts();
+        toast("已恢复原图。");
+      }
+    }
+  });
+  document.addEventListener("change",function(e){
+    if(e.target&&e.target.id==="coverCutoutFile"){
+      var f=e.target.files&&e.target.files[0];
+      e.target.value="";
+      if(f)importAndCutout(f);
+    }
+  });
+  window.__coverCutout={runOnLayer:runOnLayer,importAndCutout:importAndCutout,cutoutSrc:cutoutSrc};
+})();
+</script>
 
 </body>
 </html>

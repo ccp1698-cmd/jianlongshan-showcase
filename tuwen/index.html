@@ -908,31 +908,75 @@ body.v56-dragging [data-drag-material]{cursor:grabbing}
           <div id="myTemplatesStruct"><p class="hint">还没有。导入设计或排好一版后，在「导入」里存为我的模板。</p></div>
         </div>
       </div>
+
+<style id="headcontent-expand-style">
+.hct-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.hct-card{display:grid!important;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left!important;padding:10px!important;background:#fff}
+.hct-card[aria-pressed="true"]{border-color:#176b4d!important;box-shadow:0 0 0 2px rgba(23,107,77,.16);background:#f2f8f3!important}
+.hct-thumb{position:relative;height:76px;overflow:hidden;border-radius:9px;background:linear-gradient(145deg,#dcefe2,#f7ead2);border:1px solid rgba(20,60,40,.12);box-sizing:border-box}
+.hct-thumb i{position:absolute;display:block;box-sizing:border-box}
+.hct-img{background:linear-gradient(145deg,#79b7a5,#245c4b 65%,#173f32)}
+.hct-img:after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(155deg,transparent 0 38%,rgba(255,255,255,.28) 39% 42%,transparent 43%),linear-gradient(25deg,transparent 0 45%,rgba(0,0,0,.22) 46% 72%,transparent 73%)}
+.hct-line{height:6px;border-radius:99px;background:#24463a}
+.hct-line.light{background:#fff}.hct-line.soft{background:#9db8aa}.hct-line.accent{background:#e86a2a}
+.hct-name{display:block;font-size:15px;font-weight:800;color:#20352b;line-height:1.35}
+.hct-desc{display:block;margin-top:4px;font-size:12.5px;line-height:1.55;color:#75847a}
+.hct-tag{display:inline-block;margin-top:7px;padding:2px 7px;border-radius:99px;background:#edf5ef;color:#356650;font-size:11px;font-weight:700}
+.hct-count{font-size:12px;color:#718078;margin:-2px 0 10px}
+@media(max-width:420px){.hct-card{grid-template-columns:88px minmax(0,1fr)}}
+</style>
       <div class="side-page" id="side-headtpl">
         <div class="panel-head"><h2>头图模板</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
         <div class="page-body">
-          <p class="hint">点一个就换文章开头的样子，标题、副标题、头图照片都不丢；换好点头图就能换自己的照片。点「跟随主题」恢复原来跟模板走的样子。</p>
-          <div class="struct-grid">
-            <button class="btn" data-headtpl="default" style="text-align:left">跟随主题<span class="mat-meta" style="display:block">恢复原来跟模板走的头图</span></button>
-            <button class="btn" data-headtpl="hero-title" style="text-align:left">大图在上 · 标题在下<span class="mat-meta" style="display:block">满宽头图，下面大标题</span></button>
-            <button class="btn" data-headtpl="title-hero" style="text-align:left">标题在上 · 大图在下<span class="mat-meta" style="display:block">先看标题，再看大图</span></button>
-            <button class="btn" data-headtpl="overlay" style="text-align:left">标题压大图<span class="mat-meta" style="display:block">标题压在头图下部</span></button>
-            <button class="btn" data-headtpl="center" style="text-align:left">居中标题<span class="mat-meta" style="display:block">不用头图，标题居中</span></button>
-            <button class="btn" data-headtpl="leftbar" style="text-align:left">左竖线大标题<span class="mat-meta" style="display:block">左边一条主题色竖线</span></button>
-            <button class="btn" data-headtpl="darkcard" style="text-align:left">深色标题卡<span class="mat-meta" style="display:block">深色底白字标题</span></button>
+          <p class="hint">共 19 套，骨架各不相同。点一个就换文章开头，标题、副标题、眉题、头图照片和开头正文都不丢；点头图可换自己的照片。</p>
+          <div class="hct-count">海报 / 分栏 / 杂志 / 票券 / 极简 / 画框等都在下面</div>
+          <div class="hct-grid">
+            <button class="btn hct-card" data-headtpl="default" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:0;right:0;top:0;height:42px'></i><i class='hct-line' style='left:12px;top:50px;width:62px'></i><i class='hct-line soft' style='left:12px;top:62px;width:42px'></i></span><span><span class="hct-name">跟随主题</span><span class="hct-desc">恢复当前文章模板自己的开头</span><span class="hct-tag">原样</span></span></button>
+            <button class="btn hct-card" data-headtpl="hero-title" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='inset:0 0 26px 0'></i><i class='hct-line' style='left:10px;bottom:14px;width:68px'></i><i class='hct-line soft' style='left:10px;bottom:5px;width:44px'></i></span><span><span class="hct-name">大图在上 · 标题在下</span><span class="hct-desc">满宽照片压阵，标题紧跟其后</span><span class="hct-tag">经典</span></span></button>
+            <button class="btn hct-card" data-headtpl="title-hero" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-line' style='left:10px;top:10px;width:72px'></i><i class='hct-line soft' style='left:10px;top:22px;width:48px'></i><i class='hct-img' style='left:0;right:0;bottom:0;height:38px'></i></span><span><span class="hct-name">标题在上 · 大图在下</span><span class="hct-desc">先抛标题，再用大图接住</span><span class="hct-tag">经典</span></span></button>
+            <button class="btn hct-card" data-headtpl="overlay" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='inset:0'></i><i style='left:0;right:0;bottom:0;height:38px;background:linear-gradient(transparent,rgba(0,0,0,.72))'></i><i class='hct-line light' style='left:10px;bottom:18px;width:70px'></i><i class='hct-line accent' style='left:10px;bottom:8px;width:38px'></i></span><span><span class="hct-name">标题压大图</span><span class="hct-desc">标题落在照片底部渐变里</span><span class="hct-tag">海报</span></span></button>
+            <button class="btn hct-card" data-headtpl="poster" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='inset:0'></i><i class='hct-line accent' style='left:10px;top:10px;width:28px'></i><i class='hct-line light' style='left:10px;bottom:24px;width:78px;height:9px'></i><i class='hct-line light' style='left:10px;bottom:11px;width:52px;opacity:.8'></i></span><span><span class="hct-name">满版竖海报</span><span class="hct-desc">高图占满首屏，标题贴底</span><span class="hct-tag">海报</span></span></button>
+            <button class="btn hct-card" data-headtpl="split-left" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:0;top:0;bottom:0;width:48%'></i><i class='hct-line accent' style='left:58px;top:13px;width:24px'></i><i class='hct-line' style='left:58px;top:27px;width:38px;height:8px'></i><i class='hct-line soft' style='left:58px;top:43px;width:34px'></i><i class='hct-line soft' style='left:58px;top:54px;width:28px'></i></span><span><span class="hct-name">左图右文</span><span class="hct-desc">左边照片，右边眉题标题副题</span><span class="hct-tag">分栏</span></span></button>
+            <button class="btn hct-card" data-headtpl="split-right" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-line accent' style='left:10px;top:13px;width:24px'></i><i class='hct-line' style='left:10px;top:27px;width:38px;height:8px'></i><i class='hct-line soft' style='left:10px;top:43px;width:34px'></i><i class='hct-img' style='right:0;top:0;bottom:0;width:48%'></i></span><span><span class="hct-name">左文右图</span><span class="hct-desc">文字先行，照片在右收尾</span><span class="hct-tag">分栏</span></span></button>
+            <button class="btn hct-card" data-headtpl="circle" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:27px;top:5px;width:50px;height:50px;border-radius:50%'></i><i class='hct-line' style='left:22px;bottom:12px;width:60px'></i><i class='hct-line soft' style='left:34px;bottom:4px;width:36px'></i></span><span><span class="hct-name">圆形主图</span><span class="hct-desc">圆图居中，标题在下方</span><span class="hct-tag">清新</span></span></button>
+            <button class="btn hct-card" data-headtpl="arch" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:24px;top:4px;width:56px;height:48px;border-radius:30px 30px 4px 4px'></i><i class='hct-line' style='left:20px;bottom:13px;width:64px'></i><i class='hct-line accent' style='left:42px;bottom:5px;width:20px'></i></span><span><span class="hct-name">拱门主图</span><span class="hct-desc">拱形照片配居中标题</span><span class="hct-tag">清新</span></span></button>
+            <button class="btn hct-card" data-headtpl="ticket" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:6px;right:6px;top:6px;height:42px;border-radius:7px 7px 0 0'></i><i style='left:6px;right:6px;bottom:6px;height:22px;background:#fff;border-top:2px dashed #c9a45c'></i><i class='hct-line' style='left:13px;bottom:16px;width:52px'></i><i class='hct-line accent' style='right:13px;bottom:16px;width:18px'></i></span><span><span class="hct-name">票券头图</span><span class="hct-desc">照片加票根信息条</span><span class="hct-tag">活动</span></span></button>
+            <button class="btn hct-card" data-headtpl="magazine" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='inset:18px 0 0 0'></i><i class='hct-line' style='left:8px;top:7px;width:54px;height:7px'></i><i class='hct-line accent' style='right:8px;top:7px;width:18px'></i><i class='hct-line light' style='left:9px;bottom:20px;width:76px;height:10px'></i><i class='hct-line light' style='left:9px;bottom:9px;width:44px;opacity:.85'></i></span><span><span class="hct-name">杂志封面</span><span class="hct-desc">刊头、期号感和大标题叠图</span><span class="hct-tag">杂志</span></span></button>
+            <button class="btn hct-card" data-headtpl="newspaper" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;right:8px;top:7px;border-top:3px double #24463a'></i><i class='hct-line' style='left:18px;top:15px;width:68px;height:8px'></i><i class='hct-line soft' style='left:32px;top:28px;width:40px'></i><i class='hct-img' style='left:8px;right:8px;bottom:7px;height:28px'></i></span><span><span class="hct-name">报纸头版</span><span class="hct-desc">双线刊头、居中大题、图注线</span><span class="hct-tag">报纸</span></span></button>
+            <button class="btn hct-card" data-headtpl="center" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-line accent' style='left:42px;top:13px;width:20px'></i><i class='hct-line' style='left:17px;top:27px;width:70px;height:9px'></i><i class='hct-line soft' style='left:30px;top:44px;width:44px'></i><i style='left:48px;top:59px;width:8px;height:8px;transform:rotate(45deg);background:#e86a2a'></i></span><span><span class="hct-name">居中仪式</span><span class="hct-desc">不用照片，留白和细线撑场</span><span class="hct-tag">极简</span></span></button>
+            <button class="btn hct-card" data-headtpl="leftbar" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:12px;top:12px;bottom:12px;width:5px;background:#e86a2a;border-radius:3px'></i><i class='hct-line soft' style='left:27px;top:14px;width:28px'></i><i class='hct-line' style='left:27px;top:28px;width:62px;height:9px'></i><i class='hct-line soft' style='left:27px;top:47px;width:48px'></i></span><span><span class="hct-name">左竖线大标题</span><span class="hct-desc">粗竖线加左对齐大字</span><span class="hct-tag">极简</span></span></button>
+            <button class="btn hct-card" data-headtpl="darkcard" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='inset:7px;background:#123c2b;border-radius:9px'></i><i class='hct-line accent' style='left:17px;top:17px;width:26px'></i><i class='hct-line light' style='left:17px;top:31px;width:68px;height:9px'></i><i class='hct-line light' style='left:17px;top:49px;width:44px;opacity:.65'></i></span><span><span class="hct-name">深色标题卡</span><span class="hct-desc">深底白字，像夜场海报</span><span class="hct-tag">深色</span></span></button>
+            <button class="btn hct-card" data-headtpl="colorblock" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:0;top:0;width:68%;height:58px;background:#e86a2a'></i><i class='hct-img' style='right:0;bottom:0;width:62%;height:52px'></i><i class='hct-line light' style='left:10px;top:16px;width:52px;height:8px'></i><i class='hct-line light' style='left:10px;top:31px;width:36px;opacity:.85'></i></span><span><span class="hct-name">色块错位</span><span class="hct-desc">主题色块与照片错位叠放</span><span class="hct-tag">时尚</span></span></button>
+            <button class="btn hct-card" data-headtpl="diagonal" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='inset:0 0 22px 0;clip-path:polygon(0 0,100% 0,100% 72%,0 100%)'></i><i class='hct-line accent' style='left:10px;bottom:25px;width:34px;transform:rotate(-5deg)'></i><i class='hct-line' style='left:10px;bottom:11px;width:70px;height:8px'></i></span><span><span class="hct-name">斜切运动</span><span class="hct-desc">斜切照片配速度线标题</span><span class="hct-tag">运动</span></span></button>
+            <button class="btn hct-card" data-headtpl="frame" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='inset:5px;border:2px solid #b48a3c'></i><i style='inset:10px;border:1px solid #d8c49a'></i><i class='hct-img' style='left:16px;right:16px;top:15px;height:32px'></i><i class='hct-line' style='left:24px;bottom:15px;width:56px'></i></span><span><span class="hct-name">画框展览</span><span class="hct-desc">双层边框把照片和标题框住</span><span class="hct-tag">展览</span></span></button>
+            <button class="btn hct-card" data-headtpl="floatcard" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:0;right:0;top:0;height:52px'></i><i style='left:12px;right:12px;bottom:6px;height:34px;background:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.18)'></i><i class='hct-line' style='left:21px;bottom:27px;width:58px'></i><i class='hct-line soft' style='left:21px;bottom:16px;width:40px'></i></span><span><span class="hct-name">照片加浮卡</span><span class="hct-desc">白卡压住照片下沿放标题</span><span class="hct-tag">卡片</span></span></button>
           </div>
         </div>
       </div>
       <div class="side-page" id="side-contenttpl">
         <div class="panel-head"><h2>内容模板</h2><button class="sheet-close" data-close-sheet aria-label="关闭面板">✕</button></div>
         <div class="page-body">
-          <p class="hint">点一个就把一整段内容骨架插到选中块下面（没选中就加到文末），里面的字点着就能改，不会覆盖你已经写好的内容。</p>
-          <div class="struct-grid">
-            <button class="btn" data-contenttpl="activity" style="text-align:left">活动通知<span class="mat-meta" style="display:block">时间地点 + 活动亮点 + 参与方式</span></button>
-            <button class="btn" data-contenttpl="guide" style="text-align:left">游玩攻略<span class="mat-meta" style="display:block">路线 + 打卡点 + 小贴士</span></button>
-            <button class="btn" data-contenttpl="show" style="text-align:left">演出节目<span class="mat-meta" style="display:block">节目看点 + 时间表 + 观看提示</span></button>
-            <button class="btn" data-contenttpl="story" style="text-align:left">图文故事<span class="mat-meta" style="display:block">开头 + 三段图文 + 结尾金句</span></button>
-            <button class="btn" data-contenttpl="notice" style="text-align:left">信息公告<span class="mat-meta" style="display:block">公告正文 + 注意事项 + 咨询电话</span></button>
+          <p class="hint">共 18 套完整骨架，不再全是同一种段落。点一个插到选中块下面（没选中加到文末），字和照片点着就能改，不覆盖已写好的内容。</p>
+          <div class="hct-count">里面混排时间表、清单、问答、票价、多图、左右图文等</div>
+          <div class="hct-grid">
+            <button class="btn hct-card" data-contenttpl="activity" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;top:8px;width:34px;height:34px;background:#e86a2a;border-radius:8px'></i><i class='hct-line' style='left:50px;top:13px;width:42px'></i><i class='hct-line soft' style='left:50px;top:26px;width:34px'></i><i class='hct-img' style='left:8px;right:8px;bottom:8px;height:24px;border-radius:6px'></i></span><span><span class="hct-name">活动海报</span><span class="hct-desc">日期大卡 → 亮点 → 照片 → 报名</span><span class="hct-tag">活动</span></span></button>
+            <button class="btn hct-card" data-contenttpl="guide" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:16px;top:10px;bottom:10px;width:2px;background:#9db8aa'></i><i style='left:11px;top:10px;width:12px;height:12px;border-radius:50%;background:#176b4d'></i><i style='left:11px;top:32px;width:12px;height:12px;border-radius:50%;background:#e86a2a'></i><i style='left:11px;top:54px;width:12px;height:12px;border-radius:50%;background:#c9a45c'></i><i class='hct-line' style='left:32px;top:13px;width:56px'></i><i class='hct-line' style='left:32px;top:35px;width:48px'></i><i class='hct-line' style='left:32px;top:57px;width:60px'></i></span><span><span class="hct-name">一日攻略</span><span class="hct-desc">路线步骤 → 打卡清单 → 交通</span><span class="hct-tag">攻略</span></span></button>
+            <button class="btn hct-card" data-contenttpl="show" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;right:8px;top:8px;height:12px;background:#6b2f1d;border-radius:4px'></i><i class='hct-line soft' style='left:12px;top:27px;width:80px'></i><i class='hct-line soft' style='left:12px;top:38px;width:80px'></i><i class='hct-img' style='left:8px;right:8px;bottom:8px;height:22px;border-radius:5px'></i></span><span><span class="hct-name">演出节目单</span><span class="hct-desc">时间表 → 主图 → 看点 → 提示</span><span class="hct-tag">演出</span></span></button>
+            <button class="btn hct-card" data-contenttpl="story" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-line' style='left:10px;top:9px;width:48px'></i><i class='hct-img' style='left:10px;top:21px;width:38px;height:38px;border-radius:6px'></i><i class='hct-line soft' style='left:56px;top:25px;width:36px'></i><i class='hct-line soft' style='left:56px;top:36px;width:32px'></i><i class='hct-line accent' style='left:24px;bottom:7px;width:56px'></i></span><span><span class="hct-name">图文故事</span><span class="hct-desc">章节图文交替 → 金句收尾</span><span class="hct-tag">故事</span></span></button>
+            <button class="btn hct-card" data-contenttpl="notice" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:10px;right:10px;top:8px;bottom:8px;background:#fff;border:1px solid #cbd8cf;border-top:5px solid #176b4d'></i><i class='hct-line' style='left:28px;top:20px;width:48px'></i><i class='hct-line soft' style='left:20px;top:36px;width:64px'></i><i class='hct-line soft' style='left:20px;top:47px;width:56px'></i><i class='hct-line accent' style='left:34px;bottom:14px;width:36px'></i></span><span><span class="hct-name">正式公告</span><span class="hct-desc">公告框 → 条款 → 电话卡</span><span class="hct-tag">公告</span></span></button>
+            <button class="btn hct-card" data-contenttpl="ticket" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;right:8px;top:9px;height:16px;background:#123c2b;border-radius:6px'></i><i class='hct-line light' style='left:16px;top:15px;width:42px'></i><i class='hct-line soft' style='left:12px;top:34px;width:80px'></i><i class='hct-line soft' style='left:12px;top:46px;width:80px'></i><i class='hct-line accent' style='left:12px;bottom:9px;width:38px'></i></span><span><span class="hct-name">票价与预约</span><span class="hct-desc">票价表 → 优惠 → 预约须知</span><span class="hct-tag">票务</span></span></button>
+            <button class="btn hct-card" data-contenttpl="route" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:8px;top:8px;width:42px;height:42px;border-radius:7px'></i><i class='hct-line' style='left:58px;top:13px;width:36px'></i><i class='hct-line soft' style='left:58px;top:26px;width:32px'></i><i class='hct-line soft' style='left:58px;top:37px;width:36px'></i><i style='left:10px;right:10px;bottom:9px;height:10px;background:#dcefe2;border-radius:99px'></i></span><span><span class="hct-name">打卡路线</span><span class="hct-desc">总览 → 左右图文 → 机位清单</span><span class="hct-tag">路线</span></span></button>
+            <button class="btn hct-card" data-contenttpl="photo" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-img' style='left:7px;top:7px;width:54px;height:62px;border-radius:4px'></i><i class='hct-img' style='right:7px;top:7px;width:31px;height:29px;border-radius:4px;opacity:.8'></i><i class='hct-img' style='right:7px;bottom:7px;width:31px;height:29px;border-radius:4px;opacity:.65'></i></span><span><span class="hct-name">摄影大片</span><span class="hct-desc">拼贴多图 → 图注 → 拍摄建议</span><span class="hct-tag">摄影</span></span></button>
+            <button class="btn hct-card" data-contenttpl="qa" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:10px;top:9px;width:18px;height:18px;border-radius:50%;background:#176b4d'></i><i class='hct-line' style='left:35px;top:15px;width:54px'></i><i style='left:10px;top:35px;width:18px;height:18px;border-radius:50%;background:#e86a2a'></i><i class='hct-line soft' style='left:35px;top:41px;width:48px'></i><i class='hct-line soft' style='left:35px;bottom:10px;width:58px'></i></span><span><span class="hct-name">问答合集</span><span class="hct-desc">问答卡 → 温馨提示 → 电话</span><span class="hct-tag">问答</span></span></button>
+            <button class="btn hct-card" data-contenttpl="festival" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;top:9px;width:28px;height:13px;border-radius:99px;background:#b54434'></i><i style='left:40px;top:9px;width:28px;height:13px;border-radius:99px;background:#c9a45c'></i><i style='left:72px;top:9px;width:24px;height:13px;border-radius:99px;background:#2a7f6f'></i><i class='hct-line' style='left:10px;top:34px;width:72px'></i><i class='hct-line soft' style='left:10px;top:47px;width:84px'></i><i class='hct-line soft' style='left:10px;bottom:10px;width:64px'></i></span><span><span class="hct-name">节庆狂欢</span><span class="hct-desc">标签云 → 亮点 → 节目表 → 转发</span><span class="hct-tag">节庆</span></span></button>
+            <button class="btn hct-card" data-contenttpl="family" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:9px;top:9px;width:26px;height:26px;border-radius:50%;background:#f2c14e'></i><i style='left:40px;top:14px;width:18px;height:18px;border-radius:50%;background:#7fb8a4'></i><i class='hct-line' style='left:64px;top:18px;width:30px'></i><i class='hct-line soft' style='left:12px;top:45px;width:80px'></i><i class='hct-line soft' style='left:12px;bottom:11px;width:66px'></i></span><span><span class="hct-name">亲子一日</span><span class="hct-desc">适合人群 → 行程 → 装备清单</span><span class="hct-tag">亲子</span></span></button>
+            <button class="btn hct-card" data-contenttpl="spots" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-line accent' style='left:10px;top:12px;width:22px;height:12px'></i><i class='hct-line' style='left:42px;top:15px;width:46px'></i><i class='hct-line soft' style='left:12px;top:36px;width:80px'></i><i class='hct-line soft' style='left:12px;top:48px;width:72px'></i><i class='hct-line accent' style='left:12px;bottom:9px;width:52px'></i></span><span><span class="hct-name">出片机位</span><span class="hct-desc">数字亮点 → 机位清单 → 指数</span><span class="hct-tag">摄影</span></span></button>
+            <button class="btn hct-card" data-contenttpl="food" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;top:8px;width:42px;height:42px;border-radius:50%;background:#e8a13a'></i><i class='hct-line' style='left:58px;top:14px;width:36px'></i><i class='hct-line soft' style='left:58px;top:27px;width:32px'></i><i class='hct-line soft' style='left:12px;bottom:18px;width:80px'></i><i class='hct-line accent' style='left:12px;bottom:7px;width:44px'></i></span><span><span class="hct-name">美食市集</span><span class="hct-desc">套餐表 → 照片 → 地点卡</span><span class="hct-tag">美食</span></span></button>
+            <button class="btn hct-card" data-contenttpl="season" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-line accent' style='left:38px;top:9px;width:28px'></i><i class='hct-img' style='left:8px;right:8px;top:24px;height:30px;border-radius:12px'></i><i class='hct-line soft' style='left:18px;bottom:14px;width:68px'></i><i class='hct-line soft' style='left:28px;bottom:5px;width:48px'></i></span><span><span class="hct-name">四季风物</span><span class="hct-desc">金句 → 大图 → 风物段落 → 天气</span><span class="hct-tag">风物</span></span></button>
+            <button class="btn hct-card" data-contenttpl="change" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;top:8px;width:36px;height:46px;background:#fff;border:1px solid #d8c49a;border-radius:6px'></i><i style='left:8px;top:8px;width:36px;height:12px;background:#b54434;border-radius:6px 6px 0 0'></i><i class='hct-line' style='left:54px;top:14px;width:40px'></i><i class='hct-line soft' style='left:54px;top:28px;width:36px'></i><i class='hct-line soft' style='left:12px;bottom:9px;width:80px'></i></span><span><span class="hct-name">开放调整</span><span class="hct-desc">日期卡 → 变更说明 → 信息卡</span><span class="hct-tag">通知</span></span></button>
+            <button class="btn hct-card" data-contenttpl="recap" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i class='hct-line accent' style='left:9px;top:10px;width:24px;height:11px'></i><i class='hct-line' style='left:42px;top:13px;width:48px'></i><i style='left:10px;bottom:8px;width:36px;height:38px;background:#fff;transform:rotate(-5deg);box-shadow:0 3px 8px rgba(0,0,0,.18)'></i><i style='left:42px;bottom:8px;width:36px;height:38px;background:#fff;transform:rotate(4deg);box-shadow:0 3px 8px rgba(0,0,0,.18)'></i></span><span><span class="hct-name">活动回顾</span><span class="hct-desc">数字成绩 → 拍立得多图 → 故事</span><span class="hct-tag">回顾</span></span></button>
+            <button class="btn hct-card" data-contenttpl="itinerary" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:12px;top:9px;width:26px;height:12px;background:#176b4d;border-radius:3px'></i><i class='hct-line' style='left:46px;top:12px;width:46px'></i><i style='left:12px;top:29px;width:26px;height:12px;background:#e86a2a;border-radius:3px'></i><i class='hct-line' style='left:46px;top:32px;width:40px'></i><i style='left:12px;top:49px;width:26px;height:12px;background:#c9a45c;border-radius:3px'></i><i class='hct-line' style='left:46px;top:52px;width:50px'></i></span><span><span class="hct-name">行程时刻表</span><span class="hct-desc">时刻表 → 路线 → 交通停车</span><span class="hct-tag">行程</span></span></button>
+            <button class="btn hct-card" data-contenttpl="recruit" aria-pressed="false"><span class="hct-thumb" aria-hidden="true"><i style='left:8px;right:8px;top:8px;height:24px;background:#123c2b;border-radius:8px'></i><i class='hct-line light' style='left:16px;top:17px;width:58px'></i><i style='left:10px;top:41px;width:24px;height:12px;border-radius:99px;background:#dcefe2'></i><i style='left:38px;top:41px;width:24px;height:12px;border-radius:99px;background:#f7ead2'></i><i class='hct-line accent' style='left:28px;bottom:9px;width:48px'></i></span><span><span class="hct-name">招募报名</span><span class="hct-desc">招募说明 → 人群 → 问答 → 报名</span><span class="hct-tag">招募</span></span></button>
           </div>
         </div>
       </div>
@@ -4207,28 +4251,68 @@ function buildArticleHTML(a,forCopy){
     head+='<div style="margin-top:16px;">'+introHtml+'</div>';
   }
   if(a.headTpl&&a.headTpl!=="default"&&!a.topHidden){
-    /* 头图模板:只换开头样子,标题/副标题/头图照片/开头正文都不丢 */
+    /* 头图模板扩量:只换开头骨架,标题/副标题/眉题/头图照片/开头正文都不丢 */
     var _ht=a.headTpl,_heroSrc="";
     ensureArticleStyles(a);
     if(a.magHero&&a.magHero.imgs&&a.magHero.imgs[0])_heroSrc=a.magHero.imgs[0].src||"";
     if(forCopy&&_heroSrc.indexOf("data:")===0)_heroSrc="";
-    var _heroImg=_heroSrc
-      ?'<section'+(forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"')+' style="margin:0 0 18px;'+(forCopy?"":"cursor:pointer;")+'"><img src="'+esc(_heroSrc)+'" alt="" style="width:100%;display:block;border-radius:14px;aspect-ratio:16/9;object-fit:cover;"></section>'
-      :(forCopy?"":'<section data-mag-hero="1" title="点这里直接换自己的头图照片" style="margin:0 0 18px;border:1.5px dashed '+hexA(t.primary,.5)+';background:'+hexA(t.primary,.06)+';border-radius:14px;padding:44px 16px;text-align:center;cursor:pointer;box-sizing:border-box;"><span style="color:'+t.deep+';font-size:15px;font-weight:700;">点这里放头图照片</span></section>');
-    var _tTitle=function(align,color,px){return v57H(a,"title")?"":'<h1'+edAttr("title",forCopy)+' style="margin:0;text-align:'+align+';font-family:'+_titleFont+';font-size:'+px+'px;line-height:1.35;font-weight:700;letter-spacing:.06em;color:'+color+';'+styleExtra(FS.title,25)+'text-shadow:none;">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';};
-    var _tSub=function(align,color){return (a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))?'<p'+edAttr("subtitle",forCopy)+' style="margin:8px 0 0;text-align:'+align+';font-size:16px;color:'+color+';line-height:1.75;'+styleExtra(FS.subtitle,15)+'">'+richText(a.subtitle,t,forCopy)+'</p>':"";};
-    var _intro2=(a.intro&&a.intro.trim()&&!v57H(a,"intro"))?'<div style="margin-top:16px;">'+paras(a.intro,t,null,"intro",FS.intro,forCopy)+'</div>':"";
-    if(_ht==="hero-title")head=_heroImg+_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+_intro2;
-    else if(_ht==="title-hero")head=_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+'<div style="margin-top:18px;">'+_heroImg+'</div>'+_intro2;
-    else if(_ht==="overlay"){
-      var _ov=_heroSrc?'<img src="'+esc(_heroSrc)+'" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;">':'<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(160deg,'+t.primary+','+t.deep+');"></div>';
-      head='<section'+(forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"')+' style="position:relative;overflow:hidden;border-radius:14px;margin:0 0 18px;'+(forCopy?"":"cursor:pointer;")+'"><div style="position:relative;width:100%;padding-top:62%;">'+_ov
-        +'<div style="position:absolute;left:0;right:0;bottom:0;padding:44px 20px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62));">'
-        +_tTitle("left","#ffffff",30)+_tSub("left","rgba(255,255,255,.88)")+'</div></div></section>'+_intro2;
+    var _heroAttr=forCopy?"":' data-mag-hero="1" title="点这里直接换自己的头图照片"';
+    var _heroCursor=forCopy?"":"cursor:pointer;";
+    var _heroBg="linear-gradient(150deg,"+t.primary+","+t.deep+")";
+    function _heroBox(css,inner){
+      var media=_heroSrc?'<img src="'+esc(_heroSrc)+'" alt="" style="width:100%;height:100%;display:block;object-fit:cover;">'
+        :(forCopy?'<div style="width:100%;height:100%;background:'+_heroBg+';"></div>'
+          :'<div style="width:100%;height:100%;background:'+_heroBg+';display:flex;align-items:center;justify-content:center;"><span style="background:rgba(255,255,255,.92);color:'+t.deep+';font-size:14px;font-weight:700;padding:8px 18px;border-radius:999px;">点这里放头图照片</span></div>');
+      return '<section'+_heroAttr+' style="position:relative;overflow:hidden;'+_heroCursor+css+'">'+media+(inner||"")+'</section>';
     }
-    else if(_ht==="center")head='<div style="text-align:center;padding:18px 0 6px;">'+_tTitle("center",t.deep,30)+_tSub("center","#6b7280")+'<div style="width:44px;height:3px;background:'+t.accent+';margin:16px auto 0;border-radius:2px;"></div></div>'+_intro2;
-    else if(_ht==="leftbar")head='<div style="border-left:5px solid '+t.accent+';padding:2px 0 2px 16px;">'+_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+'</div>'+_intro2;
-    else if(_ht==="darkcard")head='<section style="background:'+t.deep+';border-radius:14px;padding:30px 22px;">'+_tTitle("left","#ffffff",30)+_tSub("left","rgba(255,255,255,.82)")+'</section>'+_intro2;
+    function _heroImg(ratio,radius,margin){
+      return _heroBox("margin:"+(margin||"0 0 18px")+";border-radius:"+(radius==null?14:radius)+"px;aspect-ratio:"+(ratio||"16/9")+";");
+    }
+    var _forceInk=function(color){return /^#fff|^rgba\(255/.test(color)?' data-uc="1"':"";};
+    var _tTitle=function(align,color,px,weight){return v57H(a,"title")?"":'<h1'+edAttr("title",forCopy)+_forceInk(color)+' style="margin:0;text-align:'+align+';font-family:'+_titleFont+';font-size:'+px+'px;line-height:1.32;font-weight:'+(weight||700)+';letter-spacing:.05em;color:'+color+';'+styleExtra(FS.title,25)+'text-shadow:none;">'+richText(a.title||"【待填：大标题】",t,forCopy)+'</h1>';};
+    var _tSub=function(align,color){return (a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))?'<p'+edAttr("subtitle",forCopy)+_forceInk(color)+' style="margin:9px 0 0;text-align:'+align+';font-size:16px;color:'+color+';line-height:1.75;'+styleExtra(FS.subtitle,15)+'">'+richText(a.subtitle,t,forCopy)+'</p>':"";};
+    var _tEye=function(align,color){return v57H(a,"eyebrow")?"":'<p'+edAttr("eyebrow",forCopy)+_forceInk(color)+' style="margin:0 0 10px;text-align:'+align+';font-size:12px;font-weight:700;letter-spacing:.32em;color:'+color+';'+styleExtra(FS.eyebrow,12)+'">'+richText(a.eyebrow||"景区推文",t,forCopy)+'</p>';};
+    var _intro2=(a.intro&&a.intro.trim()&&!v57H(a,"intro"))?'<div style="margin-top:16px;">'+paras(a.intro,t,null,"intro",FS.intro,forCopy)+'</div>':"";
+    if(_ht==="hero-title")head=_heroImg("16/9",14)+_tEye("left",t.accent)+_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+_intro2;
+    else if(_ht==="title-hero")head=_tEye("left",t.accent)+_tTitle("left",t.deep,31)+_tSub("left","#6b7280")+'<div style="margin-top:18px;">'+_heroImg("16/9",14,"0")+'</div>'+_intro2;
+    else if(_ht==="overlay"||_ht==="poster"){
+      var _ratio=_ht==="poster"?"4/5":"16/10";
+      head=_heroBox("margin:0 0 18px;border-radius:16px;aspect-ratio:"+_ratio+";",
+        '<div style="position:absolute;left:0;right:0;top:0;padding:20px 22px;">'+_tEye("left","#ffffff")+'</div>'
+        +'<div style="position:absolute;left:0;right:0;bottom:0;padding:70px 22px 24px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.68));">'
+        +_tTitle("left","#ffffff",_ht==="poster"?34:30)+_tSub("left","rgba(255,255,255,.9)")+'</div>')+_intro2;
+    }
+    else if(_ht==="split-left"||_ht==="split-right"){
+      var _imgCol='<div style="width:46%;min-width:0;box-sizing:border-box;">'+_heroBox("height:100%;min-height:230px;border-radius:14px;")+'</div>';
+      var _txtCol='<div style="width:54%;min-width:0;box-sizing:border-box;padding:'+(_ht==="split-left"?"10px 0 10px 20px":"10px 20px 10px 0")+';display:flex;flex-direction:column;justify-content:center;">'+_tEye("left",t.accent)+_tTitle("left",t.deep,27)+_tSub("left","#6b7280")+'</div>';
+      head='<section style="display:flex;align-items:stretch;margin:0 0 18px;">'+(_ht==="split-left"?_imgCol+_txtCol:_txtCol+_imgCol)+'</section>'+_intro2;
+    }
+    else if(_ht==="circle")head='<div style="text-align:center;padding:4px 0 2px;">'+_heroBox("width:190px;height:190px;margin:0 auto 20px;border-radius:50%;box-shadow:0 12px 30px rgba(20,50,35,.18);")+_tEye("center",t.accent)+_tTitle("center",t.deep,29)+_tSub("center","#6b7280")+'</div>'+_intro2;
+    else if(_ht==="arch")head='<div style="text-align:center;">'+_heroBox("width:78%;margin:0 auto 20px;border-radius:999px 999px 16px 16px;aspect-ratio:4/5;")+_tEye("center",t.accent)+_tTitle("center",t.deep,29)+_tSub("center","#6b7280")+'<div style="width:42px;height:3px;background:'+t.accent+';margin:16px auto 0;border-radius:2px;"></div></div>'+_intro2;
+    else if(_ht==="ticket")head='<section style="margin:0 0 18px;border:1px solid '+hexA(t.primary,.28)+';border-radius:16px;overflow:hidden;background:#ffffff;">'
+      +_heroBox("aspect-ratio:16/8;")
+      +'<div style="padding:18px 20px 20px;border-top:2px dashed '+hexA(t.accent,.75)+';">'+_tEye("left",t.accent)+_tTitle("left",t.deep,28)+_tSub("left","#6b7280")+'</div></section>'+_intro2;
+    else if(_ht==="magazine")head='<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 10px;">'+_tEye("left",t.deep)
+      +'<span style="font-size:11px;letter-spacing:.28em;color:'+t.accent+';font-weight:700;">FEATURE</span></div>'
+      +_heroBox("margin:0 0 0;border-radius:4px;aspect-ratio:4/3;",
+        '<div style="position:absolute;left:0;right:0;bottom:0;padding:64px 20px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.66));">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>')
+      +'<div style="height:5px;background:'+t.accent+';margin:0 0 16px;"></div>'+_intro2;
+    else if(_ht==="newspaper")head='<div style="border-top:4px double '+t.deep+';border-bottom:1px solid '+hexA(t.deep,.45)+';padding:14px 0 12px;text-align:center;">'+_tEye("center",t.accent)+_tTitle("center",t.deep,31)+_tSub("center","#6b7280")+'</div>'
+      +'<div style="margin-top:16px;">'+_heroImg("16/9",2,"0")+'</div><div style="border-bottom:1px solid '+hexA(t.deep,.35)+';padding:8px 0;font-size:12px;letter-spacing:.18em;color:#8a938c;text-align:center;">图文 · 景区现场</div>'+_intro2;
+    else if(_ht==="center")head='<div style="text-align:center;padding:28px 8px 10px;">'+_tEye("center",t.accent)+_tTitle("center",t.deep,32)+_tSub("center","#6b7280")+'<div style="width:44px;height:3px;background:'+t.accent+';margin:20px auto 0;border-radius:2px;"></div></div>'+_intro2;
+    else if(_ht==="leftbar")head='<div style="border-left:6px solid '+t.accent+';padding:4px 0 4px 18px;">'+_tEye("left",t.primary)+_tTitle("left",t.deep,32)+_tSub("left","#6b7280")+'</div>'+_intro2;
+    else if(_ht==="darkcard")head='<section style="background:'+t.deep+';border-radius:16px;padding:34px 24px;">'+_tEye("left",t.accent)+_tTitle("left","#ffffff",31)+_tSub("left","rgba(255,255,255,.82)")+'</section>'+_intro2;
+    else if(_ht==="colorblock")head='<section style="position:relative;margin:0 0 22px;padding:0 0 34px;">'
+      +'<div style="background:'+t.accent+';border-radius:16px;padding:26px 24px 58px;">'+_tEye("left","rgba(255,255,255,.9)")+_tTitle("left","#ffffff",30)+_tSub("left","rgba(255,255,255,.9)")+'</div>'
+      +_heroBox("width:82%;margin:-42px 0 0 auto;border-radius:14px;aspect-ratio:16/9;box-shadow:0 14px 30px rgba(20,50,35,.2);")+'</section>'+_intro2;
+    else if(_ht==="diagonal")head=_heroBox("margin:0 0 18px;border-radius:0;aspect-ratio:16/9;clip-path:polygon(0 0,100% 0,100% 82%,0 100%);")
+      +'<div style="border-left:6px solid '+t.accent+';padding-left:16px;transform:skewX(-4deg);">'+_tEye("left",t.accent)+_tTitle("left",t.deep,31,800)+_tSub("left","#6b7280")+'</div>'+_intro2;
+    else if(_ht==="frame")head='<section style="border:2px solid '+hexA(t.accent,.8)+';padding:10px;margin:0 0 18px;background:#ffffff;"><div style="border:1px solid '+hexA(t.accent,.45)+';padding:12px;">'
+      +_heroImg("16/10",2,"0 0 16px")+'<div style="text-align:center;">'+_tEye("center",t.accent)+_tTitle("center",t.deep,28)+_tSub("center","#6b7280")+'</div></div></section>'+_intro2;
+    else if(_ht==="floatcard")head='<section style="margin:0 0 18px;">'+_heroImg("16/10",16,"0")
+      +'<div style="width:88%;margin:-46px auto 0;position:relative;background:#ffffff;border-radius:16px;padding:22px 22px 20px;box-shadow:0 14px 34px rgba(20,50,35,.18);box-sizing:border-box;">'
+      +_tEye("left",t.accent)+_tTitle("left",t.deep,28)+_tSub("left","#6b7280")+'</div></section>'+_intro2;
+    else head=_heroImg("16/9",14)+_tEye("left",t.accent)+_tTitle("left",t.deep,30)+_tSub("left","#6b7280")+_intro2;
   }
   if(a.topHidden){if(!forCopy)h+=blockWrap("top",'<div data-top-restore="1" title="点这里恢复标题区" style="margin:6px 0 14px;padding:12px;border:1.5px dashed '+t.accent+';border-radius:12px;text-align:center;font-size:13px;color:'+t.muted+';cursor:pointer;">标题区已删除，点这里恢复</div>');}
   else h+=blockWrap("top",head);
@@ -17497,42 +17581,73 @@ body.preview-mode #articlePreview .v3-img-del{display:none!important}
 </script>
 
 <script>
-/* 头图模板 + 内容模板(2026-12-26) */
+/* 头图模板 + 内容模板扩量(2026-12-26):18+18 套不同骨架 */
 (function(){
+  function sec(h,body){return {kind:"section",h:h,body:body,img:"",cap:"",imgs:[],imgLayout:"single",hStyle:{},bodyStyle:{},capStyle:{}};}
+  function para(body){return {kind:"para",h:"",body:body,img:"",cap:"",imgs:[],imgLayout:"single",hStyle:{},bodyStyle:{},capStyle:{}};}
+  function img(hint,layout,cap){return {kind:"image",h:"",body:"",img:"",cap:cap||"",imgs:[],imgLayout:layout||"single",imgHint:hint,hStyle:{},bodyStyle:{},capStyle:{}};}
+  function comp(type,body,title){var d=(typeof compById==="function")?compById(type):{};return {kind:"comp",compType:type,h:"",body:body==null?(d.def||""):body,img:"",cap:"",imgs:[],imgLayout:type==="gallery"?"auto":"single",compTitle:title==null?"":title,compIcon:d.icon||"",compMarker:(typeof compDefaultMarker==="function"?compDefaultMarker(d):""),hStyle:{},bodyStyle:{},capStyle:{}};}
+  function box(type,texts){
+    var b=(typeof v7MakeBox==="function")?v7MakeBox(type):sec("卡片",texts.join("\n"));
+    if(b.kind==="box"&&texts){
+      var flat=[];b.cols.forEach(function(col){col.forEach(function(it){if(it.kind==="text")flat.push(it);});});
+      texts.forEach(function(tx,i){if(flat[i])flat[i].text=tx;});
+    }
+    return b;
+  }
   var CONTENT_TPLS={
-    activity:[["活动时间地点","时间：【待填：日期时间】\n地点：【待填：地点】"],["活动亮点","【待填：这次活动最好玩的地方，一句话说清。】"],["怎么参与","【待填：报名或到场方式、票价、注意事项。】"]],
-    guide:[["推荐路线","【待填：从哪里出发，先去哪，再去哪。】"],["必打卡点","【待填：最值得拍、最值得看的几个点。】"],["游玩小贴士","【待填：穿什么、带什么、避开什么时间。】"]],
-    show:[["节目看点","【待填：这场演出最精彩的地方。】"],["演出时间","【待填：场次和时间，写清几点开始。】"],["观看提示","【待填：提前多久到、在哪里看最好。】"]],
-    story:[["故事开头","【待填：一句话把人带进来。】"],["第一段","【待填：写这一段的故事，配一张图。】"],["第二段","【待填：接着写，配一张图。】"],["结尾金句","【待填：一句让人记住的话。】"]],
-    notice:[["公告正文","【待填：要通知的事情说清楚。】"],["注意事项","【待填：游客需要提前知道的事项。】"],["咨询电话","【待填：咨询电话】"]]
+    activity:function(){return [comp("bigdate","【待填：月】月【待填：日】日\n【待填：活动名称】"),comp("highlights","亮点一：【待填】\n亮点二：【待填】\n亮点三：【待填】"),img("放一张活动现场或主视觉照片","single"),comp("signup"),comp("tips")];},
+    guide:function(){return [sec("先看路线总览","【待填：一句话说清从哪进、怎么走、多久走完。】"),comp("steps"),img("放一张路线沿途最出片的照片","single"),comp("checklist"),comp("transport")];},
+    show:function(){return [comp("timetable"),img("放一张演出最精彩瞬间的照片","single"),sec("这场为什么值得看","【待填：节目看点、演员或非遗故事。】"),comp("attention","建议提前【待填】分钟到场\n【待填：最佳观看位置】\n【待填：其他观看提示】")];},
+    story:function(){return [para("【待填：一句话把人带进故事。】"),sec("第一幕","【待填：写这一段发生了什么。】"),img("配第一幕的照片","single"),sec("第二幕","【待填：接着写，情绪往上走。】"),img("配第二幕的照片，可多选","grid2"),comp("quotebox","【待填：一句让人记住的话。】")];},
+    notice:function(){return [comp("attention","【待填：公告事项一句话说清】\n【待填：生效时间】"),sec("具体说明","【待填：条理清楚地写公告内容。】"),comp("phone")];},
+    ticket:function(){return [comp("ticket"),comp("discount"),comp("booking"),comp("attention")];},
+    route:function(){return [comp("steps","从【待填：起点】出发\n到【待填：打卡点一】\n到【待填：打卡点二】\n在【待填：终点】收尾"),box("lr",["最佳机位","【待填：站在哪里、朝哪个方向拍最好看。】"]),img("放打卡点照片，可多选","grid3"),comp("checklist","【待填：机位一】\n【待填：机位二】\n【待填：机位三】")];},
+    photo:function(){return [img("选多张大片，这里会自动拼贴","collagemag"),comp("caption","▲ 【待填：地点 · 时间 · 拍摄者】"),sec("这组照片怎么拍的","【待填：机位、时间、光线和参数小经验。】"),img("再放一组照片，可多选","polaroid")];},
+    qa:function(){return [comp("qa","Q：需要提前预约吗？\nA：【待填】\nQ：停车方便吗？\nA：【待填】\nQ：适合带老人孩子吗？\nA：【待填】"),comp("tips"),comp("phone")];},
+    festival:function(){return [comp("tags","节庆\n演出\n美食\n打卡"),comp("highlights"),comp("timetable"),img("放一张节庆热闹现场照片","single"),comp("share")];},
+    family:function(){return [comp("audience","亲子家庭\n带老人出游\n第一次来\n拍照打卡"),comp("steps","上午：【待填】\n中午：【待填：吃饭休息】\n下午：【待填】\n傍晚：【待填】"),box("cols2",["孩子最爱","【待填】","家长省心","【待填】"]),comp("gear")];},
+    spots:function(){return [comp("numbers","【待填】|出片机位\n【待填】|最佳时段\n【待填】|推荐指数"),comp("checklist","机位一：【待填】\n机位二：【待填】\n机位三：【待填】"),img("放机位实拍照片，可多选","grid2"),comp("recommend")];},
+    food:function(){return [comp("combo"),img("放招牌美食或市集照片","single"),comp("tags","必吃\n市集\n烟火气\n边逛边吃"),comp("place")];},
+    season:function(){return [comp("quotebox","【待填：一句写季节和风物的话。】"),img("放一张最有季节感的照片","single"),sec("眼前的风物","【待填：写花、叶、水、光，越具体越好。】"),comp("weather")];},
+    change:function(){return [comp("bigdate","【待填：月】月【待填：日】日起\n【待填：调整事项】"),sec("这次调整什么","【待填：开放、演出或票价有什么变化。】"),comp("infocard"),comp("follow")];},
+    recap:function(){return [comp("numbers","【待填】|参与人数\n【待填】|精彩场次\n【待填】|照片数量"),img("选活动回顾照片，可多选","polaroid"),sec("最难忘的一幕","【待填：写现场最打动人的瞬间。】"),comp("comment")];},
+    itinerary:function(){return [comp("timetable","【待填：时间】|出发 / 入园\n【待填：时间】|【待填：第一站】\n【待填：时间】|午餐休息\n【待填：时间】|【待填：第二站】"),comp("steps"),comp("transport"),comp("parking")];},
+    recruit:function(){return [sec("这次招募什么","【待填：活动内容、时间和集合地点。】"),comp("audience"),comp("qa","Q：谁可以报名？\nA：【待填】\nQ：需要带什么？\nA：【待填】"),comp("signup")]
+    }
   };
+  function markHead(){
+    var cur=(typeof article!=="undefined"&&article.headTpl)||"default";
+    document.querySelectorAll("[data-headtpl]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.headtpl===cur?"true":"false");});
+  }
   document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest('[data-side="headtpl"]'))setTimeout(markHead,0);
     var hb=e.target.closest&&e.target.closest("[data-headtpl]");
     if(hb){
       pushArticleHistory();
       article.headTpl=hb.dataset.headtpl;article.topHidden=false;
-      syncArticleForm();updatePreview();saveDrafts();v3SelectBlock("top");v3ShowToolbar();
+      syncArticleForm();updatePreview();saveDrafts();v3SelectBlock("top");v3ShowToolbar();markHead();
       toast(hb.dataset.headtpl==="default"?"头图已恢复跟随主题。":"头图模板已换上，标题和照片都没丢，点头图可换自己的照片。");
       return;
     }
     var cb=e.target.closest&&e.target.closest("[data-contenttpl]");
     if(cb){
-      var rows=CONTENT_TPLS[cb.dataset.contenttpl];if(!rows)return;
+      var make=CONTENT_TPLS[cb.dataset.contenttpl];if(!make)return;
+      var rows=make();
       pushArticleHistory();
       var m=String(v3Block||"").match(/^sec:(\d+)$/);
       var at=m?Math.min(+m[1]+1,article.sections.length):article.sections.length;
       if(typeof v57ShiftInner==="function")v57ShiftInner("sec",at,rows.length);
       if(typeof v56ShiftBlockStyles==="function")v56ShiftBlockStyles("sec",at,rows.length);
-      rows.forEach(function(r,i){
-        article.sections.splice(at+i,0,{kind:"section",h:r[0],body:r[1],img:"",cap:"",imgs:[],imgLayout:"single"});
-      });
+      rows.forEach(function(r,i){article.sections.splice(at+i,0,r);});
       ensureArticleStyles(article);syncArticleForm();updatePreview();saveDrafts();
       v3SelectBlock("sec:"+at);v3ShowToolbar();
       var el=document.querySelector('#articlePreview [data-block="sec:'+at+'"]');
       if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
-      toast("内容模板已插进来，里面的字点着就能改，不会覆盖你写好的。");
+      toast("内容模板已插进来，里面的字和照片点着就能改，不会覆盖你写好的。");
     }
   });
+  setTimeout(markHead,0);
 })();
 </script>
 

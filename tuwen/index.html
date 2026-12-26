@@ -10095,6 +10095,8 @@ function bindPasteFrameZone(){
     if(zone.textContent.trim()&&zone.textContent.indexOf("点这里")!==0)zone.innerHTML="点这里，再按 Ctrl+V 粘贴框 / 图标";
   });
 }
+/* 导入按钮统一禁用/恢复:Word 导入 + 链接导入共用,防重复点 */
+function setImportBtns(dis){document.querySelectorAll("[data-import-docx],#importUrlBtn").forEach(function(b){b.disabled=dis;});}
 function bindImportDesign(){
   bindPasteFrameZone();
   var status=$("#importStatus");
@@ -10134,12 +10136,12 @@ function bindImportDesign(){
       fetchWithTimeout(attempts[i].url,25000).then(function(html){
         if(looksBlocked(html))throw new Error("blocked");
         var r=importDesignFromHTML(html,url);
-        btn.disabled=false;
+        setImportBtns(false);
         setStatus("导入好了：《"+r.title+"》共 "+r.sections+" 块、"+r.images+" 张图"+(r.filtered?"，已自动去掉 "+r.filtered+" 个装饰小图/尾部杂项（想保留就勾上面那个框重新导入）":"")+"，按原文顺序排的。点预览里的文字就能改；外链图复制到公众号可能失效，正式发文建议传素材库。想留着下次用，点下面「存为我的模板」。");
         toast("设计已导入，点文字就能改。");
       }).catch(function(e){
         if(e&&/微信把这次抓取拦下|没找到可导入/.test(e.message||"")&&i>=attempts.length-1){
-          btn.disabled=false;
+          setImportBtns(false);
           setStatus(e.message+" 也可以用电脑浏览器打开文章，按 Ctrl+U 全选复制源代码，粘到下面框里导入。");
           return;
         }
@@ -10681,7 +10683,6 @@ function bindDocxImport(){
     var b=e.target.closest&&e.target.closest("[data-import-docx]");
     if(b&&!b.disabled)input.click();
   });
-  function setImportBtns(dis){document.querySelectorAll("[data-import-docx]").forEach(function(b){b.disabled=dis;});}
   input.addEventListener("change",async function(){
     var file=input.files&&input.files[0];
     input.value="";
@@ -10692,8 +10693,9 @@ function bindDocxImport(){
       setStatus("选的不是 .docx。老版 .doc 请在 Word 里「另存为」.docx 再导入。");
       toast("请选 .docx 文档。",4200);return;
     }
-    btn.disabled=true;
+    setImportBtns(true);
     setStatus("正在读 Word 文档、智能排版…标题、小标题、信息行、图片位都在自动判断。");
+    toast("正在导入 Word，智能排版中…",3600);
     try{
       var buf=await file.arrayBuffer();
       var r=await importDocxArrayBuffer(buf,file.name);
@@ -10712,10 +10714,11 @@ function bindDocxImport(){
         +"点文字就能改，不满意按 Ctrl+Z 回到导入前。");
       toast("Word 已智能排版，点图片位插入照片。",4600);
     }catch(e){
-      setStatus("导入失败："+e.message);
+      setStatus("导入失败："+(e&&e.message?e.message:e)+"。换一个 .docx 再试，或把文件发我看。");
       toast("Word 导入失败，看导入面板里的说明。",4600);
+    }finally{
+      setImportBtns(false);
     }
-    btn.disabled=false;
   });
 }
 

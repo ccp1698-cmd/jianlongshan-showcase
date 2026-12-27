@@ -8182,7 +8182,7 @@ function wxDownloadAllRounded(btn){
 }
 
 /* ===== 秀米式复制(2026-12-27用户定:像秀米一样直接复制原样到公众号) =====
-   点复制→本地图自动上传到自家图床(EdgeOne边缘函数+KV,同域名 jianlongshan.pvf.cc)
+   点复制→本地图自动上传到免注册公开图床(经自家域名 jianlongshan.pvf.cc 转发,国内能开,不用控制台不用密钥)
    →复制内容带图片链接,圆角/边框直接写在 img 上→粘到公众号即原样。
    上传失败才留编号占位框兜底,下载入口只作备用。 */
 var WX_IMG_HOST="https://jianlongshan.pvf.cc";
@@ -8200,12 +8200,12 @@ function wxSimpleHash(text){
   return ("0000000"+(h1>>>0).toString(16)).slice(-8)+("0000000"+(h2>>>0).toString(16)).slice(-8)+"_"+text.length;
 }
 function wxImgCacheGet(k){
-  try{var m=JSON.parse(localStorage.getItem("tuwenImgHostCacheV1")||"{}");return m[k]||""}catch(e){return ""}
+  try{var m=JSON.parse(localStorage.getItem("tuwenImgHostCacheV2")||"{}");return m[k]||""}catch(e){return ""}
 }
 function wxImgCacheSet(k,url){
-  try{var m=JSON.parse(localStorage.getItem("tuwenImgHostCacheV1")||"{}");m[k]=url;
+  try{var m=JSON.parse(localStorage.getItem("tuwenImgHostCacheV2")||"{}");m[k]=url;
     var keys=Object.keys(m);if(keys.length>600)keys.slice(0,keys.length-600).forEach(function(x){delete m[x]});
-    localStorage.setItem("tuwenImgHostCacheV1",JSON.stringify(m));}catch(e){}
+    localStorage.setItem("tuwenImgHostCacheV2",JSON.stringify(m));}catch(e){}
 }
 function wxDataUrlToBlob(src){
   var m=String(src).match(/^data:([^;,]+)?(;base64)?,([\s\S]*)$/);
@@ -8219,7 +8219,7 @@ function wxDataUrlToBlob(src){
   return new Blob([decodeURIComponent(data)],{type:type});
 }
 function wxShrinkBlob(blob){
-  /* KV单值上限1MB:超限图压到950KB内(长边逐步收,照片转JPEG,透明图保PNG) */
+  /* 超限图压到950KB内(长边逐步收,照片转JPEG,透明图保PNG):传得快,公众号抓图也快 */
   if(blob.size<=950*1024)return Promise.resolve(blob);
   return new Promise(function(resolve){
     var url=URL.createObjectURL(blob),img=new Image();

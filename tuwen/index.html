@@ -1128,7 +1128,7 @@ html.tw-checking body,html.tw-blocked body{visibility:hidden}
           </label>
           <div class="v5-lib-grid" id="v5LibGrid"></div>
           <p class="hint">图库存在这台设备浏览器里；点图片插入到选中块下方，右上角 × 删除。</p>
-          <p class="warn" style="margin-top:10px">本地照片复制到公众号带不过去：正式发文先传公众号素材库，再点画布图片粘链接；或粘贴文字后在后台插图。</p>
+          <p class="warn" style="margin-top:10px">点「复制到公众号」时本地照片会自动上传到图床，粘过去图片和圆角直接在，不用再一张张插。</p>
           <div class="sec-title">章节标题条小图</div>
           <p class="hint">做一张标题小图，下载后传到公众号素材库，插在章节前面。颜色跟着当前推文主题走。</p>
           <p class="hint" style="margin-top:0">点下面这行字直接改，生成的小图跟着变。</p>
@@ -1361,7 +1361,7 @@ html.tw-checking body,html.tw-blocked body{visibility:hidden}
         <button class="btn primary" id="recheck" style="width:100%">重新体检</button>
         <div class="divider-line"></div>
         <button class="btn gold big-action" id="copyRich">复制到公众号</button>
-        <button class="btn" id="wxImgDlBtn" style="width:100%;margin-top:10px">下载圆角版图片（复制后按编号插入公众号）</button>
+        <button class="btn" id="wxImgDlBtn" style="width:100%;margin-top:10px">备用：下载图片（自动上传失败时才用）</button>
         <button class="btn" id="exportLongImage" style="width:100%;margin-top:10px">生成长图（4K高清 · 宽2160）</button>
         <p class="hint">长图按4K高清导出（宽2160，高按文章长短），就是预览里做好的整篇原样存成一张图（头图、框、照片都在）。文章特别长时会自动降一档，保证能生成。适合发朋友圈/小红书或留档。</p>
         <p class="hint">复制好之后：打开公众号后台 → 新建图文 → 在正文里粘贴 → 封面图单独上传 → 预览一遍再发。</p>
@@ -1555,7 +1555,7 @@ html.tw-checking body,html.tw-blocked body{visibility:hidden}
 <div class="v3-sheet-mask" id="v3SheetMask"></div>
 <div class="v3-sheet" id="v3ImageSheet" role="dialog" aria-label="图片操作">
   <h3 id="v3ImgSheetTitle">这张图片</h3>
-  <p class="hint" style="margin:0">选照片会先自动压缩再存草稿。提醒：本地照片复制到公众号带不过去，正式发文请传素材库粘链接，或粘贴文字后在后台插图。</p>
+  <p class="hint" style="margin:0">选照片会先自动压缩再存草稿。点「复制到公众号」时照片会自动上传到图床，粘过去就是原样。</p>
   <div class="btnrow">
     <label class="btn gold" style="flex:1;text-align:center">换这张 / 选照片（可多选）
       <input type="file" id="v3ImgFile" accept="image/*" multiple class="hidden-file">
@@ -1637,8 +1637,8 @@ html.tw-checking body,html.tw-blocked body{visibility:hidden}
   </div>
 </div>
 <div class="v3-sheet" id="wxImgDlSheet" role="dialog" aria-label="下载圆角版图片">
-  <h3>下载圆角版图片</h3>
-  <p class="hint" style="margin:0">本地图片微信带不过去，工具已按你在文章里设置的圆角（和边框）把它们做成透明底圆角图。先把图下载好，再去公众号粘贴，按占位框上的编号插入对应的圆角版，插好删掉占位框。插到哪里四角都是圆的。</p>
+  <h3>备用：下载图片</h3>
+  <p class="hint" style="margin:0">正常复制时图片会自动上传到图床、粘到公众号就是原样，不用下载。只有自动上传失败时才用这里：把图下载好，去公众号粘贴后按占位框编号插入，插好删掉占位框。</p>
   <div id="wxImgDlList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto"></div>
   <div class="btnrow">
     <button class="btn primary" id="wxImgDlAll" style="flex:1">打包下载全部</button>
@@ -3644,8 +3644,9 @@ function wxImgPlaceholder(label,flush,radius,info){
      外框圆角写法保留作双保险,但不再是主要办法。 */
   var n=info?wxPhRegister(info):0;
   var head=(n?"【图 "+n+"】":"")+label;
-  var steps='<span style="font-size:12px;">① 先回工具点「下载圆角版图片」把这张下好<br>'
-    +'② 在公众号按编号插入下载好的圆角版图片<br>'
+  var steps='<span style="font-size:12px;">这张图没自动传上图床（网络问题），备用办法：<br>'
+    +'① 回工具点「备用：下载图片」把这张下好<br>'
+    +'② 在公众号按编号插入下载好的图片<br>'
     +'③ 插好删掉这个占位框'+(flush?'，下面的渐变和标题别删':'')+'</span>';
   if(radius){
     return '<section style="margin:14px 0;border-radius:'+radius+';overflow:hidden;font-size:0;line-height:0;">'
@@ -3660,7 +3661,7 @@ function wxImgPlaceholder(label,flush,radius,info){
 function wxImgPlaceholderSmall(n){
   return '<span style="display:block;border:1.5px dashed #d97706;background:#fff7ed;color:#9a3412;'
     +'font-size:12px;line-height:1.6;text-align:center;padding:26px 2px;border-radius:8px;box-sizing:border-box;">'
-    +'【图 '+n+'】<br>按编号插入下载好的圆角版图片，插好删掉这个占位框</span>';
+    +'【图 '+n+'】<br>这张没自动传上图床，按编号插入下载好的图片，插好删掉占位框</span>';
 }
 /* 存量草稿旧拼音首字母英文(DNYW · BNGQYS 这种无元音字母串)自动换简意;
    用户自己改的英文带元音词,不误伤 */
@@ -4180,7 +4181,7 @@ function galleryHTML(t,imgs,layout,forCopy,attrFn,imgW,round,holder){
         ?'<span style="display:block;border-radius:'+_radius+'px;overflow:hidden;'+_imgBorder+'">'
           +'<span style="display:block;border:1.5px dashed #d97706;background:#fff7ed;color:#9a3412;'
           +'font-size:12px;line-height:1.6;text-align:center;padding:'+_padPct+'% 2px;border-radius:'+_radius+'px;box-sizing:border-box;">'
-          +'【图 '+_phN+'】<br>按编号插入下载好的圆角版图片<br>插好删掉这个占位框</span></span>'
+          +'【图 '+_phN+'】<br>这张没自动传上图床，按编号插入下载好的图片，插好删掉占位框</span></span>'
         :'<span style="display:block;border-radius:'+_radius+'px;overflow:hidden;'+_imgBorder+'">'
           +'<img src="'+esc(im.src)+'" alt="'+esc(im.cap||"配图")+'" style="width:100%;display:block;border-radius:'+_radius+'px;"></span>';
       var _capTxt=im.cap||(layout==="polaroid"?("No. "+(j+1)):"");
@@ -4602,7 +4603,7 @@ function renderComponent(t,inst,forCopy,idx,prefix){
         +(cap?'<p style="margin:6px 0;text-align:center;font-size:13px;color:'+t.muted+';">'+CR(cap,0,0)+'</p>':"");break}
       out='<div style="margin:14px 0;text-align:center;"><img src="'+mm.img+'" alt="'+esc(mm.name)+'" style="width:'+(mm.id==="jl-mascot-logo"?190:150)+'px;max-width:62%;height:auto;display:block;margin:0 auto;">'
         +'<div style="font-size:12px;color:'+t.muted+';margin-top:5px;">'+(cap?CR(cap,0,0):CR("点这里写一句配文，可清空",0,0))+'</div>'
-        +'<div style="font-size:11px;color:#b3541e;margin-top:2px;">吉祥物是本地图，复制到公众号带不过去，正式发文请传素材库后在后台插入。</div></div>';
+        +'<div style="font-size:11px;color:#b3541e;margin-top:2px;">吉祥物复制时会自动上传到图床，粘到公众号直接显示。</div></div>';
       break;
     }
     case "stylepack": {
@@ -7936,7 +7937,7 @@ function buildArticleUI(){
   var _wxDlBtn=$("#wxImgDlBtn");
   if(_wxDlBtn)_wxDlBtn.addEventListener("click",function(){
     inkFixedArticleHTML(true); /* 按当前文章刷新编号登记,和下一次复制一致 */
-    if(!_wxPhList.length){toast("这篇文章没有需要下载的本地图片，复制到公众号图片能直接带过去。",4200);return;}
+    if(!_wxPhList.length){toast("这篇文章没有本地图片，复制到公众号能直接带过去。",4200);return;}
     showWxImgDl();
   });
   var _wxDlClose=$("#wxImgDlClose");
@@ -8141,17 +8142,181 @@ function wxDownloadAllRounded(btn){
   })();
 }
 
-function copyRich(){
+/* ===== 秀米式复制(2026-12-27用户定:像秀米一样直接复制原样到公众号) =====
+   点复制→本地图自动上传到自家图床(EdgeOne边缘函数+KV,同域名 jianlongshan.pvf.cc)
+   →复制内容带图片链接,圆角/边框直接写在 img 上→粘到公众号即原样。
+   上传失败才留编号占位框兜底,下载入口只作备用。 */
+var WX_IMG_HOST="https://jianlongshan.pvf.cc";
+function wxSha256Hex(text){
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2)}).join("");
+    }).catch(function(){return wxSimpleHash(text)});
+  }
+  return Promise.resolve(wxSimpleHash(text));
+}
+function wxSimpleHash(text){
+  var h1=0x811c9dc5,h2=0x01000193;
+  for(var i=0;i<text.length;i++){h1^=text.charCodeAt(i);h1=Math.imul(h1,0x01000193);h2=Math.imul(h2^text.charCodeAt(i),0x85ebca6b)}
+  return ("0000000"+(h1>>>0).toString(16)).slice(-8)+("0000000"+(h2>>>0).toString(16)).slice(-8)+"_"+text.length;
+}
+function wxImgCacheGet(k){
+  try{var m=JSON.parse(localStorage.getItem("tuwenImgHostCacheV1")||"{}");return m[k]||""}catch(e){return ""}
+}
+function wxImgCacheSet(k,url){
+  try{var m=JSON.parse(localStorage.getItem("tuwenImgHostCacheV1")||"{}");m[k]=url;
+    var keys=Object.keys(m);if(keys.length>600)keys.slice(0,keys.length-600).forEach(function(x){delete m[x]});
+    localStorage.setItem("tuwenImgHostCacheV1",JSON.stringify(m));}catch(e){}
+}
+function wxDataUrlToBlob(src){
+  var m=String(src).match(/^data:([^;,]+)?(;base64)?,([\s\S]*)$/);
+  if(!m)return null;
+  var type=m[1]||"image/png",data=m[3]||"";
+  if(m[2]){
+    var bin=atob(data),arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    return new Blob([arr],{type:type});
+  }
+  return new Blob([decodeURIComponent(data)],{type:type});
+}
+function wxShrinkBlob(blob){
+  /* KV单值上限1MB:超限图压到950KB内(长边逐步收,照片转JPEG,透明图保PNG) */
+  if(blob.size<=950*1024)return Promise.resolve(blob);
+  return new Promise(function(resolve){
+    var url=URL.createObjectURL(blob),img=new Image();
+    img.onload=function(){
+      var maxSide=1600;
+      function attempt(){
+        var scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        var ctx=cv.getContext("2d");
+        var keepPng=blob.type==="image/png"&&blob.size<=2*1024*1024;
+        if(!keepPng){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+        ctx.drawImage(img,0,0,cv.width,cv.height);
+        cv.toBlob(function(b){
+          if(b&&b.size<=950*1024){URL.revokeObjectURL(url);resolve(b);}
+          else if(maxSide>480){maxSide=Math.round(maxSide*0.72);attempt();}
+          else{URL.revokeObjectURL(url);resolve(b||blob);}
+        },keepPng?"image/png":"image/jpeg",0.86);
+      }
+      attempt();
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);resolve(blob)};
+    img.src=url;
+  });
+}
+function wxUploadOne(src){
+  return wxSha256Hex(src).then(function(hash){
+    var cached=wxImgCacheGet(hash);
+    if(cached)return cached;
+    var blob=wxDataUrlToBlob(src);
+    if(!blob)throw new Error("bad data url");
+    return wxShrinkBlob(blob).then(function(b){
+      return fetch(WX_IMG_HOST+"/tuwen-img/upload",{method:"POST",headers:{"Content-Type":b.type||"image/png"},body:b});
+    }).then(function(r){
+      return r.json().catch(function(){return{}}).then(function(j){
+        if(!r.ok||!j.url)throw new Error((j&&j.error)||("http "+r.status));
+        wxImgCacheSet(hash,j.url);
+        return j.url;
+      });
+    });
+  });
+}
+function wxReplacePlaceholder(root,item,url){
+  var marker="【图 "+item.n+"】";
+  var all=root.querySelectorAll("section,span,p,div,td");
+  var hit=null;
+  for(var i=0;i<all.length;i++){
+    if((all[i].textContent||"").indexOf(marker)>=0)hit=all[i]; /* 取最深的 */
+  }
+  if(!hit)return false;
+  /* 往上爬到只含这张占位的最高层(不越过含其他内容的父级) */
+  var node=hit;
+  while(node.parentNode&&node.parentNode!==root){
+    var par=node.parentNode;
+    var txt=(par.textContent||"").replace(/\s+/g,"");
+    var own=(node.textContent||"").replace(/\s+/g,"");
+    if(txt!==own)break;
+    if(par.querySelector&&par.querySelector("img,svg,table"))break;
+    var pst=(par.getAttribute&&par.getAttribute("style"))||"";
+    if(/display:\s*table(-cell|-row)?\b/.test(pst))break; /* 组图格子不能换掉,否则横排塌成竖排 */
+    if(par.tagName==="TD"||par.tagName==="TH")break;
+    node=par;
+  }
+  var radius=item.radius;
+  var radiusCss="";
+  if(Array.isArray(radius))radiusCss=radius.map(function(v){return v+"px"}).join(" ");
+  else if(+radius>0)radiusCss=(+radius)+"px";
+  var borderCss=(+item.borderW>0)?("border:"+(+item.borderW)+"px solid "+(item.borderColor||"#cccccc")+";box-sizing:border-box;"):"";
+  var dispW=+item.dispW||0;
+  var inCell=false,anc=node.parentNode;
+  while(anc&&anc!==root){var ast=(anc.getAttribute&&anc.getAttribute("style"))||"";
+    if(/display:\s*table-cell/.test(ast)||anc.tagName==="TD"){inCell=true;break;}anc=anc.parentNode;}
+  var widthCss=inCell?"width:100%;":(dispW&&dispW<677?("width:"+Math.round(dispW/677*100)+"%;max-width:100%;"):"width:100%;");
+  var img=document.createElement("img");
+  img.setAttribute("src",url);
+  img.setAttribute("alt",item.name||"配图");
+  img.setAttribute("style",widthCss+"display:block;margin:0 auto;height:auto;"
+    +(radiusCss?("border-radius:"+radiusCss+";"):"")+borderCss);
+  node.parentNode.replaceChild(img,node);
+  return true;
+}
+function wxPrepareCopyHTML(onProgress){
   var html=inkFixedArticleHTML(true);
-  var local=_wxPhList.length;
-  var localBg=(article.bg&&article.bg.type==="image"&&article.bg.value&&article.bg.value.indexOf("data:")===0)||
-    (article.magBg&&article.magBg.image&&article.magBg.image.indexOf("data:")===0);
-  var doneMsg="复制好了！下一步：打开公众号后台 → 新建图文 → 在正文里粘贴 → 封面图单独上传 → 预览一遍再发。";
-  if(local)doneMsg+=" 注意：有 "+local+" 张本地图微信带不过去，先在弹出的面板里下载圆角版图片，再去公众号粘贴、按占位框编号插入对应的圆角版、插好删掉占位框。";
-  if(localBg)doneMsg+=" 文章背景图是本地图，复制只带底色，背景图带不过去。";
-  var todoCount=articleStats().todos;
-  if(todoCount)doneMsg+=" 警告：还有 "+todoCount+" 处【待填】没换成真内容，发布前一定要改掉。";
-  function fallback(){
+  var list=_wxPhList.slice();
+  var localBgSrc="";
+  if(article.bg&&article.bg.type==="image"&&article.bg.value&&article.bg.value.indexOf("data:")===0)localBgSrc=article.bg.value;
+  var jobs=list.filter(function(it){return it.src&&it.src.indexOf("data:")===0});
+  var total=jobs.length+(localBgSrc?1:0),done=0,failed=0;
+  if(!total)return Promise.resolve({html:html,total:0,failed:0,bgFailed:false});
+  if(onProgress)onProgress(0,total);
+  var root=document.createElement("div");
+  root.innerHTML=html;
+  var chain=Promise.resolve();
+  jobs.forEach(function(item){
+    chain=chain.then(function(){
+      return wxUploadOne(item.src).then(function(url){
+        if(!wxReplacePlaceholder(root,item,url))failed++;
+      }).catch(function(){failed++;}).then(function(){
+        done++;if(onProgress)onProgress(done,total);
+      });
+    });
+  });
+  var bgFailed=false;
+  if(localBgSrc){
+    chain=chain.then(function(){
+      return wxUploadOne(localBgSrc).then(function(url){
+        var first=root.querySelector("section,div");
+        if(first){
+          var st=first.getAttribute("style")||"";
+          first.setAttribute("style",st+";background-image:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),url('"+url+"');background-size:100% auto;background-repeat:repeat-y;background-position:center top;");
+        }
+      }).catch(function(){bgFailed=true;}).then(function(){
+        done++;if(onProgress)onProgress(done,total);
+      });
+    });
+  }
+  return chain.then(function(){
+    return {html:root.innerHTML,total:total,failed:failed,bgFailed:bgFailed};
+  });
+}
+function copyRich(){
+  toast("正在把图片传到图床，传完自动复制…",30000);
+  var prep=wxPrepareCopyHTML(function(done,total){
+    if(total)toast("正在上传图片 "+done+"/"+total+"，传完自动复制…",30000);
+  });
+  function finish(res){
+    var doneMsg="复制好了！打开公众号后台 → 新建图文 → 正文里粘贴，图片和圆角都直接在。封面图单独上传，预览一遍再发。";
+    if(res.failed)doneMsg+=" 注意：有 "+res.failed+" 张图没传上图床（网络问题），粘贴后按橙色占位框编号，用「备用：下载图片」插入那几张。";
+    if(res.bgFailed)doneMsg+=" 文章背景图没传上，复制只带了底色。";
+    var todoCount=articleStats().todos;
+    if(todoCount)doneMsg+=" 警告：还有 "+todoCount+" 处【待填】没换成真内容，发布前一定要改掉。";
+    toast(doneMsg,7000);
+    if(res.failed)showWxImgDl();
+  }
+  function fallbackCopy(html){
     var div=document.createElement("div");
     div.contentEditable="true";div.innerHTML=html;
     div.style.position="fixed";div.style.left="-9999px";div.style.top="0";
@@ -8161,16 +8326,25 @@ function copyRich(){
     var ok=false;
     try{ok=document.execCommand("copy")}catch(e){}
     sel.removeAllRanges();div.remove();
-    if(ok){toast(doneMsg,5600);if(local)showWxImgDl();}
-    else copyPlainText(html,"这个浏览器不让直接复制排版，已改复制源码，粘到公众号后台的源码模式里也能用。");
+    return ok;
   }
   if(navigator.clipboard&&window.ClipboardItem){
     var item=new ClipboardItem({
-      "text/html":new Blob([html],{type:"text/html"}),
+      "text/html":prep.then(function(res){return new Blob([res.html],{type:"text/html"})}),
       "text/plain":new Blob([article.title+"\n"+article.intro],{type:"text/plain"})
     });
-    navigator.clipboard.write([item]).then(function(){toast(doneMsg,5600);if(local)showWxImgDl();},fallback);
-  }else fallback();
+    navigator.clipboard.write([item]).then(function(){return prep}).then(finish,function(){
+      prep.then(function(res){
+        if(fallbackCopy(res.html))finish(res);
+        else copyPlainText(res.html,"这个浏览器不让直接复制排版，已改复制源码，粘到公众号后台的源码模式里也能用。");
+      });
+    });
+  }else{
+    prep.then(function(res){
+      if(fallbackCopy(res.html))finish(res);
+      else copyPlainText(res.html,"这个浏览器不让直接复制排版，已改复制源码，粘到公众号后台的源码模式里也能用。");
+    });
+  }
 }
 
 /* ================= v7.4 智能字体/字号/色彩搭配 =================
@@ -14415,7 +14589,7 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
     var iEff=(it.ratioUser&&iRatioOk[it.ratio])?it.ratio:null; /* 导入不裁图:没自己选比例就原图 */
     body='<img src="'+esc(it.src||"")+'" alt="" style="width:'+w+'%;max-width:100%;display:block;margin:'+margin+';border-radius:'+(it.round===false?"0":it.above?"12px 12px 0 0":"12px")+';'+(iEff?("aspect-ratio:"+iEff+";object-fit:contain;"):"height:auto;")+'">';
     if(!forCopy&&it.src&&it.src.indexOf("data:")===0)
-      if(it.above)pendingNote=1;else body=body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+      if(it.above)pendingNote=1;else body=body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">复制时会自动上传到图床，粘到公众号直接显示。</div>';
   }else if(it.kind==="imgs"){
     var cardImgs=(it.imgs||[]).filter(function(im){return im&&im.src});
     if(!cardImgs.length){
@@ -14428,14 +14602,14 @@ function v57ItemHTML(bk,it,t,forCopy,innerImgCount){
       if(forCopy&&!body)return "";
       if(w<100)body='<div style="width:'+w+'%;margin:'+margin+';">'+body+'</div>';
       if(!forCopy&&cardImgs.some(function(im){return im.src.indexOf("data:")===0}))
-        if(it.above)pendingNote=1;else body=body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+        if(it.above)pendingNote=1;else body=body+'<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">复制时会自动上传到图床，粘到公众号直接显示。</div>';
     }
   }else if(it.kind==="el"){
     if(forCopy)return wxImgPlaceholder("装饰图："+((elById(it.elId)||{}).name||"元素"),false,"12px",{src:v57ElDataURL(it.elId,it.color),name:((elById(it.elId)||{}).name||"装饰图"),radius:0,dispW:Math.round(677*w/100)});
     var el=elById(it.elId);
     body='<img src="'+v57ElDataURL(it.elId,it.color)+'" alt="'+esc(el.name)+'" style="width:'+w+'%;max-width:100%;height:auto;display:block;margin:'+margin+';">'
       ;
-    if(it.above)pendingNote=1;else body+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">元素图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+    if(it.above)pendingNote=1;else body+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">复制时会自动上传到图床，粘到公众号直接显示。</div>';
   }else if(it.kind==="text"){
     var st=it.style||{};
     body='<p'+(forCopy?"":edAttr("inner:"+bk+":"+it.id,false))+' style="margin:0;text-align:'+align+';font-size:16px;line-height:1.85;color:'+t.text+';'+styleExtra(st,16,headingLikeStyle(st)?"title":"body")+'">'+richText(it.text||"点这里写一行字",t,forCopy)+'</p>';
@@ -15985,7 +16159,7 @@ function v7ItemBodyHTML(secIdx,path,it,t,forCopy,depth){
       '%;max-width:100%;display:block;margin:'+margin+';border-radius:'+(it.round===false?"0":"12px")+';'+
       (ratioOk[it.ratio]?("aspect-ratio:"+it.ratio+";object-fit:contain;"):"height:auto;")+'">';
     if(!forCopy&&it.src.indexOf("data:")===0)
-      h+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">本地图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+      h+='<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">复制时会自动上传到图床，粘到公众号直接显示。</div>';
     return h;
   }
   if(it.kind==="el"){
@@ -15993,7 +16167,7 @@ function v7ItemBodyHTML(secIdx,path,it,t,forCopy,depth){
     var el=elById(it.elId);
     return '<img src="'+v57ElDataURL(it.elId,it.color)+'" alt="'+esc(el.name)+'" style="width:'+w+
       '%;max-width:100%;height:auto;display:block;margin:'+margin+';">'+
-      '<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">元素图复制到公众号带不过去，正式发文传素材库后在后台插入。</div>';
+      '<div style="font-size:11px;color:#b3541e;text-align:center;margin-top:3px;">复制时会自动上传到图床，粘到公众号直接显示。</div>';
   }
   if(it.kind==="comp"){
     var body=renderComponent(t,{type:it.compType,text:it.text||"",style:it.style||{},

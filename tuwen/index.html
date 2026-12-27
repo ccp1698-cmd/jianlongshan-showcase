@@ -210,6 +210,27 @@ canvas.gen{width:100%;height:auto;display:block;border:1px solid var(--line);bor
   border-radius:10px;padding:13px 19px;font-size:14.5px;line-height:1.75;max-width:min(92vw,560px);z-index:265;
   opacity:0;pointer-events:none;transition:.25s;box-shadow:0 14px 40px rgba(0,0,0,.32);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 复制到公众号进度条(2026-12-27):底部居中黑卡,按真实阶段推进 */
+.wx-copy-progress{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%) translateY(16px);width:min(92vw,520px);background:#171717;color:#f4f1e2;
+  border-radius:14px;padding:14px 16px 12px;z-index:270;opacity:0;pointer-events:none;transition:.25s;
+  box-shadow:0 14px 40px rgba(0,0,0,.38)}
+.wx-copy-progress.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.wxcp-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14.5px;font-weight:600}
+.wxcp-head #wxCopyPct{font-variant-numeric:tabular-nums;font-size:15px}
+.wxcp-track{height:14px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin:10px 0 8px}
+.wxcp-fill{height:100%;width:0;border-radius:999px;transition:width .35s ease;
+  background:repeating-linear-gradient(45deg,#f4f1e2 0 14px,#d8d2bd 14px 28px);
+  background-size:40px 40px;animation:wxCopyStripes .7s linear infinite}
+@keyframes wxCopyStripes{to{background-position:40px 0}}
+.wx-copy-progress.done .wxcp-fill{background:#57b368;animation:none}
+.wx-copy-progress.failed .wxcp-fill{background:#e86a2a;animation:none}
+.wxcp-sub{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:#cfc9b8}
+.wxcp-sub #wxCopyDetail{flex:1;min-width:0}
+.wxcp-sub #wxCopyTime{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wxcp-cancel{border:1px solid rgba(255,255,255,.35);background:transparent;color:#f4f1e2;border-radius:999px;
+  padding:3px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+@media (max-width:860px){.wx-copy-progress{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 
 @media (max-width:1180px){:root{--left:272px;--right:262px}.counts{display:none}}
 @media (max-width:860px){
@@ -1646,6 +1667,11 @@ html.tw-checking body,html.tw-blocked body{visibility:hidden}
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wx-copy-progress" id="wxCopyProgress" role="progressbar" aria-live="polite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="wxcp-head"><span id="wxCopyStage">准备复制…</span><span id="wxCopyPct">0%</span></div>
+  <div class="wxcp-track"><div class="wxcp-fill" id="wxCopyFill"></div></div>
+  <div class="wxcp-sub"><span id="wxCopyDetail">正在准备</span><span id="wxCopyTime">已用 0 秒</span><button type="button" class="wxcp-cancel" id="wxCopyCancel">取消</button></div>
+</div>
 
 <script>
 "use strict";
@@ -8248,19 +8274,37 @@ function wxShrinkBlob(blob){
     img.src=url;
   });
 }
-function wxUploadOne(src){
+function wxUploadOne(src,ctl){
   return wxSha256Hex(src).then(function(hash){
     var cached=wxImgCacheGet(hash);
     if(cached)return cached;
     var blob=wxDataUrlToBlob(src);
     if(!blob)throw new Error("bad data url");
     return wxShrinkBlob(blob).then(function(b){
-      return fetch(WX_IMG_HOST+"/tuwen-img/upload",{method:"POST",headers:{"Content-Type":b.type||"image/png"},body:b});
-    }).then(function(r){
-      return r.json().catch(function(){return{}}).then(function(j){
-        if(!r.ok||!j.url)throw new Error((j&&j.error)||("http "+r.status));
-        wxImgCacheSet(hash,j.url);
-        return j.url;
+      /* 单张上传超时90秒自动放弃走占位兜底;用户点取消立刻断开,不卡死 */
+      var ac=(typeof AbortController!=="undefined")?new AbortController():null;
+      var timer=null,onAbort=null;
+      if(ac){
+        timer=setTimeout(function(){ac.abort();},90000);
+        if(ctl&&ctl.signal){
+          if(ctl.signal.aborted)ac.abort();
+          else{onAbort=function(){ac.abort();};ctl.signal.addEventListener("abort",onAbort);}
+        }
+      }
+      var opts={method:"POST",headers:{"Content-Type":b.type||"image/png"},body:b};
+      if(ac)opts.signal=ac.signal;
+      return fetch(WX_IMG_HOST+"/tuwen-img/upload",opts).then(function(r){
+        if(timer)clearTimeout(timer);
+        if(onAbort&&ctl&&ctl.signal)ctl.signal.removeEventListener("abort",onAbort);
+        return r.json().catch(function(){return{}}).then(function(j){
+          if(!r.ok||!j.url)throw new Error((j&&j.error)||("http "+r.status));
+          wxImgCacheSet(hash,j.url);
+          return j.url;
+        });
+      },function(e){
+        if(timer)clearTimeout(timer);
+        if(onAbort&&ctl&&ctl.signal)ctl.signal.removeEventListener("abort",onAbort);
+        throw e;
       });
     });
   });
@@ -8491,7 +8535,11 @@ function wxApplyHeroBake(root,info,url){
     return true;
   }catch(e){return false;}
 }
-function wxPrepareCopyHTML(onProgress){
+function wxPrepareCopyHTML(onProgress,ctl){
+  function emit(ev){if(onProgress){try{onProgress(ev)}catch(e){}}}
+  function cancelled(){return !!(ctl&&ctl.signal&&ctl.signal.aborted);}
+  function throwIfCancelled(){if(cancelled()){var e=new Error("cancelled");e.name="AbortError";throw e;}}
+  emit({stage:"prepare",label:"准备复制内容…",detail:"正在整理文章和图片"});
   var html=inkFixedArticleHTML(true);
   var list=_wxPhList.slice();
   var localBgSrc="";
@@ -8500,10 +8548,13 @@ function wxPrepareCopyHTML(onProgress){
   var root=document.createElement("div");
   root.innerHTML=html;
   var heroInfo=wxHeroBakeInfo();
+  if(heroInfo)emit({stage:"hero",label:"合成头图和标题…",detail:"把标题压进头图底部渐变"});
   var heroBakeP=heroInfo?wxBakeHeroImage(heroInfo).then(function(dataUrl){
+    throwIfCancelled();
     if(!dataUrl)return false;
-    return wxUploadOne(dataUrl).then(function(url){return wxApplyHeroBake(root,heroInfo,url);})
-      .catch(function(){return false;});
+    emit({stage:"hero",label:"上传头图…",detail:"头图合成好了，正在上传"});
+    return wxUploadOne(dataUrl,ctl).then(function(url){return wxApplyHeroBake(root,heroInfo,url);})
+      .catch(function(e){if(cancelled())throw e;return false;});
   }):Promise.resolve(false);
   return heroBakeP.then(function(heroBaked){
   if(heroBaked){
@@ -8512,49 +8563,144 @@ function wxPrepareCopyHTML(onProgress){
     });
   }
   var total=jobs.length+(localBgSrc?1:0)+(heroBaked?1:0),done=heroBaked?1:0,failed=0;
-  if(onProgress)onProgress(done,total);
+  emit({stage:"upload",done:done,total:total,failed:failed,current:Math.min(done+1,total)});
   var chain=Promise.resolve();
   jobs.forEach(function(item){
     chain=chain.then(function(){
-      return wxUploadOne(item.src).then(function(url){
+      throwIfCancelled();
+      emit({stage:"upload",done:done,total:total,failed:failed,current:done+1});
+      return wxUploadOne(item.src,ctl).then(function(url){
         if(!wxReplacePlaceholder(root,item,url))failed++;
-      }).catch(function(){failed++;}).then(function(){
-        done++;if(onProgress)onProgress(done,total);
+      }).catch(function(e){if(cancelled())throw e;failed++;}).then(function(){
+        done++;emit({stage:"upload",done:done,total:total,failed:failed,current:Math.min(done+1,total)});
       });
     });
   });
   var bgFailed=false;
   if(localBgSrc){
     chain=chain.then(function(){
-      return wxUploadOne(localBgSrc).then(function(url){
+      throwIfCancelled();
+      emit({stage:"upload",done:done,total:total,failed:failed,current:done+1,label:"上传文章背景图…"});
+      return wxUploadOne(localBgSrc,ctl).then(function(url){
         var first=root.querySelector("section,div");
         if(first){
           var st=first.getAttribute("style")||"";
           first.setAttribute("style",st+";background-image:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),url('"+url+"');background-size:100% auto;background-repeat:repeat-y;background-position:center top;");
         }
-      }).catch(function(){bgFailed=true;}).then(function(){
-        done++;if(onProgress)onProgress(done,total);
+      }).catch(function(e){if(cancelled())throw e;bgFailed=true;}).then(function(){
+        done++;emit({stage:"upload",done:done,total:total,failed:failed,current:Math.min(done+1,total)});
       });
     });
   }
   return chain.then(function(){
+    throwIfCancelled();
+    emit({stage:"generate",label:"生成复制内容…",detail:"图片都处理完了，正在打包复制"});
     return {html:root.innerHTML,total:total,failed:failed,bgFailed:bgFailed};
   });
   });
 }
+var _wxCopyState=null;
+function wxCopyProgressShow(){
+  var card=$("#wxCopyProgress");
+  var state={start:Date.now(),pct:0,finished:false,cancelled:false,timer:null,hideTimer:null,
+    ctl:(typeof AbortController!=="undefined")?new AbortController():null};
+  _wxCopyState=state;
+  card.classList.remove("done","failed");
+  $("#wxCopyCancel").textContent="取消";
+  wxCopyProgressSet(state,"准备复制…",0,"正在准备");
+  card.classList.add("show");
+  ["#copyRich","#primaryAction"].forEach(function(sel){var b=$(sel);if(b)b.disabled=true;});
+  function tick(){
+    var sec=Math.floor((Date.now()-state.start)/1000);
+    $("#wxCopyTime").textContent="已用 "+sec+" 秒";
+  }
+  tick();state.timer=setInterval(tick,250);
+  $("#wxCopyCancel").onclick=function(){
+    if(state.finished){wxCopyProgressHide(state,0);return;}
+    state.cancelled=true;
+    if(state.ctl)state.ctl.abort();
+    wxCopyProgressSet(state,"已取消复制",state.pct,"复制已取消，文章没有改动","failed");
+    $("#wxCopyCancel").textContent="关闭";
+    state.finished=true;
+    wxCopyProgressHide(state,1600);
+  };
+  return state;
+}
+function wxCopyProgressSet(state,label,pct,detail,cls){
+  pct=Math.max(state.pct,Math.min(100,Math.round(pct)));
+  state.pct=pct;
+  var card=$("#wxCopyProgress");
+  if(cls){card.classList.remove("done","failed");card.classList.add(cls);}
+  $("#wxCopyStage").textContent=label;
+  $("#wxCopyPct").textContent=pct+"%";
+  $("#wxCopyFill").style.width=pct+"%";
+  if(detail!=null)$("#wxCopyDetail").textContent=detail;
+  card.setAttribute("aria-valuenow",pct);
+}
+function wxCopyProgressHide(state,delay){
+  clearTimeout(state.hideTimer);
+  state.hideTimer=setTimeout(function(){
+    if(_wxCopyState!==state)return;
+    _wxCopyState=null;
+    clearInterval(state.timer);
+    $("#wxCopyProgress").classList.remove("show");
+    ["#copyRich","#primaryAction"].forEach(function(sel){var b=$(sel);if(b)b.disabled=false;});
+  },delay||0);
+}
 function copyRich(){
-  toast("正在把图片传到图床，传完自动复制…",30000);
-  var prep=wxPrepareCopyHTML(function(done,total){
-    if(total)toast("正在上传图片 "+done+"/"+total+"，传完自动复制…",30000);
-  });
+  if(_wxCopyState)return; /* 正在复制,别重复点 */
+  var state=wxCopyProgressShow();
+  var resolvePrep,rejectPrep;
+  var prep=new Promise(function(res,rej){resolvePrep=res;rejectPrep=rej;});
+  prep.catch(function(){}); /* 取消时剪贴板那边也会拒,这里先兜住防未处理拒绝 */
+  function onEvent(ev){
+    if(state.cancelled||state.finished)return;
+    if(ev.stage==="prepare")wxCopyProgressSet(state,ev.label,3,ev.detail);
+    else if(ev.stage==="hero")wxCopyProgressSet(state,ev.label,8,ev.detail);
+    else if(ev.stage==="upload"){
+      var total=ev.total||0,done=ev.done||0;
+      var pct=total?12+Math.round(78*done/total):90;
+      var label=ev.label||(total?("正在上传图片 "+Math.min(ev.current||done+1,total)+"/"+total):"正在上传图片…");
+      var detail=total?("已传好 "+done+" 张，共 "+total+" 张"+(ev.failed?("，"+ev.failed+" 张没传上"):"")):"没有本地图片要上传";
+      wxCopyProgressSet(state,label,pct,detail);
+    }
+    else if(ev.stage==="generate")wxCopyProgressSet(state,ev.label,94,ev.detail);
+  }
+  /* 先让进度条画出来再开工,点下去立刻看得见 */
+  setTimeout(function(){
+    if(state.cancelled){rejectPrep(new Error("cancelled"));return;}
+    wxPrepareCopyHTML(onEvent,state.ctl).then(resolvePrep,rejectPrep);
+  },40);
   function finish(res){
+    if(state.cancelled||state.finished)return;
+    state.finished=true;
+    var failed=(res.failed||0)+(res.bgFailed?1:0);
     var doneMsg="复制好了！打开公众号后台 → 新建图文 → 正文里粘贴，图片和圆角都直接在。封面图单独上传，预览一遍再发。";
     if(res.failed)doneMsg+=" 注意：有 "+res.failed+" 张图没传上图床（网络问题），粘贴后按橙色占位框编号，用「备用：下载图片」插入那几张。";
     if(res.bgFailed)doneMsg+=" 文章背景图没传上，复制只带了底色。";
     var todoCount=articleStats().todos;
     if(todoCount)doneMsg+=" 警告：还有 "+todoCount+" 处【待填】没换成真内容，发布前一定要改掉。";
-    toast(doneMsg,7000);
-    if(res.failed)showWxImgDl();
+    if(failed){
+      wxCopyProgressSet(state,"复制好了，但有 "+failed+" 张图没传上",100,
+        "粘贴后按橙色占位框编号，用「备用：下载图片」插入那几张","failed");
+    }else{
+      wxCopyProgressSet(state,"复制好了，去公众号粘贴吧",100,
+        res.total?("图片 "+res.total+" 张都传好了"):"没有本地图片，直接粘贴","done");
+    }
+    $("#wxCopyCancel").textContent="关闭";
+    /* 完成态停一下再收起,秒复制也能看清100% */
+    wxCopyProgressHide(state,failed?4200:1200);
+    setTimeout(function(){
+      toast(doneMsg,7000);
+      if(res.failed)showWxImgDl();
+    },failed?4300:1250);
+  }
+  function onPrepError(){
+    if(state.cancelled||state.finished)return;
+    state.finished=true;
+    wxCopyProgressSet(state,"复制没成功",state.pct,"网络或浏览器出了问题，再点一次试试","failed");
+    $("#wxCopyCancel").textContent="关闭";
+    wxCopyProgressHide(state,4200);
   }
   function fallbackCopy(html){
     var div=document.createElement("div");
@@ -8568,22 +8714,31 @@ function copyRich(){
     sel.removeAllRanges();div.remove();
     return ok;
   }
+  function doFallback(){
+    prep.then(function(res){
+      if(state.cancelled)return;
+      wxCopyProgressSet(state,"正在复制到剪贴板…",97,"马上就好");
+      if(fallbackCopy(res.html))finish(res);
+      else{
+        state.finished=true;
+        wxCopyProgressSet(state,"已改复制源码",100,"这个浏览器不让直接复制排版，粘到公众号后台源码模式也能用","failed");
+        $("#wxCopyCancel").textContent="关闭";
+        wxCopyProgressHide(state,3000);
+        copyPlainText(res.html,"这个浏览器不让直接复制排版，已改复制源码，粘到公众号后台的源码模式里也能用。");
+      }
+    },onPrepError);
+  }
   if(navigator.clipboard&&window.ClipboardItem){
     var item=new ClipboardItem({
       "text/html":prep.then(function(res){return new Blob([res.html],{type:"text/html"})}),
       "text/plain":new Blob([article.title+"\n"+article.intro],{type:"text/plain"})
     });
     navigator.clipboard.write([item]).then(function(){return prep}).then(finish,function(){
-      prep.then(function(res){
-        if(fallbackCopy(res.html))finish(res);
-        else copyPlainText(res.html,"这个浏览器不让直接复制排版，已改复制源码，粘到公众号后台的源码模式里也能用。");
-      });
+      if(state.cancelled)return;
+      doFallback();
     });
   }else{
-    prep.then(function(res){
-      if(fallbackCopy(res.html))finish(res);
-      else copyPlainText(res.html,"这个浏览器不让直接复制排版，已改复制源码，粘到公众号后台的源码模式里也能用。");
-    });
+    doFallback();
   }
 }
 

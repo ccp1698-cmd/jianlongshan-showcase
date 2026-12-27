@@ -7,7 +7,9 @@ const ALLOW_HOSTS = [
   "uguu.se",
   "a.uguu.se",
   "telegra.ph",
+  "imgdrop.dev",
 ];
+const ALLOW_SUFFIX = [".pixhost.to", ".imgdrop.dev"];
 function b64urlDecode(s) {
   let b = s.replace(/-/g, "+").replace(/_/g, "/");
   while (b.length % 4) b += "=";
@@ -38,7 +40,7 @@ export async function onRequest(context) {
   try { hostUrl = b64urlDecode(m[1]); } catch (e) { return new Response("bad key", { status: 400 }); }
   let u;
   try { u = new URL(hostUrl); } catch (e) { return new Response("bad key", { status: 400 }); }
-  if (u.protocol !== "https:" || ALLOW_HOSTS.indexOf(u.hostname) < 0) return new Response("host not allowed", { status: 403 });
+  if (u.protocol !== "https:" || (ALLOW_HOSTS.indexOf(u.hostname) < 0 && !ALLOW_SUFFIX.some((x) => u.hostname.endsWith(x)))) return new Response("host not allowed", { status: 403 });
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 25000);
   let r;

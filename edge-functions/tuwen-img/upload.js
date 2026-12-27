@@ -26,14 +26,30 @@ async function fetchTimeout(url, opts, ms) {
   try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
   finally { clearTimeout(t); }
 }
+
+function multipartBody(fields, fileField, buf, type, name) {
+  const boundary = "----tuwen" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const enc = new TextEncoder();
+  const parts = [];
+  for (const k in fields) parts.push(enc.encode("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + k + "\"\r\n\r\n" + fields[k] + "\r\n"));
+  parts.push(enc.encode("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + fileField + "\"; filename=\"" + name + "\"\r\nContent-Type: " + type + "\r\n\r\n"));
+  parts.push(new Uint8Array(buf));
+  parts.push(enc.encode("\r\n--" + boundary + "--\r\n"));
+  let len = 0; parts.forEach((x) => { len += x.length; });
+  const body = new Uint8Array(len);
+  let off = 0; parts.forEach((x) => { body.set(x, off); off += x.length; });
+  return { body, contentType: "multipart/form-data; boundary=" + boundary };
+}
+async function postMultipart(url, fields, fileField, buf, type, name) {
+  const mp = multipartBody(fields, fileField, buf, type, name);
+  return fetchTimeout(url, { method: "POST", headers: { "Content-Type": mp.contentType, "User-Agent": "Mozilla/5.0 tuwen-tool" }, body: mp.body }, 25000);
+}
 // 各家免注册图床:真上传实测过的排前面(BasePic 2026-12-27实测成功、无过期、热链无防盗链)
 const HOSTS = [
   {
     name: "basepic",
     async up(buf, type, ext, name) {
-      const fd = new FormData();
-      fd.append("image", new Blob([buf], { type }), name);
-      const r = await fetchTimeout("https://basepic.com/api/v1/images", { method: "POST", body: fd }, 25000);
+      const r = await postMultipart("https://basepic.com/api/v1/images", {}, "image", buf, type, name);
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.image_url) throw new Error("basepic " + r.status);
       return j.image_url;
@@ -42,10 +58,7 @@ const HOSTS = [
   {
     name: "catbox",
     async up(buf, type, ext, name) {
-      const fd = new FormData();
-      fd.append("reqtype", "fileupload");
-      fd.append("fileToUpload", new Blob([buf], { type }), name);
-      const r = await fetchTimeout("https://catbox.moe/user/api.php", { method: "POST", body: fd }, 25000);
+      const r = await postMultipart("https://catbox.moe/user/api.php", { reqtype: "fileupload" }, "fileToUpload", buf, type, name);
       const t = (await r.text()).trim();
       if (!r.ok || !/^https:\/\/files\.catbox\.moe\//.test(t)) throw new Error("catbox " + r.status);
       return t;
@@ -54,9 +67,7 @@ const HOSTS = [
   {
     name: "uguu",
     async up(buf, type, ext, name) {
-      const fd = new FormData();
-      fd.append("files[]", new Blob([buf], { type }), name);
-      const r = await fetchTimeout("https://uguu.se/upload.php?output=json", { method: "POST", body: fd }, 25000);
+      const r = await postMultipart("https://uguu.se/upload.php?output=json", {}, "files[]", buf, type, name);
       const j = await r.json().catch(() => null);
       const u = j && j.files && j.files[0] && j.files[0].url;
       if (!r.ok || !u) throw new Error("uguu " + r.status);
@@ -66,13 +77,32 @@ const HOSTS = [
   {
     name: "telegraph",
     async up(buf, type, ext, name) {
-      const fd = new FormData();
-      fd.append("file", new Blob([buf], { type }), name);
-      const r = await fetchTimeout("https://telegra.ph/upload", { method: "POST", body: fd }, 25000);
+      const r = await postMultipart("https://telegra.ph/upload", {}, "file", buf, type, name);
       const j = await r.json().catch(() => null);
       const p = Array.isArray(j) && j[0] && j[0].src;
       if (!r.ok || !p) throw new Error("telegraph " + r.status);
       return "https://telegra.ph" + p;
+    },
+  },
+  {
+    name: "imgdrop",
+    async up(buf, type, ext, name) {
+      const r = await postMultipart("https://imgdrop.dev/api/img/upload", { expiry: "30d" }, "file", buf, type, name);
+      const j = await r.json().catch(() => null);
+      const u = j && (j.url || j.direct_url || j.image_url || (j.data && (j.data.url || j.data.direct_url)));
+      if (!r.ok || !u) throw new Error("imgdrop " + r.status + " " + JSON.stringify(j).slice(0, 60));
+      return u;
+    },
+  },
+  {
+    name: "pixhost",
+    async up(buf, type, ext, name) {
+      const r = await postMultipart("https://api.pixhost.to/images", { content_type: "0" }, "img", buf, type, name);
+      const j = await r.json().catch(() => null);
+      const u = j && (j.th_url || j.show_url);
+      if (!r.ok || !u) throw new Error("pixhost " + r.status);
+      // th_url 是缩略图域名 tN.pixhost.to,原图在 imgN.pixhost.to 同路径
+      return u.replace(/^https:\/\/t(\d+)\.pixhost\.to\//, "https://img$1.pixhost.to/");
     },
   },
 ];

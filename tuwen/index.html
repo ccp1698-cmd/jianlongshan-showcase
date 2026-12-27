@@ -3547,7 +3547,7 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     var _secAbbr=(sec&&sec.abbrCustom!=null)?sec.abbrCustom:((h&&h.trim())?magTitleAbbr(String(h).split("\n")[0].replace(/^\s*(第?[一二三四五六七八九十\d]+[、.．:：)）]\s*)/,"")):"");
     if(isOldPinyinAbbr(_secAbbr))_secAbbr=(h&&h.trim())?magTitleAbbr(String(h).split("\n")[0].replace(/^\s*(第?[一二三四五六七八九十\d]+[、.．:：)）]\s*)/,"")):"";
     var _markerHidden=v57H(article,"sec:"+idx+":marker"); /* numLabel空=自动序号，不能当删标记 */
-    return '<div style="margin:'+(idx===0?2:6)+'px 0 10px;'+(forCopy?'display:table;width:100%;':'display:flex;align-items:flex-start;gap:14px;')+'">'
+    return '<div style="margin:'+(idx===0?2:6)+'px 0 0;padding-bottom:18px;'+(forCopy?'display:table;width:100%;':'display:flex;align-items:flex-start;gap:14px;')+'">'
       +(_markerHidden?"":'<span'+(forCopy?"":' data-marker="sec:'+idx+'" title="点标记换图标/形状/颜色/图片，或删除"')+' style="'+(forCopy?'display:table-cell;width:76px;vertical-align:top;':'cursor:pointer;display:inline-block;flex:none;transform:scale('+(clamp(+(typeof article!=="undefined"?magAdj(article).markerScale:100),40,180)/100)+');transform-origin:top left;')+'">'+magNumHTML(D.mag,_mn,t,forCopy,idx,sec)+'</span>')
       +(_markerHidden||forCopy?"":magNumRuleHTML(D.mag))
       +'<span style="'+(forCopy?'display:table-cell;vertical-align:top;padding:3px 0 0 '+(_markerHidden?"0":"14")+'px;'+(_markerHidden?"":'border-left:'+magNumRuleCopyBorder(D.mag)+';'):'display:block;flex:1;min-width:0;padding-top:3px;')+'">'
@@ -3564,67 +3564,67 @@ function sectionTitleHTML(t,h,idx,editKey,style,forCopy,sec){
     var _mark=(D.secMark===false)?"":motifMarkSVG(D,28);
     var _rule=''; /* taste: skip decorative rules */
     if(_align==="center")
-      return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
+      return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;">'
         +(_mark?'<div style="margin-bottom:8px;">'+_mark+'</div>':"")
         +'<span'+ed+ph+' style="display:block;font-family:'+f+';font-size:'+_mainPx+'px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||"#333333")+';line-height:1.45;letter-spacing:.1em;">'+_main
         +(_sub?'<span style="display:block;margin-top:8px;font-size:16px;font-weight:400;color:#333333;line-height:1.75;">'+_sub+'</span>':"")
         +'</span>'+_rule+'</div>';
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;'+(D.secOffset?'margin-left:'+D.secOffset+';':'')+'">'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;'+(D.secOffset?'margin-left:'+D.secOffset+';':'')+'">'
       +'<div style="display:flex;align-items:center;gap:10px;">'+_mark
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:'+_mainPx+'px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||"#333333")+';line-height:1.45;letter-spacing:.1em;">'+_main+'</span></div>'
       +(_sub?'<div style="margin:8px 0 0 '+(_mark?"38":"0")+'px;font-size:16px;color:'+(D.bodyColor||'#333333')+';line-height:1.75;">'+_sub+'</div>':"")
       +_rule+'</div>';
   }
   if(D.sectionKind==="sk-badge"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span style="display:inline-block;background:'+(D.vPrimary||t.deep)+';color:#ffffff;font-size:12px;font-weight:600;letter-spacing:.18em;padding:5px 12px;border-radius:999px;vertical-align:middle;">'+richText(num,t,forCopy)+'</span>'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;"><span style="display:inline-block;background:'+(D.vPrimary||t.deep)+';color:#ffffff;font-size:12px;font-weight:600;letter-spacing:.18em;padding:5px 12px;border-radius:999px;vertical-align:middle;">'+richText(num,t,forCopy)+'</span>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;margin-left:10px;vertical-align:middle;'+ex20+'">'+txt+'</span></div>';
   }
   if(D.sectionKind==="sk-bignum"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;">'
       +'<div style="font-family:Georgia,serif;font-size:30px;font-weight:400;color:'+hexA(D.vAccent||t.accent,.9)+';line-height:1;margin-bottom:6px;">'+richText(num,t,forCopy)+'</div>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;line-height:1.5;'+ex20+'">'+txt+'</span>'
       +'<div style="width:36px;border-top:1px solid '+hexA(D.vPrimary||t.primary,.4)+';margin:12px auto 0;"></div></div>';
   }
   if(D.sectionKind==="sk-bar"){
-    return '<div style="margin:6px 0 '+mb+'px;'+(forCopy?'display:table;width:100%;':'display:flex;align-items:center;gap:10px;')+'">'
+    return '<div style="margin:6px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;'+(forCopy?'display:table;width:100%;':'display:flex;align-items:center;gap:10px;')+'">'
       +(forCopy?"":'<span style="display:inline-block;width:5px;height:22px;border-radius:3px;background:'+(D.vAccent||t.accent)+';"></span>')
       +'<span'+ed+ph+' style="'+(forCopy?'display:table-cell;vertical-align:middle;padding-left:10px;border-left:5px solid '+(D.vAccent||t.accent)+';':'')+'font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
       +'<span style="'+(forCopy?'display:table-cell;vertical-align:middle;text-align:right;':'')+'font-size:11px;font-weight:600;letter-spacing:.2em;color:'+hexA(t.primary,.6)+';">'+richText(num,t,forCopy)+'</span></div>';
   }
   if(D.sectionKind==="sk-timeline"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;position:relative;padding-left:26px;">'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;position:relative;padding-left:26px;">'
       +'<span style="position:absolute;left:0;top:2px;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:'+(D.vPrimary||t.primary)+';color:#ffffff;font-size:10px;font-weight:600;">'+richText(num,t,forCopy)+'</span>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span></div>';
   }
   if(D.sectionKind==="sk-underline"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;">'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;border-bottom:1px solid '+hexA(D.vPrimary||t.primary,.45)+';padding-bottom:7px;line-height:1.75;'+ex20+'">'+txt+'</span></div>';
   }
   if(D.sectionKind==="fresh"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;">'
       +'<div style="font-size:10px;letter-spacing:.5em;color:'+hexA(D.vPrimary||t.primary,.75)+';font-weight:600;margin-bottom:8px;">'+richText(num,t,forCopy)+'</div>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
       +'<div style="width:28px;height:2px;border-radius:2px;background:'+hexA(D.vAccent||t.accent,.85)+';margin:11px auto 0;"></div></div>';
   }
   if(D.sectionKind==="fashion"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;">'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;">'
       +'<div style="display:flex;align-items:baseline;gap:10px;">'
       +'<span'+numEd+' style="font-size:13px;font-weight:600;letter-spacing:.14em;color:'+(D.vAccent||t.accent)+';'+styleExtra(sec&&sec.numStyle,13)+'">'+richText(num,t,forCopy)+'</span>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span></div>'
       +'<div style="border-top:1px solid '+hexA(D.vPrimary||t.primary,.18)+';margin-top:11px;"></div></div>';
   }
   if(D.sectionKind==="magazine"){
-    return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;">'
+    return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;">'
       +'<div style="font-family:Georgia,serif;font-size:12px;letter-spacing:.42em;color:'+hexA(D.vPrimary||t.primary,.8)+';margin-bottom:9px;">'+richText(num,t,forCopy)+'</div>'
       +'<span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';line-height:1.45;letter-spacing:.1em;'+ex20+'">'+txt+'</span>'
       +'</div>';
   }
-  if(t.title==="bar")return '<div style="margin:'+mt+'px 0 '+mb+'px;border-left:3px solid '+(D.vPrimary||t.primary)+';padding:1px 0 1px 12px;"><span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;line-height:1.45;'+ex20+'">'+txt+'</span></div>';
-  if(t.title==="badge")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;background:'+hexA(D.vPrimary||t.primary,.1)+';color:'+(D.vDeep||t.deep)+';font-family:'+f+';font-size:17px;font-weight:'+(D.secWeight||400)+';padding:7px 20px;border-radius:999px;letter-spacing:.05em;'+ex17+'">'+txt+'</span></div>';
-  if(t.title==="underline")return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;border-bottom:2px solid '+hexA(D.vAccent||t.accent,.8)+';padding-bottom:5px;line-height:1.5;'+ex20+'">'+txt+'</span></div>';
-  if(t.title==="box")return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;border:1px solid '+hexA(D.vPrimary||t.primary,.45)+';color:'+(D.vDeep||t.deep)+';font-family:'+f+';font-size:17px;font-weight:'+(D.secWeight||400)+';padding:8px 22px;letter-spacing:.1em;'+ex17+'">'+txt+'</span></div>';
-  if(t.title==="num")return '<div style="margin:'+mt+'px 0 '+mb+'px;"><span'+numEd+' style="font-size:15px;font-weight:800;letter-spacing:.12em;color:'+t.accent+';font-family:Georgia,serif;'+styleExtra(sec&&sec.numStyle,15)+'">'+richText(num,t,forCopy)+'</span><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';margin-left:10px;'+ex20+'">'+txt+'</span><div style="border-top:1px solid '+hexA(t.primary,.16)+';margin-top:10px;"></div></div>';
-  return '<div style="margin:'+mt+'px 0 '+mb+'px;text-align:center;"><div'+(forCopy?"":' data-edit="sec:'+idx+':titledeco" contenteditable="true" spellcheck="false" title="点这里改装饰字，可清空"')+' style="color:'+hexA(t.accent,.8)+';font-size:11px;letter-spacing:8px;margin-bottom:7px;'+styleExtra(sec&&sec.decoStyle,11)+'">'+richText(plainDecorText(sec&&sec.titleDeco!=null?sec.titleDeco:({line:"— · —",wave:"∿ ∿ ∿",drum:"◎ ◉ ◎",hill:"▲ ▲ ▲",rice:"❦ ❦ ❦"}[t.divider]||"◆ ◆ ◆")),t,forCopy)+'</div><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';letter-spacing:.06em;'+ex20+'">'+txt+'</span></div>';
+  if(t.title==="bar")return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;border-left:3px solid '+(D.vPrimary||t.primary)+';padding:1px 0 '+Math.min(mb+10,20)+'px 12px;"><span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;line-height:1.45;'+ex20+'">'+txt+'</span></div>';
+  if(t.title==="badge")return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;background:'+hexA(D.vPrimary||t.primary,.1)+';color:'+(D.vDeep||t.deep)+';font-family:'+f+';font-size:17px;font-weight:'+(D.secWeight||400)+';padding:7px 20px;border-radius:999px;letter-spacing:.05em;'+ex17+'">'+txt+'</span></div>';
+  if(t.title==="underline")return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;"><span'+ed+ph+' style="font-family:'+f+';font-size:18px;font-weight:'+(D.secWeight||400)+';color:'+(D.vDeep||t.deep)+';letter-spacing:.1em;border-bottom:2px solid '+hexA(D.vAccent||t.accent,.8)+';padding-bottom:5px;line-height:1.5;'+ex20+'">'+txt+'</span></div>';
+  if(t.title==="box")return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;"><span'+ed+ph+' style="display:inline-block;border:1px solid '+hexA(D.vPrimary||t.primary,.45)+';color:'+(D.vDeep||t.deep)+';font-family:'+f+';font-size:17px;font-weight:'+(D.secWeight||400)+';padding:8px 22px;letter-spacing:.1em;'+ex17+'">'+txt+'</span></div>';
+  if(t.title==="num")return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;"><span'+numEd+' style="font-size:15px;font-weight:800;letter-spacing:.12em;color:'+t.accent+';font-family:Georgia,serif;'+styleExtra(sec&&sec.numStyle,15)+'">'+richText(num,t,forCopy)+'</span><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';margin-left:10px;'+ex20+'">'+txt+'</span><div style="border-top:1px solid '+hexA(t.primary,.16)+';margin-top:10px;"></div></div>';
+  return '<div style="margin:'+mt+'px 0 0;padding-bottom:'+Math.min(mb+10,20)+'px;text-align:center;"><div'+(forCopy?"":' data-edit="sec:'+idx+':titledeco" contenteditable="true" spellcheck="false" title="点这里改装饰字，可清空"')+' style="color:'+hexA(t.accent,.8)+';font-size:11px;letter-spacing:8px;margin-bottom:7px;'+styleExtra(sec&&sec.decoStyle,11)+'">'+richText(plainDecorText(sec&&sec.titleDeco!=null?sec.titleDeco:({line:"— · —",wave:"∿ ∿ ∿",drum:"◎ ◉ ◎",hill:"▲ ▲ ▲",rice:"❦ ❦ ❦"}[t.divider]||"◆ ◆ ◆")),t,forCopy)+'</div><span'+ed+ph+' style="font-family:'+f+';font-size:19px;font-weight:800;color:'+t.deep+';letter-spacing:.06em;'+ex20+'">'+txt+'</span></div>';
 }
 function compStyleTransform(html,t,style){
   if(!style||(!style.size&&!style.fontPx&&!style.font&&!style.color&&style.bold==null&&!style.align&&!style.highlight))return html;

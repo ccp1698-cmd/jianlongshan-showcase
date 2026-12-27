@@ -4561,7 +4561,44 @@ function renderMiniDeco(t,def,inst,lines,forCopy,prefix,CR){
       return '<section style="margin:16px 0;text-align:center;'+base+'">'+CR(text,0,0)+'</section>';
   }
 }
+function applyUserTextStyle(html,style){
+  /* 框内/组件文字整段样式:内层段落写死了字号颜色,光改外层会被盖住(2026-12-27用户报框内改不了)。
+     用户手动改过字体/字号/颜色时,按比例缩放内层字号、换字体、换非白色文字色。 */
+  if(!style||!(style.font||style.fontPx||style.size||style.color||style.bold!=null||style.italic||style.underline||style.strike))return html;
+  var out=String(html||"");
+  var targetPx=style.fontPx?clamp(Math.round(style.fontPx),1,100)
+    :(style.size&&V3_SIZE_MUL[style.size]?Math.round(15.5*V3_SIZE_MUL[style.size]):0);
+  if(targetPx){
+    var ratio=targetPx/15.5;
+    out=out.replace(/font-size:\s*([\d.]+)px/g,function(m,v){
+      var fv=parseFloat(v);
+      if(fv>=targetPx*0.9)return m; /* 已是用户选中改过的字号,不再放大一次 */
+      return "font-size:"+(Math.round(Math.min(fv*ratio,targetPx*1.15)*10)/10)+"px";});
+  }
+  if(style.font&&FONTS[style.font]){
+    out=out.replace(/font-family:[^;"]+;?/g,"font-family:"+FONTS[style.font].stack+";");
+  }
+  if(style.color){
+    out=out.replace(/color:\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\))/g,function(m,c){
+      return /#fff|#ffffff|rgb\(255/i.test(c)?m:("color:"+style.color);});
+  }
+  var extra="";
+  if(style.font&&FONTS[style.font])extra+="font-family:"+FONTS[style.font].stack+";";
+  if(targetPx)extra+="font-size:"+targetPx+"px;";
+  if(style.color)extra+="color:"+style.color+";";
+  if(style.bold===true)extra+="font-weight:800;";
+  else if(style.bold===false)extra+="font-weight:400;";
+  if(style.italic)extra+="font-style:italic;";
+  var deco=[];if(style.underline)deco.push("underline");if(style.strike)deco.push("line-through");
+  if(deco.length)extra+="text-decoration:"+deco.join(" ")+";";
+  if(style.align)extra+="text-align:"+style.align+";";
+  return '<div style="'+extra+'">'+out+"</div>";
+}
 function renderComponent(t,inst,forCopy,idx,prefix){
+  var _out=renderComponentInner(t,inst,forCopy,idx,prefix);
+  return applyUserTextStyle(_out,inst&&inst.style);
+}
+function renderComponentInner(t,inst,forCopy,idx,prefix){
   var def=compById(inst.type);
   var lines=(inst.text||"").split(/\n+/).filter(function(x){return x.trim()});
   var body="";
@@ -5335,7 +5372,9 @@ function buildArticleHTML(a,forCopy){
       }else if(!_hasText&&!_hasImg&&!sec.imgHint&&!(kind==="image"&&!forCopy))return; /* 空图片块要显占位框:加进页面看得见、点得着(复制时不带) */
     }
     if(kind==="raw"){
-      inner='<section style="margin:16px 0;">'+(forCopy?sec.rawHtml:'<div data-raw-edit="'+i+'" contenteditable="true" title="外部粘贴的框：点文字直接改，整框可拖动排序、点 × 删除" style="outline:none;">'+sec.rawHtml+'</div>')+'</section>';
+      var _rawSt=(article.fieldStyles&&article.fieldStyles["raw:"+i])||null;
+      var _rawHtml=applyUserTextStyle(sec.rawHtml,_rawSt);
+      inner='<section style="margin:16px 0;">'+(forCopy?_rawHtml:'<div data-raw-edit="'+i+'" data-edit="raw:'+i+'" contenteditable="true" title="外部粘贴的框：点文字直接改，选中后用工具条换字体字号颜色，整框可拖动排序、点 × 删除" style="outline:none;">'+_rawHtml+'</div>')+'</section>';
       h+=blockWrap("sec:"+i,inner);
       return;
     }
@@ -10088,7 +10127,15 @@ function v3StyleForKey(key){
   if(m){var c=article.comps[+m[1]];return c?c.style:null;}
   m=key.match(/^seccomp:(\d+)/);
   if(m){var s2=article.sections[+m[1]];return s2?s2.bodyStyle:null;}
-  if(key.indexOf("info:")===0||key==="infoTitle")return article.fieldStyles.infoTitle||article.fieldStyles.info;
+  if(key==="infoTitle")return article.fieldStyles.infoTitle;
+  if(key.indexOf("info:")===0)return article.fieldStyles.info;
+  var _ic2=key.match(/^innercomp:(.+):([a-z0-9]+):/);
+  if(_ic2&&typeof v57Find==="function"){var _f2=v57Find(_ic2[1],_ic2[2]);
+    if(_f2){if(!_f2.item.style)_f2.item.style={};return _f2.item.style;}return null;}
+  var _vc2=key.match(/^v7comp:(\d+):([0-9-]+):/);
+  if(_vc2&&typeof v7ItemAt==="function"){var _v2=v7ItemAt(+_vc2[1],_vc2[2].split("-").map(Number));
+    if(_v2){if(!_v2.style)_v2.style={};return _v2.style;}return null;}
+  if(/^raw:\d+$/.test(key)){if(!article.fieldStyles[key])article.fieldStyles[key]={};return article.fieldStyles[key];}
   if(key==="quoteMark")return article.fieldStyles.quoteMark;
   if(key==="dividerText")return article.fieldStyles.divider;
   if(/^sec:\d+:(abbr|markertop)$/.test(key)){if(!article.fieldStyles[key])article.fieldStyles[key]={};return article.fieldStyles[key];}
@@ -10183,6 +10230,10 @@ function v7ItemAt(secIdx,path){
   return it;
 }
 function v3SetField(key,value){
+  var _rw=key.match(/^raw:(\d+)$/);
+  if(_rw){var _rs=article.sections[+_rw[1]];
+    if(_rs&&typeof sanitizePastedFrame==="function")_rs.rawHtml=sanitizePastedFrame(value);
+    return;}
   var _mg=key.match(/^mag:([A-Za-z0-9]+)$/);
   if(_mg){magCustom(article)[_mg[1]]=value;return;}
   var _sa=key.match(/^sec:(\d+):(abbr|markertop)$/);
@@ -10780,11 +10831,20 @@ function v3ApplyInlineStyle(props,clear,keepFocusEl){
     }
   }
   v3Field=key;
-  v3SetField(key,v3Serialize(ed));
+  if(/^raw:\d+$/.test(key)){
+    /* 粘贴组件保留原结构:样式 span 直接留在 HTML 里存回,不序列化拆框 */
+    var _rsec=article.sections[+key.slice(4)];
+    if(_rsec&&typeof sanitizePastedFrame==="function")_rsec.rawHtml=sanitizePastedFrame(ed.innerHTML);
+  }else v3SetField(key,v3Serialize(ed));
   saveDrafts();
   updatePreview();v3SelectBlock(v3Block);v3ShowToolbar();
   var newEl=$('#articlePreview [data-edit="'+key+'"]');
-  v3SavedRange={key:key,start:start,end:end,text:newEl?newEl.textContent.slice(start,end):""};
+  var _selText=cur.text;
+  if(newEl&&_selText){
+    var _idx=newEl.textContent.indexOf(_selText.replace(/\n+$/,""));
+    if(_idx>=0){start=_idx;end=_idx+_selText.replace(/\n+$/,"").length;}
+  }
+  v3SavedRange={key:key,start:start,end:end,text:_selText};
   if(keepFocusEl){keepFocusEl.focus({preventScroll:true});}
   else if(newEl)v3SelectByOffsets(newEl,start,end);
   v3UpdateSelHint();

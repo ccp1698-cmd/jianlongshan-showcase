@@ -8380,7 +8380,9 @@ function wxBakeHeroImage(info){
     if(info.src.indexOf("data:")!==0)img.crossOrigin="anonymous";
     img.onload=function(){
       try{
-        var W=1080,S=W/677;
+        var W=1080,S=W/375; /* 2026-12-27标题位置:设计基准是手机宽375(预览宽屏放大1.6倍显示),
+           压图/字号/边距都是375基准px;此前按677换算,压图200只剩预览的一半多,
+           标题掉到渐变下方留大空白。按375换算后标题位置与预览一致,手机上字号也对。 */
         var cv=document.createElement("canvas"),ctx=cv.getContext("2d");
         function setFont(f){ctx.font=(f.italic?"italic ":"")+f.weight+" "+Math.round(f.px*S)+"px "+f.font;
           try{ctx.letterSpacing=Math.round(f.spacingEm*f.px*S)+"px";}catch(e){}}

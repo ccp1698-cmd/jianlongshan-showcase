@@ -15058,6 +15058,202 @@ window.__setDem=()=>{};})();
   setTimeout(build,3500);
 })();
 </script>
+<!-- 正式版预览 2026-12-28：总览 LOD + 叶簇树冠 + 石材灰路缘石（自动远近切换） -->
+<script>
+(function(){
+"use strict";
+var enabled=true, far=false, built=false;
+var foliage=null,trunk=null,proxy=null,sedges=null,impostor=null,kerbs=null;
+var origPR=null, kerbCount=0, blobCount=0, maxSpread=0, tiny=[], stats=null;
+var MAIN_ROAD_E=[[58.5,0],[58.9,5],[59.2,10],[59.58,15],[59.86,20],[60.06,23],[60.14,23.95],[60.2,24.18],[60.2,26.64],[60.26,26.87],[60.3,28],[60.4,30.2],[60.3,32.2],[59.88,33.22],[59.33,34.11],[58.58,34.77],[57.93,35.55],[56.96,35.96],[56.26,36.68],[55.4,37.21],[54.3,37.7],[53.67,38.27],[52.87,38.88],[52.03,39.44],[51.2,40.01],[50.37,40.58],[49.55,41.17],[48.74,41.75],[47.95,42.38],[47.17,43],[46.4,43.64],[45.67,44.32],[45.4,45]];
+
+function findMeshes(scene){
+  scene.traverse(function(o){
+    if(!o.isInstancedMesh) return;
+    var g=o.geometry, m=o.material;
+    if(g&&g.type==='PlaneGeometry'&&m&&Math.abs((m.alphaTest||0)-0.33)<0.01&&o.count>5000) foliage=o;
+    else if(g&&g.type==='IcosahedronGeometry'&&m&&m.colorWrite===false&&o.count>5000) proxy=o;
+    else if(g&&g.type==='CylinderGeometry'&&o.count>2000&&o.count<4000) trunk=o;
+    if(o.name==='Waterside sedges') sedges=o;
+  });
+  return foliage&&proxy&&trunk;
+}
+
+function buildImpostor(scene){
+  // v2 细化：每棵树 5 个原树冠簇位置各放一个噪声位移的低模叶簇团，
+  // 不再合并成光滑圆团；颜色取原簇色并按高度做明暗层次（下暗上亮）
+  var per=5, n=Math.floor(proxy.count/per), total=n*per;
+  var geo=new THREE.IcosahedronGeometry(1,0);
+  var pos=geo.attributes.position, v=new THREE.Vector3();
+  function hash(x,y,z){var t=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return t-Math.floor(t);}
+  for(var k=0;k<pos.count;k++){
+    v.fromBufferAttribute(pos,k).normalize();
+    var r=0.78+0.42*hash(v.x,v.y,v.z); // 不规则轮廓，叶簇感
+    pos.setXYZ(k,v.x*r,v.y*r*0.88,v.z*r);
+  }
+  geo.computeVertexNormals();
+  var mat=new THREE.MeshLambertMaterial({flatShading:true});
+  impostor=new THREE.InstancedMesh(geo,mat,total);
+  impostor.name='crown-impostor-far';
+  var M=new THREE.Matrix4(), P=new THREE.Vector3(), Q=new THREE.Quaternion(), S=new THREE.Vector3();
+  var obj=new THREE.Object3D(), col=new THREE.Color();
+  var idx=0;
+  for(var i=0;i<n;i++){
+    var pts=[], ymin=1e9, ymax=-1e9, cx=0, cz=0;
+    for(var j=0;j<per;j++){
+      proxy.getMatrixAt(i*per+j,M); M.decompose(P,Q,S);
+      var c=new THREE.Color(0x4a7a3a);
+      if(proxy.instanceColor) proxy.getColorAt(i*per+j,c);
+      pts.push({x:P.x,y:P.y,z:P.z,sx:S.x,sy:S.y,sz:S.z,c:c});
+      if(P.y<ymin)ymin=P.y; if(P.y>ymax)ymax=P.y;
+      cx+=P.x; cz+=P.z;
+    }
+    cx/=per; cz/=per;
+    pts.forEach(function(p,j){
+      var sp=Math.hypot(p.x-cx,p.z-cz); if(sp>maxSpread)maxSpread=sp;
+      var h1=hash(i*0.37,j*1.71,3.3), h2=hash(j*2.13,i*0.53,7.7);
+      var base=Math.max(p.sx,p.sz)*1.5;
+      obj.position.set(p.x,p.y,p.z);
+      obj.rotation.set(h1*6.283,h2*6.283,(h1+h2)*3.14);
+      obj.scale.set(base*(0.9+0.25*h1),Math.max(p.sy*1.3,base*0.62),base*(0.9+0.25*h2));
+      obj.updateMatrix();
+      impostor.setMatrixAt(idx,obj.matrix);
+      var hf=ymax>ymin?(p.y-ymin)/(ymax-ymin):0.5;
+      var shade=(0.78+0.38*hf)*(0.94+0.12*h2); // 下层暗、上层亮
+      col.copy(p.c).multiplyScalar(shade);
+      impostor.setColorAt(idx,col);
+      idx++;
+    });
+  }
+  impostor.castShadow=false; impostor.receiveShadow=false;
+  impostor.visible=false;
+  scene.add(impostor);
+  blobCount=total;
+}
+
+function buildKerbs(scene){
+  // 只给真实车行大路：东侧大路 + N1 连接线（宽 0.58u）；步道/栈道不动
+  var lines=[MAIN_ROAD_E];
+  try{
+    (DATA.roads.connectors||[]).forEach(function(c){
+      if(c.id==='N1') lines.push(c.pts);
+    });
+  }catch(e){}
+  var rows=[], STEP=0.55, OFF=0.34, CAP=900;
+  lines.forEach(function(pts){
+    for(var i=0;i<pts.length-1&&rows.length<CAP;i++){
+      var a=pts[i],b=pts[i+1];
+      var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+      if(len<0.05||len>8) continue;
+      var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+      if(mx>59.3&&mx<61&&my>23.6&&my<27.2) continue; // 安平桥面段不放路缘石
+      var ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+      var segs=Math.max(1,Math.round(len/STEP));
+      for(var s=0;s<segs&&rows.length<CAP;s++){
+        var t=(s+0.5)/segs, px=a[0]+dx*t, py=a[1]+dy*t;
+        var ang=Math.atan2(uy,ux);
+        [-1,1].forEach(function(side){
+          if(rows.length>=CAP)return;
+          rows.push([px+nx*OFF*side,py+ny*OFF*side,ang,len/segs*0.92]);
+        });
+      }
+    }
+  });
+  var geo=new THREE.BoxGeometry(1,1,1);
+  var mat=new THREE.MeshStandardMaterial({roughness:0.95,metalness:0});
+  kerbs=new THREE.InstancedMesh(geo,mat,rows.length);
+  kerbs.name='bounded-road-kerbs';
+  var obj=new THREE.Object3D(), col=new THREE.Color();
+  rows.forEach(function(r,i){
+    obj.position.set(r[0]-70,0.115,r[1]-22.5);
+    obj.rotation.set(0,-r[2],0);
+    obj.scale.set(r[3],0.09,0.07);
+    obj.updateMatrix();
+    kerbs.setMatrixAt(i,obj.matrix);
+    col.set(i%2?0x716d62:0x68645a); // v2 路缘石调暗：石材灰，不再像白线
+    kerbs.setColorAt(i,col);
+  });
+  kerbs.castShadow=false; kerbs.receiveShadow=true;
+  scene.add(kerbs);
+  kerbCount=rows.length;
+}
+
+function measure(){
+  var meshes=0,tris=0,shadow=0;
+  window.__landScene.traverse(function(o){
+    if(!o.isMesh||!o.visible||!o.geometry) return;
+    // 父级隐藏则跳过
+    var p=o.parent,vis=true;
+    while(p){if(!p.visible){vis=false;break;}p=p.parent;}
+    if(!vis) return;
+    var g=o.geometry;
+    var t=(g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0))/3;
+    if(o.isInstancedMesh) t*=o.count;
+    meshes++; tris+=t;
+    if(o.castShadow) shadow+=t;
+  });
+  return {meshes:meshes,tris:Math.round(tris),shadowTris:Math.round(shadow),tiny:tiny.length};
+}
+function applyState(){
+  if(!built) return;
+  var useFar=enabled&&far;
+  foliage.visible=!useFar;
+  trunk.visible=!useFar;
+  proxy.visible=!useFar;
+  if(sedges) sedges.visible=!useFar;
+  impostor.visible=useFar;
+  tiny.forEach(function(o){o.visible=!useFar;});
+  stats=measure();
+  // 不改像素比：探针实测改 PR 后高清手机画布会空白
+}
+
+function tick(){
+  requestAnimationFrame(tick);
+  if(!built) return;
+  if(!window.__3D||!window.__3D.view) return;
+  var dist=window.__3D.view().dist;
+  var nf=far;
+  if(!far&&dist>85) nf=true;
+  else if(far&&dist<70) nf=false;
+  if(nf!==far){far=nf;applyState();}
+}
+
+function tryBuild(){
+  if(built) return true;
+  var scene=window.__landScene;
+  if(!scene||typeof THREE==='undefined') return false;
+  if(!findMeshes(scene)) return false;
+  buildImpostor(scene);
+  buildKerbs(scene);
+  var r=window.__landRenderer;
+  if(r) origPR=r.getPixelRatio();
+  // 总览时隐藏极小零件（<0.32u，约7米以下的小道具/花草件），近景恢复
+  scene.updateMatrixWorld(true);
+  var ws=new THREE.Vector3();
+  scene.traverse(function(o){
+    if(!o.isMesh||o.isInstancedMesh||!o.geometry) return;
+    if(o===impostor||o===kerbs) return;
+    if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    var bb=o.geometry.boundingBox; if(!bb) return;
+    o.getWorldScale(ws);
+    var mx=Math.max((bb.max.x-bb.min.x)*Math.abs(ws.x),(bb.max.y-bb.min.y)*Math.abs(ws.y),(bb.max.z-bb.min.z)*Math.abs(ws.z));
+    if(mx>0&&mx<0.32) tiny.push(o);
+  });
+  built=true;
+  applyState();
+  window.__lodSample={get enabled(){return enabled;},get far(){return far;},
+    kerbs:kerbCount,blobs:blobCount,maxSpread:+maxSpread.toFixed(2),
+    setEnabled:function(v){enabled=!!v;applyState();},
+    info:function(){var i=window.__landRenderer.info.render;
+      return {calls:i.calls,triangles:i.triangles,far:far,enabled:enabled,stats:stats,
+        foliage:foliage.visible,impostor:impostor.visible,kerbs:kerbCount,blobs:blobCount};}};
+  return true;
+}
+var tries=0;
+var iv=setInterval(function(){ if(tryBuild()||++tries>60) clearInterval(iv); },500);
+requestAnimationFrame(tick);
+})();
+</script>
 </body>
 
 </html>

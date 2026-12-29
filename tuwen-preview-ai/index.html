@@ -5459,12 +5459,12 @@ function buildArticleHTML(a,forCopy){
       if(forCopy){
         head=_tEye("left",t.deep)
           +_heroBox("margin:0;border-radius:16px;aspect-ratio:"+_ratio+";")
-          +'<div style="margin:-'+(_ht==="poster"?220:190)+'px 0 18px;padding:90px 22px 24px;border-radius:0 0 16px 16px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'
+          +'<div style="margin:-'+(_ht==="poster"?220:190)+'px 0 18px;padding:90px 22px 24px;border-radius:0 0 16px 16px;background:linear-gradient(180deg,'+hexA(D.vDeep||t.deep,0)+' 0%,'+hexA(D.vPrimary||t.primary,.55)+' 38%,'+hexA(D.vDeep||t.deep,.95)+' 100%);">'
           +_tTitle("left","#ffffff",_ht==="poster"?34:30)+_tSub("left","rgba(255,255,255,.9)")+'</div>'+_intro2;
       }else{
         head=_heroBox("margin:0 0 18px;border-radius:16px;aspect-ratio:"+_ratio+";",
           '<div style="position:absolute;left:0;right:0;top:0;padding:20px 22px;">'+_tEye("left","#ffffff")+'</div>'
-          +'<div style="position:absolute;left:0;right:0;bottom:0;padding:110px 22px 24px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'
+          +'<div style="position:absolute;left:0;right:0;bottom:0;padding:110px 22px 24px;background:linear-gradient(180deg,'+hexA(D.vDeep||t.deep,0)+' 0%,'+hexA(D.vPrimary||t.primary,.55)+' 38%,'+hexA(D.vDeep||t.deep,.95)+' 100%);">'
           +_tTitle("left","#ffffff",_ht==="poster"?34:30)+_tSub("left","rgba(255,255,255,.9)")+'</div>')+_intro2;
       }
     }
@@ -5482,9 +5482,9 @@ function buildArticleHTML(a,forCopy){
       +'<span style="font-size:11px;letter-spacing:.28em;color:'+t.accent+';font-weight:700;">FEATURE</span></div>'
       +(forCopy
         ?_heroBox("margin:0;border-radius:4px;aspect-ratio:4/3;")
-          +'<div style="margin:-180px 0 0;padding:84px 20px 20px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'
+          +'<div style="margin:-180px 0 0;padding:84px 20px 20px;background:linear-gradient(180deg,'+hexA(D.vDeep||t.deep,0)+' 0%,'+hexA(D.vPrimary||t.primary,.55)+' 38%,'+hexA(D.vDeep||t.deep,.95)+' 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'
         :_heroBox("margin:0 0 0;border-radius:4px;aspect-ratio:4/3;",
-          '<div style="position:absolute;left:0;right:0;bottom:0;padding:100px 20px 20px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'))
+          '<div style="position:absolute;left:0;right:0;bottom:0;padding:100px 20px 20px;background:linear-gradient(180deg,'+hexA(D.vDeep||t.deep,0)+' 0%,'+hexA(D.vPrimary||t.primary,.55)+' 38%,'+hexA(D.vDeep||t.deep,.95)+' 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'))
       +'<div style="height:5px;background:'+t.accent+';margin:0 0 16px;"></div>'+_intro2;
     else if(_ht==="newspaper")head='<div style="border-top:4px double '+t.deep+';border-bottom:1px solid '+hexA(t.deep,.45)+';padding:14px 0 12px;text-align:center;">'+_tEye("center",t.accent)+_tTitle("center",t.deep,31)+_tSub("center","#6b7280")+'</div>'
       +'<div style="margin-top:16px;">'+_heroImg("16/9",2,"0")+'</div><div style="border-bottom:1px solid '+hexA(t.deep,.35)+';padding:8px 0;font-size:12px;letter-spacing:.18em;color:#8a938c;text-align:center;">图文 · 景区现场</div>'+_intro2;

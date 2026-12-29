@@ -12,7 +12,7 @@ const PROJECTS = {
 };
 // ===== AI 设计方案字段(2026-12-29 加强版,ai-template/ai-layout 共用同一标准) =====
 // AI 只选字段不写代码;服务端白名单校验,工具现有组件渲染,公众号兼容由复制层保证。
-const DESIGN_HEAD_TPLS = ["overlay","poster","magazine"]; /* AI只许渐变头图,浮卡等无渐变只能手动选(2026-12-29用户定) */
+const DESIGN_HEAD_TPLS = ["default","overlay","poster","circle","arch","ticket","magazine","newspaper","center","leftbar","darkcard","colorblock","diagonal","frame","floatcard"]; /* 头图由AI自选,工具现有头图全开放,不默认渐变(2026-12-29用户定) */
 const DESIGN_SOLID_BGS = ["white","cream","mint","sky","pink","deepgreen","magbg-coral","magbg-sky","magbg-berry","magbg-mint","magbg-cobalt","magbg-lavender","magbg-french","magbg-gzh-moyu","magbg-gzh-redwhite","magbg-gzh-graphite","magbg-gzh-zen","magbg-gzh-ticket","magbg-gzh-olive","magbg-jl-ridge","magbg-jl-cloud","magbg-dn-zhuang","magbg-dn-rice","magbg-jl-fashion-d","magbg-jl-ridge-d","magbg-jl-cloud-d","magbg-dn-field-d","magbg-dn-zhuang-d","magbg-dn-rice-d","magbg-fn-quiet-d","magbg-fn-water-d","magbg-fn-explore-d"]; /* AI背景只许模板调好的浅色纯色,花纹/渐变/深色纸禁用(深色纸需杂志版式配字,AI骨架正文深字压上去看不见) */
 const DESIGN_SECTIONS = ["sk-badge","sk-bignum","sk-bar","card","ed-center","sk-underline","sk-timeline","fresh","fashion","magazine"];
 const DESIGN_QUOTES = ["dn-card","card","dark","magazine","minimal","fashion","fresh","editorial","jl-dark"];
@@ -30,7 +30,7 @@ const DESIGN_PALETTES = {
 function designPromptLines(project, packs, bgs, avoid) {
   const pal = DESIGN_PALETTES[project] || DESIGN_PALETTES.general;
   return "设计方案字段(必须全选,不许素版):\n" +
-    "headTpl头图模板(只许渐变头图:照片背景+项目色渐变+眉题/标题/副标题合成,渐变明显;overlay标题压大图/poster演出海报/magazine杂志大图;浮卡等无渐变头图不许选):" + DESIGN_HEAD_TPLS.join("/") + "\n" +
+    "headTpl头图模板(按文章内容和项目风格自己选最合适的,不默认渐变:default默认/overlay标题压大图/poster演出海报/circle圆形/arch拱形/ticket票根/magazine杂志大图/newspaper报纸/center居中/leftbar左色条/darkcard深色卡/colorblock色块/diagonal斜切/frame画框/floatcard浮卡):" + DESIGN_HEAD_TPLS.join("/") + "\n" +
     "skeleton骨架:poster热闹海报/card卡片清单/timeline路线时间线/magazine杂志留白/minimal极简/classic经典田园\n" +
     "stylePack风格包(id:名称):" + packs.map((p) => p.id + ":" + p.name).join(";").slice(0, 1200) + "\n" +
     "palette配色(项目色板内,id:名称):" + pal.join(";") + "\n" +

@@ -20920,6 +20920,13 @@ window.__v128DropPara=function(spec,secIdx,paraIdx){
     article.aiDesign={headTpl:article.headTpl,sectionKind:plan.sectionKind,quoteKind:plan.quoteKind,
       infoKind:plan.infoKind,endingKind:plan.endingKind,ornament:plan.ornament,rhythm:plan.rhythm,
       palette:plan.palette,decors:decors};
+    article.smartBoxOff=true; /* AI 设计自带金句/信息框,不再叠智能框角饰,免白字压浅底 */
+    if(["overlay","poster","magazine","darkcard","colorblock"].indexOf(article.headTpl)>=0){
+      article.fieldStyles=article.fieldStyles||{};
+      article.fieldStyles.title=Object.assign({},article.fieldStyles.title,{color:"#ffffff",weight:800,bold:true,letterSpacing:1});
+      article.fieldStyles.subtitle=Object.assign({},article.fieldStyles.subtitle,{color:"rgba(255,255,255,.92)"});
+      article.fieldStyles.eyebrow=Object.assign({},article.fieldStyles.eyebrow,{color:"#ffffff"});
+    }
     article.baseStyle=Object.assign({},article.baseStyle,{fontSize:plan.bodyPx||16,lineHeight:plan.lineHeight||1.85});
     article.fieldStyles=article.fieldStyles||{};
     article.fieldStyles.title=Object.assign({},article.fieldStyles.title,{fontPx:plan.titlePx||32});

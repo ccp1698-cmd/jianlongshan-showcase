@@ -11,6 +11,71 @@ const PROJECTS = {
   funa: "伏那秘境(神秘探险,深墨绿水上森林)",
   general: "通用景区推文",
 };
+// ===== AI 设计方案字段(2026-12-29 加强版,ai-template/ai-layout 共用同一标准) =====
+// AI 只选字段不写代码;服务端白名单校验,工具现有组件渲染,公众号兼容由复制层保证。
+const DESIGN_HEAD_TPLS = ["overlay","poster","magazine","hero-title","title-hero","split-left","split-right","circle","arch","ticket","colorblock","floatcard","frame","darkcard","diagonal","newspaper","center","leftbar"];
+const DESIGN_SECTIONS = ["sk-badge","sk-bignum","sk-bar","card","ed-center","sk-underline","sk-timeline","fresh","fashion","magazine"];
+const DESIGN_QUOTES = ["dn-card","card","dark","magazine","minimal","fashion","fresh","editorial","jl-dark"];
+const DESIGN_INFOS = ["chip","table","card","plain"];
+const DESIGN_ENDINGS = ["pill","card","small"];
+const DESIGN_ORNAMENTS = ["motif","lotus","drum","wave","none"];
+const DESIGN_RHYTHMS = ["airy","regular","compact"];
+const DESIGN_DECORS = ["ridge","drum","diamond","wave","flower","star","dot","sun","line"];
+const DESIGN_PALETTES = {
+  dongna: ["zhuangjin:壮锦红蓝金","tianyuan:田园绿金","jieqing:节庆红金","qiuri:金秋暖棕","daotian:稻田生机绿"],
+  jianlong: ["jinlv:深绿日出橙","yunhai:云海蓝","wanxia:夕照橙金","shilin:石林灰绿"],
+  funa: ["senxi:深墨绿","poshui:溪流青","chaxiang:茶香雾绿","xueshan:雪山雾蓝"],
+  general: ["tianyuan:田园绿金","jieqing:节庆红金","jijian:极简灰金","chaxiang:茶香雾绿"],
+};
+function designPromptLines(project, packs, bgs, avoid) {
+  const pal = DESIGN_PALETTES[project] || DESIGN_PALETTES.general;
+  return "设计方案字段(必须全选,不许素版):\n" +
+    "headTpl头图模板(项目参考图作背景+渐变+眉题/标题/副标题合成,默认overlay;演出海报poster,杂志magazine,左右分栏split-left/split-right,拱形arch,票根ticket,色块colorblock,浮卡floatcard,相框frame,深色卡darkcard,斜切diagonal,报纸newspaper,圆形circle):" + DESIGN_HEAD_TPLS.join("/") + "\n" +
+    "skeleton骨架:poster热闹海报/card卡片清单/timeline路线时间线/magazine杂志留白/minimal极简/classic经典田园\n" +
+    "stylePack风格包(id:名称):" + packs.map((p) => p.id + ":" + p.name).join(";").slice(0, 1200) + "\n" +
+    "palette配色(项目色板内,id:名称):" + pal.join(";") + "\n" +
+    "sectionKind节题:sk-badge药丸/sk-bignum大序号/sk-bar色条/card卡片节题/ed-center居中/sk-underline发丝线/sk-timeline时间线/fresh清新/fashion时尚/magazine杂志\n" +
+    "quoteKind金句:dn-card壮锦卡/card卡片/dark深色/magazine发丝线/minimal极简/fashion时尚/fresh清新/editorial编辑/jl-dark深绿\n" +
+    "infoKind实用信息:chip标签/table信息表/card信息卡/plain纯文字\n" +
+    "endingKind结尾:pill药丸/card卡片/small小字\n" +
+    "ornament纹样:motif◆◎◆/lotus❦/drum铜鼓圆纹/wave∿溪流/none无(除极简通知外不许none)\n" +
+    "decors装饰素材数组(选2到3个组合):" + DESIGN_DECORS.join("/") + "\n" +
+    "bg背景(id:名称):" + bgs.map((b) => b.id + ":" + b.name).join(";").slice(0, 800) + "\n" +
+    "rhythm疏密:airy宽松/regular标准/compact紧凑\n" +
+    (avoid && avoid.length ? "不要重复这些已用组合(骨架+头图+节题+金句+信息+装饰必须明显不同,不是只换色):" + avoid.slice(-6).join(" ; ") + "\n" : "") +
+    "硬要求:按项目风格真正组合元素——峒那田园壮锦铜鼓(铜鼓/菱格/花饰/壮锦配色),剑龙山年轻运动(山脊/日出/深绿橙),伏那深绿秘境(溪流/深墨绿/留白);头图必须用上,装饰至少2个,节题金句信息样式要成套呼应,组合要有新意。\n";
+}
+function designComboKey(d) {
+  return [d.skeleton, d.headTpl, d.sectionKind, d.quoteKind, d.infoKind, (d.decors || []).join("+")].join("|");
+}
+function sanitizeDesign(p, project, packs, bgs) {
+  p = p || {};
+  const palIds = (DESIGN_PALETTES[project] || DESIGN_PALETTES.general).map((x) => x.split(":")[0]);
+  let decors = Array.isArray(p.decors) ? p.decors.filter((x) => DESIGN_DECORS.includes(x)) : [];
+  decors = [...new Set(decors)].slice(0, 3);
+  const fallbackDecor = { dongna: ["drum", "diamond"], jianlong: ["ridge", "sun"], funa: ["wave", "line"], general: ["flower", "dot"] }[project] || ["flower", "dot"];
+  if (decors.length < 2) decors = [...new Set(decors.concat(fallbackDecor))].slice(0, 3);
+  return {
+    headTpl: DESIGN_HEAD_TPLS.includes(p.headTpl) ? p.headTpl : "overlay",
+    skeleton: ["poster","card","timeline","magazine","minimal","classic"].includes(p.skeleton) ? p.skeleton : "classic",
+    stylePack: packs && packs.some((x) => x.id === p.stylePack) ? p.stylePack : (packs && packs[0] ? packs[0].id : ""),
+    palette: palIds.includes(p.palette) ? p.palette : palIds[0],
+    sectionKind: DESIGN_SECTIONS.includes(p.sectionKind) ? p.sectionKind : "sk-badge",
+    quoteKind: DESIGN_QUOTES.includes(p.quoteKind) ? p.quoteKind : "card",
+    infoKind: DESIGN_INFOS.includes(p.infoKind) ? p.infoKind : "chip",
+    endingKind: DESIGN_ENDINGS.includes(p.endingKind) ? p.endingKind : "pill",
+    ornament: DESIGN_ORNAMENTS.includes(p.ornament) ? p.ornament : "motif",
+    decors,
+    decor: decors[0],
+    bg: bgs && bgs.some((x) => x.id === p.bg) ? p.bg : "proj",
+    rhythm: DESIGN_RHYTHMS.includes(p.rhythm) ? p.rhythm : "regular",
+    titlePx: [24,28,32,36].includes(+p.titlePx) ? +p.titlePx : 32,
+    bodyPx: [15,16,17].includes(+p.bodyPx) ? +p.bodyPx : 16,
+    lineHeight: [1.7,1.85,2].includes(+p.lineHeight) ? +p.lineHeight : 1.85,
+  };
+}
+const DESIGN_JSON_HINT = '"headTpl":"头图模板","skeleton":"骨架","stylePack":"风格包id","palette":"配色id","sectionKind":"节题","quoteKind":"金句","infoKind":"信息","endingKind":"结尾","ornament":"纹样","decors":["装饰1","装饰2"],"bg":"背景id","rhythm":"疏密","titlePx":32,"bodyPx":16,"lineHeight":1.85';
+
 const CORS = { "Access-Control-Allow-Methods": "POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
 function json(obj, status, origin) {
   const h = Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, CORS);
@@ -42,17 +107,13 @@ async function fetchTimeout(url, opts, ms) {
   finally { clearTimeout(t); }
 }
 function buildPrompt(project, a, packs, bgs, avoid) {
-  return "你是景区公众号模板设计师。为下面文章发明一套新模板骨架方案,只输出JSON,不要解释,不要代码块。\n" +
+  return "你是景区公众号模板设计师。为下面文章发明一套新模板,只输出JSON,不要解释,不要代码块。\n" +
     "项目:" + (PROJECTS[project] || PROJECTS.general) + "\n" +
     "文章标题:" + String(a.title || "").slice(0, 100) + "\n导语:" + String(a.intro || "").slice(0, 300) +
     "\n节数:" + (a.sectionCount || 0) + " 小标题:" + (a.headings || []).slice(0, 10).join(" / ").slice(0, 300) +
     "\n有金句:" + (a.hasQuote ? "是" : "否") + " 有实用信息:" + (a.hasInfo ? "是" : "否") + "\n" +
-    "可选骨架(版式结构,六选一):poster热闹海报卡/card卡片清单/timeline路线时间线/magazine杂志留白/minimal极简发丝/classic经典田园\n" +
-    "可选风格包(配色字体,id:名称):" + packs.map((p) => p.id + ":" + p.name).join(";").slice(0, 1200) + "\n" +
-    "可选装饰:" + DECORS.join("/") + "\n可选背景(id:名称):" + bgs.map((b) => b.id + ":" + b.name).join(";").slice(0, 800) + "\n" +
-    (avoid && avoid.length ? "不要重复这些已用组合:" + avoid.slice(-5).join(";") + "\n" : "") +
-    "要求:骨架结构要与内容匹配(演出时间表适合timeline或poster,清单适合card,风光散文适合magazine/classic,通知适合minimal);组合要有新意,不是只换颜色。\n" +
-    '输出:{"name":"模板名(8字内)","skeleton":"六选一","stylePack":"风格包id","decor":"装饰id","bg":"背景id","titlePx":24或28或32或36,"bodyPx":15或16或17,"lineHeight":1.7或1.85或2.0,"reason":"一句话说明骨架为什么这样搭"}';
+    designPromptLines(project, packs, bgs, avoid) +
+    '输出:{"name":"模板名(8字内)",' + DESIGN_JSON_HINT + ',"reason":"一句话说明元素为什么这样组合"}';
 }
 export async function onRequest(context) {
   const request = context.request;
@@ -93,17 +154,11 @@ export async function onRequest(context) {
       let p = null;
       try { p = JSON.parse(content.replace(/```json|```/g, "").trim()); } catch (e) {}
       if (!p) { errors.push(model + ":bad_json"); continue; }
-      const plan = {
-        name: String(p.name || "AI新模板").slice(0, 16),
-        skeleton: SKELETONS.includes(p.skeleton) ? p.skeleton : "classic",
-        stylePack: packs.some((x) => x.id === p.stylePack) ? p.stylePack : packs[0].id,
-        decor: DECORS.includes(p.decor) ? p.decor : "proj",
-        bg: bgs.some((x) => x.id === p.bg) ? p.bg : "proj",
-        titlePx: [24, 28, 32, 36].includes(+p.titlePx) ? +p.titlePx : 28,
-        bodyPx: [15, 16, 17].includes(+p.bodyPx) ? +p.bodyPx : 16,
-        lineHeight: [1.7, 1.85, 2].includes(+p.lineHeight) ? +p.lineHeight : 1.85,
-        reason: String(p.reason || "").slice(0, 120),
-      };
+      const design = sanitizeDesign(p, body.project, packs, bgs);
+      const plan = Object.assign({ name: String(p.name || "AI新模板").slice(0, 16),
+        reason: String(p.reason || "").slice(0, 140) }, design);
+      const avoidList = Array.isArray(body.avoid) ? body.avoid.map(String) : [];
+      if (avoidList.includes(designComboKey(design)) && model === MODELS[0]) { errors.push(model + ":dup_combo"); continue; }
       return json({ ok: true, model, plan }, 200, origin);
     } catch (e) { errors.push(model + ":" + (e && e.name || "err")); }
   }

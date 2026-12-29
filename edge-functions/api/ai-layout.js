@@ -10,6 +10,71 @@ const PROJECTS = {
   funa: "伏那秘境(神秘探险,深墨绿,水上森林幽静秘境)",
   general: "通用景区推文",
 };
+// ===== AI 设计方案字段(2026-12-29 加强版,ai-template/ai-layout 共用同一标准) =====
+// AI 只选字段不写代码;服务端白名单校验,工具现有组件渲染,公众号兼容由复制层保证。
+const DESIGN_HEAD_TPLS = ["overlay","poster","magazine","hero-title","title-hero","split-left","split-right","circle","arch","ticket","colorblock","floatcard","frame","darkcard","diagonal","newspaper","center","leftbar"];
+const DESIGN_SECTIONS = ["sk-badge","sk-bignum","sk-bar","card","ed-center","sk-underline","sk-timeline","fresh","fashion","magazine"];
+const DESIGN_QUOTES = ["dn-card","card","dark","magazine","minimal","fashion","fresh","editorial","jl-dark"];
+const DESIGN_INFOS = ["chip","table","card","plain"];
+const DESIGN_ENDINGS = ["pill","card","small"];
+const DESIGN_ORNAMENTS = ["motif","lotus","drum","wave","none"];
+const DESIGN_RHYTHMS = ["airy","regular","compact"];
+const DESIGN_DECORS = ["ridge","drum","diamond","wave","flower","star","dot","sun","line"];
+const DESIGN_PALETTES = {
+  dongna: ["zhuangjin:壮锦红蓝金","tianyuan:田园绿金","jieqing:节庆红金","qiuri:金秋暖棕","daotian:稻田生机绿"],
+  jianlong: ["jinlv:深绿日出橙","yunhai:云海蓝","wanxia:夕照橙金","shilin:石林灰绿"],
+  funa: ["senxi:深墨绿","poshui:溪流青","chaxiang:茶香雾绿","xueshan:雪山雾蓝"],
+  general: ["tianyuan:田园绿金","jieqing:节庆红金","jijian:极简灰金","chaxiang:茶香雾绿"],
+};
+function designPromptLines(project, packs, bgs, avoid) {
+  const pal = DESIGN_PALETTES[project] || DESIGN_PALETTES.general;
+  return "设计方案字段(必须全选,不许素版):\n" +
+    "headTpl头图模板(项目参考图作背景+渐变+眉题/标题/副标题合成,默认overlay;演出海报poster,杂志magazine,左右分栏split-left/split-right,拱形arch,票根ticket,色块colorblock,浮卡floatcard,相框frame,深色卡darkcard,斜切diagonal,报纸newspaper,圆形circle):" + DESIGN_HEAD_TPLS.join("/") + "\n" +
+    "skeleton骨架:poster热闹海报/card卡片清单/timeline路线时间线/magazine杂志留白/minimal极简/classic经典田园\n" +
+    "stylePack风格包(id:名称):" + packs.map((p) => p.id + ":" + p.name).join(";").slice(0, 1200) + "\n" +
+    "palette配色(项目色板内,id:名称):" + pal.join(";") + "\n" +
+    "sectionKind节题:sk-badge药丸/sk-bignum大序号/sk-bar色条/card卡片节题/ed-center居中/sk-underline发丝线/sk-timeline时间线/fresh清新/fashion时尚/magazine杂志\n" +
+    "quoteKind金句:dn-card壮锦卡/card卡片/dark深色/magazine发丝线/minimal极简/fashion时尚/fresh清新/editorial编辑/jl-dark深绿\n" +
+    "infoKind实用信息:chip标签/table信息表/card信息卡/plain纯文字\n" +
+    "endingKind结尾:pill药丸/card卡片/small小字\n" +
+    "ornament纹样:motif◆◎◆/lotus❦/drum铜鼓圆纹/wave∿溪流/none无(除极简通知外不许none)\n" +
+    "decors装饰素材数组(选2到3个组合):" + DESIGN_DECORS.join("/") + "\n" +
+    "bg背景(id:名称):" + bgs.map((b) => b.id + ":" + b.name).join(";").slice(0, 800) + "\n" +
+    "rhythm疏密:airy宽松/regular标准/compact紧凑\n" +
+    (avoid && avoid.length ? "不要重复这些已用组合(骨架+头图+节题+金句+信息+装饰必须明显不同,不是只换色):" + avoid.slice(-6).join(" ; ") + "\n" : "") +
+    "硬要求:按项目风格真正组合元素——峒那田园壮锦铜鼓(铜鼓/菱格/花饰/壮锦配色),剑龙山年轻运动(山脊/日出/深绿橙),伏那深绿秘境(溪流/深墨绿/留白);头图必须用上,装饰至少2个,节题金句信息样式要成套呼应,组合要有新意。\n";
+}
+function designComboKey(d) {
+  return [d.skeleton, d.headTpl, d.sectionKind, d.quoteKind, d.infoKind, (d.decors || []).join("+")].join("|");
+}
+function sanitizeDesign(p, project, packs, bgs) {
+  p = p || {};
+  const palIds = (DESIGN_PALETTES[project] || DESIGN_PALETTES.general).map((x) => x.split(":")[0]);
+  let decors = Array.isArray(p.decors) ? p.decors.filter((x) => DESIGN_DECORS.includes(x)) : [];
+  decors = [...new Set(decors)].slice(0, 3);
+  const fallbackDecor = { dongna: ["drum", "diamond"], jianlong: ["ridge", "sun"], funa: ["wave", "line"], general: ["flower", "dot"] }[project] || ["flower", "dot"];
+  if (decors.length < 2) decors = [...new Set(decors.concat(fallbackDecor))].slice(0, 3);
+  return {
+    headTpl: DESIGN_HEAD_TPLS.includes(p.headTpl) ? p.headTpl : "overlay",
+    skeleton: ["poster","card","timeline","magazine","minimal","classic"].includes(p.skeleton) ? p.skeleton : "classic",
+    stylePack: packs && packs.some((x) => x.id === p.stylePack) ? p.stylePack : (packs && packs[0] ? packs[0].id : ""),
+    palette: palIds.includes(p.palette) ? p.palette : palIds[0],
+    sectionKind: DESIGN_SECTIONS.includes(p.sectionKind) ? p.sectionKind : "sk-badge",
+    quoteKind: DESIGN_QUOTES.includes(p.quoteKind) ? p.quoteKind : "card",
+    infoKind: DESIGN_INFOS.includes(p.infoKind) ? p.infoKind : "chip",
+    endingKind: DESIGN_ENDINGS.includes(p.endingKind) ? p.endingKind : "pill",
+    ornament: DESIGN_ORNAMENTS.includes(p.ornament) ? p.ornament : "motif",
+    decors,
+    decor: decors[0],
+    bg: bgs && bgs.some((x) => x.id === p.bg) ? p.bg : "proj",
+    rhythm: DESIGN_RHYTHMS.includes(p.rhythm) ? p.rhythm : "regular",
+    titlePx: [24,28,32,36].includes(+p.titlePx) ? +p.titlePx : 32,
+    bodyPx: [15,16,17].includes(+p.bodyPx) ? +p.bodyPx : 16,
+    lineHeight: [1.7,1.85,2].includes(+p.lineHeight) ? +p.lineHeight : 1.85,
+  };
+}
+const DESIGN_JSON_HINT = '"headTpl":"头图模板","skeleton":"骨架","stylePack":"风格包id","palette":"配色id","sectionKind":"节题","quoteKind":"金句","infoKind":"信息","endingKind":"结尾","ornament":"纹样","decors":["装饰1","装饰2"],"bg":"背景id","rhythm":"疏密","titlePx":32,"bodyPx":16,"lineHeight":1.85';
+
 const CORS = {
   "Access-Control-Allow-Methods": "POST,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
@@ -45,13 +110,15 @@ async function fetchTimeout(url, opts, ms) {
   try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
   finally { clearTimeout(t); }
 }
-function buildPrompt(project, a) {
+function buildPrompt(project, a, designCtx) {
   const secs = (a.sections || []).slice(0, 30).map((s, i) =>
     "【节" + (i + 1) + "】标题:" + String(s.h || "(无)") + "\n正文:" + String(s.body || "")).join("\n");
   return "你是景区公众号排版助手。项目:" + (PROJECTS[project] || PROJECTS.general) + "。\n" +
     "按项目属性×文章内容×结构做智能排版规划,只输出JSON,不要解释,不要markdown代码块:\n" +
     '{"subtitle":"副标题(20字内)","english_eyebrow":"英文眉题简意(大写英文,不要拼音)","style":"fresh|fashion|magazine三选一","skeleton":"poster|card|timeline|magazine|minimal|classic六选一","headings":["每节小标题,与节数相同,12字内"],"highlight":"金句,必须逐字摘自原文","info":"实用信息行,逐字摘自原文,没有就空字符串","reason":"一句话说明为什么这样排"}\n' +
     "硬规矩:highlight和info必须与原文逐字一致;原文没有的信息不编造;小标题不编造原文没有的数字和事实。\n" +
+    (designCtx ? designPromptLines(project, designCtx.packs, designCtx.bgs, designCtx.avoid) +
+      '另外在JSON里加"design":{'+DESIGN_JSON_HINT+'} 设计方案,头图和组件必须用上,不许素版。\n' : "") +
     "大标题:" + String(a.title || "") + "\n现有副标题:" + String(a.subtitle || "") +
     "\n导语:" + String(a.intro || "") + "\n" + secs +
     "\n金句现有:" + String(a.quote || "") + "\n结尾:" + String(a.ending || "");
@@ -75,7 +142,14 @@ export async function onRequest(context) {
   } catch (e) { return json({ ok: false, error: "bad_json" }, 400, origin); }
   const article = body && body.article;
   if (!article || typeof article !== "object") return json({ ok: false, error: "no_article" }, 400, origin);
-  const prompt = buildPrompt(body.project, article);
+  const designCtx = body.design ? {
+    packs: (Array.isArray(body.packs) ? body.packs : []).slice(0, 40)
+      .map((p) => ({ id: String(p.id || "").slice(0, 40), name: String(p.name || "").slice(0, 30) })).filter((p) => p.id),
+    bgs: (Array.isArray(body.bgs) ? body.bgs : []).slice(0, 60)
+      .map((b) => ({ id: String(b.id || "").slice(0, 40), name: String(b.name || "").slice(0, 30) })).filter((b) => b.id),
+    avoid: Array.isArray(body.avoid) ? body.avoid.map(String) : [],
+  } : null;
+  const prompt = buildPrompt(body.project, article, designCtx);
   if (prompt.length > 24000) return json({ ok: false, error: "article_too_long" }, 413, origin);
   const errors = [];
   for (const model of MODELS) {
@@ -96,6 +170,7 @@ export async function onRequest(context) {
         if (m) try { plan = JSON.parse(m[0]); } catch (e2) {}
       }
       if (!plan || typeof plan !== "object") { errors.push(model + ":bad_plan"); continue; }
+      if (designCtx) plan.design = sanitizeDesign(plan.design || plan, body.project, designCtx.packs, designCtx.bgs);
       return json({ ok: true, model, plan }, 200, origin);
     } catch (e) { errors.push(model + ":" + String((e && e.name) || e)); }
   }

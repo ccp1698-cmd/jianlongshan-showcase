@@ -12,7 +12,8 @@ const PROJECTS = {
 };
 // ===== AI 设计方案字段(2026-12-29 加强版,ai-template/ai-layout 共用同一标准) =====
 // AI 只选字段不写代码;服务端白名单校验,工具现有组件渲染,公众号兼容由复制层保证。
-const DESIGN_HEAD_TPLS = ["overlay","poster","magazine","hero-title","title-hero","split-left","split-right","circle","arch","ticket","colorblock","floatcard","frame","darkcard","diagonal","newspaper","center","leftbar"];
+const DESIGN_HEAD_TPLS = ["overlay","poster","magazine"]; /* AI只许渐变头图,浮卡等无渐变只能手动选(2026-12-29用户定) */
+const DESIGN_SOLID_BGS = ["white","cream","mint","sky","pink","deepgreen","magbg-coral","magbg-sky","magbg-berry","magbg-mint","magbg-cobalt","magbg-lavender","magbg-french","magbg-gzh-moyu","magbg-gzh-redwhite","magbg-gzh-graphite","magbg-gzh-zen","magbg-gzh-ticket","magbg-gzh-olive","magbg-jl-fashion","magbg-jl-ridge","magbg-jl-cloud","magbg-dn-field","magbg-dn-zhuang","magbg-dn-rice","magbg-fn-quiet","magbg-fn-water","magbg-fn-explore","magbg-jl-fashion-d","magbg-jl-ridge-d","magbg-jl-cloud-d","magbg-dn-field-d","magbg-dn-zhuang-d","magbg-dn-rice-d","magbg-fn-quiet-d","magbg-fn-water-d","magbg-fn-explore-d"]; /* AI背景只许模板调好的纯色,花纹/渐变背景禁用 */
 const DESIGN_SECTIONS = ["sk-badge","sk-bignum","sk-bar","card","ed-center","sk-underline","sk-timeline","fresh","fashion","magazine"];
 const DESIGN_QUOTES = ["dn-card","card","dark","magazine","minimal","fashion","fresh","editorial","jl-dark"];
 const DESIGN_INFOS = ["chip","table","card","plain"];
@@ -29,7 +30,7 @@ const DESIGN_PALETTES = {
 function designPromptLines(project, packs, bgs, avoid) {
   const pal = DESIGN_PALETTES[project] || DESIGN_PALETTES.general;
   return "设计方案字段(必须全选,不许素版):\n" +
-    "headTpl头图模板(项目参考图作背景+渐变+眉题/标题/副标题合成,默认overlay;演出海报poster,杂志magazine,左右分栏split-left/split-right,拱形arch,票根ticket,色块colorblock,浮卡floatcard,相框frame,深色卡darkcard,斜切diagonal,报纸newspaper,圆形circle):" + DESIGN_HEAD_TPLS.join("/") + "\n" +
+    "headTpl头图模板(只许渐变头图:照片背景+项目色渐变+眉题/标题/副标题合成,渐变明显;overlay标题压大图/poster演出海报/magazine杂志大图;浮卡等无渐变头图不许选):" + DESIGN_HEAD_TPLS.join("/") + "\n" +
     "skeleton骨架:poster热闹海报/card卡片清单/timeline路线时间线/magazine杂志留白/minimal极简/classic经典田园\n" +
     "stylePack风格包(id:名称):" + packs.map((p) => p.id + ":" + p.name).join(";").slice(0, 1200) + "\n" +
     "palette配色(项目色板内,id:名称):" + pal.join(";") + "\n" +
@@ -39,10 +40,10 @@ function designPromptLines(project, packs, bgs, avoid) {
     "endingKind结尾:pill药丸/card卡片/small小字\n" +
     "ornament纹样:motif◆◎◆/lotus❦/drum铜鼓圆纹/wave∿溪流/none无(除极简通知外不许none)\n" +
     "decors装饰素材数组(选2到3个组合):" + DESIGN_DECORS.join("/") + "\n" +
-    "bg背景(id:名称):" + bgs.map((b) => b.id + ":" + b.name).join(";").slice(0, 800) + "\n" +
+    "bg背景(只许模板调好的纯色,花纹/纹样/渐变背景一律不许,id:名称):" + bgs.filter((b) => DESIGN_SOLID_BGS.includes(b.id)).map((b) => b.id + ":" + b.name).join(";").slice(0, 800) + "\n" +
     "rhythm疏密:airy宽松/regular标准/compact紧凑\n" +
     (avoid && avoid.length ? "不要重复这些已用组合(骨架+头图+节题+金句+信息+装饰必须明显不同,不是只换色):" + avoid.slice(-6).join(" ; ") + "\n" : "") +
-    "硬要求:按项目风格真正组合元素——峒那田园壮锦铜鼓(铜鼓/菱格/花饰/壮锦配色),剑龙山年轻运动(山脊/日出/深绿橙),伏那深绿秘境(溪流/深墨绿/留白);头图必须用上,装饰至少2个,节题金句信息样式要成套呼应,组合要有新意。\n";
+    "硬要求:按项目风格真正组合元素——峒那田园壮锦铜鼓(铜鼓/菱格/花饰/壮锦配色),剑龙山年轻运动(山脊/日出/深绿橙),伏那深绿秘境(溪流/深墨绿/留白);头图必须用上,装饰至少2个,节题金句信息样式要成套呼应,组合要有新意;背景必须纯色不许花纹,头图必须渐变款。\n";
 }
 function designComboKey(d) {
   return [d.skeleton, d.headTpl, d.sectionKind, d.quoteKind, d.infoKind, (d.decors || []).join("+")].join("|");
@@ -66,7 +67,7 @@ function sanitizeDesign(p, project, packs, bgs) {
     ornament: DESIGN_ORNAMENTS.includes(p.ornament) ? p.ornament : "motif",
     decors,
     decor: decors[0],
-    bg: bgs && bgs.some((x) => x.id === p.bg) ? p.bg : "proj",
+    bg: DESIGN_SOLID_BGS.includes(p.bg) ? p.bg : "cream",
     rhythm: DESIGN_RHYTHMS.includes(p.rhythm) ? p.rhythm : "regular",
     titlePx: [24,28,32,36].includes(+p.titlePx) ? +p.titlePx : 32,
     bodyPx: [15,16,17].includes(+p.bodyPx) ? +p.bodyPx : 16,

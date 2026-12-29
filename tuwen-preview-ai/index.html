@@ -10110,7 +10110,7 @@ function aiSmartLayout(source){
   var project=(typeof smartProjectNow==="function")?smartProjectNow():(article.scenic||"general");
   var payload={project:project,design:true,
     packs:(typeof packsForProject==="function"?packsForProject(project):[]).map(function(p){return{id:p.id,name:p.name};}),
-    bgs:(typeof BG_STYLES!=="undefined"?BG_STYLES:[]).filter(function(b){return b.bg&&b.bg.type==="color";}).map(function(b){return{id:b.id,name:b.name};}), /* AI只给纯色背景 */
+    bgs:(typeof BG_STYLES!=="undefined"?BG_STYLES:[]).filter(function(b){if(!b.bg||b.bg.type!=="color")return false;var m=/^#([0-9a-f]{6})$/i.exec(b.bg.value||"");if(!m)return true;var n=parseInt(m[1],16);return .299*(n>>16)+.587*((n>>8)&255)+.114*(n&255)>=200;}).map(function(b){return{id:b.id,name:b.name};}), /* AI只给纯色背景 */
     article:{
     title:article.title||"",subtitle:article.subtitle||"",intro:article.intro||"",
     quote:article.quote||"",ending:article.ending||"",
@@ -20913,7 +20913,8 @@ window.__v128DropPara=function(spec,secIdx,paraIdx){
     if(decors.length&&typeof decorStyleById==="function"&&decorStyleById(decors[0]))article.decorStyle=decors[0];
     if(typeof bgStyleById==="function"){
       var st=bgStyleById(plan.bg);
-      if(!st||!st.bg||st.bg.type!=="color")st=bgStyleById("cream"); /* AI背景只许纯色,花纹/渐变禁用 */
+      var _lum=function(h){var m=/^#([0-9a-f]{6})$/i.exec(h||"");if(!m)return 255;var n=parseInt(m[1],16);return .299*(n>>16)+.587*((n>>8)&255)+.114*(n&255);};
+      if(!st||!st.bg||st.bg.type!=="color"||_lum(st.bg.value)<200)st=bgStyleById("cream"); /* AI背景只许浅色纯色,花纹/渐变/深色纸禁用 */
       if(st){article.bg=JSON.parse(JSON.stringify(st.bg));article.bgColor=st.bg.value||null;}
     }
     var pal=PALETTES[plan.palette];
@@ -20956,7 +20957,7 @@ window.__v128DropPara=function(spec,secIdx,paraIdx){
     busy=true;btn.disabled=true;btn.textContent="AI 正在发明模板…";
     var project=(typeof smartProjectNow==="function")?smartProjectNow():(article.scenic||"general");
     var packs=(typeof packsForProject==="function"?packsForProject(project):[]).map(function(p){return{id:p.id,name:p.name};});
-    var bgs=(typeof BG_STYLES!=="undefined"?BG_STYLES:[]).filter(function(b){return b.bg&&b.bg.type==="color";}).map(function(b){return{id:b.id,name:b.name};}); /* 只给AI纯色背景 */
+    var bgs=(typeof BG_STYLES!=="undefined"?BG_STYLES:[]).filter(function(b){if(!b.bg||b.bg.type!=="color")return false;var m=/^#([0-9a-f]{6})$/i.exec(b.bg.value||"");if(!m)return true;var n=parseInt(m[1],16);return .299*(n>>16)+.587*((n>>8)&255)+.114*(n&255)>=200;}).map(function(b){return{id:b.id,name:b.name};}); /* 只给AI纯色背景 */
     fetch(endpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
       project:project,packs:packs,bgs:bgs,avoid:avoid,
       article:{title:article.title||"",intro:String(article.intro||"").slice(0,300),

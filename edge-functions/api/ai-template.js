@@ -44,7 +44,7 @@ function designPromptLines(project, packs, bgs, avoid) {
     "bg背景(只许模板调好的纯色,花纹/纹样/渐变背景一律不许,id:名称):" + bgs.filter((b) => DESIGN_SOLID_BGS.includes(b.id)).map((b) => b.id + ":" + b.name).join(";").slice(0, 800) + "\n" +
     "rhythm疏密:airy宽松/regular标准/compact紧凑\n" +
     (avoid && avoid.length ? "不要重复这些已用组合(骨架+头图+节题+金句+信息+装饰必须明显不同,不是只换色):" + avoid.slice(-6).join(" ; ") + "\n" : "") +
-    "硬要求:按项目风格真正组合元素——峒那田园壮锦铜鼓(铜鼓/菱格/花饰/壮锦配色),剑龙山年轻运动(山脊/日出/深绿橙),伏那深绿秘境(溪流/深墨绿/留白);头图必须用上,装饰至少2个,节题金句信息样式要成套呼应,组合要有新意;背景必须纯色不许花纹,头图必须渐变款。\n";
+    "硬要求:按项目风格真正组合元素——峒那田园壮锦铜鼓(铜鼓/菱格/花饰/壮锦配色),剑龙山年轻运动(山脊/日出/深绿橙),伏那深绿秘境(溪流/深墨绿/留白);头图必须用上,装饰至少2个,节题金句信息样式要成套呼应,组合要有新意;背景必须纯色不许花纹,头图按内容自选不默认渐变。\n";
 }
 function designComboKey(d) {
   return [d.skeleton, d.headTpl, d.sectionKind, d.quoteKind, d.infoKind, (d.decors || []).join("+")].join("|");
@@ -146,7 +146,7 @@ export async function onRequest(context) {
       const r = await fetchTimeout(AMD_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({ model, temperature: 0.8, messages: [{ role: "user", content: prompt }] }),
+        body: JSON.stringify({ model, temperature: 0.8, max_tokens: 1200, messages: [{ role: "user", content: prompt }] }),
       }, 45000);
       if (!r.ok) { errors.push(model + ":" + r.status); continue; }
       const j = await r.json().catch(() => null);

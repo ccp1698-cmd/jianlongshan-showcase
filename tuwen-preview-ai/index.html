@@ -5459,12 +5459,12 @@ function buildArticleHTML(a,forCopy){
       if(forCopy){
         head=_tEye("left",t.deep)
           +_heroBox("margin:0;border-radius:16px;aspect-ratio:"+_ratio+";")
-          +'<div style="margin:-'+(_ht==="poster"?220:190)+'px 0 18px;padding:90px 22px 24px;border-radius:0 0 16px 16px;background:linear-gradient(180deg,"+hexA(t.deep,0)+" 0%,"+hexA(t.primary,.42)+" 42%,"+hexA(t.deep,.9)+" 100%);">'
+          +'<div style="margin:-'+(_ht==="poster"?220:190)+'px 0 18px;padding:90px 22px 24px;border-radius:0 0 16px 16px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'
           +_tTitle("left","#ffffff",_ht==="poster"?34:30)+_tSub("left","rgba(255,255,255,.9)")+'</div>'+_intro2;
       }else{
         head=_heroBox("margin:0 0 18px;border-radius:16px;aspect-ratio:"+_ratio+";",
           '<div style="position:absolute;left:0;right:0;top:0;padding:20px 22px;">'+_tEye("left","#ffffff")+'</div>'
-          +'<div style="position:absolute;left:0;right:0;bottom:0;padding:110px 22px 24px;background:linear-gradient(180deg,"+hexA(t.deep,0)+" 0%,"+hexA(t.primary,.42)+" 42%,"+hexA(t.deep,.9)+" 100%);">'
+          +'<div style="position:absolute;left:0;right:0;bottom:0;padding:110px 22px 24px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'
           +_tTitle("left","#ffffff",_ht==="poster"?34:30)+_tSub("left","rgba(255,255,255,.9)")+'</div>')+_intro2;
       }
     }
@@ -5482,9 +5482,9 @@ function buildArticleHTML(a,forCopy){
       +'<span style="font-size:11px;letter-spacing:.28em;color:'+t.accent+';font-weight:700;">FEATURE</span></div>'
       +(forCopy
         ?_heroBox("margin:0;border-radius:4px;aspect-ratio:4/3;")
-          +'<div style="margin:-180px 0 0;padding:84px 20px 20px;background:linear-gradient(180deg,"+hexA(t.deep,0)+" 0%,"+hexA(t.primary,.42)+" 42%,"+hexA(t.deep,.9)+" 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'
+          +'<div style="margin:-180px 0 0;padding:84px 20px 20px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'
         :_heroBox("margin:0 0 0;border-radius:4px;aspect-ratio:4/3;",
-          '<div style="position:absolute;left:0;right:0;bottom:0;padding:100px 20px 20px;background:linear-gradient(180deg,"+hexA(t.deep,0)+" 0%,"+hexA(t.primary,.42)+" 42%,"+hexA(t.deep,.9)+" 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'))
+          '<div style="position:absolute;left:0;right:0;bottom:0;padding:100px 20px 20px;background:linear-gradient(180deg,"+hexA(D.vDeep||t.deep,0)+" 0%,"+hexA(D.vPrimary||t.primary,.55)+" 38%,"+hexA(D.vDeep||t.deep,.95)+" 100%);">'+_tTitle("left","#ffffff",34,800)+_tSub("left","rgba(255,255,255,.9)")+'</div>'))
       +'<div style="height:5px;background:'+t.accent+';margin:0 0 16px;"></div>'+_intro2;
     else if(_ht==="newspaper")head='<div style="border-top:4px double '+t.deep+';border-bottom:1px solid '+hexA(t.deep,.45)+';padding:14px 0 12px;text-align:center;">'+_tEye("center",t.accent)+_tTitle("center",t.deep,31)+_tSub("center","#6b7280")+'</div>'
       +'<div style="margin-top:16px;">'+_heroImg("16/9",2,"0")+'</div><div style="border-bottom:1px solid '+hexA(t.deep,.35)+';padding:8px 0;font-size:12px;letter-spacing:.18em;color:#8a938c;text-align:center;">图文 · 景区现场</div>'+_intro2;
@@ -8582,7 +8582,7 @@ function wxHeroBakeInfo(){
     var ht=(a.headTpl&&a.headTpl!=="default")?a.headTpl:"";
     if(ht==="overlay"||ht==="poster"||ht==="magazine"){
       var ratio=ht==="poster"?4/5:(ht==="magazine"?4/3:16/10);
-      return {kind:"head",ht:ht,src:src,ratio:ratio,radius:ht==="magazine"?4:16,pagePad:pagePad,gradDeep:t.deep,gradPrimary:t.primary,
+      return {kind:"head",ht:ht,src:src,ratio:ratio,radius:ht==="magazine"?4:16,pagePad:pagePad,gradDeep:(D.vDeep||t.deep),gradPrimary:(D.vPrimary||t.primary),
         eye:(ht==="magazine"||v57H(a,"eyebrow"))?null:Object.assign(fld("eyebrow",12,"#ffffff","left",FONTS.hei.stack,700,.32),{text:wxPlainTxt(a.eyebrow||"景区推文"),color:"#ffffff"}),
         title:v57H(a,"title")?null:Object.assign(fld("title",ht==="overlay"?30:34,"#ffffff","left",titleFont,ht==="magazine"?800:700,.05),{text:wxPlainTxt(a.title||"【待填：大标题】"),color:"#ffffff"}),
         sub:(a.subtitle&&a.subtitle.trim()&&!v57H(a,"subtitle"))?Object.assign(fld("subtitle",16,"rgba(255,255,255,.9)","left",FONTS.hei.stack,400,0),{text:wxPlainTxt(a.subtitle),color:"rgba(255,255,255,.92)"}):null,bg:(D.mag?magBgColor(a,D.mag):"#ffffff")};
@@ -8682,7 +8682,7 @@ function wxBakeHeroImage(info){
           drawCover(0,0,W,heroH2,.5);
           var gradH=(info.ht==="poster"?300:(info.ht==="magazine"?260:270))*S;
           var g2=ctx.createLinearGradient(0,heroH2-gradH,0,heroH2);
-          g2.addColorStop(0,hexA(info.gradDeep||"#000000",0));g2.addColorStop(.42,hexA(info.gradPrimary||"#000000",.42));g2.addColorStop(1,hexA(info.gradDeep||"#000000",.9));
+          g2.addColorStop(0,hexA(info.gradDeep||"#000000",0));g2.addColorStop(.38,hexA(info.gradPrimary||"#000000",.55));g2.addColorStop(1,hexA(info.gradDeep||"#000000",.95));
           ctx.fillStyle=g2;ctx.fillRect(0,heroH2-gradH,W,gradH);
           if(eye2)drawBlock(eye2,pad2,maxW2,20*S);
           var blockH2=(tit2?tit2.h:0)+(sub2?9*S+sub2.h:0);

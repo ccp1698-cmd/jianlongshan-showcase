@@ -3339,7 +3339,200 @@ guantianHouse();
 // away from the junction). Feet stay on the ground; the smaller footprint
 // stays clear of the corridor and kml-04.
 // user 2026-12-12 08:20: 去掉四个脚 — flat=true (no stilt posts, deck on the ground)
-villageV(38.66,30.43,Math.PI/2+.19,.68,false); window.__visitorModel={x:38.66,y:30.43,rotY:Math.PI/2+0.19,axis:'NW-SE red line S247',front:'E'};
+/* 2026-12-29 user approved: img2threejs visitor centre + original stone plaza replace old villageV house; old call kept for rollback: villageV(38.66,30.43,Math.PI/2+.19,.68,false); */
+build5.push([38.66,30.43,1.53,.65,Math.PI/2+.19]);
+// 峒那屿湾游客中心 — img2threejs procedural-generic 纯代码重建
+// 按正面实拍照片建模；尺寸按照片比例估算（宽24m/檐高3.6m/屋脊5.5m），非实测。
+// 背面/侧面为推测。用法：const g = createVisitorCenter(THREE); scene.add(g);
+function createVisitorCenter(THREE) {
+  const root = new THREE.Group();
+  root.name = 'DongnaVisitorCenter';
+
+  // ---------- canvas textures (material / surface pass) ----------
+  function canvasTex(w, h, draw, rx, ry) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1);
+    t.anisotropy = 4; return t;
+  }
+  const brickTex = canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = '#565d66'; g.fillRect(0, 0, w, h);
+    const bh = 21, bw = 84;
+    for (let y = 0, r = 0; y < h; y += bh, r++)
+      for (let x = -bw; x < w + bw; x += bw) {
+        const ox = x + (r % 2) * bw / 2, v = 78 + Math.random() * 22;
+        g.fillStyle = `rgb(${v - 6},${v},${v + 8})`;
+        g.fillRect(ox + 2, y + 2, bw - 4, bh - 4);
+      }
+  }, 10, 1);
+  const tileTex = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#3d434b'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 32) {
+      const grad = g.createLinearGradient(x, 0, x + 32, 0);
+      grad.addColorStop(0, '#2e333a'); grad.addColorStop(0.5, '#565e68'); grad.addColorStop(1, '#2b3037');
+      g.fillStyle = grad; g.fillRect(x, 0, 32, h);
+    }
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    for (let y = 0; y < h; y += 42) g.fillRect(0, y, w, 3);
+  }, 9, 2);
+  const stoneTex = canvasTex(1024, 1024, (g, w, h) => {
+    g.fillStyle = '#7e7a72'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) {
+      const cx = Math.random() * w, cy = Math.random() * h, r = 34 + Math.random() * 62;
+      const v = 116 + Math.random() * 30;
+      g.fillStyle = `rgb(${v},${v - 2},${v - 8})`;
+      g.strokeStyle = 'rgba(90,86,78,0.8)'; g.lineWidth = 3;
+      g.beginPath();
+      for (let k = 0; k < 7; k++) {
+        const a = k / 7 * Math.PI * 2, rr = r * (0.72 + Math.random() * 0.4);
+        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.72;
+        k ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.closePath(); g.fill(); g.stroke();
+    }
+  }, 3, 2);
+  const signTex = canvasTex(1024, 192, (g, w, h) => {
+    g.fillStyle = '#8a5a33'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#7c4f2b'; g.fillRect(0, h - 26, w, 26);
+    g.fillStyle = '#f39c2c'; g.beginPath(); g.arc(105, h / 2, 62, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = 'bold 92px Georgia,serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('i', 105, h / 2 + 4);
+    g.font = 'bold 104px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+    g.textAlign = 'left'; g.fillText('游客中心', 200, h / 2 - 16);
+    g.font = '34px Georgia,serif'; g.fillStyle = '#f3e2cd';
+    g.fillText('Tourist Center', 206, h / 2 + 58);
+    g.fillStyle = '#cfd6da'; g.beginPath(); g.arc(w - 70, 52, 34, 0, 7); g.fill();
+    g.fillStyle = '#3f7d4e'; g.beginPath(); g.arc(w - 70, 52, 20, 0, 7); g.fill();
+  });
+
+  // ---------- materials ----------
+  const M = {
+    wall:  new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.95 }),
+    brick: new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.95 }),
+    tile:  new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.9 }),
+    wood:  new THREE.MeshStandardMaterial({ color: 0x6b3423, roughness: 0.72 }),
+    woodDark: new THREE.MeshStandardMaterial({ color: 0x4e2a1e, roughness: 0.75 }),
+    trim:  new THREE.MeshStandardMaterial({ color: 0xaebfc6, roughness: 0.8 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x2c3e42, roughness: 0.25, metalness: 0.35 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xc9a24d, roughness: 0.35, metalness: 0.8 }),
+    red:   new THREE.MeshStandardMaterial({ color: 0xc62f35, roughness: 0.6 }),
+    stone: new THREE.MeshStandardMaterial({ color: 0xb9b4a9, roughness: 0.95 }),
+    ground:new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 1 }),
+    sign:  new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.8 }),
+    dark:  new THREE.MeshStandardMaterial({ color: 0x1e2426, roughness: 1 }),
+    roofDark: new THREE.MeshStandardMaterial({ color: 0x3a4046, roughness: 0.9 })
+  };
+  function box(w, h, d, mat, x, y, z, parent) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+    (parent || root).add(m); return m;
+  }
+  function cyl(r1, r2, h, mat, x, y, z, seg) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 14), mat);
+    m.position.set(x, y, z); m.castShadow = true; root.add(m); return m;
+  }
+
+  // ---------- blockout / structural: main hall 24 x 8, eave 3.6, ridge 5.5 ----------
+  box(24, 3.6, 8, M.wall, 0, 1.8, 0);                    // white wall body
+  box(24.12, 1.02, 8.12, M.brick, 0, 0.51, 0);           // grey brick skirt
+  box(24.3, 0.12, 8.3, M.woodDark, 0, 3.44, 0);              // eave beam band
+
+  // roof: two sloped slabs, ridge along X
+  const slopeLen = Math.hypot(4.75, 1.95), slopeAng = Math.atan2(1.95, 4.75);
+  [1, -1].forEach(s => {
+    const r = box(25.4, 0.14, slopeLen, M.tile, 0, 4.52, s * 2.36);
+    r.rotation.x = s * slopeAng;
+  });
+  box(25.5, 0.2, 0.4, M.roofDark, 0, 5.56, 0);         // ridge
+  [1, -1].forEach(s => {                                  // upturned ridge ends
+    const e = box(0.7, 0.14, 0.36, M.roofDark, s * 12.85, 5.72, 0);
+    e.rotation.z = s * 0.5;
+  });
+  // gable triangles (inferred sides)
+  [1, -1].forEach(s => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-4, 3.6); sh.lineTo(4, 3.6); sh.lineTo(0, 5.5); sh.closePath();
+    const g = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.wall);
+    g.rotation.y = s * Math.PI / 2; g.position.x = s * 11.99;
+    g.castShadow = true; root.add(g);
+  });
+
+  // ---------- form: porch ----------
+  const porchZ = 5.95;
+  [-3.35, 3.35].forEach(x => {
+    cyl(0.17, 0.19, 3.35, M.wood, x, 1.85, porchZ, 16);  // columns
+    box(0.52, 0.34, 0.52, M.stone, x, 0.17, porchZ);     // stone bases
+  });
+  // porch gable roof, ridge along Z, apex 5.05
+  const pSlope = Math.hypot(3.95, 1.55), pAng = Math.atan2(1.55, 3.95);
+  [1, -1].forEach(s => {
+    const r = box(pSlope, 0.13, 3.1, M.tile, s * 1.96, 4.28, 5.15);
+    r.rotation.z = -s * pAng;
+    const b = box(pSlope, 0.3, 0.14, M.wood, s * 1.96, 4.2, 6.66);   // bargeboard
+    b.rotation.z = -s * pAng;
+    const t = box(pSlope, 0.09, 0.2, M.trim, s * 1.96, 4.42, 6.66);  // pale eave trim
+    t.rotation.z = -s * pAng;
+  });
+  box(0.3, 0.18, 3.2, M.roofDark, 0, 5.1, 5.15);         // porch ridge
+  // sign board under apex
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.88, 0.1),
+    [M.woodDark, M.woodDark, M.woodDark, M.woodDark, M.sign, M.woodDark]);
+  sign.position.set(0, 3.62, 6.35); sign.castShadow = true; root.add(sign);
+
+  // ---------- doors: 4 glass panels ----------
+  box(5.3, 2.85, 0.18, M.dark, 0, 1.55, 3.96);
+  for (let i = 0; i < 4; i++) {
+    const x = -1.95 + i * 1.3;
+    box(1.18, 2.68, 0.1, M.wood, x, 1.5, 4.06);
+    box(0.94, 2.1, 0.06, M.glass, x, 1.72, 4.12);
+    for (let k = -1; k <= 1; k++) box(0.045, 2.1, 0.04, M.woodDark, x + k * 0.3, 1.72, 4.16);
+    box(0.94, 0.05, 0.04, M.woodDark, x, 2.25, 4.16);
+  }
+  [-0.16, 0.16].forEach(x => cyl(0.028, 0.028, 0.72, M.brass, x, 1.35, 4.22, 8));
+
+  // ---------- windows with lattice ----------
+  function windowUnit(x, z, ry) {
+    const g = new THREE.Group(); g.position.set(x, 1.92, z); g.rotation.y = ry || 0; root.add(g);
+    box(2.0, 1.78, 0.12, M.wood, 0, 0, 0, g);
+    box(1.78, 1.56, 0.07, M.glass, 0, 0, 0.05, g);
+    for (let k = -2; k <= 2; k++) box(0.05, 1.56, 0.04, M.woodDark, k * 0.36, 0, 0.1, g);
+    [-0.52, 0, 0.52].forEach(y => box(1.78, 0.05, 0.04, M.woodDark, 0, y, 0.1, g));
+    box(2.14, 0.1, 0.2, M.stone, 0, -0.95, 0.04, g);
+  }
+  windowUnit(-8.7, 4.04); windowUnit(7.7, 4.04); windowUnit(10.7, 4.04);
+  windowUnit(-6, -4.04, Math.PI); windowUnit(6, -4.04, Math.PI);   // back: inferred
+
+  // ---------- eave pendants + red lanterns ----------
+  for (let x = -11.2; x <= 11.21; x += 1.6) {
+    if (Math.abs(x) < 3.9) continue;                       // porch zone has its own
+    box(0.09, 0.42, 0.09, M.woodDark, x, 3.18, 4.22);
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), M.red);
+    l.scale.y = 0.82; l.position.set(x, 2.86, 4.22); l.castShadow = true; root.add(l);
+    cyl(0.012, 0.012, 0.16, M.red, x, 2.68, 4.22, 6);
+  }
+  [-2.4, -0.8, 0.8, 2.4].forEach(x => {                    // porch lanterns
+    box(0.09, 0.34, 0.09, M.woodDark, x, 3.28, 6.3);
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), M.red);
+    l.scale.y = 0.82; l.position.set(x, 3.0, 6.3); root.add(l);
+  });
+
+  // ---------- steps, ramp, ground ----------
+  box(7.6, 0.18, 1.1, M.stone, 0, 0.09, 5.6);
+  box(7.6, 0.18, 0.75, M.stone, 0, 0.27, 5.28);
+  const ramp = box(4.6, 0.14, 1.15, M.stone, -8.6, 0.2, 5.0); ramp.rotation.z = 0.055;
+  for (let i = 0; i < 5; i++) cyl(0.035, 0.035, 0.85, M.wood, -10.6 + i * 1.05, 0.62, 5.55, 8);
+  const rail = box(4.5, 0.07, 0.07, M.wood, -8.5, 1.05, 5.55); rail.rotation.z = 0.055;
+  const rail2 = box(4.5, 0.06, 0.06, M.wood, -8.5, 0.66, 5.55); rail2.rotation.z = 0.055;
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(34, 0.12, 20), M.ground);
+  ground.position.set(0, -0.06, 3); ground.receiveShadow = true; root.add(ground);
+
+  root.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; } });
+  return root;
+}
+
+
+(function(){const g=createVisitorCenter(THREE);g.scale.setScalar(.06);g.position.set(PX(38.66),.045,PZ(30.43));g.rotation.y=Math.PI/2+.19;scene.add(g);window.__visitorCenterImg2={installed:true,x:38.66,y:30.43,rotY:Math.PI/2+0.19,scale:.06,parts:153};})(); window.__visitorModel={x:38.66,y:30.43,rotY:Math.PI/2+0.19,axis:'NW-SE red line S247',front:'E'};
 // roofed corridor on the visitor centre's left (user 2026-12-12 09:58:
 // "他左边还有一排长廊，有屋顶的，你加上去吧") — the sample had none;
 // formal corridor sits SW of the centre; here attached to its flank.

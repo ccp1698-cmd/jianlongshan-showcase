@@ -8140,101 +8140,7 @@ function buildArticleUI(){
     copyPlainText(src,"源码已复制。这是备用方式，一般用上面的「复制到公众号」就行。");
   });
   $("#downloadHtml").addEventListener("click",function(){
-    var doc='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(article.title)+'</title></head><body style="margin:0;">'+inkFixedArticleHTML(true)+'<!-- AI发明新模板小样 12.29-2:AI只出骨架方案JSON,工具现有组件渲染 -->
-<script>
-(function(){
-  var busy=false,avoid=[],beforeAiTpl=null,lastPlan=null;
-  function endpoint(){
-    try{if(location.protocol==="http:"||location.protocol==="https:")return location.origin+"/api/ai-template";}catch(e){}
-    return "https://jianlongshan.pvf.cc/api/ai-template";
-  }
-  function applyPlan(plan){
-    beforeAiTpl=JSON.stringify(article);
-    pushArticleHistory();
-    if(typeof applyStylePack==="function")applyStylePack(plan.stylePack,{silent:true});
-    article.skeleton=plan.skeleton;
-    if(article.smartFrame)article.smartFrame.id=plan.skeleton;
-    article.styleLocked=true;
-    if(typeof decorStyleById==="function"&&decorStyleById(plan.decor))article.decorStyle=plan.decor;
-    if(typeof bgStyleById==="function"){
-      var st=bgStyleById(plan.bg);
-      if(st){article.bg=st.bg?JSON.parse(JSON.stringify(st.bg)):null;article.bgColor=(st.bg&&st.bg.color)||null;}
-    }
-    article.baseStyle=Object.assign({},article.baseStyle,{fontSize:plan.bodyPx,lineHeight:plan.lineHeight});
-    article.fieldStyles=article.fieldStyles||{};
-    article.fieldStyles.title=Object.assign({},article.fieldStyles.title,{fontPx:plan.titlePx});
-    article.aiTemplate={name:plan.name,plan:plan,at:Date.now()};
-    if(typeof renderSmartStyleCards==="function")renderSmartStyleCards();
-    if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
-    syncArticleForm();updatePreview();saveDrafts();
-  }
-  function invent(){
-    if(busy||typeof article==="undefined"||!article)return;
-    busy=true;btn.disabled=true;btn.textContent="AI 正在发明模板…";
-    var project=(typeof smartProjectNow==="function")?smartProjectNow():(article.scenic||"general");
-    var packs=(typeof packsForProject==="function"?packsForProject(project):[]).map(function(p){return{id:p.id,name:p.name};});
-    var bgs=(typeof BG_STYLES!=="undefined"?BG_STYLES:[]).map(function(b){return{id:b.id,name:b.name};});
-    fetch(endpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-      project:project,packs:packs,bgs:bgs,avoid:avoid,
-      article:{title:article.title||"",intro:String(article.intro||"").slice(0,300),
-        sectionCount:(article.sections||[]).length,
-        headings:(article.sections||[]).map(function(s){return s.h||"";}).filter(Boolean),
-        hasQuote:!!(article.quote||"").trim(),hasInfo:!!(article.info||"").trim()}
-    })})
-    .then(function(r){return r.json();})
-    .then(function(j){
-      if(j&&j.ok&&j.plan){
-        lastPlan=j.plan;
-        avoid.push(j.plan.skeleton+"+"+j.plan.stylePack+"+"+j.plan.decor+"+"+j.plan.bg);
-        applyPlan(j.plan);
-        bar.style.display="flex";
-        barText.textContent="AI 新模板「"+j.plan.name+"」:"+j.plan.reason+" 不好看可换一版或丢弃,正文逐字未动。";
-        toast("AI 发明了新模板「"+j.plan.name+"」,看中间预览。",5200);
-      }else{
-        toast("AI 发明模板没连上,现有模板照常可用。",4600);
-      }
-    })
-    .catch(function(){toast("AI 发明模板没连上,现有模板照常可用。",4600);})
-    .finally(function(){busy=false;btn.disabled=false;btn.textContent="AI 发明新模板";});
-  }
-  var beautify=document.getElementById("beautifyBtn");
-  if(!beautify)return;
-  var btn=document.createElement("button");
-  btn.className="btn big-action";btn.id="aiInventTplBtn";btn.type="button";
-  btn.textContent="AI 发明新模板";
-  btn.style.cssText="width:100%;margin-top:8px;background:#14532d;color:#fff";
-  beautify.parentNode.insertBefore(btn,beautify.nextSibling);
-  var bar=document.createElement("div");
-  bar.style.cssText="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:10px;border:1px solid #bbf7d0;border-radius:12px;background:#f0fdf4";
-  var barText=document.createElement("p");barText.className="hint";barText.style.margin="0";
-  var row=document.createElement("div");row.className="btnrow";
-  var again=document.createElement("button");again.className="btn small";again.type="button";again.textContent="换一版";
-  var save=document.createElement("button");save.className="btn small";save.type="button";save.textContent="存进我的模板";
-  var drop=document.createElement("button");drop.className="btn small";drop.type="button";drop.textContent="丢弃,回退";
-  row.appendChild(again);row.appendChild(save);row.appendChild(drop);
-  bar.appendChild(barText);bar.appendChild(row);
-  btn.parentNode.insertBefore(bar,btn.nextSibling);
-  btn.addEventListener("click",invent);
-  again.addEventListener("click",invent);
-  save.addEventListener("click",function(){
-    if(!lastPlan||typeof loadMyTemplates!=="function")return;
-    var list=loadMyTemplates();
-    list.unshift({name:"AI·"+lastPlan.name,created:new Date().toLocaleString("zh-CN"),
-      article:JSON.parse(JSON.stringify(article))});
-    if(saveMyTemplates(list)){if(typeof renderMyTemplates==="function")renderMyTemplates();
-      toast("已存进我的模板「AI·"+lastPlan.name+"」。",4600);}
-  });
-  drop.addEventListener("click",function(){
-    if(!beforeAiTpl)return;
-    article=ensureArticleStyles(JSON.parse(beforeAiTpl));
-    bar.style.display="none";lastPlan=null;
-    if(typeof renderSmartStyleCards==="function")renderSmartStyleCards();
-    syncArticleForm();updatePreview();saveDrafts();
-    toast("已丢弃 AI 模板,回到之前的版式。",4200);
-  });
-})();
-</script>
-</body></html>';
+    var doc='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(article.title)+'</title></head><body style="margin:0;">'+inkFixedArticleHTML(true)+'</body></html>';
     downloadText(doc,(article.title||"公众号推文")+".html","text/html;charset=utf-8");
     toast("文件已下载，打开就能看到排好的文章。");
   });
@@ -20904,5 +20810,99 @@ window.__v128DropPara=function(spec,secIdx,paraIdx){
 .v3-drag-ghost{opacity:.88!important;transform:none!important}
 #v128DropLine{height:5px!important;border-radius:99px;box-shadow:0 2px 10px rgba(224,101,42,.55)}
 </style>
+<!-- AI发明新模板小样 12.29-2:AI只出骨架方案JSON,工具现有组件渲染 -->
+<script>
+(function(){
+  var busy=false,avoid=[],beforeAiTpl=null,lastPlan=null;
+  function endpoint(){
+    try{if(location.protocol==="http:"||location.protocol==="https:")return location.origin+"/api/ai-template";}catch(e){}
+    return "https://jianlongshan.pvf.cc/api/ai-template";
+  }
+  function applyPlan(plan){
+    beforeAiTpl=JSON.stringify(article);
+    pushArticleHistory();
+    if(typeof applyStylePack==="function")applyStylePack(plan.stylePack,{silent:true});
+    article.skeleton=plan.skeleton;
+    if(article.smartFrame)article.smartFrame.id=plan.skeleton;
+    article.styleLocked=true;
+    if(typeof decorStyleById==="function"&&decorStyleById(plan.decor))article.decorStyle=plan.decor;
+    if(typeof bgStyleById==="function"){
+      var st=bgStyleById(plan.bg);
+      if(st){article.bg=st.bg?JSON.parse(JSON.stringify(st.bg)):null;article.bgColor=(st.bg&&st.bg.color)||null;}
+    }
+    article.baseStyle=Object.assign({},article.baseStyle,{fontSize:plan.bodyPx,lineHeight:plan.lineHeight});
+    article.fieldStyles=article.fieldStyles||{};
+    article.fieldStyles.title=Object.assign({},article.fieldStyles.title,{fontPx:plan.titlePx});
+    article.aiTemplate={name:plan.name,plan:plan,at:Date.now()};
+    if(typeof renderSmartStyleCards==="function")renderSmartStyleCards();
+    if(typeof renderSkeletonLabels==="function")renderSkeletonLabels();
+    syncArticleForm();updatePreview();saveDrafts();
+  }
+  function invent(){
+    if(busy||typeof article==="undefined"||!article)return;
+    busy=true;btn.disabled=true;btn.textContent="AI 正在发明模板…";
+    var project=(typeof smartProjectNow==="function")?smartProjectNow():(article.scenic||"general");
+    var packs=(typeof packsForProject==="function"?packsForProject(project):[]).map(function(p){return{id:p.id,name:p.name};});
+    var bgs=(typeof BG_STYLES!=="undefined"?BG_STYLES:[]).map(function(b){return{id:b.id,name:b.name};});
+    fetch(endpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      project:project,packs:packs,bgs:bgs,avoid:avoid,
+      article:{title:article.title||"",intro:String(article.intro||"").slice(0,300),
+        sectionCount:(article.sections||[]).length,
+        headings:(article.sections||[]).map(function(s){return s.h||"";}).filter(Boolean),
+        hasQuote:!!(article.quote||"").trim(),hasInfo:!!(article.info||"").trim()}
+    })})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j&&j.ok&&j.plan){
+        lastPlan=j.plan;
+        avoid.push(j.plan.skeleton+"+"+j.plan.stylePack+"+"+j.plan.decor+"+"+j.plan.bg);
+        applyPlan(j.plan);
+        bar.style.display="flex";
+        barText.textContent="AI 新模板「"+j.plan.name+"」:"+j.plan.reason+" 不好看可换一版或丢弃,正文逐字未动。";
+        toast("AI 发明了新模板「"+j.plan.name+"」,看中间预览。",5200);
+      }else{
+        toast("AI 发明模板没连上,现有模板照常可用。",4600);
+      }
+    })
+    .catch(function(){toast("AI 发明模板没连上,现有模板照常可用。",4600);})
+    .finally(function(){busy=false;btn.disabled=false;btn.textContent="AI 发明新模板";});
+  }
+  var beautify=document.getElementById("beautifyBtn");
+  if(!beautify)return;
+  var btn=document.createElement("button");
+  btn.className="btn big-action";btn.id="aiInventTplBtn";btn.type="button";
+  btn.textContent="AI 发明新模板";
+  btn.style.cssText="width:100%;margin-top:8px;background:#14532d;color:#fff";
+  beautify.parentNode.insertBefore(btn,beautify.nextSibling);
+  var bar=document.createElement("div");
+  bar.style.cssText="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:10px;border:1px solid #bbf7d0;border-radius:12px;background:#f0fdf4";
+  var barText=document.createElement("p");barText.className="hint";barText.style.margin="0";
+  var row=document.createElement("div");row.className="btnrow";
+  var again=document.createElement("button");again.className="btn small";again.type="button";again.textContent="换一版";
+  var save=document.createElement("button");save.className="btn small";save.type="button";save.textContent="存进我的模板";
+  var drop=document.createElement("button");drop.className="btn small";drop.type="button";drop.textContent="丢弃,回退";
+  row.appendChild(again);row.appendChild(save);row.appendChild(drop);
+  bar.appendChild(barText);bar.appendChild(row);
+  btn.parentNode.insertBefore(bar,btn.nextSibling);
+  btn.addEventListener("click",invent);
+  again.addEventListener("click",invent);
+  save.addEventListener("click",function(){
+    if(!lastPlan||typeof loadMyTemplates!=="function")return;
+    var list=loadMyTemplates();
+    list.unshift({name:"AI·"+lastPlan.name,created:new Date().toLocaleString("zh-CN"),
+      article:JSON.parse(JSON.stringify(article))});
+    if(saveMyTemplates(list)){if(typeof renderMyTemplates==="function")renderMyTemplates();
+      toast("已存进我的模板「AI·"+lastPlan.name+"」。",4600);}
+  });
+  drop.addEventListener("click",function(){
+    if(!beforeAiTpl)return;
+    article=ensureArticleStyles(JSON.parse(beforeAiTpl));
+    bar.style.display="none";lastPlan=null;
+    if(typeof renderSmartStyleCards==="function")renderSmartStyleCards();
+    syncArticleForm();updatePreview();saveDrafts();
+    toast("已丢弃 AI 模板,回到之前的版式。",4200);
+  });
+})();
+</script>
 </body>
 </html>
